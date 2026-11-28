@@ -140,7 +140,7 @@ struct ToastView: View {
 
     private var toastIcon: some View {
         Image(systemName: self.model.icon)
-            .font(.body)
+            .font(.plain)
             .padding(EdgeInsets(top: AppDesign.Spacing.item, leading: AppDesign.Spacing.item, bottom: AppDesign.Spacing.item, trailing: 0))
             .foregroundStyle(self.model.iconColor)
     }
@@ -148,11 +148,11 @@ struct ToastView: View {
     private var textColumn: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(self.model.title)
-                .font(.caption.bold())
+                .font(.tiny.bold())
                 .foregroundColor(.text)
 
             Text(self.model.subtitle)
-                .font(.caption)
+                .font(.tiny)
                 .foregroundColor(.textSecondary)
         }
         .padding(EdgeInsets(top: AppDesign.Spacing.tight, leading: 0, bottom: AppDesign.Spacing.tight, trailing: AppDesign.Spacing.tight))
@@ -168,7 +168,7 @@ struct ToastView: View {
             self.model.onButtonTap?()
         } label: {
             Text(self.model.buttonTitle)
-                .font(.caption.bold())
+                .font(.tiny.bold())
                 .foregroundColor(.text)
         }
         .modifier(ToastActionButtonStyle())

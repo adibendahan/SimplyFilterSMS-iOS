@@ -36,13 +36,13 @@ struct AddFilterView: View {
                             if self.model.selectedFilterMatching == .regex {
                                 if self.model.filterText.isEmpty {
                                     Text("[A-Za-z0-9]+".highlightedAsRegex)
-                                        .font(.system(.body, design: .monospaced))
+                                        .font(.plain.monospaced())
                                         .opacity(AppDesign.Opacity.dim)
                                         .allowsHitTesting(false)
                                         .transition(.opacity)
                                 } else {
                                     Text(self.model.filterText.highlightedAsRegex)
-                                        .font(.system(.body, design: .monospaced))
+                                        .font(.plain.monospaced())
                                         .allowsHitTesting(false)
                                 }
                             } else if self.model.filterText.isEmpty {
@@ -56,7 +56,7 @@ struct AddFilterView: View {
                                 .accessibilityIdentifier(TestIdentifier.filterText.rawValue)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                                .font(self.model.selectedFilterMatching == .regex ? .system(.body, design: .monospaced) : .body)
+                                .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
                                 .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .primary)
                         }
                         .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
@@ -178,7 +178,7 @@ struct AddFilterView: View {
                                 .foregroundColor(.text)
 
                             Image(systemName: "arrowtriangle.down.circle")
-                                .font(.caption)
+                                .font(.tiny)
                                 .rotationEffect(.degrees(reduceMotion ? 0 : (self.model.isExpanded ? 180 : 0)))
                                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: self.model.isExpanded)
                             

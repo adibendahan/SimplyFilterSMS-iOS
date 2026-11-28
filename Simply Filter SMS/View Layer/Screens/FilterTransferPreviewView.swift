@@ -114,7 +114,7 @@ struct FilterTransferTypeRow: View {
 
                 if self.willClear {
                     Text("\(Image(systemName: "exclamationmark.triangle.fill")) \("importFilters_willClear"~)")
-                        .font(.caption)
+                        .font(.tiny)
                         .foregroundColor(.textError)
                         .padding(.leading, AppDesign.Spacing.item)
                 }
@@ -124,7 +124,7 @@ struct FilterTransferTypeRow: View {
                 .contentTransition(.numericText(value: Double(self.count)))
                 .textCase(.uppercase)
                 .foregroundColor(.textSecondary)
-                .font(Font.caption)
+                .font(.tiny)
                 .limitedDynamicTypeSize()
         }
     }
@@ -218,7 +218,7 @@ struct FilterTransferCandidateListView: View {
             EmptyView()
         } content: {
             Text(candidate.text)
-                .font(candidate.filterMatching == .regex ? .system(.body, design: .monospaced) : .body)
+                .font(candidate.filterMatching == .regex ? .plain.monospaced() : .plain)
                 .foregroundColor(.text)
                 .fixedSize(horizontal: false, vertical: true)
         } trailing: {

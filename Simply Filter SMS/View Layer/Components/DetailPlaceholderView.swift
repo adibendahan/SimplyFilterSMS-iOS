@@ -34,23 +34,23 @@ struct DetailPlaceholderView: View {
             
             VStack (spacing: AppDesign.Spacing.tight) {
                 Text("placeholder_choose_detail"~)
-                    .font(.body)
+                    .font(.plain)
                     .foregroundColor(.text)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
                 
                 AdaptiveStack(spacing: AppDesign.Spacing.tight) {
                     Text("placeholder_choose_sub_detail1"~)
-                        .font(.body)
+                        .font(.plain)
                         .foregroundColor(.text)
                         .multilineTextAlignment(.center)
 
                     Image(systemName: symbol)
-                        .font(.body)
+                        .font(.plain)
                         .foregroundStyle(.tint)
 
                     Text("placeholder_choose_sub_detail2"~)
-                        .font(.body)
+                        .font(.plain)
                         .foregroundColor(.text)
                         .multilineTextAlignment(.center)
                 }

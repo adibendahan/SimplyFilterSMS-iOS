@@ -28,15 +28,21 @@ enum AppDesign {
     enum TextStyle {
         case hero
         case strong
+        case plain
         case detail
         case small
+        case tiny
+        case mark
 
         var font: Font {
             switch self {
             case .hero: return .title2.bold()
             case .strong: return .headline
+            case .plain: return .body
             case .detail: return .subheadline
             case .small: return .footnote
+            case .tiny: return .caption
+            case .mark: return .caption2
             }
         }
 
@@ -56,8 +62,11 @@ enum AppDesign {
             switch self {
             case .hero: return .title2
             case .strong: return .headline
+            case .plain: return .body
             case .detail: return .subheadline
             case .small: return .footnote
+            case .tiny: return .caption1
+            case .mark: return .caption2
             }
         }
     }
@@ -192,8 +201,11 @@ enum AppDesign {
 extension Font {
     static let hero: Font = AppDesign.TextStyle.hero.font
     static let strong: Font = AppDesign.TextStyle.strong.font
+    static let plain: Font = AppDesign.TextStyle.plain.font
     static let detail: Font = AppDesign.TextStyle.detail.font
     static let small: Font = AppDesign.TextStyle.small.font
+    static let tiny: Font = AppDesign.TextStyle.tiny.font
+    static let mark: Font = AppDesign.TextStyle.mark.font
 }
 
 extension Color {

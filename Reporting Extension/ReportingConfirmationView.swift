@@ -17,7 +17,7 @@ struct ReportingConfirmationView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         if !model.sender.isEmpty {
                             Label(model.sender, systemImage: "person.fill")
-                                .font(.subheadline.weight(.medium))
+                                .font(.detail.weight(.medium))
                                 .foregroundColor(.primary)
                                 .padding(.bottom, model.bodies.isEmpty ? 0 : 10)
                         }
@@ -27,11 +27,11 @@ struct ReportingConfirmationView: View {
                                     .padding(.bottom, 10)
                             }
                             Text(model.bodies.count > 1 ? String(format: "reportingExtension_messageIndex"~, index + 1) : "reportingExtension_message"~)
-                                .font(.caption)
+                                .font(.tiny)
                                 .foregroundColor(.secondary)
                                 .padding(.bottom, 2)
                             Text(body)
-                                .font(.subheadline)
+                                .font(.detail)
                                 .foregroundColor(.primary)
                                 .lineLimit(4)
                                 .padding(.bottom, index < model.bodies.count - 1 ? 10 : 0)
@@ -42,7 +42,7 @@ struct ReportingConfirmationView: View {
                     Text(model.isCall
                          ? "reportingExtension_selectedCall"~
                          : String.localizedStringWithFormat("reportingExtension_selectedMessage"~, model.bodies.count))
-                        .font(.headline)
+                        .font(.strong)
                         .foregroundColor(.primary)
                         .textCase(nil)
                         .padding(.bottom, 4)
@@ -63,7 +63,7 @@ struct ReportingConfirmationView: View {
                                 if model.selectedReportType == reportType {
                                     Image(systemName: "checkmark")
                                         .foregroundColor(.accentColor)
-                                        .font(.body.weight(.semibold))
+                                        .font(.plain.weight(.semibold))
                                 }
                             }
                             .contentShape(Rectangle())
@@ -72,7 +72,7 @@ struct ReportingConfirmationView: View {
                     }
                 } header: {
                     Text(String.localizedStringWithFormat("reportingExtension_classify"~, model.isCall ? 1 : model.bodies.count))
-                        .font(.headline)
+                        .font(.strong)
                         .foregroundColor(.primary)
                         .textCase(nil)
                         .padding(.bottom, 4)

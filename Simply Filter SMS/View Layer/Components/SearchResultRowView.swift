@@ -41,7 +41,7 @@ struct SearchResultRowView: View {
                     .multilineTextAlignment(.leading)
                 if let subtitle = self.row.subtitle {
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.tiny)
                         .foregroundStyle(Color.textSecondary)
                 }
             }

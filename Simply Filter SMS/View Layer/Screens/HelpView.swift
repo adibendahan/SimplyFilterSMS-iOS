@@ -42,16 +42,16 @@ struct HelpView: View {
                         AdaptiveRow {
                             Image(systemName: "switch.2")
                                 .foregroundStyle(.tint)
-                                .font(.body)
+                                .font(.plain)
                                 .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableFiltering_title"~)
-                                    .font(.body)
+                                    .font(.plain)
                                     .foregroundColor(.text)
                                 Text("help_enableFiltering_caption"~)
-                                    .font(.caption)
+                                    .font(.tiny)
                                     .foregroundColor(.textSecondary)
                             }
                         }
@@ -66,16 +66,16 @@ struct HelpView: View {
                         AdaptiveRow {
                             Image(systemName: "wand.and.stars")
                                 .foregroundStyle(.tint)
-                                .font(.body)
+                                .font(.plain)
                                 .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableReporting_title"~)
-                                    .font(.body)
+                                    .font(.plain)
                                     .foregroundColor(.text)
                                 Text("help_enableReporting_caption"~)
-                                    .font(.caption)
+                                    .font(.tiny)
                                     .foregroundColor(.textSecondary)
                             }
                         }
@@ -124,7 +124,7 @@ struct HelpView: View {
 
                     VStack(spacing: AppDesign.Spacing.item) {
                         Text("help_shortcuts_caption"~)
-                            .font(.caption)
+                            .font(.tiny)
                             .foregroundColor(.textSecondary)
                             .multilineTextAlignment(.center)
 
@@ -142,16 +142,16 @@ struct HelpView: View {
                         AdaptiveRow {
                             Image(systemName: "questionmark.bubble")
                                 .foregroundStyle(.tint)
-                                .font(.body)
+                                .font(.plain)
                                 .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_faq_title"~)
-                                    .font(.body)
+                                    .font(.plain)
                                     .foregroundColor(.text)
                                 Text("help_faq_caption"~)
-                                    .font(.caption)
+                                    .font(.tiny)
                                     .foregroundColor(.textSecondary)
                             }
                         }
@@ -176,7 +176,7 @@ struct HelpView: View {
                                     .foregroundColor(.text)
                                 Text(kSupportEmail)
                                     .foregroundColor(.textSecondary)
-                                    .font(.caption)
+                                    .font(.tiny)
                             }
                         } icon: {
                             Image(systemName: "envelope.fill")
@@ -194,7 +194,7 @@ struct HelpView: View {
                                     .foregroundColor(.text)
                                 Text(URL.appGithubURL.lastPathComponent)
                                     .foregroundColor(.textSecondary)
-                                    .font(.caption)
+                                    .font(.tiny)
                             }
                         } icon: {
                             Image("logo.github")

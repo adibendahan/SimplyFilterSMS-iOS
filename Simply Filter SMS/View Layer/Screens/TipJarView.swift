@@ -92,7 +92,7 @@ struct TipJarView: View {
                     .multilineTextAlignment(.center)
 
                 Text("tipJar_subheader"~)
-                    .font(.body)
+                    .font(.plain)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -125,7 +125,7 @@ struct TipJarView: View {
 
             if !self.model.isLoading && self.model.options.isEmpty {
                 Text("tipJar_unavailable"~)
-                    .font(.body)
+                    .font(.plain)
                     .foregroundColor(.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -186,7 +186,7 @@ struct TipJarView: View {
     @ViewBuilder
     private var footerSection: some View {
         Text("tipJar_footer"~)
-            .font(.caption)
+            .font(.tiny)
             .foregroundColor(.textSecondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

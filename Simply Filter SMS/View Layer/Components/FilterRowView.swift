@@ -45,7 +45,7 @@ struct FilterRowView: View {
     private var filterTextColumn: some View {
         HStack(alignment: .center) {
             Image(systemName: "circle.fill")
-                .font(.caption2)
+                .font(.mark)
                 .foregroundStyle(.tint)
                 .opacity(dotOpacity)
                 .onAppear {
@@ -100,7 +100,7 @@ struct FilterRowView: View {
                         self.showDuplicateError = self.model.isLiveDuplicate(text: text)
                         self.showInvalidRegexError = self.model.isLiveInvalidRegex(text: text)
                     })
-                    .font(self.model.filterMatching == .regex ? .system(.body, design: .monospaced) : .body)
+                    .font(self.model.filterMatching == .regex ? .plain.monospaced() : .plain)
                     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                     .layoutPriority(1)
 

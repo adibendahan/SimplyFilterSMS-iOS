@@ -263,7 +263,8 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     private var filterListsTextColumn: some View {
         VStack(alignment: .leading, spacing: self.statusLineGap) {
             Text("autoFilter_title"~)
-                .font(.system(.title2, design: .rounded, weight: .bold))
+                .font(.hero)
+                .fontDesign(.rounded)
                 .fixedSize(horizontal: false, vertical: true)
 
             StatusLine(isOn: self.model.hasActiveFilterLists, text: self.model.subtitle)
@@ -300,7 +301,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             } label: {
                 Text(currentEmoji)
                     .opacity(isDisabled ? AppDesign.Opacity.dim : 1)
-                    .font(.callout)
+                    .font(.plain)
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
@@ -308,7 +309,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } else {
             Image(systemName: rule.icon)
                 .foregroundColor(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
-                .font(.body.weight(rule.iconWeight))
+                .font(.plain.weight(rule.iconWeight))
                 .bounceOnAppear(isShown: self.model.revealedSmartFilter == rule, delay: SearchMotion.revealBounceDelay, bouncesOnTap: true)
                 .adaptiveIconColumn()
         }
@@ -346,7 +347,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     private func smartFilterShortSenderControls(subtitle: String, action: String, actionTitle: String, rule: SmartFilterType) -> some View {
         AdaptiveFlowRow {
             Text(subtitle)
-                .font(.caption)
+                .font(.tiny)
                 .foregroundColor(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -362,7 +363,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 }
         } label: {
             Text(action)
-                .font(.caption)
+                .font(.tiny)
         }
         .buttonStyle(AccessibleTextButtonStyle())
     }
@@ -372,7 +373,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     private var countryAllowlistControls: some View {
         AdaptiveFlowRow {
             Text(self.model.selectedCountriesSummary)
-                .font(.caption)
+                .font(.tiny)
                 .foregroundColor(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -380,7 +381,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 self.model.requestSheet(.countryList)
             } label: {
                 Text("autoFilter_shortSender_change"~)
-                    .font(.caption)
+                    .font(.tiny)
             }
             .buttonStyle(AccessibleTextButtonStyle())
             .accessibilityIdentifier(TestIdentifier.countryAllowlistButton.rawValue)
@@ -402,7 +403,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             Text(activeCount)
                 .textCase(.uppercase)
                 .foregroundColor(.textSecondary)
-                .font(.caption)
+                .font(.tiny)
                 .limitedDynamicTypeSize()
         }
     }
@@ -422,7 +423,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             Text(activeCount)
                 .textCase(.uppercase)
                 .foregroundColor(.textSecondary)
-                .font(.caption)
+                .font(.tiny)
                 .limitedDynamicTypeSize()
         }
     }

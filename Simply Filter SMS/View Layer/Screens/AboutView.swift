@@ -80,7 +80,7 @@ struct AboutView: View {
                                 Text("aboutView_aboutText"~)
                             }
                         }
-                        .font(.body)
+                        .font(.plain)
                         .foregroundColor(.text)
                         .padding(.bottom, AppDesign.Spacing.tight)
                         .padding(.leading, AppDesign.LayoutOffset.disclosureFlush)
@@ -101,7 +101,7 @@ struct AboutView: View {
                                 Text("aboutView_aboutText"~)
                             }
                         }
-                        .font(.body)
+                        .font(.plain)
                         .foregroundColor(.text)
                         .lineLimit(2)
                         .padding(.bottom, self.collapsedPeek)
@@ -125,7 +125,7 @@ struct AboutView: View {
                                     .foregroundColor(.text)
                                 Text(kSupportEmail)
                                     .foregroundColor(.textSecondary)
-                                    .font(.caption)
+                                    .font(.tiny)
                             }
                         } icon: {
                             Image(systemName: "envelope.fill")
@@ -143,7 +143,7 @@ struct AboutView: View {
                                     .foregroundColor(.text)
                                 Text(URL.appGithubURL.lastPathComponent)
                                     .foregroundColor(.textSecondary)
-                                    .font(.caption)
+                                    .font(.tiny)
                             }
                         } icon: {
                             Image("logo.github")
@@ -158,7 +158,7 @@ struct AboutView: View {
                                     .foregroundColor(.text)
                                 Text("aboutView_twitter"~)
                                     .foregroundColor(.textSecondary)
-                                    .font(.caption)
+                                    .font(.tiny)
                             }
                         } icon: {
                             Image("logo.x")

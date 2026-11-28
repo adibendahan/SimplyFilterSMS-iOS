@@ -29,7 +29,7 @@ struct FilterTesterResultRow: View {
 
                 if let caption = Self.caption(for: result.match) {
                     caption
-                        .font(.caption)
+                        .font(.tiny)
                         .foregroundColor(.textSecondary)
                 }
             }

@@ -32,7 +32,7 @@ struct ReportMessageView: View {
                 Section {
                     ZStack (alignment: .top) {
                         Text("reportMessage_senderTitle"~)
-                            .font(.caption)
+                            .font(.tiny)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundColor(.textSecondary)
 
@@ -47,7 +47,7 @@ struct ReportMessageView: View {
 
                     ZStack (alignment: .top) {
                         Text("testFilters_messageTitle"~)
-                            .font(.caption)
+                            .font(.tiny)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundColor(.textSecondary)
 
@@ -62,7 +62,7 @@ struct ReportMessageView: View {
                     Picker(selection: $model.selectedReport, label: EmptyView()) {
                         ForEach(ReportType.allCases.filter { $0 != .junkAndBlockSender }, id: \.rawValue) { reportType in
                             Text(reportType.name)
-                                .font(.body)
+                                .font(.plain)
                                 .tag(reportType)
                         }
                     }

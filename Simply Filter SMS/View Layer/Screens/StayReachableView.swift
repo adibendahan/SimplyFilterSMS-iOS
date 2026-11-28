@@ -183,7 +183,7 @@ struct StayReachableView: View {
                 HStack(spacing: AppDesign.Spacing.tight) {
                     Text(self.model.title(for: section))
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2)
+                        .font(.mark)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(.tint)

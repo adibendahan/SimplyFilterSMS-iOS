@@ -40,7 +40,7 @@ struct CommunityListRow: View {
                             self.chevron(isExpanded: isExpanded)
                         }
                         Text(self.communityList.name)
-                            .font(.body)
+                            .font(.plain)
                             .foregroundColor(.text)
                             .adaptiveLineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -86,7 +86,7 @@ struct CommunityListRow: View {
             isExpanded.wrappedValue.toggle()
         } label: {
             Image(systemName: "chevron.right")
-                .font(.caption2.weight(.bold))
+                .font(.mark.weight(.bold))
                 .foregroundColor(Color(UIColor.tertiaryLabel))
                 .rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
                 .flipsForRightToLeftLayoutDirection(true)
@@ -114,7 +114,7 @@ struct CommunityListRow: View {
                     .minimumScaleFactor(0.8)
             }
         }
-        .font(.caption)
+        .font(.tiny)
         .foregroundColor(.textSecondary)
         .adaptiveLineLimit(1)
     }

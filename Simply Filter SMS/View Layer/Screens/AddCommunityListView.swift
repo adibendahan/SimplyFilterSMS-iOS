@@ -130,12 +130,12 @@ struct AddCommunityListView: View {
                 .transition(.motion(.scale(scale: 0.4).combined(with: .opacity)))
         case .loaded:
             Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
+                .font(.plain)
                 .foregroundStyle(.green)
                 .transition(.motion(.scale(scale: 0.3).combined(with: .opacity)))
         case .failed:
             Image(systemName: "exclamationmark.circle.fill")
-                .font(.title3)
+                .font(.plain)
                 .foregroundStyle(.red)
                 .transition(.motion(.scale(scale: 0.3).combined(with: .opacity)))
         case .empty:

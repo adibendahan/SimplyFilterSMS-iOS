@@ -102,7 +102,7 @@ struct StatusLine: View {
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.caption)
+        .font(.tiny)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenParts.joined(separator: ", "))
     }

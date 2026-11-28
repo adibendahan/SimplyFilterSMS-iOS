@@ -32,7 +32,7 @@ struct FilterTesterView: View {
                 Section {
                     ZStack(alignment: .top) {
                         Text("testFilters_senderTitle"~)
-                            .font(.caption)
+                            .font(.tiny)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundColor(.textSecondary)
                             .accessibilityHidden(true)
@@ -49,7 +49,7 @@ struct FilterTesterView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ZStack(alignment: .top) {
                             Text("testFilters_messageTitle"~)
-                                .font(.caption)
+                                .font(.tiny)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .foregroundColor(.textSecondary)
                                 .accessibilityHidden(true)

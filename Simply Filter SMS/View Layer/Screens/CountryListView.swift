@@ -89,7 +89,7 @@ struct CountryListView: View {
         } label: {
             AdaptiveRow(stackedTrailingAlignment: .trailing) {
                 Text(entry.flagEmoji)
-                    .font(.title2)
+                    .font(.hero)
                     .accessibilityHidden(true)
                     .adaptiveIconColumn()
             } content: {
@@ -97,14 +97,14 @@ struct CountryListView: View {
                     Text(entry.displayName)
                         .foregroundColor(.text)
                     Text(entry.callingCode)
-                        .font(.caption)
+                        .font(.tiny)
                         .foregroundColor(.textSecondary)
                 }
             } trailing: {
                 if model.isSelected(entry) {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
-                        .font(Font.body.bold())
+                        .font(.plain.bold())
                 }
             }
         }
