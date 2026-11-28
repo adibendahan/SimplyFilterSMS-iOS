@@ -53,7 +53,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         model.navigationScreen = screen
                     }
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == screen ? self.selectedRowColor : Color.surfaceRow) : nil)
+                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == screen ? Color.rowHighlight : Color.surfaceRow) : nil)
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
                         .accentColor(Color(.tertiaryLabel))
                 } header: {
@@ -96,7 +96,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .sidebarNavigationRow(screen: .communityLists, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = .communityLists
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == .communityLists ? self.selectedRowColor : Color.surfaceRow) : nil)
+                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == .communityLists ? Color.rowHighlight : Color.surfaceRow) : nil)
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
                         .accentColor(Color(.tertiaryLabel))
@@ -106,7 +106,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .sidebarNavigationRow(screen: filterType.screen, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = filterType.screen
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == filterType.screen ? self.selectedRowColor : Color.surfaceRow) : nil)
+                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == filterType.screen ? Color.rowHighlight : Color.surfaceRow) : nil)
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
                         .accentColor(Color(.tertiaryLabel))
@@ -254,10 +254,6 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             self.model.openSpotlightItem(identifier)
         }
         .optionalTint(model.customAccent)
-    }
-
-    private var selectedRowColor: Color {
-        return (self.model.customAccent ?? Color.accentColor).highlight()
     }
 
     private var filterListsTextColumn: some View {
