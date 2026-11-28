@@ -27,7 +27,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
                                     collapseProgress: self.headerCollapse)
             }
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+            .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.edge, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.edge))
 
             Section {
                 ForEach (self.model.languages.indices, id: \.self) { index in
@@ -86,7 +86,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
                             .foregroundStyle(.tint)
                     }
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.text)
             } footer: {
                 Text("autoFilter_improveFooter"~)
                     .multilineTextAlignment(.leading)
@@ -126,17 +126,17 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
         var label = Text(name)
         if let nativeName {
             let separator = Text(" / ")
-                .font(.footnote)
-                .foregroundStyle(.primary)
+                .font(.small)
+                .foregroundStyle(Color.text)
             let nativeNameText = Text(nativeName)
-                .font(.footnote)
-                .foregroundStyle(.primary)
+                .font(.small)
+                .foregroundStyle(Color.text)
             label = label + separator + nativeNameText
         }
         if let ruleCountText {
             let countText = Text(" (\(ruleCountText))")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.small)
+                .foregroundStyle(Color.textSecondary)
             label = label + countText
         }
         return label

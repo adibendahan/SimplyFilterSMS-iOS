@@ -25,36 +25,33 @@ struct CommunityListRowView: View {
 }
 
 struct CommunityListRow: View {
-
-    static let chevronColumnBaseWidth: CGFloat = 18
-
-    @ScaledMetric(relativeTo: .caption2) private var chevronColumnWidth = CommunityListRow.chevronColumnBaseWidth
+    @AppDesign.Scaled(.chevronColumn) private var chevronColumnWidth: CGFloat
 
     let communityList: CommunityListItem
     var isExpanded: Binding<Bool>? = nil
     var isActive: Binding<Bool>? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
+            HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
                     HStack(alignment: .center, spacing: 0) {
                         if let isExpanded = self.isExpanded {
                             self.chevron(isExpanded: isExpanded)
                         }
                         Text(self.communityList.name)
-                            .font(.body.weight(.semibold))
-                            .foregroundColor(.primary)
+                            .font(.body)
+                            .foregroundColor(.text)
                             .adaptiveLineLimit(1)
                             .minimumScaleFactor(0.8)
 
                         if let ruleCountText = self.ruleCountText {
                             Text("(\(ruleCountText))")
-                                .font(.footnote)
-                                .foregroundColor(.secondary)
+                                .font(.small)
+                                .foregroundColor(.textSecondary)
                                 .lineLimit(1)
                                 .fixedSize()
-                                .padding(.leading, 4)
+                                .padding(.leading, AppDesign.Spacing.tight)
                                 .accessibilityLabel(ruleCountText)
                         }
                     }
@@ -75,7 +72,7 @@ struct CommunityListRow: View {
                 CommunityListDetails(communityList: self.communityList)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, AppDesign.Spacing.tight)
     }
 
     private var ruleCountText: String? {
@@ -102,7 +99,7 @@ struct CommunityListRow: View {
     }
 
     private var infoLine: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: AppDesign.Spacing.tight) {
             if let localeLabel = self.communityList.localeLabel {
                 Text(localeLabel)
                     .fixedSize()
@@ -118,7 +115,7 @@ struct CommunityListRow: View {
             }
         }
         .font(.caption)
-        .foregroundColor(.secondary)
+        .foregroundColor(.textSecondary)
         .adaptiveLineLimit(1)
     }
 }
@@ -126,27 +123,24 @@ struct CommunityListRow: View {
 struct CommunityListDetails: View {
 
     @Environment(\.layoutDirection) private var layoutDirection
-    @ScaledMetric(relativeTo: .footnote) private var gitHubIconSize: CGFloat = 11
 
     let communityList: CommunityListItem
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             if let description = self.communityList.description {
                 Text(description)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .environment(\.layoutDirection, self.descriptionLayoutDirection)
             }
             if let homepage = self.communityList.homepage {
                 Link(destination: homepage) {
-                    HStack(alignment: .center, spacing: 5) {
+                    HStack(alignment: .center, spacing: AppDesign.Spacing.tight) {
                         if homepage.isGitHubLink {
-                            Image("GitHub")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: self.gitHubIconSize, height: self.gitHubIconSize)
+                            Image("logo.github")
+                                .foregroundStyle(Color.text)
                                 .accessibilityHidden(true)
                         }
                         Text(homepage.displayLink)
@@ -158,7 +152,7 @@ struct CommunityListDetails: View {
                 .foregroundStyle(.tint)
             }
         }
-        .font(.footnote)
+        .font(.small)
     }
 
     private var descriptionLayoutDirection: LayoutDirection {

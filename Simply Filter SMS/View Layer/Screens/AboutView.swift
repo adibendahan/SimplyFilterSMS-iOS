@@ -16,8 +16,10 @@ struct AboutView: View {
     @Environment(\.dismiss)
     var dismiss
 
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .title) private var cardLogoSize: CGFloat = 72
+    @AppDesign.Scaled(.headerIcon) private var cardLogoSizeRegular: CGFloat
+    @AppDesign.Scaled(.headerIconLandscape) private var cardLogoSizeCompact: CGFloat
+    private let collapsedPeek: CGFloat = -20
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var notesExpanded = false
 
     @StateObject var model: ViewModel
@@ -26,34 +28,38 @@ struct AboutView: View {
         _model = StateObject(wrappedValue: model)
     }
 
+    private var cardLogoSize: CGFloat {
+        return self.verticalSizeClass == .compact ? self.cardLogoSizeCompact : self.cardLogoSizeRegular
+    }
+
     var body: some View {
         NavigationView {
             List {
                 // Identity
                 Section {
-                    AdaptiveRow(compactSpacing: 14) {
+                    AdaptiveRow(compactSpacing: AppDesign.Spacing.edge) {
                         Image("logo")
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: cardLogoSize, height: cardLogoSize)
-                            .clipShape(RoundedRectangle(cornerRadius: cardLogoSize * 0.225, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.appIcon(side: cardLogoSize), style: .continuous))
                             .accessibilityHidden(true)
                     } content: {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                             Text("Simply Filter SMS")
-                                .font(.title2.bold())
-                                .foregroundColor(.primary)
+                                .font(.hero)
+                                .foregroundColor(.text)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             Button {
                                 model.setClipboard(content: "v\(appVersion) (\(appBuild))", displayName: "a11y_about_versionCopied"~)
                             } label: {
                                 Text("v\(appVersion) (\(appBuild))")
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                                    .padding(.horizontal, 9)
-                                    .padding(.vertical, 4)
-                                    .background(.secondary.opacity(0.12))
+                                    .font(.small)
+                                    .foregroundColor(.textSecondary)
+                                    .padding(.horizontal, AppDesign.Spacing.item)
+                                    .padding(.vertical, AppDesign.Spacing.tight)
+                                    .background(.secondary.opacity(AppDesign.Opacity.highlight))
                                     .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -61,7 +67,7 @@ struct AboutView: View {
                             .accessibilityHint("a11y_about_versionHint"~)
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, AppDesign.Spacing.item)
                 }
 
                 // Developer Notes (expandable)
@@ -74,16 +80,16 @@ struct AboutView: View {
                                 Text("aboutView_aboutText"~)
                             }
                         }
-                        .font(.callout)
-                        .foregroundColor(.primary)
-                        .padding(.bottom, 4)
-                        .padding(.leading, -20)
+                        .font(.body)
+                        .foregroundColor(.text)
+                        .padding(.bottom, AppDesign.Spacing.tight)
+                        .padding(.leading, AppDesign.LayoutOffset.disclosureFlush)
                     } label: {
                         Label {
                             Text("aboutView_aboutSection"~)
                         } icon: {
                             Image(systemName: "quote.bubble")
-                                .foregroundColor(.primary.opacity(0.4))
+                                .foregroundColor(.gray)
                         }
                     }
 
@@ -95,10 +101,10 @@ struct AboutView: View {
                                 Text("aboutView_aboutText"~)
                             }
                         }
-                        .font(.callout)
-                        .foregroundColor(.primary)
+                        .font(.body)
+                        .foregroundColor(.text)
                         .lineLimit(2)
-                        .padding(.bottom, -20)
+                        .padding(.bottom, self.collapsedPeek)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                     }
@@ -114,11 +120,11 @@ struct AboutView: View {
                         }
                     } label: {
                         Label {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_sendMail"~)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(.text)
                                 Text(kSupportEmail)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                                     .font(.caption)
                             }
                         } icon: {
@@ -132,35 +138,31 @@ struct AboutView: View {
                 Section("aboutView_connectSection"~) {
                     Link(destination: .appGithubURL) {
                         Label {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_github"~)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(.text)
                                 Text(URL.appGithubURL.lastPathComponent)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                                     .font(.caption)
                             }
                         } icon: {
-                            Image("GitHub")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: iconSize, height: iconSize)
+                            Image("logo.github")
+                                .foregroundStyle(Color.text)
                         }
                     }
 
                     Link(destination: .appTwitterURL) {
                         Label {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("X")
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(.text)
                                 Text("aboutView_twitter"~)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                                     .font(.caption)
                             }
                         } icon: {
-                            Image("X")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: iconSize, height: iconSize)
+                            Image("logo.x")
+                                .foregroundStyle(Color.text)
                         }
                     }
                 }
@@ -172,7 +174,7 @@ struct AboutView: View {
                     } label: {
                         Label {
                             Text("tipJar_aboutRow"~)
-                                .foregroundColor(.primary)
+                                .foregroundColor(.text)
                         } icon: {
                             Image(systemName: "heart.fill")
                                 .foregroundColor(.pink)
@@ -182,7 +184,7 @@ struct AboutView: View {
                     Link(destination: .appReviewURL) {
                         Label {
                             Text("aboutView_review"~)
-                                .foregroundColor(.primary)
+                                .foregroundColor(.text)
                         } icon: {
                             Image(systemName: "star.fill")
                                 .foregroundColor(.yellow)

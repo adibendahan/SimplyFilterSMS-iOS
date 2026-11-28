@@ -34,14 +34,14 @@ struct SearchResultsView: View {
                         } label: {
                             AdaptiveRow {
                                 Image(systemName: "clock.arrow.circlepath")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .adaptiveIconColumn()
                                     .accessibilityHidden(true)
                             } content: {
                                 Text(query)
                             }
                         }
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Color.text)
                     }
                 } header: {
                     HStack {

@@ -8,11 +8,25 @@
 import SwiftUI
 import UIKit
 
+struct SelectedChip<ChipShape: Shape>: View {
+    let shape: ChipShape
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Color.clear
+                .glassEffect(.regular, in: self.shape)
+        } else {
+            self.shape
+                .fill(Color(UIColor { $0.userInterfaceStyle == .dark ? .systemGray2 : .systemBackground }))
+        }
+    }
+}
+
 private struct GlassPickerLabelStyle: LabelStyle {
     let isSelected: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: AppDesign.Spacing.tight) {
             configuration.icon
                 .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             configuration.title
@@ -41,7 +55,7 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
                     content(option)
                         .labelStyle(GlassPickerLabelStyle(isSelected: selection == option))
                         .foregroundStyle(selection == option ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                        .font(.footnote.weight(selection == option ? .semibold : .regular))
+                        .font(.small.weight(selection == option ? .semibold : .regular))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
@@ -69,41 +83,15 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
             }
             .pickerStyle(.segmented)
         }
-        .frame(height: 36)
-        .padding(4)
+        .frame(height: AppDesign.Apple.minTapTarget - AppDesign.Spacing.tight * 2)
+        .padding(AppDesign.Spacing.tight)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(LinearGradient(
-                            colors: [.white.opacity(0.3), .white.opacity(0.08)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ), lineWidth: 0.5)
-                }
+            Capsule()
+                .fill(Color.surfaceControl)
         )
     }
 
     private var chip: some View {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(.regularMaterial)
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.2), .white.opacity(0.05)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ))
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(LinearGradient(
-                        colors: [.white.opacity(0.6), .white.opacity(0.15)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ), lineWidth: 0.5)
-            }
-            .shadow(color: .black.opacity(0.15), radius: 5, x: 0, y: 2)
+        SelectedChip(shape: Capsule())
     }
 }

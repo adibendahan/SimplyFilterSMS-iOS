@@ -23,7 +23,7 @@ struct SearchResultRowView: View {
         } label: {
             self.label
         }
-        .foregroundStyle(.primary)
+        .foregroundStyle(Color.text)
         .accessibilityIdentifier("\(TestIdentifier.searchResult.rawValue)-\(self.row.kind)-\(self.row.title)")
     }
 
@@ -36,23 +36,23 @@ struct SearchResultRowView: View {
                 .adaptiveIconColumn()
                 .accessibilityHidden(true)
         } content: {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                 Text(AttributedString(self.row.title).highlighting(self.query))
                     .multilineTextAlignment(.leading)
                 if let subtitle = self.row.subtitle {
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
         } trailing: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppDesign.Spacing.item) {
                 if let value = self.row.value {
                     Text(value)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.small.weight(.semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }

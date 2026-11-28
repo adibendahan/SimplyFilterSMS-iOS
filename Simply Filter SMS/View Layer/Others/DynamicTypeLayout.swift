@@ -9,9 +9,9 @@ import SwiftUI
 
 enum DynamicTypeLayout {
     static let stackedThreshold: DynamicTypeSize = .xxLarge
-    static let iconColumnWidth: CGFloat = 28
-    static let stackedSpacing: CGFloat = 8
-    static let stackedVerticalPadding: CGFloat = 4
+    static let iconColumnWidth: CGFloat = AppDesign.IconSize.column
+    static let stackedSpacing: CGFloat = AppDesign.Spacing.item
+    static let stackedVerticalPadding: CGFloat = AppDesign.Spacing.tight
 
     static func needsStackedLayout(_ size: DynamicTypeSize) -> Bool {
         size.isAccessibilitySize || size >= stackedThreshold
@@ -125,9 +125,9 @@ struct AdaptiveFlowRow<Content: View>: View {
 
     var body: some View {
         if needsStackedLayout {
-            VStack(alignment: .leading, spacing: 4, content: content)
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight, content: content)
         } else {
-            HStack(alignment: .center, spacing: 4, content: content)
+            HStack(alignment: .center, spacing: AppDesign.Spacing.tight, content: content)
         }
     }
 }
@@ -150,20 +150,21 @@ struct FilterRowOptionChip: View {
     let systemName: String
     let isActive: Bool
 
-    private let iconSize: CGFloat = 15
+    @AppDesign.Scaled(.detailIcon) private var iconSize: CGFloat
 
     var body: some View {
-        Image(systemName: systemName)
+        let shape = RoundedRectangle(cornerRadius: AppDesign.Radius.small, style: .continuous)
+        let icon = Image(systemName: systemName)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .foregroundStyle(isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .frame(width: iconSize, height: iconSize)
-            .padding(7)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
-            )
+            .padding(AppDesign.Spacing.item)
+        if #available(iOS 26.0, *) {
+            icon.glassEffect(.regular, in: shape)
+        } else {
+            icon.background(Color.surfaceControl, in: shape)
+        }
     }
 }
 
@@ -179,11 +180,11 @@ struct AdaptiveColumnHeader<Leading: View>: View {
         if needsStackedLayout {
             HStack(alignment: .top, spacing: DynamicTypeLayout.stackedSpacing) {
                 leadingAccessory()
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                     Text(primary)
                     if !secondary.isEmpty {
                         Text(secondary)
-                            .if(secondaryIsMuted) { $0.foregroundColor(.secondary) }
+                            .if(secondaryIsMuted) { $0.foregroundColor(.textSecondary) }
                     }
                 }
             }
@@ -194,8 +195,8 @@ struct AdaptiveColumnHeader<Leading: View>: View {
                 if !secondary.isEmpty {
                     Spacer()
                     Text(secondary)
-                        .if(secondaryIsMuted) { $0.foregroundColor(.secondary) }
-                        .padding(.trailing, 8)
+                        .if(secondaryIsMuted) { $0.foregroundColor(.textSecondary) }
+                        .padding(.trailing, AppDesign.Spacing.item)
                 }
             }
         }

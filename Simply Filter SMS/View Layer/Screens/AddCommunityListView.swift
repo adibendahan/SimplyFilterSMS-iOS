@@ -24,7 +24,7 @@ struct AddCommunityListView: View {
             List {
                 if !self.isPreviewRevealed {
                     Section {
-                        HStack(spacing: 8) {
+                        HStack(spacing: AppDesign.Spacing.item) {
                             TextField("https://", text: $model.urlText)
                                 .accessibilityLabel("a11y_communityLists_urlField"~)
                                 .keyboardType(.URL)
@@ -42,7 +42,7 @@ struct AddCommunityListView: View {
                     } footer: {
                         if case .failed(let error) = self.model.previewState {
                             Label(error.message, systemImage: "exclamationmark.circle")
-                                .foregroundColor(.red)
+                                .foregroundColor(.textError)
                                 .transition(.motion(.opacity.combined(with: .move(edge: .top))))
                                 .accessibilityIdentifier(TestIdentifier.communityListError.rawValue)
                         }
@@ -70,14 +70,14 @@ struct AddCommunityListView: View {
                                 FilterTransferTypeRow(filterType: filterType,
                                                       count: self.areCountsShown ? self.model.candidates(for: filterType).count : 0)
                             }
-                            .accentColor(Color.primary.opacity(0.35))
+                            .accentColor(Color(.tertiaryLabel))
                             .previewReveal(index: index + 1)
                         }
                     } header: {
                         Text("filterList_filters"~)
                     } footer: {
                         Text(self.model.didFailToSubscribe ? "communityLists_error_subscribeFailed"~ : "communityLists_trustNote"~)
-                            .foregroundColor(self.model.didFailToSubscribe ? .red : .secondary)
+                            .foregroundColor(self.model.didFailToSubscribe ? .textError : .textSecondary)
                     }
                 }
             } // List
@@ -94,7 +94,7 @@ struct AddCommunityListView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)

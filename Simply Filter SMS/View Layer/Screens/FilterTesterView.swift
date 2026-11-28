@@ -28,77 +28,54 @@ struct FilterTesterView: View {
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 0) {
+            Form {
+                Section {
+                    ZStack(alignment: .top) {
+                        Text("testFilters_senderTitle"~)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .foregroundColor(.textSecondary)
+                            .accessibilityHidden(true)
+
+                        TextField("", text: $model.sender)
+                            .focused($focusedField, equals: .sender)
+                            .autocorrectionDisabled()
+                            .padding(.top, AppDesign.Spacing.edge)
+                            .accessibilityLabel("testFilters_senderTitle"~)
+                            .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
+                    }
+                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
+
                     VStack(alignment: .leading, spacing: 0) {
-                        ZStack(alignment: .top) {
-                            Text("testFilters_senderTitle"~)
-                                .font(.caption)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .foregroundColor(.secondary)
-                                .accessibilityHidden(true)
-
-                            TextField("", text: $model.sender)
-                                .focused($focusedField, equals: .sender)
-                                .autocorrectionDisabled()
-                                .padding(.top, 18)
-                                .accessibilityLabel("testFilters_senderTitle"~)
-                                .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 20)
-                        .padding(.bottom, 15)
-
-                        Divider()
-                            .padding(.leading, 20)
-
                         ZStack(alignment: .top) {
                             Text("testFilters_messageTitle"~)
                                 .font(.caption)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.textSecondary)
                                 .accessibilityHidden(true)
 
-                            TextEditor(text: $model.text)
-                                .scrollContentBackground(.hidden)
+                            TextField("", text: $model.text, axis: .vertical)
+                                .lineLimit(4...)
                                 .autocorrectionDisabled()
-                                .frame(minHeight: 80, idealHeight: 80, alignment: .top)
                                 .focused($focusedField, equals: .text)
-                                .multilineTextAlignment(.leading)
-                                .padding(.top, 18)
+                                .padding(.top, AppDesign.Spacing.edge)
                                 .accessibilityLabel("testFilters_messageTitle"~)
                                 .accessibilityIdentifier(TestIdentifier.testBodyInput.rawValue)
                         }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 15)
 
-                        ZStack(alignment: .topLeading) {
-                            if let result = self.model.result {
-                                FilterTesterResultRow(result: result)
-                                    .padding(.horizontal, 20)
-                                    .padding(.top, 16)
-                                    .id(result.action.rawValue)
-                                    .transition(.opacity)
-                            }
+                        if let result = self.model.result {
+                            FilterTesterResultRow(result: result)
+                                .padding(.top, AppDesign.Spacing.edge)
+                                .id(result.action.rawValue)
+                                .transition(.opacity)
                         }
                     }
-                    .padding(.bottom, 15)
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .padding(.horizontal, 16)
-                    .padding(.top, 20)
-
+                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
+                } footer: {
                     Text("testFilters_footer"~)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 32)
-                        .padding(.top, 8)
-                        .padding(.bottom, 20)
                 }
-                .animation(self.reduceMotion ? nil : .easeInOut(duration: 0.28), value: self.model.result?.action.rawValue)
             }
-            .background(Color(UIColor.systemGroupedBackground).ignoresSafeArea())
+            .animation(self.reduceMotion ? nil : .easeInOut(duration: 0.28), value: self.model.result?.action.rawValue)
             .onChange(of: self.model.result) { _, result in
                 guard UIAccessibility.isVoiceOverRunning, let result else { return }
                 UIAccessibility.post(notification: .announcement, argument: FilterTesterResultRow.accessibilityText(for: result))
@@ -116,7 +93,7 @@ struct FilterTesterView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)

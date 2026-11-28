@@ -126,7 +126,7 @@ struct ListEmptyStateView: View {
             case .regular:
                 return .title2.bold()
             case .compact:
-                return .title3.bold()
+                return .title2.bold()
             }
         }
     }
@@ -206,7 +206,7 @@ struct ListEmptyStateView: View {
 
     @ScaledMetric(relativeTo: .body) private var regularIllustrationHeight: CGFloat = 124
     @ScaledMetric(relativeTo: .body) private var compactIllustrationHeight: CGFloat = 76
-    @ScaledMetric(relativeTo: .subheadline) private var twoCaptionLinesHeight: CGFloat = 40
+    @AppDesign.Scaled(.twoDetailLines) private var twoCaptionLinesHeight: CGFloat
 
     @State private var hasAppeared = false
 
@@ -224,8 +224,8 @@ struct ListEmptyStateView: View {
                 .entrance(isShown: self.isRevealed, delay: Motion.titleDelay)
 
             Text(self.kind.caption)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(.detail)
+                .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
                 .frame(minHeight: self.captionMinHeight, alignment: .top)
                 .entrance(isShown: self.isRevealed, delay: Motion.captionDelay)
@@ -241,7 +241,7 @@ struct ListEmptyStateView: View {
                     .fontWeight(.semibold)
                 }
                 .buttonStyle(FilledButton())
-                .padding(.top, 10)
+                .padding(.top, AppDesign.Spacing.item)
                 .accessibilityIdentifier(action.testIdentifier.rawValue)
                 .entrance(isShown: self.isRevealed, delay: Motion.buttonDelay)
             }
@@ -338,7 +338,7 @@ private struct IllustrationBadge: ViewModifier {
 
             Image(systemName: self.iconName)
                 .font(.footnote.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.glyph)
                 .bounceOnAppear(isShown: self.isShown, delay: Motion.badgeBounceDelay)
                 .frame(width: self.badgeSize, height: self.badgeSize)
                 .background(self.color, in: Circle())

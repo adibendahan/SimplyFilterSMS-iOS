@@ -34,31 +34,30 @@ struct ReportMessageView: View {
                         Text("reportMessage_senderTitle"~)
                             .font(.caption)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, -20)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
 
                         TextField("", text: $model.sender)
                             .focused($focusedField, equals: .sender)
+                            .padding(.top, AppDesign.Spacing.edge)
                             .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
                             
 
                     }
-                    .listRowInsets(EdgeInsets(top: 30, leading: 20, bottom: 15, trailing: 20))
+                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
 
                     ZStack (alignment: .top) {
                         Text("testFilters_messageTitle"~)
                             .font(.caption)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
 
-                        TextEditor(text: $model.text)
-                            .frame(minHeight: 80, idealHeight: 80, alignment: .top)
+                        TextField("", text: $model.text, axis: .vertical)
+                            .lineLimit(4...)
                             .focused($focusedField, equals: .text)
-                            .multilineTextAlignment(.leading)
-                            .padding(.top, 15)
+                            .padding(.top, AppDesign.Spacing.edge)
                             .accessibilityIdentifier(TestIdentifier.testBodyInput.rawValue)
                     }
-                    .listRowInsets(EdgeInsets(top: 20, leading: 20, bottom: 0, trailing: 20))
+                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.rowMargin, leading: AppDesign.Spacing.rowMargin, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
 
                     Picker(selection: $model.selectedReport, label: EmptyView()) {
                         ForEach(ReportType.allCases.filter { $0 != .junkAndBlockSender }, id: \.rawValue) { reportType in
@@ -68,7 +67,7 @@ struct ReportMessageView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .listRowInsets(EdgeInsets(top: 20, leading: 20, bottom: 12, trailing: 20))
+                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.rowMargin, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
 
                     ReportSubmitButton(phase: self.model.state.submitPhase) {
                         withAnimation {
@@ -77,7 +76,7 @@ struct ReportMessageView: View {
                         }
                     }
                     .listRowSeparator(.hidden)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, AppDesign.Spacing.item)
                     .disabled(self.model.text.isEmpty && self.model.sender.isEmpty)
                     .accessibilityIdentifier(TestIdentifier.testYourFiltersButton.rawValue)
                     .accessibilityHint("a11y_reportMessage_submitHint"~)
@@ -92,8 +91,8 @@ struct ReportMessageView: View {
                             .opacity(self.model.state.isResult ? 0 : 1)
 
                         Text(self.model.state.resultText ?? "")
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(Color.primary)
+                            .font(.strong)
+                            .foregroundStyle(Color.text)
                             .multilineTextAlignment(.center)
                             .entrance(isShown: self.model.state.isResult, delay: ReportMessageMotion.thanksDelay, rise: ReportMessageMotion.thanksRise)
                     }
@@ -117,7 +116,7 @@ struct ReportMessageView: View {
                                 dismiss()
                             } label: {
                                 Image(systemName: "xmark")
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                             }
                             .tint(.primary)
                             .accessibilityLabel("general_close"~)

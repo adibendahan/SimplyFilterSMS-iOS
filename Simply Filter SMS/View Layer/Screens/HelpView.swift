@@ -24,7 +24,6 @@ struct HelpView: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
-    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 22
 
     @StateObject var model: ViewModel
 
@@ -44,16 +43,16 @@ struct HelpView: View {
                             Image(systemName: "switch.2")
                                 .foregroundStyle(.tint)
                                 .font(.body)
-                                .adaptiveIconColumn(width: 22)
+                                .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableFiltering_title"~)
-                                    .font(.body.weight(.semibold))
-                                    .foregroundColor(.primary)
+                                    .font(.body)
+                                    .foregroundColor(.text)
                                 Text("help_enableFiltering_caption"~)
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                             }
                         }
                     }
@@ -68,16 +67,16 @@ struct HelpView: View {
                             Image(systemName: "wand.and.stars")
                                 .foregroundStyle(.tint)
                                 .font(.body)
-                                .adaptiveIconColumn(width: 22)
+                                .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableReporting_title"~)
-                                    .font(.body.weight(.semibold))
-                                    .foregroundColor(.primary)
+                                    .font(.body)
+                                    .foregroundColor(.text)
                                 Text("help_enableReporting_caption"~)
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                             }
                         }
                     }
@@ -90,9 +89,9 @@ struct HelpView: View {
 
                 Section {
                     if model.showsSiriTips {
-                        VStack(spacing: 10) {
+                        VStack(spacing: AppDesign.Spacing.item) {
                             ScrollView(.horizontal) {
-                                HStack(spacing: 10) {
+                                HStack(spacing: AppDesign.Spacing.item) {
                                     ForEach(model.siriTipSlots, id: \.self) { slot in
                                         siriTipView(model.siriTip(at: slot))
                                             .containerRelativeFrame(.horizontal)
@@ -112,21 +111,21 @@ struct HelpView: View {
                                 }
                             }
 
-                            HStack(spacing: 7) {
+                            HStack(spacing: AppDesign.Spacing.item) {
                                 ForEach(HelpSiriTip.allCases, id: \.self) { tip in
                                     Circle()
-                                        .fill(tip == model.currentSiriTip ? Color.primary : Color.secondary.opacity(0.4))
-                                        .frame(width: 7, height: 7)
+                                        .fill(tip == model.currentSiriTip ? Color.primary : Color(.tertiaryLabel))
+                                        .frame(width: AppDesign.Apple.pageDot, height: AppDesign.Apple.pageDot)
                                 }
                             }
                             .accessibilityHidden(true)
                         }
                     }
 
-                    VStack(spacing: 10) {
+                    VStack(spacing: AppDesign.Spacing.item) {
                         Text("help_shortcuts_caption"~)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
                             .multilineTextAlignment(.center)
 
                         ShortcutsLink()
@@ -144,16 +143,16 @@ struct HelpView: View {
                             Image(systemName: "questionmark.bubble")
                                 .foregroundStyle(.tint)
                                 .font(.body)
-                                .adaptiveIconColumn(width: 22)
+                                .adaptiveIconColumn()
                                 .accessibilityHidden(true)
                         } content: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_faq_title"~)
-                                    .font(.body.weight(.semibold))
-                                    .foregroundColor(.primary)
+                                    .font(.body)
+                                    .foregroundColor(.text)
                                 Text("help_faq_caption"~)
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                             }
                         }
                     }
@@ -172,11 +171,11 @@ struct HelpView: View {
                         }
                     } label: {
                         Label {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_sendMail"~)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(.text)
                                 Text(kSupportEmail)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                                     .font(.caption)
                             }
                         } icon: {
@@ -190,18 +189,16 @@ struct HelpView: View {
 
                     Link(destination: .appGithubURL) {
                         Label {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_github"~)
-                                    .foregroundColor(.primary)
+                                    .foregroundColor(.text)
                                 Text(URL.appGithubURL.lastPathComponent)
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(.textSecondary)
                                     .font(.caption)
                             }
                         } icon: {
-                            Image("GitHub")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: iconSize, height: iconSize)
+                            Image("logo.github")
+                                .foregroundStyle(Color.text)
                                 .accessibilityHidden(true)
                         }
                     }

@@ -22,39 +22,22 @@ struct FilterBadge: View {
     var systemImage: String? = nil
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: AppDesign.Spacing.tight) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.footnote)
+                    .font(.small)
                     .accessibilityHidden(true)
             }
             Text(text)
-                .font(.footnote)
+                .font(.small)
                 .fontWeight(.medium)
         }
         .foregroundColor(color)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(color.opacity(0.12))
+        .padding(.horizontal, AppDesign.Spacing.item)
+        .padding(.vertical, AppDesign.Spacing.tight)
+        .background(color.opacity(AppDesign.Opacity.highlight))
         .clipShape(Capsule())
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct OutlineButton: ButtonStyle {
-    
-    @Environment(\.isEnabled)
-    private var isEnabled
-    
-    func makeBody(configuration: Configuration) -> some View {
-        configuration
-            .label
-            .foregroundStyle(configuration.isPressed ? AnyShapeStyle(.gray) : AnyShapeStyle(.tint))
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(.tint)
-            )
     }
 }
 
@@ -65,12 +48,12 @@ struct AccessibleTextButtonStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(.tint)
             .fixedSize(horizontal: true, vertical: false)
-            .padding(.vertical, showButtonShapes ? 4 : 0)
-            .padding(.horizontal, showButtonShapes ? 8 : 0)
+            .padding(.vertical, showButtonShapes ? AppDesign.Spacing.tight : 0)
+            .padding(.horizontal, showButtonShapes ? AppDesign.Spacing.item : 0)
             .background {
                 if showButtonShapes {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(.tint.opacity(0.12))
+                    RoundedRectangle(cornerRadius: AppDesign.Radius.small, style: .continuous)
+                        .fill(.tint.opacity(AppDesign.Opacity.highlight))
                 }
             }
     }

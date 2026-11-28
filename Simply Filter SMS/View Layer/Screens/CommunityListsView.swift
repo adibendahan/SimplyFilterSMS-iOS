@@ -11,7 +11,7 @@ import SwiftUI
 //MARK: - View -
 struct CommunityListsView: View, ViewWithPersistentStoreReload {
 
-    @ScaledMetric(relativeTo: .caption2) private var detailsIndent = CommunityListRow.chevronColumnBaseWidth
+    @AppDesign.Scaled(.chevronColumn) private var detailsIndent: CGFloat
     @StateObject var model: ViewModel
     @State private var emptyStatePresence = ListEmptyStateView.Presence()
     @State private var headerCollapse: CGFloat = 0
@@ -32,7 +32,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                                     collapseProgress: self.headerCollapse)
             }
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+            .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.edge, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.edge))
             .listSectionSpacing(.compact)
 
             if !self.model.curatedRowViewModels.isEmpty {
@@ -78,7 +78,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                             .foregroundStyle(.tint)
                     }
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.text)
                 .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
             } // Section
         } // List
@@ -130,7 +130,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(TestIdentifier.communityListDetails.rawValue)
                 .padding(.leading, self.detailsIndent)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 16, trailing: 20))
+                .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
                 .listRowSeparator(.hidden)
                 .deleteDisabled(true)
         }

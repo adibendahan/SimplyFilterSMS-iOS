@@ -36,14 +36,14 @@ struct FilterTransferPreviewView: View {
                                                   count: self.model.selectedCount(for: filterType),
                                                   willClear: self.model.willForceClear(filterType))
                         }
-                        .accentColor(Color.primary.opacity(0.35))
+                        .accentColor(Color(.tertiaryLabel))
                         .disabled(self.model.candidates(for: filterType).isEmpty)
                     }
                 } header: {
                     Text(self.model.sectionTitle)
                         .accessibilityAddTraits(.isHeader)
                 } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                         Text(self.model.subtitle)
 
                         if self.model.kind == .importFilters, self.model.preview.duplicateCount > 0 {
@@ -65,7 +65,7 @@ struct FilterTransferPreviewView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -109,22 +109,22 @@ struct FilterTransferTypeRow: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(filterType.name)
-                    .padding(.leading, 8)
+                    .padding(.leading, AppDesign.Spacing.item)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if self.willClear {
                     Text("\(Image(systemName: "exclamationmark.triangle.fill")) \("importFilters_willClear"~)")
-                        .font(.caption2)
-                        .foregroundColor(.red)
-                        .padding(.leading, 8)
+                        .font(.caption)
+                        .foregroundColor(.textError)
+                        .padding(.leading, AppDesign.Spacing.item)
                 }
             }
         } trailing: {
             Text(activeCount)
                 .contentTransition(.numericText(value: Double(self.count)))
                 .textCase(.uppercase)
-                .foregroundColor(.secondary)
-                .font(Font.caption2)
+                .foregroundColor(.textSecondary)
+                .font(Font.caption)
                 .limitedDynamicTypeSize()
         }
     }
@@ -219,7 +219,7 @@ struct FilterTransferCandidateListView: View {
         } content: {
             Text(candidate.text)
                 .font(candidate.filterMatching == .regex ? .system(.body, design: .monospaced) : .body)
-                .foregroundColor(.primary)
+                .foregroundColor(.text)
                 .fixedSize(horizontal: false, vertical: true)
         } trailing: {
             HStack {

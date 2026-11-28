@@ -8,7 +8,7 @@ import SwiftUI
 
 //MARK: - Motion -
 private enum ReportSubmitMotion {
-    static let fallbackHeight: CGFloat = 50
+    static let fallbackHeight: CGFloat = AppDesign.Apple.buttonHeight
     static let checkFont = Font.title3.weight(.bold)
     static let checkDelay: Double = 0.05
     static let checkDuration: Double = 0.3
@@ -77,7 +77,7 @@ private struct ReportSubmitMorph: View {
 
                     Image(systemName: "checkmark")
                         .font(ReportSubmitMotion.checkFont)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.glyph)
                         .writeOn(isShown: self.isDone, delay: ReportSubmitMotion.checkDelay, duration: ReportSubmitMotion.checkDuration)
                         .environment(\.layoutDirection, .leftToRight)
                         .accessibilityHidden(true)

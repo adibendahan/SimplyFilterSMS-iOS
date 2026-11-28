@@ -16,29 +16,31 @@ struct EnableExtensionStepView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.needsStackedLayout) private var needsStackedLayout
     @State private var toggleOn = false
+    @AppDesign.Scaled(.stepCircle) private var circleSize: CGFloat
+    @AppDesign.Scaled(.twoDetailLines) private var descriptionHeight: CGFloat
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: AppDesign.Spacing.edge) {
             // Left: numbered circle + connector
             VStack(spacing: 0) {
                 ZStack {
                     Circle()
-                        .fill(isActive ? Color.primary : Color(UIColor.systemGray3))
-                        .frame(width: 48, height: 48)
+                        .fill(isActive ? Color.primary : Color.surfaceControl)
+                        .frame(width: self.circleSize, height: self.circleSize)
                         .scaleEffect(isActive || reduceMotion ? 1.0 : 0.85)
                     Text("\(step.stepNumber)")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(Color(UIColor.systemBackground))
+                        .font(.hero)
+                        .foregroundStyle(isActive ? Color(UIColor.systemBackground) : Color.secondary)
                 }
                 .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.4, dampingFraction: 0.65), value: isActive)
                 .accessibilityHidden(true)
 
                 if !step.isLast {
                     Rectangle()
-                        .fill(Color.primary.opacity(0.2))
-                        .frame(width: 2)
+                        .fill(Color(.separator))
+                        .frame(width: AppDesign.Apple.separatorWidth)
                         .frame(maxHeight: .infinity)
-                        .padding(.vertical, 3)
+                        .padding(.vertical, AppDesign.Spacing.tight)
                 }
             }
 
@@ -46,24 +48,24 @@ struct EnableExtensionStepView: View {
             AdaptiveRow(stackedTrailingAlignment: .trailing, compactAlignment: .top) {
                 EmptyView()
             } content: {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
+                    HStack(spacing: AppDesign.Spacing.tight) {
                         if step.showsAppIcon {
                             AppIconView()
                                 .accessibilityHidden(true)
                         } else if let symbolName = step.symbolName {
                             Image(systemName: symbolName)
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.detail.weight(.semibold))
                                 .foregroundStyle(step.symbolColor.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.tint))
                                 .accessibilityHidden(true)
                         }
                         Text(step.title)
-                            .font(.headline)
+                            .font(.strong)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text(step.description)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .font(.detail)
+                        .foregroundStyle(Color.text)
                         .if(needsStackedLayout) { content in
                             content.fixedSize(horizontal: false, vertical: true)
                         }
@@ -71,10 +73,10 @@ struct EnableExtensionStepView: View {
                             content
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.7)
-                                .frame(height: 40, alignment: .topLeading)
+                                .frame(height: descriptionHeight, alignment: .topLeading)
                         }
                 }
-                .opacity(isActive ? 1.0 : 0.35)
+                .opacity(isActive ? 1.0 : AppDesign.Opacity.dim)
                 .animation(.easeInOut(duration: 0.3), value: isActive)
             } trailing: {
                 if step.isToggle {
@@ -86,7 +88,7 @@ struct EnableExtensionStepView: View {
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, AppDesign.Spacing.edge)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(format: "a11y_enableExtension_stepLabel"~, step.stepNumber, step.title, step.description))
@@ -107,6 +109,8 @@ struct EnableExtensionStepView: View {
 }
 
 private struct AppIconView: View {
+    @AppDesign.Scaled(.detailIcon) private var iconSize: CGFloat
+
     var body: some View {
         if let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any],
            let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
@@ -115,8 +119,8 @@ private struct AppIconView: View {
            let uiImage = UIImage(named: name) {
             Image(uiImage: uiImage)
                 .resizable()
-                .frame(width: 15, height: 15)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .frame(width: self.iconSize, height: self.iconSize)
+                .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.appIcon(side: self.iconSize), style: .continuous))
         }
     }
 }
