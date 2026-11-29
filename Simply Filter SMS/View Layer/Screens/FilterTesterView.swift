@@ -22,31 +22,38 @@ struct FilterTesterView: View {
     @FocusState private var focusedField: Field?
     @StateObject private var model: ViewModel
 
+    private let messageMinHeight: CGFloat = 80
+
     init(model: ViewModel = ViewModel()) {
         _model = StateObject(wrappedValue: model)
     }
     
     var body: some View {
         NavigationView {
-            Form {
-                Section {
-                    ZStack(alignment: .top) {
-                        Text("testFilters_senderTitle"~)
-                            .font(.tiny)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundColor(.textSecondary)
-                            .accessibilityHidden(true)
-
-                        TextField("", text: $model.sender)
-                            .focused($focusedField, equals: .sender)
-                            .autocorrectionDisabled()
-                            .padding(.top, AppDesign.Spacing.edge)
-                            .accessibilityLabel("testFilters_senderTitle"~)
-                            .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
-                    }
-                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
-
+            ScrollView {
+                VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
+                        ZStack(alignment: .top) {
+                            Text("testFilters_senderTitle"~)
+                                .font(.tiny)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .foregroundColor(.textSecondary)
+                                .accessibilityHidden(true)
+
+                            TextField("", text: $model.sender)
+                                .focused($focusedField, equals: .sender)
+                                .autocorrectionDisabled()
+                                .padding(.top, AppDesign.Spacing.edge)
+                                .accessibilityLabel("testFilters_senderTitle"~)
+                                .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
+                        }
+                        .padding(.horizontal, AppDesign.Spacing.rowMargin)
+                        .padding(.top, AppDesign.Spacing.rowMargin)
+                        .padding(.bottom, AppDesign.Spacing.edge)
+
+                        Divider()
+                            .padding(.leading, AppDesign.Spacing.rowMargin)
+
                         ZStack(alignment: .top) {
                             Text("testFilters_messageTitle"~)
                                 .font(.tiny)
@@ -54,28 +61,46 @@ struct FilterTesterView: View {
                                 .foregroundColor(.textSecondary)
                                 .accessibilityHidden(true)
 
-                            TextField("", text: $model.text, axis: .vertical)
-                                .lineLimit(4...)
+                            TextEditor(text: $model.text)
+                                .scrollContentBackground(.hidden)
                                 .autocorrectionDisabled()
+                                .frame(minHeight: self.messageMinHeight, idealHeight: self.messageMinHeight, alignment: .top)
                                 .focused($focusedField, equals: .text)
+                                .multilineTextAlignment(.leading)
                                 .padding(.top, AppDesign.Spacing.edge)
                                 .accessibilityLabel("testFilters_messageTitle"~)
                                 .accessibilityIdentifier(TestIdentifier.testBodyInput.rawValue)
                         }
+                        .padding(.horizontal, AppDesign.Spacing.rowMargin)
+                        .padding(.top, AppDesign.Spacing.edge)
 
-                        if let result = self.model.result {
-                            FilterTesterResultRow(result: result)
-                                .padding(.top, AppDesign.Spacing.edge)
-                                .id(result.action.rawValue)
-                                .transition(.opacity)
+                        ZStack(alignment: .topLeading) {
+                            if let result = self.model.result {
+                                FilterTesterResultRow(result: result)
+                                    .padding(.horizontal, AppDesign.Spacing.rowMargin)
+                                    .padding(.top, AppDesign.Spacing.edge)
+                                    .id(result.action.rawValue)
+                                    .transition(.opacity)
+                            }
                         }
                     }
-                    .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
-                } footer: {
+                    .padding(.bottom, AppDesign.Spacing.edge)
+                    .background(Color.surfaceRow)
+                    .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.large, style: .continuous))
+                    .padding(.horizontal, AppDesign.Spacing.edge)
+                    .padding(.top, AppDesign.Spacing.rowMargin)
+
                     Text("testFilters_footer"~)
+                        .font(.small)
+                        .foregroundColor(.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, AppDesign.Spacing.edge + AppDesign.Spacing.rowMargin)
+                        .padding(.top, AppDesign.Spacing.item)
+                        .padding(.bottom, AppDesign.Spacing.rowMargin)
                 }
+                .animation(self.reduceMotion ? nil : .easeInOut(duration: 0.28), value: self.model.result?.action.rawValue)
             }
-            .animation(self.reduceMotion ? nil : .easeInOut(duration: 0.28), value: self.model.result?.action.rawValue)
+            .background(Color.surfaceScreen.ignoresSafeArea())
             .onChange(of: self.model.result) { _, result in
                 guard UIAccessibility.isVoiceOverRunning, let result else { return }
                 UIAccessibility.post(notification: .announcement, argument: FilterTesterResultRow.accessibilityText(for: result))
