@@ -26,13 +26,9 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
             Section {
                 FeatureStatusHeader(feature: .communityLists,
                                     isOn: self.model.activeListsCount > 0,
-                                    badgeTitle: self.model.badgeTitle,
-                                    badgeOnWidthSamples: self.model.badgeOnWidthSamples,
-                                    badgeOffTitle: self.model.badgeOffTitle,
+                                    badge: self.model.badge,
                                     collapseProgress: self.headerCollapse)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.edge, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.edge))
             .listSectionSpacing(.compact)
 
             if !self.model.curatedRowViewModels.isEmpty {
@@ -90,7 +86,6 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
         } // List
         .modifier(ListEmptyStateView.PresenceTracker(isEmpty: self.model.userRowViewModels.isEmpty, presence: $emptyStatePresence))
         .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
-        .contentMargins(.top, 8, for: .scrollContent)
         .listStyle(.insetGrouped)
         .navigationTitle("communityLists_title"~)
         .navigationBarTitleDisplayMode(.inline)
@@ -258,6 +253,12 @@ extension CommunityListsView {
 
         var badgeOffTitle: String {
             return String.localizedStringWithFormat("communityLists_active_count"~, 0)
+        }
+
+        var badge: FeatureStatusHeader.Badge {
+            return FeatureStatusHeader.Badge(title: self.badgeTitle,
+                                             onWidthSamples: self.badgeOnWidthSamples,
+                                             offTitle: self.badgeOffTitle)
         }
 
         var lastUpdatedFooter: String? {

@@ -17,25 +17,24 @@ struct FeatureStatusHeader: View {
 
     let feature: Feature
     let isOn: Bool
-    let badgeTitle: StatusBadge.Title
-    let badgeOnWidthSamples: [String]
-    let badgeOffTitle: String
+    var badge: Badge? = nil
     let collapseProgress: CGFloat
 
     var body: some View {
         VStack(spacing: AppDesign.Spacing.tight) {
             self.icon
-                .font(.system(size: self.iconSize))
                 .scrollCollapse(progress: self.collapseProgress)
                 .padding(.bottom, AppDesign.Spacing.item)
                 .accessibilityHidden(true)
 
-            StatusBadge(isOn: self.isOn,
-                        title: self.badgeTitle,
-                        onWidthSamples: self.badgeOnWidthSamples,
-                        offTitle: self.badgeOffTitle)
-            .font(.strong)
-            .padding(.bottom, AppDesign.Spacing.tight)
+            if let badge = self.badge {
+                StatusBadge(isOn: self.isOn,
+                            title: badge.title,
+                            onWidthSamples: badge.onWidthSamples,
+                            offTitle: badge.offTitle)
+                .font(.strong)
+                .padding(.bottom, AppDesign.Spacing.tight)
+            }
 
             Text(.init(self.feature.description))
                 .font(.detail)
@@ -44,6 +43,8 @@ struct FeatureStatusHeader: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.edge, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.edge))
     }
 
 
@@ -57,8 +58,11 @@ struct FeatureStatusHeader: View {
         switch self.feature {
         case .aiFiltering:
             AIFilteringShieldIcon(isGlinting: self.isOn)
+                .font(.system(size: self.iconSize))
         case .communityLists:
-            CommunityListsIcon(isPulsing: self.isOn)
+            RippleIcon(systemName: "person.2.fill", color: .indigo, size: self.iconSize, isRippling: self.isOn)
+        case .stayReachable:
+            RippleIcon(systemName: "person.badge.shield.checkmark.fill", color: .green, size: self.iconSize, isRippling: self.isOn)
         }
     }
 }
@@ -67,7 +71,7 @@ struct FeatureStatusHeader: View {
 //MARK: - Feature -
 extension FeatureStatusHeader {
     enum Feature {
-        case aiFiltering, communityLists
+        case aiFiltering, communityLists, stayReachable
 
         var description: String {
             switch self {
@@ -75,8 +79,16 @@ extension FeatureStatusHeader {
                 return "autoFilter_description"~
             case .communityLists:
                 return "communityLists_description"~
+            case .stayReachable:
+                return "stayReachable_description"~
             }
         }
+    }
+
+    struct Badge {
+        let title: StatusBadge.Title
+        let onWidthSamples: [String]
+        let offTitle: String
     }
 }
 
@@ -91,6 +103,7 @@ extension FeatureStatusHeader {
 
         func body(content: Content) -> some View {
             content
+                .contentMargins(.top, AppDesign.Spacing.item, for: .scrollContent)
                 .contentMargins(.bottom, self.bottomRoom, for: .scrollContent)
                 .onScrollProgress(distance: self.distance, progress: self.$progress)
         }

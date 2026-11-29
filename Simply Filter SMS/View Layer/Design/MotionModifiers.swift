@@ -312,7 +312,7 @@ private struct BreatheModifier: ViewModifier {
     }
 }
 
-private enum PulseRingMotion {
+private enum RippleRingMotion {
     static let ringCount = 2
     static let period: Double = 2.4
     static let endScale: CGFloat = 1.3
@@ -320,11 +320,11 @@ private enum PulseRingMotion {
     static let room: CGFloat = 6
 
     static func delay(for index: Int) -> Double {
-        return Stagger.delay(for: index, step: PulseRingMotion.period / Double(PulseRingMotion.ringCount))
+        return Stagger.delay(for: index, step: RippleRingMotion.period / Double(RippleRingMotion.ringCount))
     }
 }
 
-private struct PulseRing: View {
+private struct RippleRing: View {
     let color: Color
     let delay: Double
 
@@ -334,10 +334,10 @@ private struct PulseRing: View {
         Image(systemName: "circle")
             .fontWeight(.light)
             .foregroundStyle(self.color)
-            .scaleEffect(self.isExpanded ? PulseRingMotion.endScale : 1)
-            .opacity(self.isExpanded ? 0 : PulseRingMotion.startOpacity)
+            .scaleEffect(self.isExpanded ? RippleRingMotion.endScale : 1)
+            .opacity(self.isExpanded ? 0 : RippleRingMotion.startOpacity)
             .onAppear {
-                let animation = Animation.easeOut(duration: PulseRingMotion.period)
+                let animation = Animation.easeOut(duration: RippleRingMotion.period)
                     .repeatForever(autoreverses: false)
                     .delay(self.delay)
                 withAnimation(animation) {
@@ -347,20 +347,7 @@ private struct PulseRing: View {
     }
 }
 
-private struct PulseBreatheModifier: ViewModifier {
-    let isActive: Bool
-
-    func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
-            content
-                .symbolEffect(.breathe.plain.byLayer, isActive: self.isActive)
-        } else {
-            content
-        }
-    }
-}
-
-private struct PulseRingsModifier: ViewModifier {
+private struct RippleRingsModifier: ViewModifier {
     let isActive: Bool
     let color: Color
 
@@ -369,19 +356,18 @@ private struct PulseRingsModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .modifier(PulseBreatheModifier(isActive: self.isShowingRings))
             .background {
                 if self.isShowingRings {
                     ZStack {
-                        ForEach(0..<PulseRingMotion.ringCount, id: \.self) { index in
-                            PulseRing(color: self.color, delay: PulseRingMotion.delay(for: index))
+                        ForEach(0..<RippleRingMotion.ringCount, id: \.self) { index in
+                            RippleRing(color: self.color, delay: RippleRingMotion.delay(for: index))
                         }
                     }
                     .transition(.opacity)
                     .allowsHitTesting(false)
                 }
             }
-            .padding(PulseRingMotion.room)
+            .padding(RippleRingMotion.room)
     }
 
     private var isShowingRings: Bool {
@@ -753,8 +739,8 @@ extension View {
         return self.modifier(BreatheModifier())
     }
 
-    func pulseRings(isActive: Bool, color: Color) -> some View {
-        return self.modifier(PulseRingsModifier(isActive: isActive, color: color))
+    func rippleRings(isActive: Bool, color: Color) -> some View {
+        return self.modifier(RippleRingsModifier(isActive: isActive, color: color))
     }
 
     func spinnerSwap(isActive: Bool, tint: Color) -> some View {

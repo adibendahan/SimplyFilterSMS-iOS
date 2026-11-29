@@ -23,21 +23,9 @@ struct StayReachableView: View {
     @ScaledMetric(relativeTo: .body)
     private var labelWidth: CGFloat = 104
 
-    @AppDesign.Scaled(.headerIcon)
-    private var iconSizeRegular: CGFloat
-
-    @AppDesign.Scaled(.headerIconLandscape)
-    private var iconSizeCompact: CGFloat
-
-    @Environment(\.verticalSizeClass)
-    private var verticalSizeClass
-
-    private var iconSize: CGFloat {
-        return self.verticalSizeClass == .compact ? self.iconSizeCompact : self.iconSizeRegular
-    }
-
     @StateObject private var model: ViewModel
     @FocusState private var focusedField: FieldFocus?
+    @State private var headerCollapse: CGFloat = 0
 
     init(model: ViewModel) {
         _model = StateObject(wrappedValue: model)
@@ -46,8 +34,10 @@ struct StayReachableView: View {
     var body: some View {
         NavigationView {
             List {
-                Section {} header: {
-                    self.header
+                Section {
+                    FeatureStatusHeader(feature: .stayReachable,
+                                        isOn: true,
+                                        collapseProgress: self.headerCollapse)
                 }
 
                 ForEach($model.sections) { $section in
@@ -75,6 +65,7 @@ struct StayReachableView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
             .safeAreaInset(edge: .bottom) {
                 Button {
                     self.hideKeyboard()
@@ -117,37 +108,6 @@ struct StayReachableView: View {
                 self.focusedField = FieldFocus(sectionID: firstSection.id, field: .firstName)
             }
         }
-    }
-
-    private var header: some View {
-        VStack(spacing: AppDesign.Spacing.item) {
-            Image(systemName: "person.badge.shield.checkmark.fill")
-                .font(.system(size: self.iconSize * 0.55))
-                .foregroundStyle(Color.glyph)
-                .frame(width: self.iconSize, height: self.iconSize)
-                .background(.green, in: RoundedRectangle(cornerRadius: self.iconSize * 0.25, style: .continuous))
-                .accessibilityHidden(true)
-
-            if let description = self.description {
-                Text(description)
-                    .font(.detail)
-                    .foregroundColor(.text)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .textCase(nil)
-        .padding(.bottom, AppDesign.Spacing.item)
-    }
-
-    private var description: AttributedString? {
-        guard var description = try? AttributedString(markdown: "stayReachable_description"~, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else { return nil }
-        for run in description.runs {
-            let isBold = run.inlinePresentationIntent?.contains(.stronglyEmphasized) ?? false
-            guard isBold else { continue }
-            description[run.range].foregroundColor = Color(.label)
-        }
-        return description
     }
 
     @ViewBuilder

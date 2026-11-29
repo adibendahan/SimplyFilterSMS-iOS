@@ -22,14 +22,22 @@ struct AIFilteringShieldIcon: View {
     }
 }
 
-struct CommunityListsIcon: View {
-    let isPulsing: Bool
+struct RippleIcon: View {
+    let systemName: String
+    let color: Color
+    let size: CGFloat
+    let isRippling: Bool
+
+    private let glyphScale: CGFloat = 0.55
 
     var body: some View {
-        Image(systemName: "person.2.circle.fill")
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(Color.white.opacity(0.9), Color.indigo)
-            .pulseRings(isActive: self.isPulsing, color: .indigo)
+        Image(systemName: self.systemName)
+            .font(.system(size: self.size * self.glyphScale))
+            .foregroundStyle(Color.glyph)
+            .frame(width: self.size, height: self.size)
+            .background(self.color, in: Circle())
+            .rippleRings(isActive: self.isRippling, color: self.color)
+            .font(.system(size: self.size))
     }
 }
 

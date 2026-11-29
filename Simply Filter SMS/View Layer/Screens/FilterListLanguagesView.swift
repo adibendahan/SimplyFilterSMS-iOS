@@ -21,13 +21,9 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             Section {
                 FeatureStatusHeader(feature: .aiFiltering,
                                     isOn: self.model.activeLanguagesCount > 0,
-                                    badgeTitle: self.model.badgeTitle,
-                                    badgeOnWidthSamples: self.model.badgeOnWidthSamples,
-                                    badgeOffTitle: self.model.badgeOffTitle,
+                                    badge: self.model.badge,
                                     collapseProgress: self.headerCollapse)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.edge, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.edge))
 
             Section {
                 ForEach (self.model.languages.indices, id: \.self) { index in
@@ -93,7 +89,6 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             } // Section
         } // List
         .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
-        .contentMargins(.top, 8, for: .scrollContent)
         .listStyle(.insetGrouped)
         .navigationTitle("autoFilter_title"~)
         .navigationBarTitleDisplayMode(.inline)
@@ -199,6 +194,12 @@ extension FilterListLanguagesView {
 
         var badgeOffTitle: String {
             return String.localizedStringWithFormat("autoFilter_languagesOn"~, 0)
+        }
+
+        var badge: FeatureStatusHeader.Badge {
+            return FeatureStatusHeader.Badge(title: self.badgeTitle,
+                                             onWidthSamples: self.badgeOnWidthSamples,
+                                             offTitle: self.badgeOffTitle)
         }
 
         var footer: String {

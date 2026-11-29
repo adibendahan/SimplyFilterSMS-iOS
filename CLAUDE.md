@@ -2,6 +2,10 @@
 
 Guidance for Claude Code in this repository. Only what the code doesn't say; for the rest, read the code.
 
+> [!CAUTION]
+> **THE DESIGN SYSTEM IS CLOSED. NEVER ADD ANYTHING TO IT WITHOUT ASKING FIRST.**
+> That means no token, name, text style, color, size, spacing, opacity, radius, `Scaled` entry, shared component or shared modifier (`AppDesign` and everything in `View Layer/Design/`), and no entry on the design page. To add one, first send a message that starts with **ADDING TO THE DESIGN SYSTEM:**, naming the exact addition and why the existing names can't do the job, then wait for an explicit yes. A value only one screen uses stays on that screen. No exceptions, no "small" additions, no adding now and mentioning it later. Breaking this rule ends the work. Full rule: [docs/rules/PROCESS.md](docs/rules/PROCESS.md).
+
 ## Project
 
 Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with Apple's IdentityLookup. Targets: the app, a Message Filter Extension (allow / junk / transaction / promotion), a Reporting Extension (report from iOS Messages), `Tests`, `Screenshots Automation`, and `Scenario Tests`. Data syncs through Core Data + CloudKit, shared with the extension through the App Group `group.com.grizz.apps.dev.simply-filter-sms`. No package managers.
