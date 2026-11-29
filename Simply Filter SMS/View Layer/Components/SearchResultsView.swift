@@ -39,6 +39,7 @@ struct SearchResultsView: View {
                                     .accessibilityHidden(true)
                             } content: {
                                 Text(query)
+                                    .font(.detail)
                             }
                         }
                         .foregroundStyle(Color.text)

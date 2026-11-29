@@ -17,6 +17,8 @@ struct SearchResultRowView: View {
     let isSelected: Bool
     let onSelect: () -> Void
 
+    @AppDesign.Scaled(.secondLineSqueeze) private var secondLineSqueeze: CGFloat
+
     var body: some View {
         Button {
             self.onSelect()
@@ -36,19 +38,19 @@ struct SearchResultRowView: View {
                 .adaptiveIconColumn()
                 .accessibilityHidden(true)
         } content: {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
-                Text(AttributedString(self.row.title).highlighting(self.query))
-                    .multilineTextAlignment(.leading)
-                if let subtitle = self.row.subtitle {
-                    Text(subtitle)
-                        .font(.tiny)
-                        .foregroundStyle(Color.textSecondary)
+            Text(verbatim: " \n ")
+                .font(.detail)
+                .accessibilityHidden(true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .leading) {
+                    self.text
                 }
-            }
+                .padding(.vertical, -self.secondLineSqueeze)
         } trailing: {
             HStack(spacing: AppDesign.Spacing.item) {
                 if let value = self.row.value {
                     Text(value)
+                        .font(.detail)
                         .foregroundStyle(Color.textSecondary)
                 }
                 Image(systemName: "chevron.forward")
@@ -57,6 +59,31 @@ struct SearchResultRowView: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    private var text: some View {
+        return VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
+            Text(AttributedString(self.row.title).highlighting(self.query))
+                .font(.detail)
+                .lineLimit(self.titleLineLimit)
+                .multilineTextAlignment(.leading)
+            if let subtitle = self.row.subtitle {
+                Text(subtitle)
+                    .font(.tiny)
+                    .foregroundStyle(Color.textSecondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var titleLineLimit: Int {
+        let result: Int
+        if self.row.subtitle != nil {
+            result = 1
+        } else {
+            result = 2
+        }
+        return result
     }
 
     @ViewBuilder
