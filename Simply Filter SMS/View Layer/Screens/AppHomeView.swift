@@ -72,7 +72,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         smartFilterToggle(index: index, rule: rule, isDisabled: isDisabled)
                         .if(rule.isDestructive) { $0.tint(.red) }
                         .disabled(isDisabled)
-                        .if(hasSecondLine(index: index, rule: rule)) { $0.padding(.vertical, -self.secondLineSqueeze) }
+                        .padding(.vertical, -self.secondLineTrim(index: index, rule: rule))
                         .listRowBackground(Color.surfaceRow)
                         .revealHighlight(isRevealed: self.model.revealedSmartFilter == rule)
                         .if(rule.subtitle != nil) {
@@ -337,6 +337,16 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         let hasSubtitle = rule.subtitle != nil
         let showsCountries = rule == .countryAllowlist && self.model.rules[index].state
         return hasSubtitle || showsCountries
+    }
+
+    private func secondLineTrim(index: Int, rule: SmartFilterType) -> CGFloat {
+        let result: CGFloat
+        if self.hasSecondLine(index: index, rule: rule) {
+            result = self.secondLineSqueeze
+        } else {
+            result = 0
+        }
+        return result
     }
 
     @ViewBuilder
