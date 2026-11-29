@@ -151,6 +151,7 @@ struct FilterRowOptionChip: View {
     let isActive: Bool
 
     @AppDesign.Scaled(.detailIcon) private var iconSize: CGFloat
+    @AppDesign.Scaled(.iconColumn) private var tileSize: CGFloat
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: AppDesign.Radius.small, style: .continuous)
@@ -159,7 +160,7 @@ struct FilterRowOptionChip: View {
             .aspectRatio(contentMode: .fit)
             .foregroundStyle(isActive ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             .frame(width: iconSize, height: iconSize)
-            .padding(AppDesign.Spacing.item)
+            .frame(width: tileSize, height: tileSize)
         if #available(iOS 26.0, *) {
             icon.glassEffect(.regular, in: shape)
         } else {
