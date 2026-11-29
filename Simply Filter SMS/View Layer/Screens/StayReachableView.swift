@@ -17,6 +17,12 @@ struct StayReachableView: View {
     @Environment(\.layoutDirection)
     private var layoutDirection
 
+    @Environment(\.needsStackedLayout)
+    private var needsStackedLayout
+
+    @ScaledMetric(relativeTo: .body)
+    private var labelWidth: CGFloat = 104
+
     @AppDesign.Scaled(.headerIcon)
     private var iconSizeRegular: CGFloat
 
@@ -224,20 +230,40 @@ struct StayReachableView: View {
         let prompt = self.model.prompt(for: field, in: section)
         let focus = FieldFocus(sectionID: section.id, field: field)
         let isSkipped = self.model.isSkipped(field, in: section)
-        let input = TextField(title, text: text, prompt: Text(prompt))
-            .focused($focusedField, equals: focus)
-            .accessibilityIdentifier(field.testIdentifier.rawValue)
-            .textContentType(field.contentType)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .environment(\.layoutDirection, self.layoutDirection)
-            .opacity(isSkipped ? AppDesign.Opacity.dim : 1)
-        return LabeledContent {
-            input
-                .multilineTextAlignment(self.textAlignment(for: language) == .leading ? .trailing : .leading)
-        } label: {
+        return self.fieldRowLayout {
             Text(title)
+                .frame(width: self.fieldLabelWidth, alignment: .leading)
+
+            TextField(title, text: text, prompt: Text(prompt))
+                .focused($focusedField, equals: focus)
+                .accessibilityIdentifier(field.testIdentifier.rawValue)
+                .textContentType(field.contentType)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .multilineTextAlignment(self.textAlignment(for: language))
+                .environment(\.layoutDirection, self.layoutDirection)
+                .opacity(isSkipped ? AppDesign.Opacity.dim : 1)
         }
+    }
+
+    private var fieldRowLayout: AnyLayout {
+        let result: AnyLayout
+        if self.needsStackedLayout {
+            result = AnyLayout(VStackLayout(alignment: .leading, spacing: AppDesign.Spacing.tight))
+        } else {
+            result = AnyLayout(HStackLayout(spacing: AppDesign.Spacing.item))
+        }
+        return result
+    }
+
+    private var fieldLabelWidth: CGFloat? {
+        let result: CGFloat?
+        if self.needsStackedLayout {
+            result = nil
+        } else {
+            result = self.labelWidth
+        }
+        return result
     }
 
     private func textAlignment(for language: Locale.LanguageCode) -> TextAlignment {
