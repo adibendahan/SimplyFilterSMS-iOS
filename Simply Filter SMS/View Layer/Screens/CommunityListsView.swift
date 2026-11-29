@@ -57,30 +57,36 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 .onDelete(perform: self.model.removeCommunityLists)
 
                 if self.emptyStatePresence.isShown {
-                    ListEmptyStateView(kind: .communityLists)
+                    ListEmptyStateView(kind: .communityLists, action: self.emptyStateAction)
                         .id(self.emptyStatePresence.appearance)
                 }
             } header: {
                 Text("communityLists_addedByYou"~)
             } footer: {
-                self.footer(self.model.addedByYouFooter(includesLastUpdated: !self.isLastUpdatedUnderFeatured))
+                if !self.emptyStatePresence.isActive {
+                    self.footer(self.model.addedByYouFooter(includesLastUpdated: true))
+                } else if !self.isLastUpdatedUnderFeatured, let lastUpdatedFooter = self.model.lastUpdatedFooter {
+                    self.footer(AttributedString(lastUpdatedFooter))
+                }
             } // Section
             .motionTransaction()
 
-            Section {
-                Button {
-                    self.model.presentAddCommunityList()
-                } label: {
-                    Label {
-                        Text("communityLists_subscribeFromURL"~)
-                    } icon: {
-                        Image(systemName: "link.badge.plus")
-                            .foregroundStyle(.tint)
+            if !self.emptyStatePresence.isActive {
+                Section {
+                    Button {
+                        self.model.presentAddCommunityList()
+                    } label: {
+                        Label {
+                            Text("communityLists_subscribeFromURL"~)
+                        } icon: {
+                            Image(systemName: self.subscribeIconName)
+                                .foregroundStyle(.tint)
+                        }
                     }
-                }
-                .foregroundStyle(Color.text)
-                .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
-            } // Section
+                    .foregroundStyle(Color.text)
+                    .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
+                } // Section
+            }
         } // List
         .modifier(ListEmptyStateView.PresenceTracker(isEmpty: self.model.userRowViewModels.isEmpty, presence: $emptyStatePresence))
         .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
@@ -179,6 +185,16 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
             .tint(.primary)
             .accessibilityLabel("a11y_home_menuButton"~)
         }
+    }
+
+    private let subscribeIconName = "link.badge.plus"
+
+    private var emptyStateAction: ListEmptyStateView.Action {
+        return ListEmptyStateView.Action(
+            title: "communityLists_subscribeFromURL"~,
+            iconName: self.subscribeIconName,
+            testIdentifier: .addCommunityListButton,
+            perform: self.model.presentAddCommunityList)
     }
 }
 
