@@ -45,7 +45,8 @@ struct FilterRowView: View {
     private var filterTextColumn: some View {
         HStack(alignment: .center) {
             Image(systemName: "circle.fill")
-                .font(.mark)
+                .resizable()
+                .frame(width: AppDesign.Apple.pageDot, height: AppDesign.Apple.pageDot)
                 .foregroundStyle(.tint)
                 .opacity(dotOpacity)
                 .onAppear {
