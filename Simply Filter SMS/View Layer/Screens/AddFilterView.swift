@@ -24,7 +24,7 @@ struct AddFilterView: View {
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
 
                     Spacer()
 
@@ -36,13 +36,13 @@ struct AddFilterView: View {
                             if self.model.selectedFilterMatching == .regex {
                                 if self.model.filterText.isEmpty {
                                     Text("[A-Za-z0-9]+".highlightedAsRegex)
-                                        .font(.system(.body, design: .monospaced))
-                                        .opacity(0.4)
+                                        .font(.plain.monospaced())
+                                        .opacity(AppDesign.Opacity.dim)
                                         .allowsHitTesting(false)
                                         .transition(.opacity)
                                 } else {
                                     Text(self.model.filterText.highlightedAsRegex)
-                                        .font(.system(.body, design: .monospaced))
+                                        .font(.plain.monospaced())
                                         .allowsHitTesting(false)
                                 }
                             } else if self.model.filterText.isEmpty {
@@ -56,8 +56,8 @@ struct AddFilterView: View {
                                 .accessibilityIdentifier(TestIdentifier.filterText.rawValue)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                                .font(self.model.selectedFilterMatching == .regex ? .system(.body, design: .monospaced) : .body)
-                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .primary)
+                                .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
+                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .text)
                         }
                         .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
                         } trailing: {
@@ -74,9 +74,8 @@ struct AddFilterView: View {
                         Spacer()
 
                         Text(FilterMatching.title)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                            .italic()
+                            .font(.small)
+                            .foregroundColor(.textSecondary)
                             .bold()
 
                         GlassPicker(selection: $model.selectedFilterMatching) { matching in
@@ -88,9 +87,8 @@ struct AddFilterView: View {
                             Spacer()
 
                             Text(MessageFolder.title)
-                                .font(.footnote)
-                                .foregroundColor(.secondary)
-                                .italic()
+                                .font(.small)
+                                .foregroundColor(.textSecondary)
                                 .bold()
 
                             GlassPicker(selection: $model.selectedMessageFolder) { folder in
@@ -101,9 +99,8 @@ struct AddFilterView: View {
                         Spacer()
 
                         Text(FilterTarget.title)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                            .italic()
+                            .font(.small)
+                            .foregroundColor(.textSecondary)
                             .bold()
 
                         GlassPicker(selection: $model.selectedFilterTarget) { target in
@@ -115,9 +112,8 @@ struct AddFilterView: View {
                                 Spacer()
 
                                 Text(FilterCase.title)
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                                    .italic()
+                                    .font(.small)
+                                    .foregroundColor(.textSecondary)
                                     .bold()
 
                                 GlassPicker(selection: $model.selectedFilterCase) { filterCase in
@@ -132,9 +128,8 @@ struct AddFilterView: View {
                                 Spacer()
 
                                 Text("addFilter_regexTestCaption"~)
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                                    .italic()
+                                    .font(.small)
+                                    .foregroundColor(.textSecondary)
                                     .bold()
 
                                 AdaptiveRow {
@@ -174,23 +169,23 @@ struct AddFilterView: View {
                             self.model.isExpanded.toggle()
                         }
                     } label: {
-                        HStack (alignment: .center, spacing: 8) {
+                        HStack (alignment: .center, spacing: AppDesign.Spacing.item) {
                             Spacer()
 
                             Text(self.model.isExpanded ? "addFilter_less"~ : "addFilter_more"~)
-                                .font(.footnote)
+                                .font(.small)
                                 .bold()
-                                .foregroundColor(.primary)
+                                .foregroundColor(.text)
 
                             Image(systemName: "arrowtriangle.down.circle")
-                                .font(.caption)
+                                .font(.tiny)
                                 .rotationEffect(.degrees(reduceMotion ? 0 : (self.model.isExpanded ? 180 : 0)))
                                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: self.model.isExpanded)
                             
                             Spacer()
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, AppDesign.Spacing.tight)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier(TestIdentifier.expandButton.rawValue)
                     .accessibilityLabel(self.model.isExpanded ? "addFilter_less"~ : "addFilter_more"~)
@@ -212,10 +207,10 @@ struct AddFilterView: View {
 
                     if let siriTipIntent = self.model.siriTipIntent {
                         SiriTipView(intent: siriTipIntent, isVisible: $model.showsSiriTip)
-                            .padding(.top, 16)
+                            .padding(.top, AppDesign.Spacing.edge)
                     }
                 } // VStack
-                .padding(.horizontal, 16)
+                .padding(.horizontal, AppDesign.Spacing.edge)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
                 .navigationTitle(self.model.title)
                 .toolbar {
@@ -224,7 +219,7 @@ struct AddFilterView: View {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.textSecondary)
                         }
                         .tint(.primary)
                         .accessibilityLabel("general_close"~)

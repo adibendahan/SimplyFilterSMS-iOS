@@ -23,11 +23,9 @@ struct StayReachableView: View {
     @ScaledMetric(relativeTo: .body)
     private var labelWidth: CGFloat = 104
 
-    @ScaledMetric(relativeTo: .title)
-    private var iconSize: CGFloat = 60
-
     @StateObject private var model: ViewModel
     @FocusState private var focusedField: FieldFocus?
+    @State private var headerCollapse: CGFloat = 0
 
     init(model: ViewModel) {
         _model = StateObject(wrappedValue: model)
@@ -36,8 +34,10 @@ struct StayReachableView: View {
     var body: some View {
         NavigationView {
             List {
-                Section {} header: {
-                    self.header
+                Section {
+                    FeatureStatusHeader(feature: .stayReachable,
+                                        isOn: true,
+                                        collapseProgress: self.headerCollapse)
                 }
 
                 ForEach($model.sections) { $section in
@@ -65,6 +65,7 @@ struct StayReachableView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
             .safeAreaInset(edge: .bottom) {
                 Button {
                     self.hideKeyboard()
@@ -79,10 +80,11 @@ struct StayReachableView: View {
                 .buttonStyle(FilledButton())
                 .disabled(self.model.changeCount == 0)
                 .accessibilityIdentifier(TestIdentifier.stayReachableAddButton.rawValue)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color(.systemGroupedBackground).ignoresSafeArea())
+                .padding(.horizontal, AppDesign.Spacing.edge)
+                .padding(.vertical, AppDesign.Spacing.item)
+                .background(Color.surfaceScreen.ignoresSafeArea())
             }
+            .navigationTitle("stayReachable_title"~)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -91,7 +93,7 @@ struct StayReachableView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -106,42 +108,6 @@ struct StayReachableView: View {
                 self.focusedField = FieldFocus(sectionID: firstSection.id, field: .firstName)
             }
         }
-    }
-
-    private var header: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "person.badge.shield.checkmark.fill")
-                .font(.system(size: self.iconSize * 0.55))
-                .foregroundStyle(.white)
-                .frame(width: self.iconSize, height: self.iconSize)
-                .background(.green, in: RoundedRectangle(cornerRadius: self.iconSize * 0.25, style: .continuous))
-                .accessibilityHidden(true)
-
-            Text("stayReachable_title"~)
-                .font(.title.bold())
-                .foregroundColor(.primary)
-                .accessibilityAddTraits(.isHeader)
-
-            if let description = self.description {
-                Text(description)
-                    .font(.subheadline)
-                    .foregroundColor(Color(.secondaryLabel))
-            }
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .textCase(nil)
-        .padding(.bottom, 8)
-    }
-
-    private var description: AttributedString? {
-        guard var description = try? AttributedString(markdown: "stayReachable_description"~, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else { return nil }
-        for run in description.runs {
-            let isBold = run.inlinePresentationIntent?.contains(.stronglyEmphasized) ?? false
-            guard isBold else { continue }
-            description[run.range].foregroundColor = Color(.label)
-        }
-        return description
     }
 
     @ViewBuilder
@@ -180,10 +146,10 @@ struct StayReachableView: View {
                     Label("stayReachable_removeLanguage"~, systemImage: "trash")
                 }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: AppDesign.Spacing.tight) {
                     Text(self.model.title(for: section))
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2)
+                        .font(.mark)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(.tint)
@@ -224,10 +190,9 @@ struct StayReachableView: View {
         let prompt = self.model.prompt(for: field, in: section)
         let focus = FieldFocus(sectionID: section.id, field: field)
         let isSkipped = self.model.isSkipped(field, in: section)
-        let layout = self.needsStackedLayout ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
-        return layout {
+        return self.fieldRowLayout {
             Text(title)
-                .frame(width: self.needsStackedLayout ? nil : self.labelWidth, alignment: .leading)
+                .frame(width: self.fieldLabelWidth, alignment: .leading)
 
             TextField(title, text: text, prompt: Text(prompt))
                 .focused($focusedField, equals: focus)
@@ -237,8 +202,28 @@ struct StayReachableView: View {
                 .autocorrectionDisabled()
                 .multilineTextAlignment(self.textAlignment(for: language))
                 .environment(\.layoutDirection, self.layoutDirection)
-                .opacity(isSkipped ? 0.5 : 1)
+                .opacity(isSkipped ? AppDesign.Opacity.dim : 1)
         }
+    }
+
+    private var fieldRowLayout: AnyLayout {
+        let result: AnyLayout
+        if self.needsStackedLayout {
+            result = AnyLayout(VStackLayout(alignment: .leading, spacing: AppDesign.Spacing.tight))
+        } else {
+            result = AnyLayout(HStackLayout(spacing: AppDesign.Spacing.item))
+        }
+        return result
+    }
+
+    private var fieldLabelWidth: CGFloat? {
+        let result: CGFloat?
+        if self.needsStackedLayout {
+            result = nil
+        } else {
+            result = self.labelWidth
+        }
+        return result
     }
 
     private func textAlignment(for language: Locale.LanguageCode) -> TextAlignment {

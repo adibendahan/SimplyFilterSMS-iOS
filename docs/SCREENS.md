@@ -11,7 +11,8 @@ The main screen: AI Filtering, the smart rules, and the three user filter lists;
 - The What's New sheet is marked seen on any user dismiss, swipe included, but not when a file or deep link replaces it (`isReplacingSheetForLaunch`).
 - **Pushing from code on iPhone goes through the list selection (`selectedScreen`).** Setting `navigationScreen` alone only works on iPad, where the split view shows it; on iPhone nothing is pushed. Search requests its pushes through `searchPushRequest` for this reason.
 - **Home's top bar holds only the pinned `•••`,** like every screen pushed from it; on iPhone the add-filter `+` sits in the bottom bar beside search. A top-bar `+` in another placement made both buttons jump on every pop back to Home, and a `ToolbarItemGroup` in the pinned placement shows only its first item.
-- **Search results that land on one item** go through `SearchManager`'s single pending focus, because `Screen` can't carry it. The destination ViewModel takes it when it opens (`revealSearchFocus()`); a new destination takes it the same way, or the focus waits for the next screen of that kind.
+- **The AI Filtering shield's glint timer lives in its own view (`ShieldGlintIcon`).** Inside Home it would redraw the whole screen on every tick, and an open menu flickers.
+- **Search results that land on one item** go through `SearchManager`'s single pending focus, because `Screen` can't carry it. The destination takes it from its view's `.onAppear` (`revealSearchFocus()`), never from its ViewModel's `init`: Home builds a throwaway copy of the detail screen on every redraw, and that copy would take the focus. On iPad a search push gives the detail a fresh `.id` (`searchDetailID`), so a screen that's already open appears again and takes it. A new destination takes it the same way, or the focus waits for the next screen of that kind.
 
 ## EnableExtensionView
 A generic step-by-step setup sheet, built with different steps for first-run onboarding, enabling the message filter, and enabling the Reporting Extension (`EnableReportingExtensionStep`).
@@ -75,6 +76,7 @@ A sheet that adds a "deny language" filter.
 The add-filter sheet for allow and deny filters.
 - The duplicate warning is computed live against Core Data; `didAddFilter` hides it right after adding, when the new filter would otherwise match itself.
 - The "More/Less" state of the advanced options is remembered across launches.
+- **The pickers' swipe-to-select (`HorizontalDragRecognizer`) is a UIKit pan installed on the picker's parent view,** so it gets the touch whichever option button was hit: taps still press the buttons and horizontal drags change the selection.
 
 ## FiltersView
 The list of one filter type (allow, deny or language), pushed from Home, with inline editing, swipe and bulk delete.

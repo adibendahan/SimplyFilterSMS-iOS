@@ -106,7 +106,7 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                                 .foregroundStyle(.tint)
                         }
                     }
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.text)
                     .highPriorityGesture(
                         TapGesture()
                             .onEnded { _ in

@@ -21,13 +21,9 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             Section {
                 FeatureStatusHeader(feature: .aiFiltering,
                                     isOn: self.model.activeLanguagesCount > 0,
-                                    badgeTitle: self.model.badgeTitle,
-                                    badgeOnWidthSamples: self.model.badgeOnWidthSamples,
-                                    badgeOffTitle: self.model.badgeOffTitle,
+                                    badge: self.model.badge,
                                     collapseProgress: self.headerCollapse)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
 
             Section {
                 ForEach (self.model.languages.indices, id: \.self) { index in
@@ -86,14 +82,13 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
                             .foregroundStyle(.tint)
                     }
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.text)
             } footer: {
                 Text("autoFilter_improveFooter"~)
                     .multilineTextAlignment(.leading)
             } // Section
         } // List
         .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
-        .contentMargins(.top, 8, for: .scrollContent)
         .listStyle(.insetGrouped)
         .navigationTitle("autoFilter_title"~)
         .navigationBarTitleDisplayMode(.inline)
@@ -116,6 +111,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
         .refreshable(action: self.model.updateFilters)
         .onAppear {
             self.model.startMonitoring()
+            self.model.revealSearchFocus()
         }
         .modifier(persistentStoreReload)
     }
@@ -126,17 +122,17 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
         var label = Text(name)
         if let nativeName {
             let separator = Text(" / ")
-                .font(.footnote)
-                .foregroundStyle(.primary)
+                .font(.small)
+                .foregroundStyle(Color.text)
             let nativeNameText = Text(nativeName)
-                .font(.footnote)
-                .foregroundStyle(.primary)
+                .font(.small)
+                .foregroundStyle(Color.text)
             label = label + separator + nativeNameText
         }
         if let ruleCountText {
             let countText = Text(" (\(ruleCountText))")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.small)
+                .foregroundStyle(Color.textSecondary)
             label = label + countText
         }
         return label
@@ -176,7 +172,6 @@ extension FilterListLanguagesView {
             self.languages = self.makeLanguages()
             self.nativeNames = self.makeNativeNames()
             self.ruleCountTexts = self.makeRuleCountTexts()
-            self.revealSearchFocus()
         }
 
         var activeLanguagesCount: Int {
@@ -199,6 +194,12 @@ extension FilterListLanguagesView {
 
         var badgeOffTitle: String {
             return String.localizedStringWithFormat("autoFilter_languagesOn"~, 0)
+        }
+
+        var badge: FeatureStatusHeader.Badge {
+            return FeatureStatusHeader.Badge(title: self.badgeTitle,
+                                             onWidthSamples: self.badgeOnWidthSamples,
+                                             offTitle: self.badgeOffTitle)
         }
 
         var footer: String {
@@ -277,7 +278,7 @@ extension FilterListLanguagesView {
 
         }
 
-        private func revealSearchFocus() {
+        func revealSearchFocus() {
             guard let language = self.appManager.searchManager.takeFocus(\.language) else { return }
             guard self.languages.contains(where: { $0.item == language }) else {
                 Log.debug("search focus not found, language: \(language.rawValue) → skipped")

@@ -2,6 +2,10 @@
 
 Guidance for Claude Code in this repository. Only what the code doesn't say; for the rest, read the code.
 
+> [!CAUTION]
+> **THE DESIGN SYSTEM IS CLOSED. NEVER ADD ANYTHING TO IT WITHOUT ASKING FIRST.**
+> That means no token, name, text style, color, size, spacing, opacity, radius, `Scaled` entry, shared component or shared modifier (`AppDesign` and everything in `View Layer/Design/`), and no entry on the design page. To add one, first send a message that starts with **ADDING TO THE DESIGN SYSTEM:**, naming the exact addition and why the existing names can't do the job, then wait for an explicit yes. Aim to fit an existing name first; a value only one screen truly needs is a last resort, and stays on that screen as a named constant. No exceptions, no "small" additions, no adding now and mentioning it later. Breaking this rule ends the work. Full rule: [docs/rules/PROCESS.md](docs/rules/PROCESS.md).
+
 ## Project
 
 Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with Apple's IdentityLookup. Targets: the app, a Message Filter Extension (allow / junk / transaction / promotion), a Reporting Extension (report from iOS Messages), `Tests`, `Screenshots Automation`, and `Scenario Tests`. Data syncs through Core Data + CloudKit, shared with the extension through the App Group `group.com.grizz.apps.dev.simply-filter-sms`. No package managers.
@@ -70,7 +74,7 @@ Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with
 - **`.sfsfilters` is the one filter-list format** for exports, AI lists and Community Lists. Exports and AI lists are `version` `2` so 3.2 refuses them: 3.2 requires `case` and `folder` on every record and would drop allow and regex filters. 3.3 reads `1` and `2`. Further changes are additive and optional. A field a record doesn't use is omitted, never a placeholder: regex records omit `case`, allow records omit `folder` (`exportKey(for:)` / `init?(exportKey:for:)`). Exports never write `name`.
 - **The Community Lists guide's list tester** (`Extras/github-pages/index.html`) re-implements `.sfsfilters` validation in JavaScript: `FilterExportPayload(data:)`, `FilterListManager.invalidField(in:)` (with `String.listTextWidth` and the `CommunityListItem` width limits), `FilterTransferCandidate(record:)`, `FilterSignature.isDuplicate(of:)` and `Locale.listLocale(from:)`. A change to any of them updates the tester in the same commit.
 - **What's New:** a new `WhatsNewEntry` bumps `currentWhatsNewVersion` **unless that version hasn't shipped yet.** An entry can be actionable (`actionTitle`); the presenting screen handles it in `onActionableEntryTapped`. Every entry has a `release`; the newest release sits above Earlier Updates and the rest are grouped by version, so a new release moves the old ones down.
-- **Dark mode surfaces:** `.gray.opacity(…)`, not `Color(.systemGray6)`, which disappears in dark mode.
+- **Dark mode surfaces:** `AppDesign.Color`'s surfaces, not `Color(.systemGray6)`, which disappears in dark mode.
 - **Don't use `.task` for one-time loads:** it re-fires when view identity changes. Use `Task { }` in the ViewModel's `init`.
 - **Identity:** use `Filter.uuid` for `ForEach` ids, `scrollTo`, new-item dots and `@FocusState`, not `NSManagedObjectID`. Cache row ViewModels on the parent by that UUID; never build them inside `ForEach`.
 - **Delayed clears check identity:** `if self?.newlyAddedFilter == filter { self?.newlyAddedFilter = nil }`, so an earlier timer can't clear a later value.

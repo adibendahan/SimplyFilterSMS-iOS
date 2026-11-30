@@ -11,10 +11,12 @@ import SwiftUI
 //MARK: - View -
 struct CommunityListsView: View, ViewWithPersistentStoreReload {
 
-    @ScaledMetric(relativeTo: .caption2) private var detailsIndent = CommunityListRow.chevronColumnBaseWidth
+    @AppDesign.Scaled(.chevronColumn) private var detailsIndent: CGFloat
     @StateObject var model: ViewModel
     @State private var emptyStatePresence = ListEmptyStateView.Presence()
     @State private var headerCollapse: CGFloat = 0
+
+    private let subscribeIconName = "link.badge.plus"
 
     init(model: ViewModel) {
         _model = StateObject(wrappedValue: model)
@@ -26,13 +28,9 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
             Section {
                 FeatureStatusHeader(feature: .communityLists,
                                     isOn: self.model.activeListsCount > 0,
-                                    badgeTitle: self.model.badgeTitle,
-                                    badgeOnWidthSamples: self.model.badgeOnWidthSamples,
-                                    badgeOffTitle: self.model.badgeOffTitle,
+                                    badge: self.model.badge,
                                     collapseProgress: self.headerCollapse)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
             .listSectionSpacing(.compact)
 
             if !self.model.curatedRowViewModels.isEmpty {
@@ -57,34 +55,39 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 .onDelete(perform: self.model.removeCommunityLists)
 
                 if self.emptyStatePresence.isShown {
-                    ListEmptyStateView(kind: .communityLists)
+                    ListEmptyStateView(kind: .communityLists, action: self.emptyStateAction)
                         .id(self.emptyStatePresence.appearance)
                 }
             } header: {
                 Text("communityLists_addedByYou"~)
             } footer: {
-                self.footer(self.model.addedByYouFooter(includesLastUpdated: !self.isLastUpdatedUnderFeatured))
+                if !self.emptyStatePresence.isActive {
+                    self.footer(self.model.addedByYouFooter())
+                } else if !self.isLastUpdatedUnderFeatured, let lastUpdatedFooter = self.model.lastUpdatedFooter {
+                    self.footer(AttributedString(lastUpdatedFooter))
+                }
             } // Section
             .motionTransaction()
 
-            Section {
-                Button {
-                    self.model.presentAddCommunityList()
-                } label: {
-                    Label {
-                        Text("communityLists_subscribeFromURL"~)
-                    } icon: {
-                        Image(systemName: "link.badge.plus")
-                            .foregroundStyle(.tint)
+            if !self.emptyStatePresence.isActive {
+                Section {
+                    Button {
+                        self.model.presentAddCommunityList()
+                    } label: {
+                        Label {
+                            Text("communityLists_subscribeFromURL"~)
+                        } icon: {
+                            Image(systemName: self.subscribeIconName)
+                                .foregroundStyle(.tint)
+                        }
                     }
-                }
-                .foregroundStyle(.primary)
-                .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
-            } // Section
+                    .foregroundStyle(Color.text)
+                    .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
+                } // Section
+            }
         } // List
         .modifier(ListEmptyStateView.PresenceTracker(isEmpty: self.model.userRowViewModels.isEmpty, presence: $emptyStatePresence))
         .modifier(FeatureStatusHeader.CollapseTracker(progress: self.$headerCollapse))
-        .contentMargins(.top, 8, for: .scrollContent)
         .listStyle(.insetGrouped)
         .navigationTitle("communityLists_title"~)
         .navigationBarTitleDisplayMode(.inline)
@@ -106,6 +109,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
         .refreshable(action: self.model.refreshCommunityLists)
         .onAppear {
             self.model.startMonitoring()
+            self.model.revealSearchFocus()
         }
         .modifier(persistentStoreReload)
     }
@@ -130,7 +134,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(TestIdentifier.communityListDetails.rawValue)
                 .padding(.leading, self.detailsIndent)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 16, trailing: 20))
+                .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
                 .listRowSeparator(.hidden)
                 .deleteDisabled(true)
         }
@@ -180,6 +184,14 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
             .accessibilityLabel("a11y_home_menuButton"~)
         }
     }
+
+    private var emptyStateAction: ListEmptyStateView.Action {
+        return ListEmptyStateView.Action(
+            title: "communityLists_subscribeFromURL"~,
+            iconName: self.subscribeIconName,
+            testIdentifier: .addCommunityListButton,
+            perform: self.model.presentAddCommunityList)
+    }
 }
 
 
@@ -204,7 +216,6 @@ extension CommunityListsView {
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             super.init(appManager: appManager)
             self.updateRowViewModels()
-            self.revealSearchFocus()
         }
 
         func startMonitoring() {
@@ -244,12 +255,18 @@ extension CommunityListsView {
             return String.localizedStringWithFormat("communityLists_active_count"~, 0)
         }
 
+        var badge: FeatureStatusHeader.Badge {
+            return FeatureStatusHeader.Badge(title: self.badgeTitle,
+                                             onWidthSamples: self.badgeOnWidthSamples,
+                                             offTitle: self.badgeOffTitle)
+        }
+
         var lastUpdatedFooter: String? {
             guard let lastUpdated = self.appManager.filterListManager.filterListsLastUpdated else { return nil }
             return lastUpdated.lastUpdatedText + "."
         }
 
-        func addedByYouFooter(includesLastUpdated: Bool) -> AttributedString {
+        func addedByYouFooter() -> AttributedString {
             var guideLink = AttributedString("communityLists_createList"~)
             guideLink.link = .communityListGuideURL
 
@@ -257,7 +274,7 @@ extension CommunityListsView {
             proposalLink.link = .communityListProposalURL
 
             var footer = AttributedString()
-            if includesLastUpdated, let lastUpdatedFooter = self.lastUpdatedFooter {
+            if let lastUpdatedFooter = self.lastUpdatedFooter {
                 footer = AttributedString(lastUpdatedFooter + " ")
             }
             footer.append(guideLink)
@@ -306,7 +323,7 @@ extension CommunityListsView {
             }
         }
 
-        private func revealSearchFocus() {
+        func revealSearchFocus() {
             guard let id = self.appManager.searchManager.takeFocus(\.communityListID) else { return }
             guard self.rowViewModels.contains(where: { $0.id == id }) else {
                 Log.debug("search focus not found, list: \(id) → skipped")

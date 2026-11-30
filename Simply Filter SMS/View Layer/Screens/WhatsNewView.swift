@@ -16,9 +16,8 @@ struct WhatsNewView: View {
 
     @ObservedObject var model: ViewModel
 
-    @ScaledMetric(relativeTo: .subheadline) private var iconWidth: CGFloat = 36
-    @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 30
-    @ScaledMetric(relativeTo: .subheadline) private var titleCapHeight: CGFloat = 10.57
+    @AppDesign.Scaled(.iconColumn) private var iconSize: CGFloat
+    @AppDesign.Scaled(.strongCapHeight) private var titleCapHeight: CGFloat
     @ScaledMetric(relativeTo: .largeTitle) private var heroCollapseDistance: CGFloat = 200
 
     @State private var hasAppeared = false
@@ -28,8 +27,8 @@ struct WhatsNewView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 0) {
-                    WhatsNewOrbitView(entries: self.model.orbitEntries, hasAppeared: self.hasAppeared, collapse: self.heroCollapse)
-                        .padding(.top, 8)
+                    WhatsNewOrbitView(entries: self.model.orbitEntries, hasAppeared: self.hasAppeared, collapse: self.heroCollapse, size: self.model.heroAnimationSize)
+                        .padding(.top, AppDesign.Spacing.item)
 
                     if let currentSection = self.model.currentSection {
                         self.releaseSection(currentSection, startIndex: 0)
@@ -37,15 +36,15 @@ struct WhatsNewView: View {
 
                     if !self.model.earlierSections.isEmpty {
                         Divider()
-                            .padding(.top, 28)
-                            .padding(.horizontal, 28)
+                            .padding(.top, AppDesign.Spacing.rowMargin)
+                            .padding(.horizontal, AppDesign.Spacing.edge)
                             .rowEntrance(isShown: self.hasAppeared, index: self.currentEntryCount)
 
                         Text("whatsNew_earlierUpdates"~)
-                            .font(.title3.bold())
+                            .font(.hero)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 20)
-                            .padding(.horizontal, 32)
+                            .padding(.top, AppDesign.Spacing.rowMargin)
+                            .padding(.horizontal, AppDesign.Spacing.edge)
                             .accessibilityAddTraits(.isHeader)
                             .rowEntrance(isShown: self.hasAppeared, index: self.currentEntryCount)
 
@@ -54,11 +53,11 @@ struct WhatsNewView: View {
                         }
                     }
                 }
-                .padding(.bottom, 16)
+                .padding(.bottom, AppDesign.Spacing.edge)
             }
             .onScrollProgress(distance: self.heroCollapseDistance, progress: self.$heroCollapse)
             .modifier(BottomActionBar(bar: self.continueButton))
-            .background(Color(.systemBackground))
+            .background(Color.surfaceScreen)
             .navigationTitle("whatsNew_title"~)
             .modifier(AppNameSubtitle())
             .navigationBarTitleDisplayMode(.large)
@@ -98,36 +97,36 @@ struct WhatsNewView: View {
         }
         .buttonStyle(FilledButton())
         .accessibilityIdentifier(TestIdentifier.callToActionButton.rawValue)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, AppDesign.Spacing.edge)
+        .padding(.vertical, AppDesign.Spacing.item)
     }
 
     private func releaseSection(_ section: ViewModel.ReleaseSection, startIndex: Int) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             Text(section.title)
-                .font(.footnote.weight(.semibold))
-                .foregroundColor(.secondary)
+                .font(.small.weight(.semibold))
+                .foregroundColor(.textSecondary)
                 .textCase(.uppercase)
-                .padding(.horizontal, 32)
+                .padding(.horizontal, AppDesign.Spacing.edge)
                 .accessibilityAddTraits(.isHeader)
                 .rowEntrance(isShown: self.hasAppeared, index: startIndex)
 
             self.entryList(section.entries, startIndex: startIndex)
         }
-        .padding(.top, 20)
+        .padding(.top, AppDesign.Spacing.rowMargin)
     }
 
     private func entryList(_ entries: [WhatsNewEntry], startIndex: Int) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.rowMargin) {
             ForEach(Array(entries.enumerated()), id: \.element) { offset, entry in
                 self.entryRow(entry, index: startIndex + offset)
             }
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, AppDesign.Spacing.edge)
     }
 
     private func entryRow(_ entry: WhatsNewEntry, index: Int) -> some View {
-        AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: 14) {
+        AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: AppDesign.Spacing.edge) {
             Image(systemName: entry.imageName)
                 .resizable()
                 .scaledToFit()
@@ -135,20 +134,20 @@ struct WhatsNewView: View {
                 .frame(maxWidth: self.iconSize * entry.iconScale, maxHeight: self.iconSize * entry.iconScale)
                 .bounceOnAppear(isShown: self.hasAppeared, delay: RowMotion.delay(for: index) + RowMotion.iconBounceLag, bouncesOnTap: true)
                 .accessibilityHidden(true)
-                .frame(width: self.iconWidth)
+                .frame(width: self.iconSize)
                 .alignmentGuide(.firstTextBaseline) { dimensions in
                     dimensions[.top] + self.titleCapHeight
                 }
         } content: {
-            VStack(alignment: .leading, spacing: 3) {
-                VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                     Text(entry.title)
-                        .font(.subheadline.bold())
-                        .foregroundColor(.primary)
+                        .font(.strong)
+                        .foregroundColor(.text)
 
                     self.descriptionText(entry.description)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .font(.detail)
+                        .foregroundColor(.text)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
@@ -160,11 +159,11 @@ struct WhatsNewView: View {
                         self.dismiss()
                     } label: {
                         Text(actionTitle)
-                            .font(.subheadline.weight(.medium))
+                            .font(.detail.weight(.medium))
                             .multilineTextAlignment(.leading)
                     }
                     .buttonStyle(.borderless)
-                    .padding(.top, 4)
+                    .padding(.top, AppDesign.Spacing.tight)
                 }
             }
         }
@@ -229,7 +228,7 @@ private struct BottomActionBar<Bar: View>: ViewModifier {
             content
                 .safeAreaInset(edge: .bottom) {
                     self.bar
-                        .background(Color(.systemBackground).ignoresSafeArea())
+                        .background(Color.surfaceScreen.ignoresSafeArea())
                 }
         }
     }
@@ -253,14 +252,16 @@ extension WhatsNewView {
         let orbitEntries: [WhatsNewEntry]
         let currentSection: ReleaseSection?
         let earlierSections: [ReleaseSection]
+        let heroAnimationSize: UserInterfaceSizeClass
         var onActionableEntryTapped: ((WhatsNewEntry) -> Void)?
 
-        init(appManager: AppManagerProtocol = AppManager.shared, onActionableEntryTapped: ((WhatsNewEntry) -> Void)? = nil) {
+        init(appManager: AppManagerProtocol = AppManager.shared, heroAnimationSize: UserInterfaceSizeClass = .regular, onActionableEntryTapped: ((WhatsNewEntry) -> Void)? = nil) {
             let entries = WhatsNewEntry.allCases.sorted { $0.order < $1.order }
             let sections = ViewModel.releaseSections(for: entries)
             self.orbitEntries = ViewModel.orbitEntries(from: entries)
             self.currentSection = sections.first
             self.earlierSections = Array(sections.dropFirst())
+            self.heroAnimationSize = heroAnimationSize
             self.onActionableEntryTapped = onActionableEntryTapped
             super.init(appManager: appManager)
         }

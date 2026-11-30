@@ -22,13 +22,16 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
 
+    @Environment(\.verticalSizeClass)
+    private var verticalSizeClass
+
     @ObservedObject var model: ViewModel
 
-    @ScaledMetric(relativeTo: .title) private var shieldIconSize: CGFloat = 34
-    @ScaledMetric(relativeTo: .title3) private var filterListsTitleSize: CGFloat = 20
-    @ScaledMetric(relativeTo: .caption2) private var statusLineGap: CGFloat = 4
-    @ScaledMetric(relativeTo: .body) private var emojiIconSize: CGFloat = 16
-    @ScaledMetric(relativeTo: .caption2) private var secondLineRowSqueeze: CGFloat = 7.5
+    @AppDesign.Scaled(.featureMark) private var shieldIconSize: CGFloat
+    @AppDesign.Scaled(.statusLineGap) private var statusLineGap: CGFloat
+    @AppDesign.Scaled(.secondLineSqueeze) private var secondLineSqueeze: CGFloat
+    private let shieldRowLeadingInset: CGFloat = 12
+    private let shieldRowVerticalPadding: CGFloat = 12
 
     @State private var dynamicEmojis: [String: String] = [:]
     @State private var selectedScreen: Screen? = nil
@@ -44,19 +47,19 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                     AdaptiveRow {
                         AIFilteringShieldIcon(isGlinting: self.model.hasActiveFilterLists && !self.model.isAllUnknownFilteringOn)
                         .font(.system(size: shieldIconSize))
-                        .frame(width: shieldIconSize + 4, alignment: .center)
+                        .frame(width: shieldIconSize + AppDesign.Spacing.tight, alignment: .center)
                         .accessibilityHidden(true)
                     } content: {
                         filterListsTextColumn
                     }
-                    .padding(.vertical, 12)
+                    .padding(.vertical, self.shieldRowVerticalPadding)
                     .sidebarNavigationRow(screen: screen, isRegular: horizontalSizeClass == .regular) {
                         model.navigationScreen = screen
                     }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 11, bottom: 0, trailing: 20))
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == screen ? Color.primary.opacity(0.08) : Color(UIColor.secondarySystemGroupedBackground)) : nil)
+                        .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
+                        .listRowBackground(self.sidebarRowBackground(for: screen))
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
-                        .accentColor(Color.primary.opacity(0.35))
+                        .accentColor(Color(.tertiaryLabel))
                 } header: {
                     Spacer()
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
@@ -73,8 +76,8 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         smartFilterToggle(index: index, rule: rule, isDisabled: isDisabled)
                         .if(rule.isDestructive) { $0.tint(.red) }
                         .disabled(isDisabled)
-                        .if(hasSecondLine(index: index, rule: rule)) { $0.padding(.vertical, -self.secondLineRowSqueeze) }
-                        .listRowBackground(Color(UIColor.secondarySystemGroupedBackground))
+                        .padding(.vertical, -self.secondLineTrim(index: index, rule: rule))
+                        .listRowBackground(Color.surfaceRow)
                         .revealHighlight(isRevealed: self.model.revealedSmartFilter == rule)
                         .if(rule.subtitle != nil) {
                             $0.accessibilityHint(String(format: "a11y_home_shortSenderHint"~, self.model.shortSenderChoice))
@@ -97,20 +100,20 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .sidebarNavigationRow(screen: .communityLists, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = .communityLists
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == .communityLists ? Color.primary.opacity(0.08) : Color(UIColor.secondarySystemGroupedBackground)) : nil)
+                        .listRowBackground(self.sidebarRowBackground(for: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
-                        .accentColor(Color.primary.opacity(0.35))
+                        .accentColor(Color(.tertiaryLabel))
 
                     ForEach(FilterType.allCases.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.self) { filterType in
                         userFilterRow(filterType: filterType)
                         .sidebarNavigationRow(screen: filterType.screen, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = filterType.screen
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == filterType.screen ? Color.primary.opacity(0.08) : Color(UIColor.secondarySystemGroupedBackground)) : nil)
+                        .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
-                        .accentColor(Color.primary.opacity(0.35))
+                        .accentColor(Color(.tertiaryLabel))
                     }
                 } header: {
                     Text("autoFilter_yourFilters"~)
@@ -169,6 +172,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } detail: {
             if let screen = selectedScreen ?? model.navigationScreen {
                 screen.build()
+                    .id(self.model.searchDetailID)
             } else {
                 DetailPlaceholderView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -200,7 +204,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             }
         } content: { sheetScreen in
             if sheetScreen == .whatsNew {
-                WhatsNewView(model: WhatsNewView.ViewModel(onActionableEntryTapped: { entry in
+                WhatsNewView(model: WhatsNewView.ViewModel(heroAnimationSize: self.whatsNewHeroAnimationSize, onActionableEntryTapped: { entry in
                     switch entry {
                     case .tipJar:
                         self.model.pendingScreenAfterDismiss = .tipJar
@@ -257,11 +261,11 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         .optionalTint(model.customAccent)
     }
 
-    @ViewBuilder
     private var filterListsTextColumn: some View {
         VStack(alignment: .leading, spacing: self.statusLineGap) {
             Text("autoFilter_title"~)
-                .font(.system(size: filterListsTitleSize, weight: .bold, design: .rounded))
+                .font(.hero)
+                .fontDesign(.rounded)
                 .fixedSize(horizontal: false, vertical: true)
 
             StatusLine(isOn: self.model.hasActiveFilterLists, text: self.model.subtitle)
@@ -279,7 +283,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
     @ViewBuilder
     private func smartFilterLabel(index: Int, rule: SmartFilterType, isDisabled: Bool) -> some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
             smartFilterIcon(index: index, rule: rule, isDisabled: isDisabled)
 
             smartFilterTextColumn(index: index, rule: rule, isDisabled: isDisabled)
@@ -297,16 +301,16 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 dynamicEmojis[ruleKey] = EmojiGenerator.randomEmoji()
             } label: {
                 Text(currentEmoji)
-                    .opacity(isDisabled ? 0.5 : 1)
-                    .font(.system(size: emojiIconSize))
+                    .opacity(isDisabled ? AppDesign.Opacity.dim : 1)
+                    .font(.plain)
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
             .adaptiveIconColumn()
         } else {
             Image(systemName: rule.icon)
-                .foregroundColor(rule.iconColor.opacity(isDisabled ? 0.5 : 1))
-                .font(.body.weight(rule.iconWeight))
+                .foregroundColor(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
+                .font(.plain.weight(rule.iconWeight))
                 .bounceOnAppear(isShown: self.model.revealedSmartFilter == rule, delay: SearchMotion.revealBounceDelay, bouncesOnTap: true)
                 .adaptiveIconColumn()
         }
@@ -314,10 +318,10 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
     @ViewBuilder
     private func smartFilterTextColumn(index: Int, rule: SmartFilterType, isDisabled: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            let color = rule.isDestructive && model.rules[index].state ? Color.red : .primary
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
+            let color = rule.isDestructive && model.rules[index].state ? Color.textError : .text
             Text(rule.title)
-                .foregroundColor(color.opacity(isDisabled ? 0.5 : 1))
+                .foregroundColor(color.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let subtitle = rule.subtitle,
@@ -340,12 +344,44 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         return hasSubtitle || showsCountries
     }
 
+    private func secondLineTrim(index: Int, rule: SmartFilterType) -> CGFloat {
+        let result: CGFloat
+        if self.hasSecondLine(index: index, rule: rule) {
+            result = self.secondLineSqueeze
+        } else {
+            result = 0
+        }
+        return result
+    }
+
+    private func sidebarRowBackground(for screen: Screen) -> Color? {
+        let result: Color?
+        if self.horizontalSizeClass != .regular {
+            result = nil
+        } else if self.model.navigationScreen == screen {
+            result = Color.rowHighlight
+        } else {
+            result = Color.surfaceRow
+        }
+        return result
+    }
+
+    private var whatsNewHeroAnimationSize: UserInterfaceSizeClass {
+        let result: UserInterfaceSizeClass
+        if self.horizontalSizeClass == .regular && self.verticalSizeClass == .regular {
+            result = .compact
+        } else {
+            result = .regular
+        }
+        return result
+    }
+
     @ViewBuilder
     private func smartFilterShortSenderControls(subtitle: String, action: String, actionTitle: String, rule: SmartFilterType) -> some View {
         AdaptiveFlowRow {
             Text(subtitle)
-                .font(.caption2)
-                .foregroundColor(.secondary)
+                .font(.tiny)
+                .foregroundColor(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Menu {
@@ -360,7 +396,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 }
         } label: {
             Text(action)
-                .font(.caption2)
+                .font(.tiny)
         }
         .buttonStyle(AccessibleTextButtonStyle())
     }
@@ -370,15 +406,15 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     private var countryAllowlistControls: some View {
         AdaptiveFlowRow {
             Text(self.model.selectedCountriesSummary)
-                .font(.caption2)
-                .foregroundColor(.secondary)
+                .font(.tiny)
+                .foregroundColor(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
                 self.model.requestSheet(.countryList)
             } label: {
                 Text("autoFilter_shortSender_change"~)
-                    .font(.caption2)
+                    .font(.tiny)
             }
             .buttonStyle(AccessibleTextButtonStyle())
             .accessibilityIdentifier(TestIdentifier.countryAllowlistButton.rawValue)
@@ -399,8 +435,8 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.secondary)
-                .font(.caption2)
+                .foregroundColor(.textSecondary)
+                .font(.tiny)
                 .limitedDynamicTypeSize()
         }
     }
@@ -419,8 +455,8 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.secondary)
-                .font(.caption2)
+                .foregroundColor(.textSecondary)
+                .font(.tiny)
                 .limitedDynamicTypeSize()
         }
     }
@@ -659,7 +695,13 @@ extension AppHomeView {
         @Published var isImportingFile = false
         @Published var fileImporterID = UUID()
         @Published var customAccent: Color? = nil
-        @Published var searchPushRequest: Screen? = nil
+        @Published var searchPushRequest: Screen? = nil {
+            didSet {
+                guard self.searchPushRequest != nil else { return }
+                self.searchDetailID = UUID()
+            }
+        }
+        @Published private(set) var searchDetailID = UUID()
         @Published private(set) var revealedSmartFilter: SmartFilterType?
         lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
                                                        onOpen: { [weak self] result in

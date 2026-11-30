@@ -106,7 +106,8 @@
 				"Framework Layer/Shared with Extension/Log.swift",
 				"Framework Layer/Shared with Extension/SharedExtensions.swift",
 				"Framework Layer/SharedUITestsHelpers.swift",
-				"View Layer/Others/FooterView.swift",
+				"View Layer/Components/FooterView.swift",
+				"View Layer/Design/AppDesign.swift",
 			);
 			target = 27D207A4BE0B737DCB991319 /* Reporting Extension */;
 		};

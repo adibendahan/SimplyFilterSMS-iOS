@@ -16,9 +16,9 @@ struct TipJarView: View {
     @Environment(\.verticalSizeClass)
     var verticalSizeClass
 
-    @ScaledMetric(relativeTo: .largeTitle) private var heartSizeRegular: CGFloat = 64
-    @ScaledMetric(relativeTo: .title2) private var heartSizeCompact: CGFloat = 32
-    @ScaledMetric(relativeTo: .title) private var signatureHeight: CGFloat = 27
+    @AppDesign.Scaled(.headerIcon) private var heartSizeRegular: CGFloat
+    @AppDesign.Scaled(.headerIconLandscape) private var heartSizeCompact: CGFloat
+    @AppDesign.Scaled(.signature) private var signatureHeight: CGFloat
 
     @StateObject var model: ViewModel
 
@@ -42,11 +42,11 @@ struct TipJarView: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         self.headerSection
-                        Spacer(minLength: self.isCompact ? 12 : 24)
+                        Spacer(minLength: self.isCompact ? AppDesign.Spacing.item : AppDesign.Spacing.rowMargin)
                         self.tipSection
                         self.footerSection
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, AppDesign.Spacing.rowMargin)
                     .frame(minHeight: geometry.size.height)
                 }
             }
@@ -57,7 +57,7 @@ struct TipJarView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(Color.text)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -83,21 +83,21 @@ struct TipJarView: View {
                 .breathe()
                 .bounceOnAppear(isShown: self.hasAppeared, delay: TipJarMotion.heartBounceDelay)
                 .strokeRippleOnTap(systemName: "heart", color: .red)
-                .padding(.vertical, self.isCompact ? 4 : 20)
+                .padding(.vertical, self.isCompact ? AppDesign.Spacing.tight : AppDesign.Spacing.rowMargin)
                 .entrance(isShown: self.hasAppeared, delay: TipJarMotion.heartDelay, rise: 0, scale: TipJarMotion.heartStartScale, blur: TipJarMotion.heartBlur, animation: TipJarMotion.heartAnimation)
 
             VStack(spacing: 0) {
                 Text("tipJar_header"~)
-                    .font(self.isCompact ? .headline : .title2.bold())
+                    .font(self.isCompact ? .strong : .hero)
                     .multilineTextAlignment(.center)
 
                 Text("tipJar_subheader"~)
-                    .font(self.isCompact ? .callout : .body)
+                    .font(.plain)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
+                    .padding(.horizontal, AppDesign.Spacing.rowMargin)
+                    .padding(.top, AppDesign.Spacing.item)
             }
             .settle(isShown: self.hasAppeared, delay: TipJarMotion.textDelay)
 
@@ -108,28 +108,28 @@ struct TipJarView: View {
                 .foregroundStyle(.tint)
                 .writeOn(isShown: self.hasAppeared, delay: TipJarMotion.signatureDelay, duration: TipJarMotion.signatureDuration)
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppDesign.Spacing.rowMargin)
                 .accessibilityHidden(true)
         }
     }
 
     @ViewBuilder
     private var tipSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             Text("tipJar_chooseATip"~)
-                .font(.footnote)
-                .foregroundColor(.secondary)
+                .font(.small)
+                .foregroundColor(.textSecondary)
                 .textCase(.uppercase)
-                .padding(.leading, 4)
+                .padding(.leading, AppDesign.Spacing.tight)
                 .settle(isShown: self.hasAppeared, delay: TipJarMotion.pickerDelay)
 
             if !self.model.isLoading && self.model.options.isEmpty {
                 Text("tipJar_unavailable"~)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
+                    .font(.plain)
+                    .foregroundColor(.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 20)
+                    .padding(.vertical, AppDesign.Spacing.rowMargin)
                     .transition(.opacity)
             } else {
                 TipTierPicker(options: self.model.options, selection: self.$model.selectedTier, isCompact: self.isCompact, isRevealed: self.isTipContentRevealed)
@@ -144,11 +144,11 @@ struct TipJarView: View {
                     .settle(isShown: self.hasAppeared, delay: TipJarMotion.pickerDelay)
 
                 self.tierCaption
-                    .padding(.top, 4)
+                    .padding(.top, AppDesign.Spacing.tight)
                     .settle(isShown: self.isTipContentRevealed, delay: TipJarMotion.captionDelay)
 
                 self.tipButton
-                    .padding(.top, 8)
+                    .padding(.top, AppDesign.Spacing.item)
                     .settle(isShown: self.isTipContentRevealed, delay: TipJarMotion.buttonDelay)
             }
         }
@@ -158,8 +158,8 @@ struct TipJarView: View {
         let tier = self.model.selectedTier
         return ZStack {
             Text("\(tier.displayName) · \(tier.tierDescription)")
-                .font(self.isCompact ? .footnote : .subheadline)
-                .foregroundColor(.secondary)
+                .font(self.isCompact ? .small : .detail)
+                .foregroundColor(.textSecondary)
                 .adaptiveLineLimit(1)
                 .minimumScaleFactor(0.8)
                 .id(tier)
@@ -175,8 +175,8 @@ struct TipJarView: View {
         } label: {
             Text(String(format: "tipJar_tipButton"~, self.model.selectedDisplayPrice))
                 .contentTransition(.numericText())
-                .spinnerSwap(isActive: self.model.isPurchasing, tint: .white)
-                .font(.headline)
+                .spinnerSwap(isActive: self.model.isPurchasing, tint: Color.glyph)
+                .font(.strong)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(FilledButton())
@@ -186,14 +186,14 @@ struct TipJarView: View {
     @ViewBuilder
     private var footerSection: some View {
         Text("tipJar_footer"~)
-            .font(.caption)
-            .foregroundColor(.secondary)
+            .font(.tiny)
+            .foregroundColor(.textSecondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .limitedDynamicTypeSize()
             .frame(maxWidth: .infinity)
-            .padding(.top, 12)
-            .padding(.bottom, 16)
+            .padding(.top, AppDesign.Spacing.item)
+            .padding(.bottom, AppDesign.Spacing.edge)
             .settle(isShown: self.isTipContentRevealed, delay: TipJarMotion.footerDelay)
     }
 }
