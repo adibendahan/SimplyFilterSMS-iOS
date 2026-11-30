@@ -133,6 +133,7 @@ private struct SearchFieldSelectionApplier: ViewModifier {
 private enum HomeSearchMotion {
     static let reveal = Animation.easeOut(duration: 0.22)
     static let closeAfterDrillDown: TimeInterval = 0.5
+    static let suggestionsTapHold: TimeInterval = 0.5
     static let typingDebounce: TimeInterval = 0.25
     static let resultsTransition = AnyTransition.asymmetric(insertion: .motion(.opacity.combined(with: .offset(y: 6))),
                                                             removal: .identity)
@@ -151,12 +152,17 @@ extension HomeSearchModifier {
         }
         @Published var isPresented = false {
             didSet {
-                guard oldValue != self.isPresented, self.isPresented else { return }
-                self.searchDidOpen()
+                guard oldValue != self.isPresented else { return }
+                if self.isPresented {
+                    self.searchDidOpen()
+                } else {
+                    self.holdSuggestionsForTap()
+                }
             }
         }
         @Published private(set) var selectionRequest = SearchSelectionRequest(id: 0, start: 0)
         @Published private(set) var isHoldingResults = false
+        @Published private(set) var suggestionsHold: UUID?
         private var typedQuery = ""
         private var isSettingQuery = false
         private var pendingResultsUpdate: DispatchWorkItem?
@@ -181,7 +187,8 @@ extension HomeSearchModifier {
         }
 
         var isShowingOverlay: Bool {
-            let isShowingEmptyState = self.isPresented && self.query.isEmpty
+            let isEmptyStateUp = self.isPresented || self.suggestionsHold != nil
+            let isShowingEmptyState = isEmptyStateUp && self.query.isEmpty
             return self.isShowingResults || isShowingEmptyState
         }
 
@@ -282,6 +289,18 @@ extension HomeSearchModifier {
         private func close() {
             self.setQuery("")
             self.isPresented = false
+            self.suggestionsHold = nil
+        }
+
+        private func holdSuggestionsForTap() {
+            guard self.query.isEmpty else { return }
+            let hold = UUID()
+            self.suggestionsHold = hold
+            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.suggestionsTapHold) { [weak self] in
+                guard let self, self.suggestionsHold == hold else { return }
+                Log.debug("search suggestions released after losing focus")
+                self.suggestionsHold = nil
+            }
         }
 
         private func closeAfterDrillDown() {

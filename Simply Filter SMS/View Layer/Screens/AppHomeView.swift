@@ -172,6 +172,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } detail: {
             if let screen = selectedScreen ?? model.navigationScreen {
                 screen.build()
+                    .id(self.model.searchDetailID)
             } else {
                 DetailPlaceholderView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -694,7 +695,13 @@ extension AppHomeView {
         @Published var isImportingFile = false
         @Published var fileImporterID = UUID()
         @Published var customAccent: Color? = nil
-        @Published var searchPushRequest: Screen? = nil
+        @Published var searchPushRequest: Screen? = nil {
+            didSet {
+                guard self.searchPushRequest != nil else { return }
+                self.searchDetailID = UUID()
+            }
+        }
+        @Published private(set) var searchDetailID = UUID()
         @Published private(set) var revealedSmartFilter: SmartFilterType?
         lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
                                                        onOpen: { [weak self] result in

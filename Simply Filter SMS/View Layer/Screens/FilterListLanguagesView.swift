@@ -111,6 +111,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
         .refreshable(action: self.model.updateFilters)
         .onAppear {
             self.model.startMonitoring()
+            self.model.revealSearchFocus()
         }
         .modifier(persistentStoreReload)
     }
@@ -171,7 +172,6 @@ extension FilterListLanguagesView {
             self.languages = self.makeLanguages()
             self.nativeNames = self.makeNativeNames()
             self.ruleCountTexts = self.makeRuleCountTexts()
-            self.revealSearchFocus()
         }
 
         var activeLanguagesCount: Int {
@@ -278,7 +278,7 @@ extension FilterListLanguagesView {
 
         }
 
-        private func revealSearchFocus() {
+        func revealSearchFocus() {
             guard let language = self.appManager.searchManager.takeFocus(\.language) else { return }
             guard self.languages.contains(where: { $0.item == language }) else {
                 Log.debug("search focus not found, language: \(language.rawValue) → skipped")

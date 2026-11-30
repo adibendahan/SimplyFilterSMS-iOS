@@ -109,6 +109,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
         .refreshable(action: self.model.refreshCommunityLists)
         .onAppear {
             self.model.startMonitoring()
+            self.model.revealSearchFocus()
         }
         .modifier(persistentStoreReload)
     }
@@ -215,7 +216,6 @@ extension CommunityListsView {
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             super.init(appManager: appManager)
             self.updateRowViewModels()
-            self.revealSearchFocus()
         }
 
         func startMonitoring() {
@@ -323,7 +323,7 @@ extension CommunityListsView {
             }
         }
 
-        private func revealSearchFocus() {
+        func revealSearchFocus() {
             guard let id = self.appManager.searchManager.takeFocus(\.communityListID) else { return }
             guard self.rowViewModels.contains(where: { $0.id == id }) else {
                 Log.debug("search focus not found, list: \(id) → skipped")
