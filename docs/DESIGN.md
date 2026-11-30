@@ -6,14 +6,15 @@ The decisions behind the UI. Sizes, fonts, radii and colors are in the code (`Ap
 
 ## Principles
 
-1. **Feel like iOS Settings.** System list styles (`.insetGrouped`), standard toggles, segmented pickers and navigation.
-2. **Adaptive colors only.** No hex values; light and dark mode must both work. For card or surface backgrounds, use `AppDesign.Color`'s surfaces, not `Color(.systemGray6)`, which disappears into the dark-mode background.
-3. **Sheets for creating and input, pushes for lists and details.**
-4. **Primary actions** use `FilledButton`; secondary and inline actions are text links in `.tint`.
-5. **Overlays** use system materials, and Liquid Glass on iOS 26+.
-6. **One icon style.** SF Symbols colored by meaning. The emojis rule is the only exception: a random emoji, tap to change.
-7. **Explain in place.** Short gray text in or under a section explains a feature, with key terms in bold.
-8. **Localize every user-facing string** with `~`.
+1. **Use the design system.** Every font, color, spacing, size, opacity and radius in a view comes from `AppDesign` (`.font(.detail)`, `Color.text`, `AppDesign.Spacing.item`), never a bare number, a raw iOS text style or a raw system color. Aim to fit an existing name before reaching for anything else: a one-off value is a last resort, not a shortcut. When no name fits, ask before adding one (see the closed-system rule in [rules/PROCESS.md](rules/PROCESS.md)); a value only one screen truly needs is a named constant on that screen. Art (the empty-list drawings, the What's New orbit, confetti, the shield glint) keeps its own values.
+2. **Feel like iOS Settings.** System list styles (`.insetGrouped`), standard toggles, segmented pickers and navigation.
+3. **Adaptive colors only.** No hex values; light and dark mode must both work. For card or surface backgrounds, use `AppDesign.Color`'s surfaces, not `Color(.systemGray6)`, which disappears into the dark-mode background.
+4. **Sheets for creating and input, pushes for lists and details.**
+5. **Primary actions** use `FilledButton`; secondary and inline actions are text links in `.tint`.
+6. **Overlays** use system materials, and Liquid Glass on iOS 26+.
+7. **One icon style.** SF Symbols colored by meaning. The emojis rule is the only exception: a random emoji, tap to change.
+8. **Explain in place.** Short gray text in or under a section explains a feature, with key terms in bold.
+9. **Localize every user-facing string** with `~`.
 
 ---
 
