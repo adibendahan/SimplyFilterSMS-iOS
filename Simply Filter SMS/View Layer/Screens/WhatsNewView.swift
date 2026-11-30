@@ -27,7 +27,7 @@ struct WhatsNewView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 0) {
-                    WhatsNewOrbitView(entries: self.model.orbitEntries, hasAppeared: self.hasAppeared, collapse: self.heroCollapse)
+                    WhatsNewOrbitView(entries: self.model.orbitEntries, hasAppeared: self.hasAppeared, collapse: self.heroCollapse, size: self.model.heroAnimationSize)
                         .padding(.top, AppDesign.Spacing.item)
 
                     if let currentSection = self.model.currentSection {
@@ -252,14 +252,16 @@ extension WhatsNewView {
         let orbitEntries: [WhatsNewEntry]
         let currentSection: ReleaseSection?
         let earlierSections: [ReleaseSection]
+        let heroAnimationSize: UserInterfaceSizeClass
         var onActionableEntryTapped: ((WhatsNewEntry) -> Void)?
 
-        init(appManager: AppManagerProtocol = AppManager.shared, onActionableEntryTapped: ((WhatsNewEntry) -> Void)? = nil) {
+        init(appManager: AppManagerProtocol = AppManager.shared, heroAnimationSize: UserInterfaceSizeClass = .regular, onActionableEntryTapped: ((WhatsNewEntry) -> Void)? = nil) {
             let entries = WhatsNewEntry.allCases.sorted { $0.order < $1.order }
             let sections = ViewModel.releaseSections(for: entries)
             self.orbitEntries = ViewModel.orbitEntries(from: entries)
             self.currentSection = sections.first
             self.earlierSections = Array(sections.dropFirst())
+            self.heroAnimationSize = heroAnimationSize
             self.onActionableEntryTapped = onActionableEntryTapped
             super.init(appManager: appManager)
         }

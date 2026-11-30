@@ -22,6 +22,9 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     @Environment(\.horizontalSizeClass)
     private var horizontalSizeClass
 
+    @Environment(\.verticalSizeClass)
+    private var verticalSizeClass
+
     @ObservedObject var model: ViewModel
 
     @AppDesign.Scaled(.featureMark) private var shieldIconSize: CGFloat
@@ -200,7 +203,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             }
         } content: { sheetScreen in
             if sheetScreen == .whatsNew {
-                WhatsNewView(model: WhatsNewView.ViewModel(onActionableEntryTapped: { entry in
+                WhatsNewView(model: WhatsNewView.ViewModel(heroAnimationSize: self.whatsNewHeroAnimationSize, onActionableEntryTapped: { entry in
                     switch entry {
                     case .tipJar:
                         self.model.pendingScreenAfterDismiss = .tipJar
@@ -358,6 +361,16 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             result = Color.rowHighlight
         } else {
             result = Color.surfaceRow
+        }
+        return result
+    }
+
+    private var whatsNewHeroAnimationSize: UserInterfaceSizeClass {
+        let result: UserInterfaceSizeClass
+        if self.horizontalSizeClass == .regular && self.verticalSizeClass == .regular {
+            result = .compact
+        } else {
+            result = .regular
         }
         return result
     }

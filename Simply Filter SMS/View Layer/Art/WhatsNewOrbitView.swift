@@ -10,6 +10,7 @@ struct WhatsNewOrbitView: View {
     let entries: [WhatsNewEntry]
     let hasAppeared: Bool
     let collapse: CGFloat
+    let size: UserInterfaceSizeClass
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
@@ -23,6 +24,7 @@ struct WhatsNewOrbitView: View {
 
     private let secondsPerRevolution: Double = 48
     private let secondsPerPulse: Double = 2.4
+    private let compactScale: CGFloat = 0.7
 
     var body: some View {
         TimelineView(.animation(paused: self.reduceMotion)) { context in
@@ -59,9 +61,10 @@ struct WhatsNewOrbitView: View {
                         self.logoTapped()
                     }
             }
+            .scaleEffect(self.sizeScale)
             .offset(y: self.orbitRadius * 0.7 * self.motionCollapse)
             .opacity(self.reduceMotion ? 1 - self.collapse : 1)
-            .frame(height: self.orbitRadius * 2 + self.satelliteSize)
+            .frame(height: (self.orbitRadius * 2 + self.satelliteSize) * self.sizeScale)
             .frame(maxWidth: .infinity)
         }
         .accessibilityHidden(true)
@@ -69,6 +72,16 @@ struct WhatsNewOrbitView: View {
 
 
     //MARK: - Private -
+    private var sizeScale: CGFloat {
+        let result: CGFloat
+        if self.size == .compact {
+            result = self.compactScale
+        } else {
+            result = 1
+        }
+        return result
+    }
+
     private var motionCollapse: CGFloat {
         let result: CGFloat
         if self.reduceMotion {
