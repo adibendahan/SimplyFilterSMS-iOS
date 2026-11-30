@@ -23,6 +23,8 @@ final class ConfettiUIView: UIView {
     private let birthRate: Float
     private let lifetime: Float
     private let velocity: CGFloat
+    private let pieceImageScale: CGFloat = 3
+    private let tunedWidth: CGFloat = 402
 
     private let colors: [UIColor] = [
         .systemRed, .systemOrange, .systemYellow,
@@ -52,6 +54,7 @@ final class ConfettiUIView: UIView {
         emitter.emitterPosition = CGPoint(x: bounds.midX, y: -10)
         emitter.emitterShape = .line
         emitter.emitterSize = CGSize(width: bounds.width, height: 1)
+        emitter.birthRate = Float(bounds.width / self.tunedWidth)
         emitter.emitterCells = colors.map { makeCell(color: $0) }
         layer.addSublayer(emitter)
 
@@ -76,7 +79,7 @@ final class ConfettiUIView: UIView {
         cell.alphaSpeed = -1.0 / lifetime
 
         let size = CGSize(width: 10, height: 6)
-        UIGraphicsBeginImageContextWithOptions(size, false, 0)
+        UIGraphicsBeginImageContextWithOptions(size, false, self.pieceImageScale)
         color.setFill()
         UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 2).fill()
         cell.contents = UIGraphicsGetImageFromCurrentImageContext()?.cgImage
