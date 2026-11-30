@@ -79,11 +79,9 @@ extension Screen {
     }
 
     func type(_ text: String, into field: XCUIElement) {
-        field.tap()
-        if !self.waitForKeyboardFocus(on: field) {
+        self.focus(field) {
             field.tap()
         }
-        XCTAssertTrue(self.waitForKeyboardFocus(on: field), "\(field) did not take the keyboard")
         field.typeText(text)
     }
 
@@ -91,8 +89,9 @@ extension Screen {
         for edge in [CGFloat(0.99), CGFloat(0.01)] {
             let text = field.value as? String ?? ""
             guard !text.isEmpty else { break }
-            field.coordinate(withNormalizedOffset: CGVector(dx: edge, dy: 0.9)).tap()
-            XCTAssertTrue(self.waitForKeyboardFocus(on: field), "\(field) did not take the keyboard")
+            self.focus(field) {
+                field.coordinate(withNormalizedOffset: CGVector(dx: edge, dy: 0.9)).tap()
+            }
             let deletes = String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count)
             field.typeText(deletes)
         }
@@ -167,6 +166,14 @@ extension Screen {
         }
         XCTAssertTrue(filterTools.waitForExistence(timeout: 5), "The app menu did not open")
         filterTools.tap()
+    }
+
+    private func focus(_ field: XCUIElement, by tap: () -> Void) {
+        tap()
+        if !self.waitForKeyboardFocus(on: field) {
+            tap()
+        }
+        XCTAssertTrue(self.waitForKeyboardFocus(on: field), "\(field) did not take the keyboard")
     }
 
     private func waitForKeyboardFocus(on field: XCUIElement) -> Bool {
