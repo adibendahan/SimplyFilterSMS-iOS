@@ -172,7 +172,7 @@ struct ToastView: View {
                 .foregroundColor(.text)
         }
         .modifier(ToastActionButtonStyle())
-        .padding(EdgeInsets(top: AppDesign.Spacing.item, leading: AppDesign.Spacing.item, bottom: AppDesign.Spacing.item, trailing: AppDesign.Spacing.item))
+        .padding(AppDesign.Spacing.item)
     }
 
     private var dismissDragGesture: some Gesture {
@@ -313,7 +313,7 @@ struct ToastView: View {
             case .filterListsUpdated:
                 return .indigo.opacity(AppDesign.Opacity.soft)
             case .onClipboardSet:
-                return .primary.opacity(AppDesign.Opacity.soft)
+                return .text.opacity(AppDesign.Opacity.soft)
             case .tipSuccessful:
                 return .pink.opacity(AppDesign.Opacity.soft)
             case .tipPromotion:

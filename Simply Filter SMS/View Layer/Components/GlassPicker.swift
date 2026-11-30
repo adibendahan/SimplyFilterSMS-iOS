@@ -30,7 +30,7 @@ private struct GlassPickerLabelStyle: LabelStyle {
             configuration.icon
                 .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             configuration.title
-                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                .foregroundStyle(isSelected ? Color.text : Color.textSecondary)
         }
     }
 }

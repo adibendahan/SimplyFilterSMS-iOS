@@ -28,6 +28,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     @AppDesign.Scaled(.statusLineGap) private var statusLineGap: CGFloat
     @AppDesign.Scaled(.secondLineSqueeze) private var secondLineSqueeze: CGFloat
     private let shieldRowLeadingInset: CGFloat = 12
+    private let shieldRowVerticalPadding: CGFloat = 12
 
     @State private var dynamicEmojis: [String: String] = [:]
     @State private var selectedScreen: Screen? = nil
@@ -48,12 +49,12 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                     } content: {
                         filterListsTextColumn
                     }
-                    .padding(.vertical, AppDesign.Spacing.edge)
+                    .padding(.vertical, self.shieldRowVerticalPadding)
                     .sidebarNavigationRow(screen: screen, isRegular: horizontalSizeClass == .regular) {
                         model.navigationScreen = screen
                     }
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == screen ? Color.rowHighlight : Color.surfaceRow) : nil)
+                        .listRowBackground(self.sidebarRowBackground(for: screen))
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
                         .accentColor(Color(.tertiaryLabel))
                 } header: {
@@ -96,7 +97,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .sidebarNavigationRow(screen: .communityLists, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = .communityLists
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == .communityLists ? Color.rowHighlight : Color.surfaceRow) : nil)
+                        .listRowBackground(self.sidebarRowBackground(for: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
                         .accentColor(Color(.tertiaryLabel))
@@ -106,7 +107,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .sidebarNavigationRow(screen: filterType.screen, isRegular: horizontalSizeClass == .regular) {
                             model.navigationScreen = filterType.screen
                         }
-                        .listRowBackground(horizontalSizeClass == .regular ? (model.navigationScreen == filterType.screen ? Color.rowHighlight : Color.surfaceRow) : nil)
+                        .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
                         .accentColor(Color(.tertiaryLabel))
@@ -345,6 +346,18 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             result = self.secondLineSqueeze
         } else {
             result = 0
+        }
+        return result
+    }
+
+    private func sidebarRowBackground(for screen: Screen) -> Color? {
+        let result: Color?
+        if self.horizontalSizeClass != .regular {
+            result = nil
+        } else if self.model.navigationScreen == screen {
+            result = Color.rowHighlight
+        } else {
+            result = Color.surfaceRow
         }
         return result
     }

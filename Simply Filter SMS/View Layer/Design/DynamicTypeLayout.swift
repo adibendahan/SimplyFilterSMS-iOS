@@ -236,8 +236,8 @@ extension View {
         modifier(AdaptiveLayoutEnvironment())
     }
 
-    func adaptiveIconColumn(width: CGFloat = DynamicTypeLayout.iconColumnWidth) -> some View {
-        frame(width: width, alignment: .center)
+    func adaptiveIconColumn() -> some View {
+        frame(width: DynamicTypeLayout.iconColumnWidth, alignment: .center)
     }
 
     func adaptiveLineLimit(_ limit: Int) -> some View {

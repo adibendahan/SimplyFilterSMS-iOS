@@ -16,26 +16,22 @@ struct AboutView: View {
     @Environment(\.dismiss)
     var dismiss
 
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AppDesign.Scaled(.headerIcon) private var cardLogoSizeRegular: CGFloat
     @AppDesign.Scaled(.headerIconLandscape) private var cardLogoSizeCompact: CGFloat
-    private let collapsedPeek: CGFloat = -20
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var notesExpanded = false
 
     @StateObject var model: ViewModel
+
+    private let collapsedPeek: CGFloat = -20
 
     init(model: ViewModel) {
         _model = StateObject(wrappedValue: model)
     }
 
-    private var cardLogoSize: CGFloat {
-        return self.verticalSizeClass == .compact ? self.cardLogoSizeCompact : self.cardLogoSizeRegular
-    }
-
     var body: some View {
         NavigationView {
             List {
-                // Identity
                 Section {
                     AdaptiveRow(compactSpacing: AppDesign.Spacing.edge) {
                         Image("logo")
@@ -70,7 +66,6 @@ struct AboutView: View {
                     .padding(.vertical, AppDesign.Spacing.item)
                 }
 
-                // Developer Notes (expandable)
                 Section {
                     DisclosureGroup(isExpanded: $notesExpanded) {
                         Group {
@@ -89,7 +84,7 @@ struct AboutView: View {
                             Text("aboutView_aboutSection"~)
                         } icon: {
                             Image(systemName: "quote.bubble")
-                                .foregroundColor(.gray)
+                                .foregroundColor(.textSecondary)
                         }
                     }
 
@@ -110,7 +105,6 @@ struct AboutView: View {
                     }
                 }
 
-                // Contact
                 Section("aboutView_contactSection"~) {
                     Button {
                         if MFMailComposeViewController.canSendMail() {
@@ -134,7 +128,6 @@ struct AboutView: View {
                     }
                 }
 
-                // Connect
                 Section("aboutView_connectSection"~) {
                     Link(destination: .appGithubURL) {
                         Label {
@@ -167,7 +160,6 @@ struct AboutView: View {
                     }
                 }
 
-                // Support the App
                 Section("aboutView_supportSection"~) {
                     Button {
                         model.showTipJar = true
@@ -217,6 +209,18 @@ struct AboutView: View {
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)
+    }
+
+
+    //MARK: - Private -
+    private var cardLogoSize: CGFloat {
+        let result: CGFloat
+        if self.verticalSizeClass == .compact {
+            result = self.cardLogoSizeCompact
+        } else {
+            result = self.cardLogoSizeRegular
+        }
+        return result
     }
 }
 

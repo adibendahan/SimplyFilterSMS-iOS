@@ -16,7 +16,6 @@ struct WhatsNewView: View {
 
     @ObservedObject var model: ViewModel
 
-    @AppDesign.Scaled(.iconColumn) private var iconWidth: CGFloat
     @AppDesign.Scaled(.iconColumn) private var iconSize: CGFloat
     @AppDesign.Scaled(.strongCapHeight) private var titleCapHeight: CGFloat
     @ScaledMetric(relativeTo: .largeTitle) private var heroCollapseDistance: CGFloat = 200
@@ -135,7 +134,7 @@ struct WhatsNewView: View {
                 .frame(maxWidth: self.iconSize * entry.iconScale, maxHeight: self.iconSize * entry.iconScale)
                 .bounceOnAppear(isShown: self.hasAppeared, delay: RowMotion.delay(for: index) + RowMotion.iconBounceLag, bouncesOnTap: true)
                 .accessibilityHidden(true)
-                .frame(width: self.iconWidth)
+                .frame(width: self.iconSize)
                 .alignmentGuide(.firstTextBaseline) { dimensions in
                     dimensions[.top] + self.titleCapHeight
                 }

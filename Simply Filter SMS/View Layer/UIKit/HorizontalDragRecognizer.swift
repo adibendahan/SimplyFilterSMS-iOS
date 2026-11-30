@@ -8,9 +8,6 @@
 import SwiftUI
 import UIKit
 
-// Installs a UIPanGestureRecognizer on its superview so the recognizer sits on an
-// ancestor and receives touches regardless of which child won the hit test —
-// buttons tap normally while horizontal drags fire the selection callback.
 class HorizontalDragHostView: UIView {
     var panGesture: UIPanGestureRecognizer?
     private weak var installedOn: UIView?

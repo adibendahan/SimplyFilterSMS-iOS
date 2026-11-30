@@ -89,7 +89,7 @@ struct StatusLine: View {
     var onColor: Color = .green
 
     var body: some View {
-        let statusColor = self.isOn ? self.onColor : Color.secondary
+        let statusColor = self.isOn ? self.onColor : Color.textSecondary
         let statusText = self.isOn ? "autoFilter_ON"~ : "autoFilter_OFF"~
         let shownText = self.isOn ? self.text : ""
         let spokenParts = [statusText, shownText].filter { !$0.isEmpty }
@@ -192,7 +192,7 @@ private struct StatusBadgeModifier: ViewModifier {
     let onColor: Color
 
     func body(content: Content) -> some View {
-        let badgeColor = self.isOn ? self.onColor : Color.secondary
+        let badgeColor = self.isOn ? self.onColor : Color.textSecondary
         let backgroundColor = self.isOn ? self.onColor.opacity(AppDesign.Opacity.highlight) : Color.surfaceControl
 
         content

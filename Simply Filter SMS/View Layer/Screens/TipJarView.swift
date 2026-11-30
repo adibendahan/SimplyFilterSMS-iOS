@@ -175,7 +175,7 @@ struct TipJarView: View {
         } label: {
             Text(String(format: "tipJar_tipButton"~, self.model.selectedDisplayPrice))
                 .contentTransition(.numericText())
-                .spinnerSwap(isActive: self.model.isPurchasing, tint: .white)
+                .spinnerSwap(isActive: self.model.isPurchasing, tint: Color.glyph)
                 .font(.strong)
                 .frame(maxWidth: .infinity)
         }

@@ -57,7 +57,7 @@ struct AddFilterView: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
-                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .primary)
+                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .text)
                         }
                         .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
                         } trailing: {

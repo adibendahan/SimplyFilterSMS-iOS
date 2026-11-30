@@ -24,7 +24,6 @@ struct HelpView: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
-
     @StateObject var model: ViewModel
 
     init(model: ViewModel) {
@@ -114,7 +113,7 @@ struct HelpView: View {
                             HStack(spacing: AppDesign.Spacing.item) {
                                 ForEach(HelpSiriTip.allCases, id: \.self) { tip in
                                     Circle()
-                                        .fill(tip == model.currentSiriTip ? Color.primary : Color(.tertiaryLabel))
+                                        .fill(tip == model.currentSiriTip ? Color.text : Color(.tertiaryLabel))
                                         .frame(width: AppDesign.Apple.pageDot, height: AppDesign.Apple.pageDot)
                                 }
                             }

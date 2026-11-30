@@ -16,6 +16,8 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
     @State private var emptyStatePresence = ListEmptyStateView.Presence()
     @State private var headerCollapse: CGFloat = 0
 
+    private let subscribeIconName = "link.badge.plus"
+
     init(model: ViewModel) {
         _model = StateObject(wrappedValue: model)
         _emptyStatePresence = State(initialValue: ListEmptyStateView.Presence(isShown: model.userRowViewModels.isEmpty))
@@ -60,7 +62,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 Text("communityLists_addedByYou"~)
             } footer: {
                 if !self.emptyStatePresence.isActive {
-                    self.footer(self.model.addedByYouFooter(includesLastUpdated: true))
+                    self.footer(self.model.addedByYouFooter())
                 } else if !self.isLastUpdatedUnderFeatured, let lastUpdatedFooter = self.model.lastUpdatedFooter {
                     self.footer(AttributedString(lastUpdatedFooter))
                 }
@@ -182,8 +184,6 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
         }
     }
 
-    private let subscribeIconName = "link.badge.plus"
-
     private var emptyStateAction: ListEmptyStateView.Action {
         return ListEmptyStateView.Action(
             title: "communityLists_subscribeFromURL"~,
@@ -266,7 +266,7 @@ extension CommunityListsView {
             return lastUpdated.lastUpdatedText + "."
         }
 
-        func addedByYouFooter(includesLastUpdated: Bool) -> AttributedString {
+        func addedByYouFooter() -> AttributedString {
             var guideLink = AttributedString("communityLists_createList"~)
             guideLink.link = .communityListGuideURL
 
@@ -274,7 +274,7 @@ extension CommunityListsView {
             proposalLink.link = .communityListProposalURL
 
             var footer = AttributedString()
-            if includesLastUpdated, let lastUpdatedFooter = self.lastUpdatedFooter {
+            if let lastUpdatedFooter = self.lastUpdatedFooter {
                 footer = AttributedString(lastUpdatedFooter + " ")
             }
             footer.append(guideLink)

@@ -120,15 +120,6 @@ struct ListEmptyStateView: View {
                 return 8
             }
         }
-
-        var titleFont: Font {
-            switch self {
-            case .regular:
-                return .title2.bold()
-            case .compact:
-                return .title2.bold()
-            }
-        }
     }
 
     enum Illustration {
@@ -219,7 +210,7 @@ struct ListEmptyStateView: View {
                 .accessibilityHidden(true)
 
             Text(self.kind.title)
-                .font(self.kind.style.titleFont)
+                .font(.hero)
                 .multilineTextAlignment(.center)
                 .entrance(isShown: self.isRevealed, delay: Motion.titleDelay)
 
@@ -315,7 +306,7 @@ private enum Motion {
 
 //MARK: - Illustrations -
 private enum IllustrationColor {
-    static let rowBackground = Color(UIColor.secondarySystemGroupedBackground)
+    static let rowBackground = Color.surfaceRow
     static let shape = Color.gray.opacity(0.18)
     static let fadedShape = Color.gray.opacity(0.1)
     static let line = Color.gray.opacity(0.25)

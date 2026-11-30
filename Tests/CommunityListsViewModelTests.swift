@@ -77,24 +77,12 @@ class CommunityListsViewModelTests: XCTestCase {
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Act
-        let footer = String(viewModel.addedByYouFooter(includesLastUpdated: true).characters)
+        let footer = String(viewModel.addedByYouFooter().characters)
 
         // Verify
         let lastUpdatedFooter = viewModel.lastUpdatedFooter ?? ""
         XCTAssertFalse(lastUpdatedFooter.isEmpty)
         XCTAssertEqual(footer, lastUpdatedFooter + " " + "communityLists_createList"~ + " · " + "communityLists_submitList"~)
-    }
-
-    func test_addedByYouFooter_withoutLastUpdated_isOnlyTheLinks() {
-        // Prepare
-        self.filterListManager.filterListsLastUpdatedClosure = { Date() }
-        let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
-
-        // Act
-        let footer = String(viewModel.addedByYouFooter(includesLastUpdated: false).characters)
-
-        // Verify
-        XCTAssertEqual(footer, "communityLists_createList"~ + " · " + "communityLists_submitList"~)
     }
 
     func test_toggle_setsTheListActive() {

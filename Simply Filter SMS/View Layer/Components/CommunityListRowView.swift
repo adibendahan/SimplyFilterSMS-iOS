@@ -87,7 +87,7 @@ struct CommunityListRow: View {
         } label: {
             Image(systemName: "chevron.right")
                 .font(.mark.weight(.bold))
-                .foregroundColor(Color(UIColor.tertiaryLabel))
+                .foregroundColor(Color(.tertiaryLabel))
                 .rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
                 .flipsForRightToLeftLayoutDirection(true)
                 .frame(width: self.chevronColumnWidth, alignment: .leading)

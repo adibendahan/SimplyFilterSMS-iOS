@@ -21,16 +21,15 @@ struct EnableExtensionStepView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: AppDesign.Spacing.edge) {
-            // Left: numbered circle + connector
             VStack(spacing: 0) {
                 ZStack {
                     Circle()
-                        .fill(isActive ? Color.primary : Color.surfaceControl)
+                        .fill(isActive ? Color.text : Color.surfaceControl)
                         .frame(width: self.circleSize, height: self.circleSize)
                         .scaleEffect(isActive || reduceMotion ? 1.0 : 0.85)
                     Text("\(step.stepNumber)")
                         .font(.hero)
-                        .foregroundStyle(isActive ? Color(UIColor.systemBackground) : Color.secondary)
+                        .foregroundStyle(isActive ? Color(UIColor.systemBackground) : Color.textSecondary)
                 }
                 .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.4, dampingFraction: 0.65), value: isActive)
                 .accessibilityHidden(true)
@@ -44,7 +43,6 @@ struct EnableExtensionStepView: View {
                 }
             }
 
-            // Right: title + description, toggle at trailing
             AdaptiveRow(stackedTrailingAlignment: .trailing, compactAlignment: .top) {
                 EmptyView()
             } content: {
@@ -73,7 +71,7 @@ struct EnableExtensionStepView: View {
                             content
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.7)
-                                .frame(height: descriptionHeight, alignment: .topLeading)
+                                .frame(height: self.descriptionHeight, alignment: .topLeading)
                         }
                 }
                 .opacity(isActive ? 1.0 : AppDesign.Opacity.dim)

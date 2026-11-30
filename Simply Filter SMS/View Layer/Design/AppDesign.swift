@@ -104,6 +104,7 @@ enum AppDesign {
     //MARK: - Size -
     enum IconSize {
         static let column: CGFloat = 28
+        static let chevronColumn: CGFloat = 18
         static let header: CGFloat = 64
         static let headerLandscape: CGFloat = 32
         static let featureMark: CGFloat = UIFont.TextStyle.largeTitle.size
@@ -135,7 +136,7 @@ enum AppDesign {
                 case .featureMark: return IconSize.featureMark
                 case .signature: return IconSize.signature
                 case .iconColumn: return IconSize.column
-                case .chevronColumn: return IconSize.column
+                case .chevronColumn: return IconSize.chevronColumn
                 case .detailIcon: return TextStyle.detail.size
                 case .stepCircle: return TextStyle.hero.lineHeight + Spacing.item * 2
                 case .twoDetailLines: return TextStyle.detail.lineHeight * 2

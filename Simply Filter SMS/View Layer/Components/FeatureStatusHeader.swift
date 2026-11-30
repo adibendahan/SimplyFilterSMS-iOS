@@ -50,7 +50,13 @@ struct FeatureStatusHeader: View {
 
     //MARK: - Private -
     private var iconSize: CGFloat {
-        return self.verticalSizeClass == .compact ? self.iconSizeCompact : self.iconSizeRegular
+        let result: CGFloat
+        if self.verticalSizeClass == .compact {
+            result = self.iconSizeCompact
+        } else {
+            result = self.iconSizeRegular
+        }
+        return result
     }
 
     @ViewBuilder

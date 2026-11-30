@@ -89,7 +89,7 @@ struct EditableText: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .opacity(isEditorVisible ? 1 : 0)
-            .foregroundColor(attributedText != nil ? .clear : .primary)
+            .foregroundColor(attributedText != nil ? .clear : .text)
             .frame(maxWidth: .infinity, alignment: .leading)
             .focused(focusedID, equals: focusID)
             .accessibilityLabel(self.text)

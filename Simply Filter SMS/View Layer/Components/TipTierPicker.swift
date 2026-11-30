@@ -27,8 +27,9 @@ struct TipTierPicker: View {
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    @Namespace private var chipNamespace
+    @AppDesign.Scaled(.featureMark) private var emojiSize: CGFloat
 
+    @Namespace private var chipNamespace
 
     var body: some View {
         HStack(spacing: AppDesign.Spacing.tight) {
@@ -58,7 +59,7 @@ struct TipTierPicker: View {
     //MARK: - Private -
     private func segment(for option: Option) -> some View {
         let isSelected = self.selection == option.tier
-        let emojiFont: Font = self.isCompact ? .title2 : .largeTitle
+        let emojiFont: Font = self.isCompact ? .hero : .system(size: self.emojiSize)
         let verticalPadding = self.isCompact ? AppDesign.Spacing.item : AppDesign.Spacing.edge
         return Button {
             self.select(option.tier)
@@ -69,7 +70,7 @@ struct TipTierPicker: View {
                     .accessibilityHidden(true)
 
                 Text(option.displayPrice)
-                    .font(self.isCompact ? .subheadline.weight(.semibold) : .headline)
+                    .font(self.isCompact ? .detail.weight(.semibold) : .strong)
                     .foregroundStyle(Color.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

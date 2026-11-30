@@ -13,7 +13,7 @@ struct FilterTesterScreen: Screen {
     private let debounce: TimeInterval = 1.5
 
     private var bodyInput: XCUIElement {
-        return self.app.textFields[.testBodyInput]
+        return self.app.textViews[.testBodyInput]
     }
 
     private var senderInput: XCUIElement {
