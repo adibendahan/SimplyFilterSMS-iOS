@@ -316,7 +316,6 @@ private enum MarqueeMotion {
     static let pointsPerSecond: Double = 30
     static let pause: Double = 3
     static let edgeFade: CGFloat = 8
-    static let fade = Animation.easeInOut(duration: 0.3)
 }
 
 private struct MarqueeModifier: ViewModifier {
@@ -331,7 +330,6 @@ private struct MarqueeModifier: ViewModifier {
     @State private var contentWidth: CGFloat = 0
     @State private var offset: CGFloat = 0
     @State private var fadesStart = false
-    @State private var fadesEnd = true
 
     private var overflow: CGFloat {
         return max(0, self.contentWidth - self.availableWidth)
@@ -393,7 +391,7 @@ private struct MarqueeModifier: ViewModifier {
         return HStack(spacing: 0) {
             self.edgeGradient(leadingIsClear: self.fadesStart, trailingIsClear: false)
             Rectangle()
-            self.edgeGradient(leadingIsClear: false, trailingIsClear: self.fadesEnd)
+            self.edgeGradient(leadingIsClear: false, trailingIsClear: true)
         }
     }
 
@@ -408,33 +406,27 @@ private struct MarqueeModifier: ViewModifier {
     private func slide() async {
         self.offset = 0
         self.fadesStart = false
-        self.fadesEnd = true
         guard self.slides else { return }
-        let distance = self.overflow
+        let distance = self.overflow + MarqueeMotion.edgeFade
         let direction: CGFloat = self.layoutDirection == .rightToLeft ? 1 : -1
         let duration = Double(distance) / MarqueeMotion.pointsPerSecond
+        let fadeCrossing = Double(MarqueeMotion.edgeFade) / MarqueeMotion.pointsPerSecond
         while await Self.wait(MarqueeMotion.pause) {
-            withAnimation(MarqueeMotion.fade) {
+            withAnimation(.linear(duration: fadeCrossing)) {
                 self.fadesStart = true
             }
             withAnimation(.linear(duration: duration)) {
                 self.offset = direction * distance
             }
-            guard await Self.wait(duration) else { return }
-            withAnimation(MarqueeMotion.fade) {
-                self.fadesEnd = false
-            }
-            guard await Self.wait(MarqueeMotion.pause) else { return }
-            withAnimation(MarqueeMotion.fade) {
-                self.fadesEnd = true
-            }
+            guard await Self.wait(duration + MarqueeMotion.pause) else { return }
             withAnimation(.linear(duration: duration)) {
                 self.offset = 0
             }
-            guard await Self.wait(duration) else { return }
-            withAnimation(MarqueeMotion.fade) {
+            guard await Self.wait(duration - fadeCrossing) else { return }
+            withAnimation(.linear(duration: fadeCrossing)) {
                 self.fadesStart = false
             }
+            guard await Self.wait(fadeCrossing) else { return }
         }
     }
 
