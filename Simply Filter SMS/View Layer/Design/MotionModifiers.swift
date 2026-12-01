@@ -312,6 +312,126 @@ private struct BreatheModifier: ViewModifier {
     }
 }
 
+private enum MarqueeMotion {
+    static let pointsPerSecond: Double = 30
+    static let pause: Double = 3
+    static let edgeFade: CGFloat = 8
+    static let fade = Animation.easeInOut(duration: 0.3)
+}
+
+private struct MarqueeModifier: ViewModifier {
+    let isActive: Bool
+
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
+    @Environment(\.layoutDirection)
+    private var layoutDirection
+
+    @State private var availableWidth: CGFloat = 0
+    @State private var contentWidth: CGFloat = 0
+    @State private var offset: CGFloat = 0
+    @State private var fadesStart = false
+    @State private var fadesEnd = true
+
+    private var overflow: CGFloat {
+        return max(0, self.contentWidth - self.availableWidth)
+    }
+
+    private var slides: Bool {
+        return self.isActive && !self.reduceMotion && self.overflow > 0
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .opacity(self.slides ? 0 : 1)
+            .overlay(alignment: .leading) {
+                if self.slides {
+                    content
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .offset(x: self.offset)
+                }
+            }
+            .clipped()
+            .mask {
+                if self.slides {
+                    self.edgeMask
+                } else {
+                    Rectangle()
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { self.availableWidth = $0 }
+            .background {
+                content
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { self.contentWidth = $0 }
+            }
+            .task(id: self.slides ? self.overflow : 0) {
+                await self.slide()
+            }
+    }
+
+    private var edgeMask: some View {
+        return HStack(spacing: 0) {
+            LinearGradient(colors: [.black.opacity(self.fadesStart ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: MarqueeMotion.edgeFade)
+            Rectangle()
+            LinearGradient(colors: [.black, .black.opacity(self.fadesEnd ? 0 : 1)], startPoint: .leading, endPoint: .trailing)
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: MarqueeMotion.edgeFade)
+        }
+    }
+
+    private func slide() async {
+        self.offset = 0
+        self.fadesStart = false
+        self.fadesEnd = true
+        guard self.slides else { return }
+        let distance = self.overflow
+        let direction: CGFloat = self.layoutDirection == .rightToLeft ? 1 : -1
+        let duration = Double(distance) / MarqueeMotion.pointsPerSecond
+        while await Self.wait(MarqueeMotion.pause) {
+            withAnimation(MarqueeMotion.fade) {
+                self.fadesStart = true
+            }
+            withAnimation(.linear(duration: duration)) {
+                self.offset = direction * distance
+            }
+            guard await Self.wait(duration) else { return }
+            withAnimation(MarqueeMotion.fade) {
+                self.fadesEnd = false
+            }
+            guard await Self.wait(MarqueeMotion.pause) else { return }
+            withAnimation(MarqueeMotion.fade) {
+                self.fadesEnd = true
+            }
+            withAnimation(.linear(duration: duration)) {
+                self.offset = 0
+            }
+            guard await Self.wait(duration) else { return }
+            withAnimation(MarqueeMotion.fade) {
+                self.fadesStart = false
+            }
+        }
+    }
+
+    private static func wait(_ seconds: Double) async -> Bool {
+        let finished: Bool
+        do {
+            try await Task.sleep(for: .seconds(seconds))
+            finished = true
+        } catch {
+            finished = false
+        }
+        return finished
+    }
+}
+
 private enum RippleRingMotion {
     static let ringCount = 2
     static let period: Double = 2.4
@@ -737,6 +857,10 @@ extension View {
 
     func breathe() -> some View {
         return self.modifier(BreatheModifier())
+    }
+
+    func marquee(isActive: Bool = true) -> some View {
+        return self.modifier(MarqueeModifier(isActive: isActive))
     }
 
     func rippleRings(isActive: Bool, color: Color) -> some View {

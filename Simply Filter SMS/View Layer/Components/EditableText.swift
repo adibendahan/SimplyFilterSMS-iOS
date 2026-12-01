@@ -62,10 +62,12 @@ struct EditableText: View {
             if let attributedText {
                 let displayText = isEditorVisible ? newValue : text
                 Text(displayText.isEmpty ? AttributedString("") : attributedText(displayText))
+                    .marquee(isActive: !isEditorVisible)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityHidden(true)
             } else {
                 Text(self.text)
+                    .marquee(isActive: !isEditorVisible)
                     .opacity(isEditorVisible ? 0 : 1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityHidden(true)

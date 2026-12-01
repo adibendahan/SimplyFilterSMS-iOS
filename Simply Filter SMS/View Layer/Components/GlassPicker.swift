@@ -37,15 +37,15 @@ private struct GlassPickerLabelStyle: LabelStyle {
 
 struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable & Equatable & Hashable & TestIdentifiable, T.AllCases: RandomAccessCollection {
     @Binding var selection: T
+    var options: [T] = Array(T.allCases)
     let content: (T) -> Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var allCases: [T] { Array(T.allCases) }
     @Namespace private var chipNamespace
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(allCases) { option in
+            ForEach(self.options) { option in
                 Button {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72)) {
@@ -71,11 +71,11 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
             }
         }
         .background(
-            HorizontalDragRecognizer(selection: $selection, allCases: allCases, reduceMotion: reduceMotion)
+            HorizontalDragRecognizer(selection: $selection, allCases: self.options, reduceMotion: reduceMotion)
         )
         .accessibilityRepresentation {
             Picker("", selection: $selection) {
-                ForEach(allCases) { option in
+                ForEach(self.options) { option in
                     content(option)
                         .tag(option)
                         .accessibilityIdentifier(option.testIdentifier.rawValue)

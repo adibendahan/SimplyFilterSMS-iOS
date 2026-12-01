@@ -74,7 +74,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         let isDisabled = self.model.isAllUnknownFilteringOn && rule != .allUnknown
 
                         smartFilterToggle(index: index, rule: rule, isDisabled: isDisabled)
-                        .if(rule.isDestructive) { $0.tint(.red) }
+                        .if(rule.isDestructive) { $0.tint(Color.destructive) }
                         .disabled(isDisabled)
                         .padding(.vertical, -self.secondLineTrim(index: index, rule: rule))
                         .listRowBackground(Color.surfaceRow)
@@ -171,8 +171,10 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             }
         } detail: {
             if let screen = selectedScreen ?? model.navigationScreen {
-                screen.build()
-                    .id(self.model.searchDetailID)
+                NavigationStack {
+                    screen.build()
+                }
+                .id(self.model.searchDetailID)
             } else {
                 DetailPlaceholderView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

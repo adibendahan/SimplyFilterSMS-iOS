@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld مرشّحات";
 
-"general_lang" = "اللغة";
-
 "general_edit" = "تعديل";
 
 "lang_supported" = "اللغات المدعومة";
@@ -45,10 +43,6 @@
 "filterList_text" = "النص";
 
 "filterList_options" = "خيارات";
-
-"filterList_menu_collapseOptions" = "طي الخيارات";
-
-"filterList_menu_expandOptions" = "توسيع الخيارات";
 
 "addFilter_add" = "إضافة";
 
@@ -889,5 +883,37 @@
 "whatsNew_freshLook_desc" = "أيقونة مُحدَّثة، وشاشات بتصميم جديد، ورسوم متحركة أكثر سلاسة في كل التطبيق.";
 
 "stayReachable_saveChanges" = "احفظ التغييرات";
+
+"addFilter_editFilter_allow" = "تعديل نص مسموح";
+
+"addFilter_editFilter_deny" = "تعديل نص محظور";
+
+"addFilter_save" = "حفظ";
+
+"a11y_filterRow_editHint" = "اضغط مرتين لتعديل الخيارات";
+
+"filterSummary_all_contains" = "المُرسِل أو الرسالة يحتوي على";
+
+"filterSummary_all_exact" = "المُرسِل أو الرسالة يطابق تمامًا";
+
+"filterSummary_all_regex" = "المُرسِل أو الرسالة يطابق النمط";
+
+"filterSummary_sender_contains" = "المُرسِل يحتوي على";
+
+"filterSummary_sender_exact" = "المُرسِل يطابق تمامًا";
+
+"filterSummary_sender_regex" = "المُرسِل يطابق النمط";
+
+"filterSummary_body_contains" = "الرسالة تحتوي على";
+
+"filterSummary_body_exact" = "الرسالة تطابق تمامًا";
+
+"filterSummary_body_regex" = "الرسالة تطابق النمط";
+
+"filterSummary_caseSensitive" = "%@، مع مراعاة حالة الأحرف";
+
+"filterList_delete" = "حذف";
+
+
 
 

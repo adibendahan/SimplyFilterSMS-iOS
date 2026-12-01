@@ -55,7 +55,8 @@ struct AddFilterIntent: AppIntent {
         else if persistenceManager.isDuplicateFilter(text: filterText,
                                                      filterTarget: Self.filterTarget,
                                                      filterMatching: Self.filterMatching,
-                                                     filterCase: Self.filterCase) {
+                                                     filterCase: Self.filterCase,
+                                                     excluding: nil) {
             Log.debug("siri add filter, type: \(filterType), spoken: \(self.text), text: \(filterText) → duplicate")
             message = String(format: "siri_addFilter_duplicate"~, filterText)
         }

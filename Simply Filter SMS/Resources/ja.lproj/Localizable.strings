@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld フィルター";
 
-"general_lang" = "言語";
-
 "general_edit" = "編集";
 
 "lang_supported" = "対応言語";
@@ -45,10 +43,6 @@
 "filterList_text" = "テキスト";
 
 "filterList_options" = "オプション";
-
-"filterList_menu_collapseOptions" = "オプションを折りたたむ";
-
-"filterList_menu_expandOptions" = "オプションを展開する";
 
 "addFilter_add" = "追加";
 
@@ -889,5 +883,37 @@
 "whatsNew_freshLook_desc" = "アイコンを一新し、画面をリデザイン。アニメーションもよりなめらかに。";
 
 "stayReachable_saveChanges" = "変更を保存";
+
+"addFilter_editFilter_allow" = "許可テキストを編集";
+
+"addFilter_editFilter_deny" = "ブロックテキストを編集";
+
+"addFilter_save" = "保存";
+
+"a11y_filterRow_editHint" = "ダブルタップでオプションを編集";
+
+"filterSummary_all_contains" = "送信者またはメッセージに含まれる";
+
+"filterSummary_all_exact" = "送信者またはメッセージが完全一致する";
+
+"filterSummary_all_regex" = "送信者またはメッセージがパターンに一致する";
+
+"filterSummary_sender_contains" = "送信者に含まれる";
+
+"filterSummary_sender_exact" = "送信者が完全一致する";
+
+"filterSummary_sender_regex" = "送信者がパターンに一致する";
+
+"filterSummary_body_contains" = "メッセージに含まれる";
+
+"filterSummary_body_exact" = "メッセージが完全一致する";
+
+"filterSummary_body_regex" = "メッセージがパターンに一致する";
+
+"filterSummary_caseSensitive" = "%@（大文字と小文字を区別）";
+
+"filterList_delete" = "削除";
+
+
 
 

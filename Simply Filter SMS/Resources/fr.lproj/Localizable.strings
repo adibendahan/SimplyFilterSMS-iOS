@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld filtres";
 
-"general_lang" = "Langue";
-
 "general_edit" = "Éditer";
 
 "lang_supported" = "Langues prises en charge";
@@ -45,10 +43,6 @@
 "filterList_text" = "Texte";
 
 "filterList_options" = "Options";
-
-"filterList_menu_collapseOptions" = "Réduire les options";
-
-"filterList_menu_expandOptions" = "Développer les options";
 
 "addFilter_add" = "Ajouter";
 
@@ -889,5 +883,37 @@
 "whatsNew_freshLook_desc" = "Une icône rafraîchie, des écrans redessinés et des animations plus fluides partout.";
 
 "stayReachable_saveChanges" = "Enregistrer";
+
+"addFilter_editFilter_allow" = "Modifier autorisé";
+
+"addFilter_editFilter_deny" = "Modifier bloqué";
+
+"addFilter_save" = "Enregistrer";
+
+"a11y_filterRow_editHint" = "Appuyer deux fois pour modifier les options";
+
+"filterSummary_all_contains" = "l'expéditeur ou le message contient";
+
+"filterSummary_all_exact" = "l'expéditeur ou le message est exactement";
+
+"filterSummary_all_regex" = "l'expéditeur ou le message correspond à";
+
+"filterSummary_sender_contains" = "l'expéditeur contient";
+
+"filterSummary_sender_exact" = "l'expéditeur est exactement";
+
+"filterSummary_sender_regex" = "l'expéditeur correspond à";
+
+"filterSummary_body_contains" = "le message contient";
+
+"filterSummary_body_exact" = "le message est exactement";
+
+"filterSummary_body_regex" = "le message correspond à";
+
+"filterSummary_caseSensitive" = "%@, sensible à la casse";
+
+"filterList_delete" = "Supprimer";
+
+
 
 

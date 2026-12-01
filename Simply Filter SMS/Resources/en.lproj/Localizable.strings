@@ -14,7 +14,6 @@
 
 "general_about" = "About";
 "general_active_count" = "%ld filters";
-"general_lang" = "Language";
 "general_edit" = "Edit";
 
 //MARK: Languages
@@ -47,17 +46,20 @@
 "filterList_empty_allowed_sample" = "Hi Dana, your appointment is tomorrow at 10:00 AM. Reply C to confirm.";
 "filterList_empty_deniedLanguage_caption" = "Getting spam in a language you don't read? Block the whole language.";
 "filterList_empty_deniedLanguage_sample" = "恭喜您获得免费大奖";
+"filterList_delete" = "Delete";
+
 "filterList_deleteFiltersCount" = "Delete (%ld)";
 "filterList_folder" = "Folder";
 "filterList_text" = "Text";
 "filterList_options" = "Options";
-"filterList_menu_collapseOptions" = "Collapse options";
-"filterList_menu_expandOptions" = "Expand options";
 
 //MARK: Add Filter View
 "addFilter_add" = "Add";
 "addFilter_addFilter_allow" = "Add Allowed Text";
 "addFilter_addFilter_deny" = "Add Blocked Text";
+"addFilter_editFilter_allow" = "Edit Allowed Text";
+"addFilter_editFilter_deny" = "Edit Blocked Text";
+"addFilter_save" = "Save";
 "addFilter_addLanguage" = "Add Blocked Language";
 "addFilter_text" = "Type a word/letter";
 "addFilter_folder_caption" = "Select destination folder (tap to change):";
@@ -381,6 +383,19 @@
 //MARK: Accessibility
 "a11y_home_menuButton" = "More options";
 "a11y_addFilter_expandHint" = "Double tap to toggle advanced options";
+"a11y_filterRow_editHint" = "Double tap to edit options";
+
+//MARK: Filter Row Summary
+"filterSummary_all_contains" = "sender or message contains";
+"filterSummary_all_exact" = "sender or message is exactly";
+"filterSummary_all_regex" = "sender or message matches";
+"filterSummary_sender_contains" = "sender contains";
+"filterSummary_sender_exact" = "sender is exactly";
+"filterSummary_sender_regex" = "sender matches";
+"filterSummary_body_contains" = "message contains";
+"filterSummary_body_exact" = "message is exactly";
+"filterSummary_body_regex" = "message matches";
+"filterSummary_caseSensitive" = "%@, case sensitive";
 "a11y_reportMessage_submitHint" = "Double tap to report this message";
 "a11y_enableExtension_ctaHint" = "Double tap to open iOS Settings";
 "a11y_stayReachable_languageHint" = "Double tap to change or remove this language";

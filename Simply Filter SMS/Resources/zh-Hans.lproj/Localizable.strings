@@ -8,8 +8,6 @@
 
 "general_active_count" = "%ld 个过滤器";
 
-"general_lang" = "语言";
-
 "general_edit" = "编辑";
 
 "lang_supported" = "支持的语言";
@@ -51,10 +49,6 @@
 "filterList_text" = "文本";
 
 "filterList_options" = "选项";
-
-"filterList_menu_collapseOptions" = "收起选项";
-
-"filterList_menu_expandOptions" = "展开选项";
 
 "addFilter_add" = "添加";
 
@@ -889,5 +883,37 @@
 "whatsNew_freshLook_desc" = "焕新的 App 图标、重新设计的界面，以及更流畅的动画。";
 
 "stayReachable_saveChanges" = "保存更改";
+
+"addFilter_editFilter_allow" = "编辑允许的文本";
+
+"addFilter_editFilter_deny" = "编辑屏蔽的文本";
+
+"addFilter_save" = "存储";
+
+"a11y_filterRow_editHint" = "轻点两下以编辑选项";
+
+"filterSummary_all_contains" = "发件人或信息包含";
+
+"filterSummary_all_exact" = "发件人或信息完全是";
+
+"filterSummary_all_regex" = "发件人或信息匹配";
+
+"filterSummary_sender_contains" = "发件人包含";
+
+"filterSummary_sender_exact" = "发件人完全是";
+
+"filterSummary_sender_regex" = "发件人匹配";
+
+"filterSummary_body_contains" = "信息包含";
+
+"filterSummary_body_exact" = "信息完全是";
+
+"filterSummary_body_regex" = "信息匹配";
+
+"filterSummary_caseSensitive" = "%@（区分大小写）";
+
+"filterList_delete" = "删除";
+
+
 
 

@@ -18,9 +18,6 @@ class DefaultsManager: DefaultsManagerProtocol {
     @StoredDefault("isAddFilterExpanded", defaultValue: false)
     var isAddFilterExpanded: Bool
 
-    @StoredDefault("isFilterOptionsCollapsed", defaultValue: false)
-    var isFilterOptionsCollapsed: Bool
-    
     @StoredDefault("sessionCounter", defaultValue: 0)
     var sessionCounter: Int
     
@@ -101,7 +98,7 @@ class DefaultsManager: DefaultsManagerProtocol {
     }
     
     private func removeDeletedKeys() {
-        let keysToRemove: [String] = []
+        let keysToRemove: [String] = ["isFilterOptionsCollapsed"]
         
         for key in keysToRemove {
             UserDefaults.standard.removeObject(forKey: key)
@@ -110,7 +107,7 @@ class DefaultsManager: DefaultsManagerProtocol {
     
     #if DEBUG
     func reset() {
-        let keysToRemove: [String] = ["isAppFirstRun", "isAddFilterExpanded", "isFilterOptionsCollapsed", "sessionCounter", "didPromptForReview", "didTip", "lastSeenWhatsNewVersion", "installDate", "didDismissReportingExtensionNudge", "didDismissAddFilterSiriTip", "didDismissHelpSiriTips", "sessionNudgeLastShownSessions", "stayReachableToastSessions", "didOpenStayReachable", "stayReachableFilterIDs", "inactivityNotificationDeclineCount", "inactivityNotificationLastDeclineSession", "inactivityNotificationWasGranted", "accentColorRGB", "recentSearchQueries"]
+        let keysToRemove: [String] = ["isAppFirstRun", "isAddFilterExpanded", "sessionCounter", "didPromptForReview", "didTip", "lastSeenWhatsNewVersion", "installDate", "didDismissReportingExtensionNudge", "didDismissAddFilterSiriTip", "didDismissHelpSiriTips", "sessionNudgeLastShownSessions", "stayReachableToastSessions", "didOpenStayReachable", "stayReachableFilterIDs", "inactivityNotificationDeclineCount", "inactivityNotificationLastDeclineSession", "inactivityNotificationWasGranted", "accentColorRGB", "recentSearchQueries"]
         
         for key in keysToRemove {
             UserDefaults.standard.removeObject(forKey: key)

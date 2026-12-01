@@ -48,10 +48,10 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
                 BlockLanguageView(model: BlockLanguageView.ViewModel())
 
             case .addAllowFilter:
-                AddFilterView(model: AddFilterView.ViewModel(filterType: .allow))
+                FilterEditorView(model: FilterEditorView.ViewModel(mode: .add(.allow)))
 
             case .addDenyFilter:
-                AddFilterView(model: AddFilterView.ViewModel(filterType: .deny))
+                FilterEditorView(model: FilterEditorView.ViewModel(mode: .add(.deny)))
 
             case .filterLists:
                 FilterListLanguagesView(model: FilterListLanguagesView.ViewModel())

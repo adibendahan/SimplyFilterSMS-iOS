@@ -309,13 +309,14 @@ class PersistenceManager: PersistenceManagerProtocol {
     func isDuplicateFilter(text: String,
                            filterTarget: FilterTarget = .all,
                            filterMatching: FilterMatching = .contains,
-                           filterCase: FilterCase = .caseInsensitive) -> Bool {
+                           filterCase: FilterCase = .caseInsensitive,
+                           excluding excludedFilter: Filter? = nil) -> Bool {
 
         let signature = FilterSignature(text: text,
                                         filterTarget: filterTarget,
                                         filterMatching: filterMatching,
                                         filterCase: filterCase)
-        return self.isDuplicateFilter(signature, excluding: nil)
+        return self.isDuplicateFilter(signature, excluding: excludedFilter)
     }
 
     func blockableLanguages() -> [NLLanguage] {
@@ -378,52 +379,28 @@ class PersistenceManager: PersistenceManagerProtocol {
         guard self.commitAndAnnounce() else { return }
     }
 
-    func updateFilter(_ filter: Filter, denyFolder: MessageFolder) {
-        Log.debug("folder changed, text: \(filter.text), folder: \(filter.messageFolder) → \(denyFolder)")
-        filter.messageFolder = denyFolder
-        guard self.commitAndAnnounce() else { return }
-    }
+    func updateFilter(_ filter: Filter,
+                      text: String,
+                      denyFolder: MessageFolder,
+                      filterTarget: FilterTarget,
+                      filterMatching: FilterMatching,
+                      filterCase: FilterCase) -> Bool {
 
-    func updateFilter(_ filter: Filter, filterMatching: FilterMatching) {
-        let signature = FilterSignature(text: filter.text ?? "",
-                                        filterTarget: filter.filterTarget,
+        let signature = FilterSignature(text: text,
+                                        filterTarget: filterTarget,
                                         filterMatching: filterMatching,
-                                        filterCase: filter.filterCase)
-        guard !self.isDuplicateFilter(signature, excluding: filter) else {
-            Log.debug("duplicate, text: \(filter.text), matching: \(filterMatching) → skipped")
-            return
-        }
-        Log.debug("matching changed, text: \(filter.text), matching: \(filter.filterMatching) → \(filterMatching)")
-        filter.filterMatching = filterMatching
-        guard self.commitAndAnnounce() else { return }
-    }
-
-    func updateFilter(_ filter: Filter, filterCase: FilterCase) {
-        let signature = FilterSignature(text: filter.text ?? "",
-                                        filterTarget: filter.filterTarget,
-                                        filterMatching: filter.filterMatching,
                                         filterCase: filterCase)
         guard !self.isDuplicateFilter(signature, excluding: filter) else {
-            Log.debug("duplicate, text: \(filter.text), case: \(filterCase) → skipped")
-            return
+            Log.debug("duplicate, text: \(text), target: \(filterTarget), matching: \(filterMatching), case: \(filterCase) → skipped")
+            return false
         }
-        Log.debug("case changed, text: \(filter.text), case: \(filter.filterCase) → \(filterCase)")
-        filter.filterCase = filterCase
-        guard self.commitAndAnnounce() else { return }
-    }
-
-    func updateFilter(_ filter: Filter, filterTarget: FilterTarget) {
-        let signature = FilterSignature(text: filter.text ?? "",
-                                        filterTarget: filterTarget,
-                                        filterMatching: filter.filterMatching,
-                                        filterCase: filter.filterCase)
-        guard !self.isDuplicateFilter(signature, excluding: filter) else {
-            Log.debug("duplicate, text: \(filter.text), target: \(filterTarget) → skipped")
-            return
-        }
-        Log.debug("target changed, text: \(filter.text), target: \(filter.filterTarget) → \(filterTarget)")
+        Log.debug("filter changed, text: \(filter.text) → \(text), folder: \(filter.messageFolder) → \(denyFolder), target: \(filter.filterTarget) → \(filterTarget), matching: \(filter.filterMatching) → \(filterMatching), case: \(filter.filterCase) → \(filterCase)")
+        filter.text = text
+        filter.messageFolder = denyFolder
         filter.filterTarget = filterTarget
-        guard self.commitAndAnnounce() else { return }
+        filter.filterMatching = filterMatching
+        filter.filterCase = filterCase
+        return self.commitAndAnnounce()
     }
 
     func updateFilter(_ filter: Filter, filterText: String) {

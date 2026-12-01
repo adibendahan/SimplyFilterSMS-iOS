@@ -211,10 +211,6 @@ extension AdaptiveColumnHeader where Leading == EmptyView {
         self.secondary = secondary
         self.secondaryIsMuted = secondaryIsMuted
     }
-
-    init(leading: String, trailing: String, trailingSecondary: Bool = true) {
-        self.init(primary: leading, secondary: trailing, secondaryIsMuted: trailingSecondary)
-    }
 }
 
 private struct AdaptiveLineLimit: ViewModifier {

@@ -122,6 +122,11 @@ extension String {
 
     private static let dictationEndPunctuation: Set<Character> = [".", "?", "!", "。", "？", "！", "؟"]
 
+    var capitalizingFirstLetter: String {
+        let first = self.prefix(1).uppercased(with: .current)
+        return first + self.dropFirst()
+    }
+
     var listTextWidth: Int {
         let trimmed = self.trimmingCharacters(in: .whitespacesAndNewlines)
         var width = 0

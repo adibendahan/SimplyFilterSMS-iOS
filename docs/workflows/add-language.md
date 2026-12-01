@@ -55,7 +55,7 @@ Mandatory groups to cover:
 | Sender | `addFilter_target_sender`, `testFilters_senderTitle`, `reportMessage_senderTitle`, `autoFilter_shortSender` |
 | Message (SMS) | `testFilters_messageTitle`, `addFilter_target_body` context |
 | Body (message body, filter target) | `addFilter_target_body`, `addFilter_target_all` |
-| Language / Languages | `lang_*`, `filterList_deniedLanguage`, `addFilter_addLanguage`, `general_lang` |
+| Language / Languages | `lang_*`, `filterList_deniedLanguage`, `addFilter_addLanguage` |
 | Update (verb + past participle) | `autoFilter_forceUpdate`, `autoFilter_lastUpdated`, `notification_sync_subtitle` |
 | Junk (folder name) | `addFilter_folder_junk`, `reportMessage_junk` — prefer iOS system term if one exists |
 | Double tap (accessibility) | All `a11y_*` hint strings — must be a single consistent phrase |

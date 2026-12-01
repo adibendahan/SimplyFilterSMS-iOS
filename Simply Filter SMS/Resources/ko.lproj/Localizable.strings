@@ -6,8 +6,6 @@
 
 "general_active_count" = "필터 %ld개";
 
-"general_lang" = "언어";
-
 "general_edit" = "편집";
 
 "lang_supported" = "지원 언어";
@@ -45,10 +43,6 @@
 "filterList_text" = "텍스트";
 
 "filterList_options" = "옵션";
-
-"filterList_menu_collapseOptions" = "옵션 접기";
-
-"filterList_menu_expandOptions" = "옵션 펼치기";
 
 "addFilter_add" = "추가";
 
@@ -889,5 +883,37 @@
 "whatsNew_freshLook_desc" = "새롭게 다듬은 아이콘, 다시 디자인한 화면, 더 부드러워진 애니메이션.";
 
 "stayReachable_saveChanges" = "변경 사항 저장";
+
+"addFilter_editFilter_allow" = "허용 텍스트 편집";
+
+"addFilter_editFilter_deny" = "차단 텍스트 편집";
+
+"addFilter_save" = "저장";
+
+"a11y_filterRow_editHint" = "이중 탭하여 옵션 편집";
+
+"filterSummary_all_contains" = "발신자 또는 메시지에 포함";
+
+"filterSummary_all_exact" = "발신자 또는 메시지와 정확히 일치";
+
+"filterSummary_all_regex" = "발신자 또는 메시지가 패턴과 일치";
+
+"filterSummary_sender_contains" = "발신자에 포함";
+
+"filterSummary_sender_exact" = "발신자와 정확히 일치";
+
+"filterSummary_sender_regex" = "발신자가 패턴과 일치";
+
+"filterSummary_body_contains" = "메시지에 포함";
+
+"filterSummary_body_exact" = "메시지와 정확히 일치";
+
+"filterSummary_body_regex" = "메시지가 패턴과 일치";
+
+"filterSummary_caseSensitive" = "%@, 대소문자 구분";
+
+"filterList_delete" = "삭제";
+
+
 
 
