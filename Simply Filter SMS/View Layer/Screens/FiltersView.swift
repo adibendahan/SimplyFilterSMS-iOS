@@ -105,6 +105,8 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                             Image(systemName: self.model.filterType.addFilterIconName)
                                 .foregroundStyle(.tint)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .foregroundStyle(Color.text)
                     .highPriorityGesture(
