@@ -36,13 +36,10 @@ struct FilterRowView: View {
 
     private var editableRow: some View {
         return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
-            Image(systemName: self.model.leadingIconName)
-                .font(.plain)
-                .foregroundStyle(self.model.leadingIconColor)
-                .adaptiveIconColumn()
+            self.leadingIcon
                 .accessibilityHidden(true)
 
-            filterText
+            self.filterText
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: AppDesign.Spacing.item) {
@@ -68,19 +65,16 @@ struct FilterRowView: View {
             self.marginDot
         }
         .contentShape(Rectangle())
-        .gesture(TapGesture().onEnded { _ in self.rowTapped() }, including: self.isListEditing ? .subviews : .all)
+        .gesture(self.rowTapGesture, including: self.isListEditing ? .subviews : .all)
         .accessibilityElement(children: .contain)
     }
 
     private var languageRow: some View {
         return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
-            Image(systemName: self.model.leadingIconName)
-                .font(.plain)
-                .foregroundStyle(self.model.leadingIconColor)
-                .adaptiveIconColumn()
+            self.leadingIcon
                 .accessibilityLabel(String(format: "a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
 
-            filterText
+            Text(self.model.languageName)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilitySortPriority(1)
         }
@@ -88,6 +82,20 @@ struct FilterRowView: View {
             self.marginDot
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var leadingIcon: some View {
+        return Image(systemName: self.model.leadingIconName)
+            .font(.plain)
+            .foregroundStyle(self.model.leadingIconColor)
+            .adaptiveIconColumn()
+    }
+
+    private var rowTapGesture: some Gesture {
+        return TapGesture()
+            .onEnded { _ in
+                self.rowTapped()
+            }
     }
 
     private func rowTapped() {
@@ -137,32 +145,24 @@ struct FilterRowView: View {
             }
     }
 
-    @ViewBuilder
     private var filterText: some View {
-        HStack(alignment: .center) {
-            if self.model.filterType == .denyLanguage {
-                if let languageName = self.model.languageName {
-                    Text(languageName)
+        return HStack(alignment: .center) {
+            Text(self.model.text)
+                .lineLimit(1)
+                .hidden()
+                .frame(minWidth: AppDesign.Apple.minTapTarget,
+                       maxWidth: self.isEditingText ? .infinity : nil,
+                       alignment: .leading)
+                .overlay(alignment: .leading) {
+                    self.editableText
                 }
-            }
-            else {
-                Text(self.model.text)
-                    .lineLimit(1)
-                    .hidden()
-                    .frame(minWidth: AppDesign.Apple.minTapTarget,
-                           maxWidth: self.isEditingText ? .infinity : nil,
-                           alignment: .leading)
-                    .overlay(alignment: .leading) {
-                        self.editableText
-                    }
-                    .font(self.model.filterMatching == .regex ? .plain.monospaced() : .plain)
-                    .layoutPriority(1)
+                .font(self.model.filterMatching == .regex ? .plain.monospaced() : .plain)
+                .layoutPriority(1)
 
-                if self.isEditingText && self.showDuplicateError {
-                    FilterBadge(text: "addFilter_duplicate"~, color: .red, systemImage: "xmark.circle.fill")
-                } else if self.isEditingText && self.showInvalidRegexError {
-                    FilterBadge(text: "addFilter_invalidRegex"~, color: .red, systemImage: "xmark.circle.fill")
-                }
+            if self.isEditingText && self.showDuplicateError {
+                FilterBadge(text: "addFilter_duplicate"~, color: Color.textError, systemImage: "xmark.circle.fill")
+            } else if self.isEditingText && self.showInvalidRegexError {
+                FilterBadge(text: "addFilter_invalidRegex"~, color: Color.textError, systemImage: "xmark.circle.fill")
             }
         }
     }
@@ -267,8 +267,7 @@ extension FilterRowView {
             case (.body, .regex):
                 sentence = "filterSummary_body_regex"~
             }
-            let isCaseSensitive = self.filterMatching != .regex && self.filterCase == .caseSensitive
-            let withCase = isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
+            let withCase = self.isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
             return withCase.capitalizingFirstLetter
         }
 
@@ -277,7 +276,7 @@ extension FilterRowView {
             if self.filterMatching == .exact {
                 names.append(FilterMatching.exact.icon)
             }
-            if self.filterMatching != .regex && self.filterCase == .caseSensitive {
+            if self.isCaseSensitive {
                 names.append(FilterCase.caseSensitive.icon)
             }
             return names
@@ -293,23 +292,27 @@ extension FilterRowView {
             return iconName
         }
 
-        var languageName: String? {
-            let language = NLLanguage(filterText: self.committedText)
-            guard language != .undetermined else { return nil }
-            return language.localizedName
-        }
-
         var leadingIconColor: Color {
             return self.filterType.iconColor
         }
 
+        var languageName: String {
+            let language = NLLanguage(filterText: self.committedText)
+            guard language != .undetermined, let localizedName = language.localizedName else { return self.committedText }
+            return localizedName
+        }
+
         func updateFilter(denyFolder: MessageFolder) {
-            _ = self.appManager.persistenceManager.updateFilter(self.filter,
-                                                                text: self.committedText,
-                                                                denyFolder: denyFolder,
-                                                                filterTarget: self.filterTarget,
-                                                                filterMatching: self.filterMatching,
-                                                                filterCase: self.filterCase)
+            let saved = self.appManager.persistenceManager.updateFilter(self.filter,
+                                                                        text: self.committedText,
+                                                                        denyFolder: denyFolder,
+                                                                        filterTarget: self.filterTarget,
+                                                                        filterMatching: self.filterMatching,
+                                                                        filterCase: self.filterCase)
+            guard saved else {
+                Log.debug("folder not saved, filter: \(self.id), folder: \(denyFolder) → skipped")
+                return
+            }
             self.onUpdate?(true)
         }
         
@@ -357,6 +360,10 @@ extension FilterRowView {
 
             self.committedText = filterText
             self.onUpdate?(false)
+        }
+
+        private var isCaseSensitive: Bool {
+            return self.filterMatching != .regex && self.filterCase == .caseSensitive
         }
 
         private func cacheOptions() {

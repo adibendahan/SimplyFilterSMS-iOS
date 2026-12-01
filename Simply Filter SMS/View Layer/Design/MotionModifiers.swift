@@ -348,9 +348,7 @@ private struct MarqueeModifier: ViewModifier {
             .opacity(self.slides ? 0 : 1)
             .overlay(alignment: .leading) {
                 if self.slides {
-                    content
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                    self.fullWidth(content)
                         .offset(x: self.offset)
                 }
             }
@@ -362,29 +360,49 @@ private struct MarqueeModifier: ViewModifier {
                     Rectangle()
                 }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { self.availableWidth = $0 }
-            .background {
-                content
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .hidden()
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { self.contentWidth = $0 }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                return proxy.size.width
+            } action: { width in
+                self.availableWidth = width
             }
-            .task(id: self.slides ? self.overflow : 0) {
+            .background {
+                self.fullWidth(content)
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        return proxy.size.width
+                    } action: { width in
+                        self.contentWidth = width
+                    }
+            }
+            .task(id: self.slideID) {
                 await self.slide()
             }
     }
 
+    private var slideID: CGFloat {
+        return self.slides ? self.overflow : 0
+    }
+
+    private func fullWidth(_ content: Content) -> some View {
+        return content
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
     private var edgeMask: some View {
         return HStack(spacing: 0) {
-            LinearGradient(colors: [.black.opacity(self.fadesStart ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
-                .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: MarqueeMotion.edgeFade)
+            self.edgeGradient(leadingIsClear: self.fadesStart, trailingIsClear: false)
             Rectangle()
-            LinearGradient(colors: [.black, .black.opacity(self.fadesEnd ? 0 : 1)], startPoint: .leading, endPoint: .trailing)
-                .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: MarqueeMotion.edgeFade)
+            self.edgeGradient(leadingIsClear: false, trailingIsClear: self.fadesEnd)
         }
+    }
+
+    private func edgeGradient(leadingIsClear: Bool, trailingIsClear: Bool) -> some View {
+        let leading = Color.black.opacity(leadingIsClear ? 0 : 1)
+        let trailing = Color.black.opacity(trailingIsClear ? 0 : 1)
+        return LinearGradient(colors: [leading, trailing], startPoint: .leading, endPoint: .trailing)
+            .flipsForRightToLeftLayoutDirection(true)
+            .frame(width: MarqueeMotion.edgeFade)
     }
 
     private func slide() async {

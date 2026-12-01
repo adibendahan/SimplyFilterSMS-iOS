@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import NaturalLanguage
 
 
 //MARK: - View -
@@ -312,7 +311,7 @@ private struct FolderPickerSheet: View {
             }
             .listStyle(.insetGrouped)
             .modifier(ContentHeightReader(height: $contentHeight))
-            .navigationTitle(self.rowModel.languageName ?? self.rowModel.committedText)
+            .navigationTitle(self.rowModel.languageName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem {
@@ -497,12 +496,12 @@ extension FiltersView {
                     self?.filterWasAdded(filter)
                 })
                 self.addLanguageViewModel = vm
-                return
+            } else {
+                let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
+                    self?.filterWasAdded(filter)
+                })
+                self.addFilterViewModel = vm
             }
-            let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
-                self?.filterWasAdded(filter)
-            })
-            self.addFilterViewModel = vm
         }
 
         func showFilterEditor(for rowModel: FilterRowView.ViewModel) {
@@ -517,9 +516,12 @@ extension FiltersView {
         }
 
         func moveFilter(_ rowModel: FilterRowView.ViewModel, to folder: MessageFolder) {
-            Log.debug("move filter, filter: \(rowModel.id), folder: \(rowModel.messageFolder) → \(folder)")
             self.folderPickerRowViewModel = nil
-            guard folder != rowModel.messageFolder else { return }
+            guard folder != rowModel.messageFolder else {
+                Log.debug("move filter, filter: \(rowModel.id), folder: \(folder) → unchanged")
+                return
+            }
+            Log.debug("move filter, filter: \(rowModel.id), folder: \(rowModel.messageFolder) → \(folder)")
             rowModel.updateFilter(denyFolder: folder)
         }
 

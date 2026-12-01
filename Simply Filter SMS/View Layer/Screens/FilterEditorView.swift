@@ -31,6 +31,7 @@ struct FilterEditorView: View {
         Group {
             if self.model.isEditing {
                 self.editor
+                    .background(Color.surfaceScreen.ignoresSafeArea())
                     .navigationBarTitleDisplayMode(.inline)
             } else {
                 NavigationView {
@@ -85,137 +86,137 @@ struct FilterEditorView: View {
                         EmptyView()
                     } content: {
                         ZStack(alignment: .leading) {
-                        if self.model.selectedFilterMatching == .regex {
-                            if self.model.filterText.isEmpty {
-                                Text("[A-Za-z0-9]+".highlightedAsRegex)
-                                    .font(.plain.monospaced())
-                                    .opacity(AppDesign.Opacity.dim)
+                            if self.model.selectedFilterMatching == .regex {
+                                if self.model.filterText.isEmpty {
+                                    Text("[A-Za-z0-9]+".highlightedAsRegex)
+                                        .font(.plain.monospaced())
+                                        .opacity(AppDesign.Opacity.dim)
+                                        .allowsHitTesting(false)
+                                        .transition(.opacity)
+                                } else {
+                                    Text(self.model.filterText.highlightedAsRegex)
+                                        .font(.plain.monospaced())
+                                        .allowsHitTesting(false)
+                                }
+                            } else if self.model.filterText.isEmpty {
+                                Text("addFilter_text"~)
+                                    .foregroundColor(Color(.placeholderText))
                                     .allowsHitTesting(false)
                                     .transition(.opacity)
-                            } else {
-                                Text(self.model.filterText.highlightedAsRegex)
-                                    .font(.plain.monospaced())
-                                    .allowsHitTesting(false)
                             }
-                        } else if self.model.filterText.isEmpty {
-                            Text("addFilter_text"~)
-                                .foregroundColor(Color(.placeholderText))
-                                .allowsHitTesting(false)
-                                .transition(.opacity)
+                            TextField("", text: $model.filterText)
+                                .focused($focusedField, equals: .text)
+                                .accessibilityIdentifier(TestIdentifier.filterText.rawValue)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
+                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .text)
                         }
-                        TextField("", text: $model.filterText)
-                            .focused($focusedField, equals: .text)
-                            .accessibilityIdentifier(TestIdentifier.filterText.rawValue)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
-                            .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .text)
-                    }
-                    .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
+                        .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
                     } trailing: {
                         if self.model.isDuplicateFilter {
-                            FilterBadge(text: "addFilter_duplicate"~, color: .red, systemImage: "xmark.circle.fill")
+                            FilterBadge(text: "addFilter_duplicate"~, color: Color.textError, systemImage: "xmark.circle.fill")
                         } else if self.model.isInvalidRegex {
-                            FilterBadge(text: "addFilter_invalidRegex"~, color: .red, systemImage: "xmark.circle.fill")
+                            FilterBadge(text: "addFilter_invalidRegex"~, color: Color.textError, systemImage: "xmark.circle.fill")
                         }
                     }
                 }
 
                 if self.model.isExpanded {
-                  Group {
-                    if self.model.showsMatchingPicker {
-                        Spacer()
-
-                        Text(FilterMatching.title)
-                            .font(.small)
-                            .foregroundColor(.textSecondary)
-                            .bold()
-
-                        GlassPicker(selection: $model.selectedFilterMatching, options: self.model.matchingOptions) { matching in
-                            Label(matching.name, systemImage: matching.icon)
-                        }
-                    }
-
-                    if self.model.filterType == FilterType.deny {
-
-                        Spacer()
-
-                        Text(MessageFolder.title)
-                            .font(.small)
-                            .foregroundColor(.textSecondary)
-                            .bold()
-
-                        GlassPicker(selection: $model.selectedMessageFolder) { folder in
-                            Label(folder.name, systemImage: folder.iconName)
-                        }
-                    }
-
-                    Spacer()
-
-                    Text(FilterTarget.title)
-                        .font(.small)
-                        .foregroundColor(.textSecondary)
-                        .bold()
-
-                    GlassPicker(selection: $model.selectedFilterTarget) { target in
-                        Label(target.name, systemImage: target.icon)
-                    }
-
-                    if casePickerVisible {
-                        Group {
+                    Group {
+                        if self.model.showsMatchingPicker {
                             Spacer()
 
-                            Text(FilterCase.title)
+                            Text(FilterMatching.title)
                                 .font(.small)
                                 .foregroundColor(.textSecondary)
                                 .bold()
 
-                            GlassPicker(selection: $model.selectedFilterCase) { filterCase in
-                                Label(filterCase.name, systemImage: filterCase.icon)
+                            GlassPicker(selection: $model.selectedFilterMatching, options: self.model.matchingOptions) { matching in
+                                Label(matching.name, systemImage: matching.icon)
                             }
                         }
-                        .transition(reduceMotion ? .identity : .opacity)
-                    }
 
-                    if regexTestVisible {
-                        Group {
+                        if self.model.filterType == FilterType.deny {
+
                             Spacer()
 
-                            Text("addFilter_regexTestCaption"~)
+                            Text(MessageFolder.title)
                                 .font(.small)
                                 .foregroundColor(.textSecondary)
                                 .bold()
 
-                            AdaptiveRow {
-                                EmptyView()
-                            } content: {
-                                TextField("addFilter_regexTestPlaceholder"~, text: $model.regexTestText)
-                                    .focused($focusedField, equals: .regexTest)
-                                    .onSubmit {
-                                        switch model.regexTestResult {
-                                        case .match:
-                                            UIAccessibility.post(notification: .announcement, argument: "addFilter_regexMatch"~)
-                                        case .noMatch:
-                                            UIAccessibility.post(notification: .announcement, argument: "addFilter_regexNoMatch"~)
-                                        case .invalidPattern, .empty:
-                                            break
-                                        }
-                                    }
-                            } trailing: {
-                                switch self.model.regexTestResult {
-                                case .match:
-                                    FilterBadge(text: "addFilter_regexMatch"~, color: .green, systemImage: "checkmark.circle.fill")
-                                case .noMatch:
-                                    FilterBadge(text: "addFilter_regexNoMatch"~, color: .red, systemImage: "xmark.circle.fill")
-                                case .invalidPattern, .empty:
-                                    EmptyView()
+                            GlassPicker(selection: $model.selectedMessageFolder) { folder in
+                                Label(folder.name, systemImage: folder.iconName)
+                            }
+                        }
+
+                        Spacer()
+
+                        Text(FilterTarget.title)
+                            .font(.small)
+                            .foregroundColor(.textSecondary)
+                            .bold()
+
+                        GlassPicker(selection: $model.selectedFilterTarget) { target in
+                            Label(target.name, systemImage: target.icon)
+                        }
+
+                        if casePickerVisible {
+                            Group {
+                                Spacer()
+
+                                Text(FilterCase.title)
+                                    .font(.small)
+                                    .foregroundColor(.textSecondary)
+                                    .bold()
+
+                                GlassPicker(selection: $model.selectedFilterCase) { filterCase in
+                                    Label(filterCase.name, systemImage: filterCase.icon)
                                 }
                             }
+                            .transition(reduceMotion ? .identity : .opacity)
                         }
-                        .transition(reduceMotion ? .identity : .opacity)
+
+                        if regexTestVisible {
+                            Group {
+                                Spacer()
+
+                                Text("addFilter_regexTestCaption"~)
+                                    .font(.small)
+                                    .foregroundColor(.textSecondary)
+                                    .bold()
+
+                                AdaptiveRow {
+                                    EmptyView()
+                                } content: {
+                                    TextField("addFilter_regexTestPlaceholder"~, text: $model.regexTestText)
+                                        .focused($focusedField, equals: .regexTest)
+                                        .onSubmit {
+                                            switch model.regexTestResult {
+                                            case .match:
+                                                UIAccessibility.post(notification: .announcement, argument: "addFilter_regexMatch"~)
+                                            case .noMatch:
+                                                UIAccessibility.post(notification: .announcement, argument: "addFilter_regexNoMatch"~)
+                                            case .invalidPattern, .empty:
+                                                break
+                                            }
+                                        }
+                                } trailing: {
+                                    switch self.model.regexTestResult {
+                                    case .match:
+                                        FilterBadge(text: "addFilter_regexMatch"~, color: .green, systemImage: "checkmark.circle.fill")
+                                    case .noMatch:
+                                        FilterBadge(text: "addFilter_regexNoMatch"~, color: .red, systemImage: "xmark.circle.fill")
+                                    case .invalidPattern, .empty:
+                                        EmptyView()
+                                    }
+                                }
+                            }
+                            .transition(reduceMotion ? .identity : .opacity)
+                        }
                     }
-                  }
-                  .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
                 }
 
                 if !self.model.isEditing {
@@ -312,7 +313,6 @@ extension FilterEditorView {
     class ViewModel: BaseViewModel, ObservableObject, Identifiable, Hashable {
         let id = UUID()
         let mode: Mode
-        @Published private(set) var isAllUnknownFilteringOn: Bool
         @Published private(set) var title: String
         @Published private(set) var filterType: FilterType
         @Published var filterText: String
@@ -380,8 +380,6 @@ extension FilterEditorView {
                 }
             }
 
-            let isAllUnknownFilteringOn = appManager.smartFilterManager.isSmartFilterActive(for: .allUnknown)
-            self.isAllUnknownFilteringOn = isAllUnknownFilteringOn
             self.showsSiriTip = !appManager.defaultsManager.didDismissAddFilterSiriTip
             
             super.init(appManager: appManager)
@@ -436,11 +434,7 @@ extension FilterEditorView {
             case .add:
                 return true
             case .edit(let filter):
-                return self.filterText != filter.text ||
-                    self.selectedMessageFolder != filter.messageFolder ||
-                    self.selectedFilterTarget != filter.filterTarget ||
-                    self.selectedFilterMatching != filter.filterMatching ||
-                    self.selectedFilterCase != filter.filterCase
+                return self.differs(from: filter)
             }
         }
 
@@ -482,6 +476,7 @@ extension FilterEditorView {
             return shouldClose
         }
 
+
         //MARK: - Private -
         private var editedFilter: Filter? {
             switch self.mode {
@@ -490,6 +485,15 @@ extension FilterEditorView {
             case .edit(let filter):
                 return filter
             }
+        }
+
+        private func differs(from filter: Filter) -> Bool {
+            let textChanged = self.filterText != filter.text
+            let folderChanged = self.selectedMessageFolder != filter.messageFolder
+            let targetChanged = self.selectedFilterTarget != filter.filterTarget
+            let matchingChanged = self.selectedFilterMatching != filter.filterMatching
+            let caseChanged = self.selectedFilterCase != filter.filterCase
+            return textChanged || folderChanged || targetChanged || matchingChanged || caseChanged
         }
 
         private func addFilter() {
@@ -536,9 +540,12 @@ struct FilterEditorView_Previews: PreviewProvider {
 
 struct FilterEditorView_EditPreviews: PreviewProvider {
     static var previews: some View {
+        let appManager = AppManager.previews
+        let filters = appManager.persistenceManager.fetchFilterRecords(for: .allow)
+        let filter = filters.first { $0.filterMatching != .regex }
         NavigationStack {
-            if let filter = AppManager.previews.persistenceManager.fetchFilterRecords(for: .allow).first(where: { $0.filterMatching != .regex }) {
-                FilterEditorView(model: FilterEditorView.ViewModel(mode: .edit(filter), appManager: AppManager.previews))
+            if let filter {
+                FilterEditorView(model: FilterEditorView.ViewModel(mode: .edit(filter), appManager: appManager))
             }
         }
     }

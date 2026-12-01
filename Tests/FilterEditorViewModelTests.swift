@@ -127,23 +127,14 @@ class FilterEditorViewModelTests: XCTestCase {
 
     // MARK: Edit mode tests
 
-    private func makeFilter(text: String = "Pharmacy",
-                            matching: FilterMatching = .contains) -> Filter {
-        let persistenceManager = self.appManager.persistenceManager as! mock_PersistenceManager
-        let filter = Filter(context: persistenceManager.context)
-        filter.uuid = UUID()
-        filter.text = text
-        filter.filterType = .deny
-        filter.messageFolder = .promotion
-        filter.filterTarget = .sender
-        filter.filterMatching = matching
-        filter.filterCase = .caseSensitive
-        return filter
-    }
-
     func test_edit_prefillsFromFilter() {
+        // Prepare
         let filter = self.makeFilter()
-        let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: appManager)
+
+        // Act
+        let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: self.appManager)
+
+        // Verify
         XCTAssertTrue(vm.isEditing)
         XCTAssertEqual(vm.filterText, "Pharmacy")
         XCTAssertEqual(vm.selectedMessageFolder, .promotion)
@@ -157,95 +148,150 @@ class FilterEditorViewModelTests: XCTestCase {
     }
 
     func test_edit_canConfirmOnlyAfterAChange() {
-        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: appManager)
+        // Prepare
+        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
         XCTAssertFalse(vm.canConfirm)
+
+        // Act
         vm.selectedFilterTarget = .body
-        XCTAssertTrue(vm.canConfirm)
+        let canConfirmAfterChange = vm.canConfirm
         vm.selectedFilterTarget = .sender
-        XCTAssertFalse(vm.canConfirm)
+        let canConfirmAfterRevert = vm.canConfirm
+
+        // Verify
+        XCTAssertTrue(canConfirmAfterChange)
+        XCTAssertFalse(canConfirmAfterRevert)
     }
 
     func test_edit_duplicateCheckExcludesTheEditedFilter() {
+        // Prepare
         let filter = self.makeFilter()
-        let persistenceManager = self.appManager.persistenceManager as! mock_PersistenceManager
         var excluded: Filter?
-        persistenceManager.isDuplicateFilterClosure = { _, _, _, _, excludedFilter in
+        self.persistenceManager.isDuplicateFilterClosure = { _, _, _, _, excludedFilter in
             excluded = excludedFilter
             return false
         }
-        let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: appManager)
+        let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: self.appManager)
+
+        // Act
         vm.filterText = "PHARMACY"
+
+        // Verify
         XCTAssertFalse(vm.isDuplicateFilter)
         XCTAssertEqual(excluded, filter)
     }
 
     func test_edit_duplicateOfAnotherFilterBlocksSave() {
-        let persistenceManager = self.appManager.persistenceManager as! mock_PersistenceManager
-        persistenceManager.isDuplicateFilterClosure = { _, _, _, _, _ in return true }
-        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: appManager)
+        // Prepare
+        self.persistenceManager.isDuplicateFilterClosure = { _, _, _, _, _ in
+            return true
+        }
+        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
+
+        // Act
         vm.filterText = "Adid"
+
+        // Verify
         XCTAssertTrue(vm.isDuplicateFilter)
         XCTAssertFalse(vm.canConfirm)
     }
 
     func test_edit_confirmSavesEveryFieldOnceAndCallsBack() {
+        // Prepare
         let filter = self.makeFilter()
-        let persistenceManager = self.appManager.persistenceManager as! mock_PersistenceManager
         let flowManager = self.appManager.flowManager as! mock_FlowManager
         var saved: (String, MessageFolder, FilterTarget, FilterMatching, FilterCase)?
-        persistenceManager.updateFilterClosure = { _, text, folder, target, matching, filterCase in
+        self.persistenceManager.updateFilterClosure = { _, text, folder, target, matching, filterCase in
             saved = (text, folder, target, matching, filterCase)
             return true
         }
         var savedFilter: Filter?
-        let vm = FilterEditorView.ViewModel(mode: .edit(filter), onSaved: { savedFilter = $0 }, appManager: appManager)
+        let vm = FilterEditorView.ViewModel(mode: .edit(filter), onSaved: { savedFilter = $0 }, appManager: self.appManager)
         vm.filterText = "Pharm"
         vm.selectedMessageFolder = .junk
         vm.selectedFilterTarget = .body
         vm.selectedFilterMatching = .exact
         vm.selectedFilterCase = .caseInsensitive
 
+        // Act
         let shouldClose = vm.confirm()
 
+        // Verify
         XCTAssertTrue(shouldClose)
-        XCTAssertEqual(persistenceManager.updateFilterCounter, 1)
+        XCTAssertEqual(self.persistenceManager.updateFilterCounter, 1)
         XCTAssertEqual(saved?.0, "Pharm")
         XCTAssertEqual(saved?.1, .junk)
         XCTAssertEqual(saved?.2, .body)
         XCTAssertEqual(saved?.3, .exact)
         XCTAssertEqual(saved?.4, .caseInsensitive)
         XCTAssertEqual(savedFilter, filter)
-        XCTAssertEqual(persistenceManager.addFilterCounter, 0)
+        XCTAssertEqual(self.persistenceManager.addFilterCounter, 0)
         XCTAssertEqual(flowManager.offerStayReachableCounter, 0)
     }
 
     func test_edit_failedSaveStaysOpen() {
-        let persistenceManager = self.appManager.persistenceManager as! mock_PersistenceManager
-        persistenceManager.updateFilterClosure = { _, _, _, _, _, _ in return false }
+        // Prepare
+        self.persistenceManager.updateFilterClosure = { _, _, _, _, _, _ in
+            return false
+        }
         var didCallBack = false
-        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), onSaved: { _ in didCallBack = true }, appManager: appManager)
+        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), onSaved: { _ in didCallBack = true }, appManager: self.appManager)
         vm.selectedFilterTarget = .body
 
-        XCTAssertFalse(vm.confirm())
+        // Act
+        let shouldClose = vm.confirm()
+
+        // Verify
+        XCTAssertFalse(shouldClose)
         XCTAssertFalse(didCallBack)
     }
 
     func test_edit_matchingOptionsLeaveOutRegex() {
-        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: appManager)
+        // Act
+        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
+
+        // Verify
         XCTAssertTrue(vm.showsMatchingPicker)
         XCTAssertEqual(vm.matchingOptions, [.contains, .exact])
     }
 
     func test_edit_regexFilterHidesMatchingPicker() {
-        let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter(text: "[0-9]+", matching: .regex)), appManager: appManager)
+        // Prepare
+        let filter = self.makeFilter(text: "[0-9]+", matching: .regex)
+
+        // Act
+        let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: self.appManager)
+
+        // Verify
         XCTAssertFalse(vm.showsMatchingPicker)
     }
 
     func test_add_offersAllMatchingOptions() {
+        // Act
         let vm = self.makeViewModel()
+
+        // Verify
         XCTAssertFalse(vm.isEditing)
         XCTAssertTrue(vm.showsMatchingPicker)
         XCTAssertEqual(vm.matchingOptions, FilterMatching.allCases)
         XCTAssertEqual(vm.confirmTitle, "addFilter_add"~)
+    }
+
+    // MARK: Private Variables and Helpers
+    private var persistenceManager: mock_PersistenceManager {
+        return self.appManager.persistenceManager as! mock_PersistenceManager
+    }
+
+    private func makeFilter(text: String = "Pharmacy",
+                            matching: FilterMatching = .contains) -> Filter {
+        let filter = Filter(context: self.persistenceManager.context)
+        filter.uuid = UUID()
+        filter.text = text
+        filter.filterType = .deny
+        filter.messageFolder = .promotion
+        filter.filterTarget = .sender
+        filter.filterMatching = matching
+        filter.filterCase = .caseSensitive
+        return filter
     }
 }
