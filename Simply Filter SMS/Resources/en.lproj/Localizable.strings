@@ -50,9 +50,6 @@
 
 "filterList_deleteFiltersCount" = "Delete (%ld)";
 "filterList_folder" = "Folder";
-"filterList_text" = "Text";
-"filterList_options" = "Options";
-
 //MARK: Add Filter View
 "addFilter_add" = "Add";
 "addFilter_addFilter_allow" = "Add Allowed Text";
@@ -399,9 +396,6 @@
 "a11y_reportMessage_submitHint" = "Double tap to report this message";
 "a11y_enableExtension_ctaHint" = "Double tap to open iOS Settings";
 "a11y_stayReachable_languageHint" = "Double tap to change or remove this language";
-"a11y_filterRow_targetLabel" = "Filter target: %@";
-"a11y_filterRow_matchLabel" = "Match type: %@";
-"a11y_filterRow_caseLabel" = "Case: %@";
 "a11y_filterRow_folderLabel" = "Folder: %@";
 "a11y_home_shortSenderHint" = "Currently %ld characters. Use actions to change the character limit";
 "a11y_home_shortSenderAction" = "Change character limit";

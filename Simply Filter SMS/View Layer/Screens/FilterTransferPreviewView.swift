@@ -138,12 +138,15 @@ struct FilterTransferCandidateListView: View {
     let candidates: [FilterTransferCandidate]
     var selection: FilterTransferPreviewView.ViewModel? = nil
 
-    private var regularCandidates: [FilterTransferCandidate] {
-        return self.candidates.filter({ $0.filterMatching != .regex })
+    private var folderSections: [MessageFolder] {
+        guard self.filterType == .deny else { return [] }
+        return MessageFolder.allCases.filter { folder in
+            self.candidates.contains { $0.denyFolder == folder }
+        }
     }
 
-    private var regexCandidates: [FilterTransferCandidate] {
-        return self.candidates.filter({ $0.filterMatching == .regex })
+    private func candidates(in folder: MessageFolder) -> [FilterTransferCandidate] {
+        return self.candidates.filter { $0.denyFolder == folder }
     }
 
     var body: some View {
@@ -165,29 +168,21 @@ struct FilterTransferCandidateListView: View {
 
     private func list(selectedIDs: Binding<Set<UUID>>?) -> some View {
         List(selection: selectedIDs) {
-            Section {
-                ForEach(self.regularCandidates) { candidate in
-                    self.candidateRow(candidate)
-                }
-            } header: {
-                if self.regularCandidates.count > 0 {
-                    AdaptiveColumnHeader(leadingAccessory: {
-                        self.sectionSelectAll(self.regularCandidates)
-                    }, primary: "filterList_text"~,
-                       secondary: self.filterType.supportsAdvancedOptions ? "filterList_options"~ : "filterList_folder"~,
-                       secondaryIsMuted: false)
-                }
-            }
-
-            if self.regexCandidates.count > 0 {
+            if self.folderSections.isEmpty {
                 Section {
-                    ForEach(self.regexCandidates) { candidate in
-                        self.candidateRow(candidate)
-                    }
+                    self.candidateRows(self.candidates)
                 } header: {
-                    AdaptiveColumnHeader(leadingAccessory: {
-                        self.sectionSelectAll(self.regexCandidates)
-                    }, primary: "addFilter_match_regex"~, secondary: "", secondaryIsMuted: false)
+                    if self.selection != nil {
+                        self.sectionHeader(self.candidates, title: nil)
+                    }
+                }
+            } else {
+                ForEach(self.folderSections) { folder in
+                    Section {
+                        self.candidateRows(self.candidates(in: folder))
+                    } header: {
+                        self.sectionHeader(self.candidates(in: folder), title: folder.name)
+                    }
                 }
             }
         }
@@ -197,66 +192,105 @@ struct FilterTransferCandidateListView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    @ViewBuilder
-    private func sectionSelectAll(_ candidates: [FilterTransferCandidate]) -> some View {
-        if let selection = self.selection {
-            let state = selection.selectionState(for: candidates)
-            Button {
-                selection.toggleSelection(for: candidates)
-            } label: {
-                Image(systemName: state == .all ? "checkmark.circle.fill" : (state == .some ? "minus.circle.fill" : "circle"))
-                    .foregroundStyle(.tint)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(state == .all ? "importFilters_selectNone"~ : "importFilters_selectAll"~)
+    private func candidateRows(_ candidates: [FilterTransferCandidate]) -> some View {
+        return ForEach(candidates) { candidate in
+            self.candidateRow(candidate)
         }
     }
 
-    @ViewBuilder
-    private func candidateRow(_ candidate: FilterTransferCandidate) -> some View {
-        AdaptiveRow {
-            EmptyView()
-        } content: {
-            Text(candidate.text)
-                .font(candidate.filterMatching == .regex ? .plain.monospaced() : .plain)
-                .foregroundColor(.text)
-                .fixedSize(horizontal: false, vertical: true)
-        } trailing: {
-            HStack {
-                if candidate.type.supportsAdvancedOptions {
-                    FilterRowOptionChip(systemName: candidate.filterTarget.icon,
-                                        isActive: candidate.filterTarget != .all)
-
-                    if candidate.filterMatching != .regex {
-                        FilterRowOptionChip(systemName: candidate.filterMatching.icon,
-                                            isActive: candidate.filterMatching == .exact)
-                        FilterRowOptionChip(systemName: candidate.filterCase.icon,
-                                            isActive: candidate.filterCase == .caseSensitive)
-                    }
+    private func sectionHeader(_ candidates: [FilterTransferCandidate], title: String?) -> some View {
+        return HStack(spacing: AppDesign.Spacing.item) {
+            if let selection = self.selection {
+                let state = selection.selectionState(for: candidates)
+                Button {
+                    selection.toggleSelection(for: candidates)
+                } label: {
+                    Image(systemName: self.selectionIconName(state))
+                        .foregroundStyle(.tint)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(self.selectionTitle(state))
 
-                if candidate.type.supportsFolders {
-                    FilterRowOptionChip(systemName: candidate.denyFolder.iconName, isActive: true)
+                if title == nil {
+                    Text(self.selectionTitle(state))
+                        .accessibilityHidden(true)
                 }
             }
-            .accessibilityHidden(true)
+            if let title {
+                Text(title)
+            }
+        }
+    }
+
+    private func selectionIconName(_ state: FilterTransferPreviewView.SectionSelection) -> String {
+        let iconName: String
+        switch state {
+        case .all:
+            iconName = "checkmark.circle.fill"
+        case .some:
+            iconName = "minus.circle.fill"
+        case .none:
+            iconName = "circle"
+        }
+        return iconName
+    }
+
+    private func selectionTitle(_ state: FilterTransferPreviewView.SectionSelection) -> String {
+        return state == .all ? "importFilters_selectNone"~ : "importFilters_selectAll"~
+    }
+
+    private func candidateRow(_ candidate: FilterTransferCandidate) -> some View {
+        let iconName = FilterRowView.leadingIconName(type: candidate.type,
+                                                     target: candidate.filterTarget,
+                                                     folder: candidate.denyFolder)
+        let optionIconNames = FilterRowView.optionIconNames(matching: candidate.filterMatching,
+                                                            filterCase: candidate.filterCase)
+        return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
+            Image(systemName: iconName)
+                .font(.plain)
+                .foregroundStyle(candidate.type.iconColor)
+                .adaptiveIconColumn()
+
+            self.candidateText(candidate)
+                .marquee()
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ForEach(optionIconNames, id: \.self) { optionIconName in
+                Image(systemName: optionIconName)
+                    .font(.small)
+                    .foregroundStyle(Color.textSecondary)
+            }
         }
         .tag(candidate.id)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(self.candidateAccessibilityLabel(candidate))
     }
 
-    private func candidateAccessibilityLabel(_ candidate: FilterTransferCandidate) -> String {
-        var parts = [candidate.text]
-        if candidate.type.supportsAdvancedOptions {
-            parts.append(String(format: "a11y_filterRow_targetLabel"~, candidate.filterTarget.name))
-            parts.append(String(format: "a11y_filterRow_matchLabel"~, candidate.filterMatching.name))
-            if candidate.filterMatching != .regex {
-                parts.append(String(format: "a11y_filterRow_caseLabel"~, candidate.filterCase.name))
-            }
+    @ViewBuilder
+    private func candidateText(_ candidate: FilterTransferCandidate) -> some View {
+        if candidate.type == .denyLanguage {
+            Text(FilterRowView.languageName(filterText: candidate.text))
+                .font(.plain)
+        } else if candidate.filterMatching == .regex {
+            Text(candidate.text.highlightedAsRegex)
+                .font(.plain.monospaced())
+        } else {
+            Text(candidate.text)
+                .font(.plain)
         }
-        if candidate.type.supportsFolders {
-            parts.append(String(format: "a11y_filterRow_folderLabel"~, candidate.denyFolder.name))
+    }
+
+    private func candidateAccessibilityLabel(_ candidate: FilterTransferCandidate) -> String {
+        let parts: [String]
+        if candidate.type == .denyLanguage {
+            let languageName = FilterRowView.languageName(filterText: candidate.text)
+            let folder = String(format: "a11y_filterRow_folderLabel"~, candidate.denyFolder.name)
+            parts = [languageName, folder]
+        } else {
+            let summary = FilterRowView.optionsSummary(target: candidate.filterTarget,
+                                                       matching: candidate.filterMatching,
+                                                       filterCase: candidate.filterCase)
+            parts = [candidate.text, summary]
         }
         return parts.joined(separator: ", ")
     }

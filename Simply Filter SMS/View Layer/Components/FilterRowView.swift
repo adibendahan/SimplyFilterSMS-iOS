@@ -246,50 +246,15 @@ extension FilterRowView {
         }
         
         var optionsSummary: String {
-            let sentence: String
-            switch (self.filterTarget, self.filterMatching) {
-            case (.all, .contains):
-                sentence = "filterSummary_all_contains"~
-            case (.all, .exact):
-                sentence = "filterSummary_all_exact"~
-            case (.all, .regex):
-                sentence = "filterSummary_all_regex"~
-            case (.sender, .contains):
-                sentence = "filterSummary_sender_contains"~
-            case (.sender, .exact):
-                sentence = "filterSummary_sender_exact"~
-            case (.sender, .regex):
-                sentence = "filterSummary_sender_regex"~
-            case (.body, .contains):
-                sentence = "filterSummary_body_contains"~
-            case (.body, .exact):
-                sentence = "filterSummary_body_exact"~
-            case (.body, .regex):
-                sentence = "filterSummary_body_regex"~
-            }
-            let withCase = self.isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
-            return withCase.capitalizingFirstLetter
+            return FilterRowView.optionsSummary(target: self.filterTarget, matching: self.filterMatching, filterCase: self.filterCase)
         }
 
         var optionIconNames: [String] {
-            var names: [String] = []
-            if self.filterMatching == .exact {
-                names.append(FilterMatching.exact.icon)
-            }
-            if self.isCaseSensitive {
-                names.append(FilterCase.caseSensitive.icon)
-            }
-            return names
+            return FilterRowView.optionIconNames(matching: self.filterMatching, filterCase: self.filterCase)
         }
 
         var leadingIconName: String {
-            let iconName: String
-            if self.filterType == .denyLanguage {
-                iconName = self.messageFolder.iconName
-            } else {
-                iconName = self.filterTarget.icon
-            }
-            return iconName
+            return FilterRowView.leadingIconName(type: self.filterType, target: self.filterTarget, folder: self.messageFolder)
         }
 
         var leadingIconColor: Color {
@@ -297,9 +262,7 @@ extension FilterRowView {
         }
 
         var languageName: String {
-            let language = NLLanguage(filterText: self.committedText)
-            guard language != .undetermined, let localizedName = language.localizedName else { return self.committedText }
-            return localizedName
+            return FilterRowView.languageName(filterText: self.committedText)
         }
 
         func updateFilter(denyFolder: MessageFolder) {
@@ -362,10 +325,6 @@ extension FilterRowView {
             self.onUpdate?(false)
         }
 
-        private var isCaseSensitive: Bool {
-            return self.filterMatching != .regex && self.filterCase == .caseSensitive
-        }
-
         private func cacheOptions() {
             self.filterType = self.filter.filterType
             self.filterTarget = self.filter.filterTarget
@@ -373,6 +332,69 @@ extension FilterRowView {
             self.filterCase = self.filter.filterCase
             self.messageFolder = self.filter.messageFolder
         }
+    }
+}
+
+
+//MARK: - Row Content -
+extension FilterRowView {
+
+    static func leadingIconName(type: FilterType, target: FilterTarget, folder: MessageFolder) -> String {
+        let iconName: String
+        if type == .denyLanguage {
+            iconName = folder.iconName
+        } else {
+            iconName = target.icon
+        }
+        return iconName
+    }
+
+    static func optionIconNames(matching: FilterMatching, filterCase: FilterCase) -> [String] {
+        var names: [String] = []
+        if matching == .exact {
+            names.append(FilterMatching.exact.icon)
+        }
+        if Self.isCaseSensitive(matching: matching, filterCase: filterCase) {
+            names.append(FilterCase.caseSensitive.icon)
+        }
+        return names
+    }
+
+    static func optionsSummary(target: FilterTarget, matching: FilterMatching, filterCase: FilterCase) -> String {
+        let sentence: String
+        switch (target, matching) {
+        case (.all, .contains):
+            sentence = "filterSummary_all_contains"~
+        case (.all, .exact):
+            sentence = "filterSummary_all_exact"~
+        case (.all, .regex):
+            sentence = "filterSummary_all_regex"~
+        case (.sender, .contains):
+            sentence = "filterSummary_sender_contains"~
+        case (.sender, .exact):
+            sentence = "filterSummary_sender_exact"~
+        case (.sender, .regex):
+            sentence = "filterSummary_sender_regex"~
+        case (.body, .contains):
+            sentence = "filterSummary_body_contains"~
+        case (.body, .exact):
+            sentence = "filterSummary_body_exact"~
+        case (.body, .regex):
+            sentence = "filterSummary_body_regex"~
+        }
+        let isCaseSensitive = Self.isCaseSensitive(matching: matching, filterCase: filterCase)
+        let withCase = isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
+        return withCase.capitalizingFirstLetter
+    }
+
+    static func languageName(filterText: String) -> String {
+        let language = NLLanguage(filterText: filterText)
+        guard language != .undetermined, let localizedName = language.localizedName else { return filterText }
+        return localizedName
+    }
+
+    private static func isCaseSensitive(matching: FilterMatching, filterCase: FilterCase) -> Bool {
+        return matching != .regex && filterCase == .caseSensitive
     }
 }
 

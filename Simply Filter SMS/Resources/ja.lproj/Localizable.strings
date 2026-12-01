@@ -40,10 +40,6 @@
 
 "filterList_folder" = "フォルダ";
 
-"filterList_text" = "テキスト";
-
-"filterList_options" = "オプション";
-
 "addFilter_add" = "追加";
 
 "addFilter_addFilter_allow" = "許可テキストを追加";
@@ -375,12 +371,6 @@
 "a11y_reportMessage_submitHint" = "ダブルタップでこのメッセージを報告";
 
 "a11y_enableExtension_ctaHint" = "ダブルタップでiOSの設定を開く";
-
-"a11y_filterRow_targetLabel" = "フィルター対象: %@";
-
-"a11y_filterRow_matchLabel" = "一致タイプ: %@";
-
-"a11y_filterRow_caseLabel" = "大文字/小文字: %@";
 
 "a11y_filterRow_folderLabel" = "フォルダ: %@";
 

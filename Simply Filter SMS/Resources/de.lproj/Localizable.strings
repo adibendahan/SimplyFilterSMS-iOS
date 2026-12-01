@@ -40,10 +40,6 @@
 
 "filterList_folder" = "Ordner";
 
-"filterList_text" = "Text";
-
-"filterList_options" = "Optionen";
-
 "addFilter_add" = "Hinzufügen";
 
 "addFilter_addFilter_allow" = "Erlaubt hinzufügen";
@@ -361,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Doppeltippen, um diese Nachricht zu melden";
 
 "a11y_enableExtension_ctaHint" = "Doppeltippen, um iOS-Einstellungen zu öffnen";
-
-"a11y_filterRow_targetLabel" = "Filterziel: %@";
-
-"a11y_filterRow_matchLabel" = "Übereinstimmungstyp: %@";
-
-"a11y_filterRow_caseLabel" = "Schreibweise: %@";
 
 "a11y_filterRow_folderLabel" = "Ordner: %@";
 

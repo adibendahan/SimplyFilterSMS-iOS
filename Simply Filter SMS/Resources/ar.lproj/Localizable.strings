@@ -40,10 +40,6 @@
 
 "filterList_folder" = "المجلد";
 
-"filterList_text" = "النص";
-
-"filterList_options" = "خيارات";
-
 "addFilter_add" = "إضافة";
 
 "addFilter_addFilter_allow" = "إضافة نص مسموح";
@@ -361,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "اضغط مرتين للإبلاغ عن هذه الرسالة";
 
 "a11y_enableExtension_ctaHint" = "اضغط مرتين لفتح إعدادات iOS";
-
-"a11y_filterRow_targetLabel" = "هدف المرشّح: %@";
-
-"a11y_filterRow_matchLabel" = "نوع المطابقة: %@";
-
-"a11y_filterRow_caseLabel" = "حالة الأحرف: %@";
 
 "a11y_filterRow_folderLabel" = "المجلد: %@";
 

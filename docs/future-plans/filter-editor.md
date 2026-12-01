@@ -53,7 +53,7 @@ Approved direction (option C on the "Filter list row redesign" canvas): a filter
 **Goes away:**
 - The option chips and their four menus (`targetMenu`, `matchingMenu`, `caseMenu`, `folderMenu`, the pickers inside them).
 - The collapsed single-button menu and the `•••` menu's "Collapse options / Expand options" item; `setFilterOptionsCollapsed`; the `isFilterOptionsCollapsed` default (moved to `removeDeletedKeys()`, dropped from `reset()`, the protocol and the mock); the strings `filterList_menu_collapseOptions` / `filterList_menu_expandOptions`.
-- The "Text / Options" column header. `AdaptiveColumnHeader`, `FilterRowOptionChip` and the `filterList_text` / `_options` / `_folder` and `a11y_filterRow_*` strings stay: the import/export preview uses them.
+- The "Text / Options" column header. **Departure** (owner, 2026-12-02): the import/export preview rows now match the list rows, so `AdaptiveColumnHeader`, `FilterRowOptionChip` and the `filterList_text` / `_options` and `a11y_filterRow_target/match/caseLabel` strings are deleted too.
 - The row ViewModel's per-option update methods: the editor saves and calls back to the list. Its text update and `onUpdate` stay for inline editing.
 
 **Stays:** inline text editing in the row (`EditableText`, its live duplicate / invalid-regex badges, the list-wide tap that closes the keyboard, and so the Add button's `highPriorityGesture` from `34c9021`), the regex section, the empty state, the footer, the Add button, bulk delete, `persistentStoreReload`.

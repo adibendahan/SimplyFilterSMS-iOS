@@ -40,10 +40,6 @@
 
 "filterList_folder" = "Pasta";
 
-"filterList_text" = "Texto";
-
-"filterList_options" = "Opções";
-
 "addFilter_add" = "Adicionar";
 
 "addFilter_addFilter_allow" = "Adicionar Permitido";
@@ -361,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Toque duas vezes para reportar esta mensagem";
 
 "a11y_enableExtension_ctaHint" = "Toque duas vezes para abrir os Ajustes do iOS";
-
-"a11y_filterRow_targetLabel" = "Alvo do filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Correspondência: %@";
-
-"a11y_filterRow_caseLabel" = "Maiúsculas: %@";
 
 "a11y_filterRow_folderLabel" = "Pasta: %@";
 

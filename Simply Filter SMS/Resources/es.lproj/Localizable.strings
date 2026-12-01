@@ -40,10 +40,6 @@
 
 "filterList_folder" = "Carpeta";
 
-"filterList_text" = "Texto";
-
-"filterList_options" = "Opciones";
-
 "addFilter_add" = "Añadir";
 
 "addFilter_addFilter_allow" = "Añadir permitido";
@@ -361,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Toca dos veces para reportar este mensaje";
 
 "a11y_enableExtension_ctaHint" = "Toca dos veces para abrir Ajustes de iOS";
-
-"a11y_filterRow_targetLabel" = "Objetivo del filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Tipo de coincidencia: %@";
-
-"a11y_filterRow_caseLabel" = "Mayúsculas: %@";
 
 "a11y_filterRow_folderLabel" = "Carpeta: %@";
 

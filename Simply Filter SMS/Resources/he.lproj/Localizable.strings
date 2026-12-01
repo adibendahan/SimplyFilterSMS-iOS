@@ -186,8 +186,6 @@
 
 "general_active_count" = "%ld פילטרים";
 
-"filterList_text" = "טקסט";
-
 "addFilter_addLanguage" = "הוספת שפה חסומה";
 
 "autoFilter_smartFilters" = "פילטרים חכמים";
@@ -247,8 +245,6 @@
 "addFilter_match_exact" = "מדויק";
 
 "addFilter_match_contains" = "מכיל";
-
-"filterList_options" = "אפשרויות";
 
 "notification_offline_title" = "הסנכרון ל-iCloud מושהה";
 
@@ -377,12 +373,6 @@
 "a11y_reportMessage_submitHint" = "הקשה כפולה לדיווח על הודעה זו";
 
 "a11y_enableExtension_ctaHint" = "הקשה כפולה לפתיחת הגדרות מערכת ההפעלה";
-
-"a11y_filterRow_targetLabel" = "יעד סינון: %@";
-
-"a11y_filterRow_matchLabel" = "סוג התאמה: %@";
-
-"a11y_filterRow_caseLabel" = "רגישות לאותיות: %@";
 
 "a11y_filterRow_folderLabel" = "תיקייה: %@";
 

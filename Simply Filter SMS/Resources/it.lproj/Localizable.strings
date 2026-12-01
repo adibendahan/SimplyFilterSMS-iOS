@@ -40,10 +40,6 @@
 
 "filterList_folder" = "Cartella";
 
-"filterList_text" = "Testo";
-
-"filterList_options" = "Opzioni";
-
 "addFilter_add" = "Aggiungi";
 
 "addFilter_addFilter_allow" = "Aggiungi consentito";
@@ -375,12 +371,6 @@
 "a11y_reportMessage_submitHint" = "Doppio tocco per segnalare questo messaggio";
 
 "a11y_enableExtension_ctaHint" = "Doppio tocco per aprire Impostazioni iOS";
-
-"a11y_filterRow_targetLabel" = "Obiettivo filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Tipo di corrispondenza: %@";
-
-"a11y_filterRow_caseLabel" = "Maiuscole: %@";
 
 "a11y_filterRow_folderLabel" = "Cartella: %@";
 

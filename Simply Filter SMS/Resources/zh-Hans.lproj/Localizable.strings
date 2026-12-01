@@ -46,10 +46,6 @@
 
 "filterList_folder" = "文件夹";
 
-"filterList_text" = "文本";
-
-"filterList_options" = "选项";
-
 "addFilter_add" = "添加";
 
 "addFilter_addFilter_allow" = "添加允许的文本";
@@ -455,12 +451,6 @@
 "a11y_reportMessage_submitHint" = "轻点两下以报告此信息";
 
 "a11y_enableExtension_ctaHint" = "轻点两下以打开“设置”";
-
-"a11y_filterRow_targetLabel" = "过滤目标：%@";
-
-"a11y_filterRow_matchLabel" = "匹配类型：%@";
-
-"a11y_filterRow_caseLabel" = "大小写：%@";
 
 "a11y_filterRow_folderLabel" = "文件夹：%@";
 
