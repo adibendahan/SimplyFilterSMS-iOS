@@ -268,10 +268,7 @@ struct FilterTransferCandidateListView: View {
 
     @ViewBuilder
     private func candidateText(_ candidate: FilterTransferCandidate) -> some View {
-        if candidate.type == .denyLanguage {
-            Text(FilterRowView.languageName(filterText: candidate.text))
-                .font(.plain)
-        } else if candidate.filterMatching == .regex {
+        if candidate.filterMatching == .regex {
             Text(candidate.text.highlightedAsRegex)
                 .font(.plain.monospaced())
         } else {
@@ -281,18 +278,10 @@ struct FilterTransferCandidateListView: View {
     }
 
     private func candidateAccessibilityLabel(_ candidate: FilterTransferCandidate) -> String {
-        let parts: [String]
-        if candidate.type == .denyLanguage {
-            let languageName = FilterRowView.languageName(filterText: candidate.text)
-            let folder = String(format: "a11y_filterRow_folderLabel"~, candidate.denyFolder.name)
-            parts = [languageName, folder]
-        } else {
-            let summary = FilterRowView.optionsSummary(target: candidate.filterTarget,
-                                                       matching: candidate.filterMatching,
-                                                       filterCase: candidate.filterCase)
-            parts = [candidate.text, summary]
-        }
-        return parts.joined(separator: ", ")
+        let summary = FilterRowView.optionsSummary(target: candidate.filterTarget,
+                                                   matching: candidate.filterMatching,
+                                                   filterCase: candidate.filterCase)
+        return [candidate.text, summary].joined(separator: ", ")
     }
 }
 

@@ -246,7 +246,9 @@ extension FilterRowView {
         }
         
         var optionsSummary: String {
-            return FilterRowView.optionsSummary(target: self.filterTarget, matching: self.filterMatching, filterCase: self.filterCase)
+            return FilterRowView.optionsSummary(target: self.filterTarget,
+                                                matching: self.filterMatching,
+                                                filterCase: self.filterCase)
         }
 
         var optionIconNames: [String] {
@@ -254,7 +256,9 @@ extension FilterRowView {
         }
 
         var leadingIconName: String {
-            return FilterRowView.leadingIconName(type: self.filterType, target: self.filterTarget, folder: self.messageFolder)
+            return FilterRowView.leadingIconName(type: self.filterType,
+                                                 target: self.filterTarget,
+                                                 folder: self.messageFolder)
         }
 
         var leadingIconColor: Color {
@@ -262,7 +266,9 @@ extension FilterRowView {
         }
 
         var languageName: String {
-            return FilterRowView.languageName(filterText: self.committedText)
+            let language = NLLanguage(filterText: self.committedText)
+            guard language != .undetermined, let localizedName = language.localizedName else { return self.committedText }
+            return localizedName
         }
 
         func updateFilter(denyFolder: MessageFolder) {
@@ -385,12 +391,6 @@ extension FilterRowView {
         let isCaseSensitive = Self.isCaseSensitive(matching: matching, filterCase: filterCase)
         let withCase = isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
         return withCase.capitalizingFirstLetter
-    }
-
-    static func languageName(filterText: String) -> String {
-        let language = NLLanguage(filterText: filterText)
-        guard language != .undetermined, let localizedName = language.localizedName else { return filterText }
-        return localizedName
     }
 
     private static func isCaseSensitive(matching: FilterMatching, filterCase: FilterCase) -> Bool {
