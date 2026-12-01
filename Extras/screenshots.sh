@@ -24,15 +24,16 @@ readonly LOGS="${WORK}/logs"
 readonly LOCK="${WORK}/lock"
 readonly START_LOCK="${WORK}/start-lock"
 readonly FILTER_LISTS="${WORK}/filter-lists"
+# The Mac's crash dialog setting from before the run, restored when it ends.
+# The simulators' own services crash often and each crash opens a macOS window.
+readonly CRASH_DIALOG_SAVED="${WORK}/crash-dialog-type"
 # The app's production catalog (URL.filterListCatalogURL); its lists are
 # downloaded once per run and fed to every launch instead of each one downloading.
 readonly CATALOG_URL="https://grizz-apps-dev.s3.us-east-2.amazonaws.com/simply-filter-sms/4.0.0/catalog.json"
 readonly ATTEMPTS=2
 readonly STALL_SECONDS=420
 readonly TEST_TIME_ALLOWANCE=300
-readonly QUIET_CPU=50
-readonly QUIET_SECONDS=5
-readonly QUIET_LIMIT=120
+readonly HEARTBEAT_SECONDS=30
 readonly APP_INFO_PLIST="${DERIVED_DATA}/Build/Products/Debug-iphonesimulator/Simply Filter SMS.app/Info.plist"
 
 readonly EXIT_FAILED_LANGUAGE=1
@@ -102,6 +103,11 @@ warn()    { printf '  %s!%s %s\n' "${yellow}" "${reset}" "$1"; }
 note()    { printf '  %s%s%s\n' "${dim}" "$1" "${reset}"; }
 die()     { printf '%s%s: %s%s\n' "${red}" "${PROGRAM}" "$1" "${reset}" >&2; exit "${2:-${EXIT_ENVIRONMENT}}"; }
 elapsed() { local seconds=$(( $(date +%s) - $1 )); printf '%dm%02ds' $((seconds / 60)) $((seconds % 60)); }
+
+# A worker's live progress: one line per step and per shot, written to the run's
+# output (fd 3) even from inside a command substitution. Set by capture().
+progress_label=""
+progress() { printf '  %s%s%s %s: %s\n' "${dim}" "$(date +%H:%M:%S)" "${reset}" "${progress_label}" "$1" >&3; }
 
 usage() {
     cat <<EOF
@@ -317,12 +323,40 @@ acquire_lock() {
     fi
 }
 
+# Keeps macOS from opening a window for every crash inside the simulators. The
+# previous setting is saved to disk first, so a run that was killed before it
+# could restore it is restored by the next run.
+silence_crash_dialogs() {
+    if [[ ! -f "${CRASH_DIALOG_SAVED}" ]]; then
+        defaults read com.apple.CrashReporter DialogType 2>/dev/null >"${CRASH_DIALOG_SAVED}" || true
+    fi
+    defaults write com.apple.CrashReporter DialogType none
+}
+
+restore_crash_dialogs() {
+    [[ -f "${CRASH_DIALOG_SAVED}" ]] || return 0
+    local previous
+    previous=$(cat "${CRASH_DIALOG_SAVED}")
+    if [[ -n "${previous}" ]]; then
+        defaults write com.apple.CrashReporter DialogType "${previous}"
+    else
+        defaults delete com.apple.CrashReporter DialogType 2>/dev/null || true
+    fi
+    rm -f "${CRASH_DIALOG_SAVED}"
+}
+
 cleanup() {
     local status=$?
     trap - EXIT INT TERM
+    restore_crash_dialogs
     local child
     for child in $(pgrep -P $$); do
         stop_tree "${child}"
+    done
+    local worker udid
+    for worker in "${workers[@]}"; do
+        IFS='|' read -r _ udid _ <<<"${worker}"
+        xcrun simctl shutdown "${udid}" >/dev/null 2>&1 || true
     done
     rmdir "${START_LOCK}" "${LOCK}" 2>/dev/null || true
     exit "${status}"
@@ -378,6 +412,7 @@ ensure_simulator() {
 prepare_simulator() {
     local udid="$1" key="$2" language="$3" locale="$4"
     local preferences="${HOME}/Library/Developer/CoreSimulator/Devices/${udid}/data/Library/Preferences"
+    progress "setting the simulator to ${language}"
     xcrun simctl shutdown "${udid}" >/dev/null 2>&1 || true
     if [[ ! -d "${preferences}" ]]; then
         start_simulator "${udid}"
@@ -385,6 +420,7 @@ prepare_simulator() {
     fi
     set_preference "${preferences}/.GlobalPreferences.plist" AppleLanguages -json "[\"${language}\"]"
     set_preference "${preferences}/.GlobalPreferences.plist" AppleLocale -string "${locale}"
+    set_preference "${preferences}/com.apple.assistant.backedup.plist" "Session Language" -string "${locale/_/-}"
     if [[ "${key}" = "ipad" ]]; then
         set_preference "${preferences}/com.apple.springboard.plist" SBChamoisWindowingEnabled -bool false
         set_preference "${preferences}/com.apple.springboard.plist" SBMedusaMultitaskingEnabled -bool false
@@ -394,7 +430,6 @@ prepare_simulator() {
     xcrun simctl status_bar "${udid}" clear
     xcrun simctl status_bar "${udid}" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
         --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
-    wait_until_quiet "${udid}"
 }
 
 set_preference() {
@@ -403,46 +438,23 @@ set_preference() {
     plutil -replace "${key}" "${type}" "${value}" "${file}"
 }
 
-# The CPU percent used by everything running inside the simulator.
-simulator_cpu() {
-    local root
-    root=$(pgrep -f "launchd_sim .*$1" | head -1)
-    [[ -n "${root}" ]] || { echo 0; return; }
-    ps -A -o pid=,ppid=,%cpu= | awk -v root="${root}" '
-        { parent[$1] = $2; cpu[$1] = $3 }
-        END {
-            for (pid in parent) {
-                ancestor = pid
-                while (ancestor != "" && ancestor != 0 && ancestor != root) ancestor = parent[ancestor]
-                if (ancestor == root) sum += cpu[pid]
-            }
-            printf "%d", sum
-        }'
-}
-
-# A booted simulator keeps launching its own services for a minute or two; the
-# first test started in that burst times out on its first query.
-wait_until_quiet() {
-    local udid="$1" quiet=0 waited=0
-    while [[ ${quiet} -lt ${QUIET_SECONDS} ]] && [[ ${waited} -lt ${QUIET_LIMIT} ]]; do
-        if [[ $(simulator_cpu "${udid}") -lt ${QUIET_CPU} ]]; then
-            quiet=$((quiet + 1))
-        else
-            quiet=0
-        fi
-        waited=$((waited + 1))
-        sleep 1
-    done
-    echo "simulator ${udid} quiet after ${waited}s"
-}
-
 start_simulator() {
-    local udid="$1" status=0
-    until mkdir "${START_LOCK}" 2>/dev/null; do
-        sleep 1
-    done
+    local udid="$1" status=0 started
+    if ! mkdir "${START_LOCK}" 2>/dev/null; then
+        progress "waiting for another simulator to finish starting"
+        until mkdir "${START_LOCK}" 2>/dev/null; do
+            sleep 1
+        done
+    fi
+    started=$(date +%s)
+    progress "starting the simulator"
     xcrun simctl boot "${udid}" && xcrun simctl bootstatus "${udid}" >/dev/null || status=$?
     rmdir "${START_LOCK}"
+    if [[ ${status} -eq 0 ]]; then
+        progress "simulator started ($(elapsed "${started}"))"
+    else
+        progress "${red}the simulator did not start (status ${status})${reset}"
+    fi
     return "${status}"
 }
 
@@ -450,6 +462,19 @@ start_simulator() {
 # that goes with it hosts the UI: the outer one is the primary display.
 fold() {
     local udid="$1" pose="$2" expected primary attempt
+    [[ "${pose}" = "close" ]] && progress "folding the iPhone Duo" || progress "unfolding the iPhone Duo"
+    local active=""
+    for (( attempt = 0; attempt < 60; attempt++ )); do
+        active=$(hinge -d "${udid}" posture --json | python3 -I -c '
+import json, sys
+print(str(any(d["active"] for d in json.load(sys.stdin)["displays"])).lower())')
+        [[ "${active}" = "true" ]] && break
+        sleep 0.5
+    done
+    [[ "${active}" = "true" ]] || return 1
+    if [[ "${pose}" = "open" ]]; then
+        hinge -d "${udid}" -t 5 close || return 1
+    fi
     hinge -d "${udid}" -t 5 "${pose}" || return 1
     [[ "${pose}" = "close" ]] && expected=true || expected=false
     for (( attempt = 0; attempt < 20; attempt++ )); do
@@ -548,31 +573,87 @@ stop_process() {
     kill -9 "${pid}" 2>/dev/null || true
 }
 
+# "01 home" for the test method testHome on the given screen.
+shot_label() {
+    local test="$1" screen="$2" entry number file name
+    for entry in "${SHOTS[@]}"; do
+        IFS='|' read -r number file name _ <<<"${entry}"
+        if [[ "${name}" = "${test}" ]]; then
+            printf '%s-%02d-%s' "${screen}" "${number}" "${file}"
+            return
+        fi
+    done
+    printf '%s' "${test}"
+}
+
+# Turns the test run's new lines into progress: each shot as it starts, passes
+# or fails, with the test's own failure message.
+report_test_lines() {
+    local log="$1" from="$2" to="$3" screen="$4" line test
+    while IFS= read -r line; do
+        case "${line}" in
+            "Test Case '-["*"]' started."*)
+                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+                current_test="${test}"
+                current_test_started=$(date +%s)
+                last_heartbeat=${current_test_started}
+                progress "shot $(shot_label "${test}" "${screen}") started" ;;
+            "Test Case '-["*"]' passed"*)
+                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+                progress "${green}✓${reset} shot $(shot_label "${test}" "${screen}") ($(elapsed "${current_test_started}"))"
+                current_test="" ;;
+            "Test Case '-["*"]' failed"*|"Test Case '-["*"]' exceeded execution time allowance"*)
+                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+                progress "${red}✗${reset} shot $(shot_label "${test}" "${screen}") failed ($(elapsed "${current_test_started}"))"
+                current_test="" ;;
+            *": error: -["*"] : "*)
+                progress "  ${red}${line##*] : }${reset}" ;;
+        esac
+    done < <(sed -n "${from},${to}p" "${log}" | cut -c1-300)
+}
+
 # Each shot is written straight to the delivery folder as soon as its test passes.
 # Returns 0 when every test passed, 1 when one failed, 2 when the run stalled.
 run_tests() {
-    local bundle="$1" log="$2" delivery="$3"
-    shift 3
+    local bundle="$1" log="$2" delivery="$3" screen="$4"
+    shift 4
     rm -rf "${bundle}"
+    local reported
+    reported=$(wc -l <"${log}" | tr -d ' ')
     TEST_RUNNER_SCREENSHOT_DELIVERY_FOLDER="${delivery}" TEST_RUNNER_SCREENSHOT_FILTER_LISTS="${FILTER_LISTS}" \
     xcodebuild test-without-building -project "${PROJECT}" -scheme "${SCHEME}" "$@" \
         -derivedDataPath "${DERIVED_DATA}" -resultBundlePath "${bundle}" \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIME_ALLOWANCE}" \
         -maximum-test-execution-time-allowance "${TEST_TIME_ALLOWANCE}" >>"${log}" 2>&1 &
-    local pid=$! size last_size=-1 quiet_since
+    local pid=$! size last_size=-1 quiet_since lines now
+    current_test="" current_test_started=$(date +%s) last_heartbeat=$(date +%s)
     quiet_since=$(date +%s)
+    progress "running ${screen} tests"
     while kill -0 "${pid}" 2>/dev/null; do
-        sleep 5
+        sleep 1
+        lines=$(wc -l <"${log}" | tr -d ' ')
+        if [[ ${lines} -gt ${reported} ]]; then
+            report_test_lines "${log}" $((reported + 1)) "${lines}" "${screen}"
+            reported=${lines}
+        fi
+        now=$(date +%s)
+        if [[ -n "${current_test}" ]] && [[ $((now - last_heartbeat)) -ge ${HEARTBEAT_SECONDS} ]]; then
+            progress "still on shot $(shot_label "${current_test}" "${screen}") ($(elapsed "${current_test_started}"))"
+            last_heartbeat=${now}
+        fi
         size=$(file_size "${log}")
         if [[ "${size}" != "${last_size}" ]]; then
             last_size="${size}"
-            quiet_since=$(date +%s)
-        elif [[ $(( $(date +%s) - quiet_since )) -ge ${STALL_SECONDS} ]]; then
+            quiet_since=${now}
+        elif [[ $((now - quiet_since)) -ge ${STALL_SECONDS} ]]; then
+            progress "${red}no test output for $((STALL_SECONDS / 60)) minutes; stopping the test run${reset}"
             stop_process "${pid}"
             wait "${pid}" 2>/dev/null || true
             return 2
         fi
     done
+    lines=$(wc -l <"${log}" | tr -d ' ')
+    [[ ${lines} -gt ${reported} ]] && report_test_lines "${log}" $((reported + 1)) "${lines}" "${screen}"
     wait "${pid}" || return 1
 }
 
@@ -582,7 +663,7 @@ run_screen() {
     local args=() line status=0
     while IFS= read -r line; do args+=("${line}"); done < <(test_filters "${screen}" "${delivery}" "${marker}")
     [[ ${#args[@]} -gt 0 ]] || return 0
-    run_tests "${bundle}" "${log}" "${delivery}" "${args[@]}" -destination "id=${udid}" || status=$?
+    run_tests "${bundle}" "${log}" "${delivery}" "${screen}" "${args[@]}" -destination "id=${udid}" || status=$?
     case "${status}" in
         0) ;;
         2) echo "the test run printed nothing for $((STALL_SECONDS / 60)) minutes and was stopped" ;;
@@ -593,6 +674,10 @@ run_screen() {
 # Prints why an attempt failed, or nothing when every shot was delivered.
 attempt_device() {
     local code="$1" locale="$2" name="$3" key="$4" udid="$5" delivery="$6" log="$7" results="$8" began="$9"
+    if ! mkdir -p "${delivery}"; then
+        echo "could not create ${delivery}"
+        return
+    fi
     if ! prepare_simulator "${udid}" "${key}" "${code}" "${locale}" >>"${log}" 2>&1; then
         echo "could not set the simulator to ${name}"
         return
@@ -631,12 +716,13 @@ capture() {
     IFS='|' read -r code locale folder name <<<"${entry}"
     local started delivery="${version_dir}/${folder}" log="${LOGS}/${code}-${key}.log"
     started=$(date +%s)
-    mkdir -p "${delivery}"
+    progress_label="${sim_name} · ${name}"
 
     local attempt reason results began="${WORK}/results/${code}.${key}.began"
     touch "${began}"
     for (( attempt = 1; attempt <= ATTEMPTS; attempt++ )); do
         results="${WORK}/results/${code}.${key}.${attempt}"
+        progress "${bold}attempt ${attempt} of ${ATTEMPTS}${reset} → ${delivery} ${dim}(log: ${log})${reset}"
         printf '\n=== attempt %d of %d on %s ===\n' "${attempt}" "${ATTEMPTS}" "${sim_name}" >>"${log}"
         reason=$(attempt_device "${code}" "${locale}" "${name}" "${key}" "${udid}" "${delivery}" "${log}" "${results}" "${began}")
         [[ -n "${reason}" ]] || break
@@ -677,6 +763,7 @@ main() {
     trap interrupted INT TERM
     preflight
     rm -rf "${LOGS}" "${WORK}/results" "${WORK}/failed" && mkdir -p "${LOGS}" "${WORK}/results"
+    silence_crash_dialogs
 
     local started
     started=$(date +%s)
@@ -686,6 +773,7 @@ main() {
     choose_version_dir
 
     step "Capturing ${#selected_languages[@]} languages on ${#workers[@]} simulators → ${version_dir}"
+    exec 3>&1
     local worker key udid sim_name lane lanes pids=()
     for worker in "${workers[@]}"; do
         IFS='|' read -r key udid sim_name lane lanes <<<"${worker}"
