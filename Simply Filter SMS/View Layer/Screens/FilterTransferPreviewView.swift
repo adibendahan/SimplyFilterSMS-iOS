@@ -240,11 +240,11 @@ struct FilterTransferCandidateListView: View {
     }
 
     private func candidateRow(_ candidate: FilterTransferCandidate) -> some View {
-        let iconName = FilterRowView.leadingIconName(type: candidate.type,
-                                                     target: candidate.filterTarget,
-                                                     folder: candidate.denyFolder)
-        let optionIconNames = FilterRowView.optionIconNames(matching: candidate.filterMatching,
-                                                            filterCase: candidate.filterCase)
+        let iconName = FilterRowContent.leadingIconName(type: candidate.type,
+                                                        target: candidate.filterTarget,
+                                                        folder: candidate.denyFolder)
+        let optionIconNames = FilterRowContent.optionIconNames(matching: candidate.filterMatching,
+                                                               filterCase: candidate.filterCase)
         return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
             Image(systemName: iconName)
                 .font(.plain)
@@ -278,9 +278,9 @@ struct FilterTransferCandidateListView: View {
     }
 
     private func candidateAccessibilityLabel(_ candidate: FilterTransferCandidate) -> String {
-        let summary = FilterRowView.optionsSummary(target: candidate.filterTarget,
-                                                   matching: candidate.filterMatching,
-                                                   filterCase: candidate.filterCase)
+        let summary = FilterRowContent.optionsSummary(target: candidate.filterTarget,
+                                                      matching: candidate.filterMatching,
+                                                      filterCase: candidate.filterCase)
         return [candidate.text, summary].joined(separator: ", ")
     }
 }

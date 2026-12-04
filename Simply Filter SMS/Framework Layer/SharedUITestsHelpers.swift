@@ -64,6 +64,7 @@ enum TestIdentifier: String {
     case denyLanguageLink = "denyLanguageLink"
     case addFilterButton = "addFilterButton"
     case addFilterConfirmButton = "addFilterConfirmButton"
+    case editFilterButton = "editFilterButton"
     case expandButton = "expandButton"
     case closeButton = "closeButton"
     case filterText = "filterText"

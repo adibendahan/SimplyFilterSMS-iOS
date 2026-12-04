@@ -57,6 +57,7 @@ struct FilterRowView: View {
             .accessibilityLabel(self.model.optionsSummary)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("a11y_filterRow_editHint"~)
+            .accessibilityIdentifier(TestIdentifier.editFilterButton.rawValue)
             .accessibilityAction {
                 self.openEditor()
             }
@@ -246,19 +247,19 @@ extension FilterRowView {
         }
         
         var optionsSummary: String {
-            return FilterRowView.optionsSummary(target: self.filterTarget,
-                                                matching: self.filterMatching,
-                                                filterCase: self.filterCase)
+            return FilterRowContent.optionsSummary(target: self.filterTarget,
+                                                   matching: self.filterMatching,
+                                                   filterCase: self.filterCase)
         }
 
         var optionIconNames: [String] {
-            return FilterRowView.optionIconNames(matching: self.filterMatching, filterCase: self.filterCase)
+            return FilterRowContent.optionIconNames(matching: self.filterMatching, filterCase: self.filterCase)
         }
 
         var leadingIconName: String {
-            return FilterRowView.leadingIconName(type: self.filterType,
-                                                 target: self.filterTarget,
-                                                 folder: self.messageFolder)
+            return FilterRowContent.leadingIconName(type: self.filterType,
+                                                    target: self.filterTarget,
+                                                    folder: self.messageFolder)
         }
 
         var leadingIconColor: Color {
@@ -338,63 +339,6 @@ extension FilterRowView {
             self.filterCase = self.filter.filterCase
             self.messageFolder = self.filter.messageFolder
         }
-    }
-}
-
-
-//MARK: - Row Content -
-extension FilterRowView {
-
-    static func leadingIconName(type: FilterType, target: FilterTarget, folder: MessageFolder) -> String {
-        let iconName: String
-        if type == .denyLanguage {
-            iconName = folder.iconName
-        } else {
-            iconName = target.icon
-        }
-        return iconName
-    }
-
-    static func optionIconNames(matching: FilterMatching, filterCase: FilterCase) -> [String] {
-        var names: [String] = []
-        if matching == .exact {
-            names.append(FilterMatching.exact.icon)
-        }
-        if Self.isCaseSensitive(matching: matching, filterCase: filterCase) {
-            names.append(FilterCase.caseSensitive.icon)
-        }
-        return names
-    }
-
-    static func optionsSummary(target: FilterTarget, matching: FilterMatching, filterCase: FilterCase) -> String {
-        let sentence: String
-        switch (target, matching) {
-        case (.all, .contains):
-            sentence = "filterSummary_all_contains"~
-        case (.all, .exact):
-            sentence = "filterSummary_all_exact"~
-        case (.all, .regex):
-            sentence = "filterSummary_all_regex"~
-        case (.sender, .contains):
-            sentence = "filterSummary_sender_contains"~
-        case (.sender, .exact):
-            sentence = "filterSummary_sender_exact"~
-        case (.sender, .regex):
-            sentence = "filterSummary_sender_regex"~
-        case (.body, .contains):
-            sentence = "filterSummary_body_contains"~
-        case (.body, .exact):
-            sentence = "filterSummary_body_exact"~
-        case (.body, .regex):
-            sentence = "filterSummary_body_regex"~
-        }
-        let isCaseSensitive = Self.isCaseSensitive(matching: matching, filterCase: filterCase)
-        let withCase = isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
-        return withCase.capitalizingFirstLetter
-    }
-
-    private static func isCaseSensitive(matching: FilterMatching, filterCase: FilterCase) -> Bool {
-        return matching != .regex && filterCase == .caseSensitive
     }
 }
 

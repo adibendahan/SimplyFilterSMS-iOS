@@ -116,7 +116,10 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
             BlockLanguageView(model: vm)
         }
         .sheet(item: $model.folderPickerRowViewModel) { rowModel in
-            FolderPickerSheet(rowModel: rowModel, onPick: { folder in
+            FolderPickerSheet(title: rowModel.languageName,
+                              selectedFolder: rowModel.messageFolder,
+                              iconColor: rowModel.leadingIconColor,
+                              onPick: { folder in
                 self.model.moveFilter(rowModel, to: folder)
             })
         }
@@ -265,97 +268,6 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
             iconName: self.model.filterType.addFilterIconName,
             testIdentifier: .addFilterButton,
             perform: self.model.showAddFilter)
-    }
-}
-
-
-//MARK: - Folder Picker -
-private struct FolderPickerSheet: View {
-
-    @Environment(\.dismiss)
-    var dismiss
-
-    @ObservedObject var rowModel: FilterRowView.ViewModel
-    let onPick: (MessageFolder) -> Void
-    @State private var contentHeight: CGFloat? = nil
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(MessageFolder.allCases) { folder in
-                        Button {
-                            self.onPick(folder)
-                        } label: {
-                            HStack(spacing: AppDesign.Spacing.item) {
-                                Image(systemName: folder.iconName)
-                                    .font(.plain)
-                                    .foregroundStyle(self.rowModel.leadingIconColor)
-                                    .adaptiveIconColumn()
-                                Text(folder.name)
-                                    .foregroundStyle(Color.text)
-                                Spacer()
-                                if folder == self.rowModel.messageFolder {
-                                    Image(systemName: "checkmark")
-                                        .font(.plain.weight(.semibold))
-                                        .foregroundStyle(.tint)
-                                }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .accessibilityAddTraits(folder == self.rowModel.messageFolder ? .isSelected : [])
-                    }
-                } header: {
-                    Text("filterList_folder"~)
-                }
-            }
-            .listStyle(.insetGrouped)
-            .modifier(ContentHeightReader(height: $contentHeight))
-            .navigationTitle(self.rowModel.languageName)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
-                    }
-                    .tint(.primary)
-                    .accessibilityLabel("general_close"~)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier(TestIdentifier.closeButton.rawValue)
-                }
-            }
-        }
-        .presentationDetents(self.detents)
-    }
-
-    private var detents: Set<PresentationDetent> {
-        let detents: Set<PresentationDetent>
-        if let contentHeight {
-            detents = [.height(contentHeight)]
-        } else {
-            detents = [.medium]
-        }
-        return detents
-    }
-}
-
-private struct ContentHeightReader: ViewModifier {
-    @Binding var height: CGFloat?
-
-    func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
-            content
-                .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                    return geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
-                } action: { _, newHeight in
-                    self.height = newHeight
-                }
-        } else {
-            content
-        }
     }
 }
 
@@ -577,17 +489,6 @@ struct FiltersView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationView {
             FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
-        }
-    }
-}
-
-
-struct FolderPickerSheet_Previews: PreviewProvider {
-    static var previews: some View {
-        let appManager = AppManager.previews
-        let filter = appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage).first
-        if let filter {
-            FolderPickerSheet(rowModel: FilterRowView.ViewModel(filter: filter, appManager: appManager), onPick: { _ in })
         }
     }
 }

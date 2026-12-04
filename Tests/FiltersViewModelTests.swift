@@ -133,11 +133,11 @@ class FiltersViewModelTests: XCTestCase {
 
         // Verify
         let withCase = String(format: "filterSummary_caseSensitive"~, "filterSummary_sender_exact"~)
-        XCTAssertEqual(denyRow.optionsSummary, withCase.capitalizingFirstLetter)
+        XCTAssertEqual(denyRow.optionsSummary, withCase)
         XCTAssertEqual(denyRow.leadingIconName, FilterTarget.sender.icon)
         XCTAssertEqual(denyRow.optionIconNames, [FilterMatching.exact.icon, FilterCase.caseSensitive.icon])
         XCTAssertEqual(allowRow.optionIconNames, [])
-        XCTAssertEqual(allowRow.optionsSummary, ("filterSummary_all_regex"~).capitalizingFirstLetter)
+        XCTAssertEqual(allowRow.optionsSummary, "filterSummary_all_regex"~)
         XCTAssertEqual(allowRow.leadingIconColor, FilterType.allow.iconColor)
     }
 
