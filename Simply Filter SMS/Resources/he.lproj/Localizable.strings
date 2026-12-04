@@ -186,8 +186,6 @@
 
 "general_active_count" = "%ld פילטרים";
 
-"filterList_text" = "טקסט";
-
 "addFilter_addLanguage" = "הוספת שפה חסומה";
 
 "autoFilter_smartFilters" = "פילטרים חכמים";
@@ -247,14 +245,6 @@
 "addFilter_match_exact" = "מדויק";
 
 "addFilter_match_contains" = "מכיל";
-
-"filterList_options" = "אפשרויות";
-
-"filterList_menu_collapseOptions" = "צמצום אפשרויות";
-
-"filterList_menu_expandOptions" = "הרחבת אפשרויות";
-
-"general_lang" = "שפה";
 
 "notification_offline_title" = "הסנכרון ל-iCloud מושהה";
 
@@ -383,12 +373,6 @@
 "a11y_reportMessage_submitHint" = "הקשה כפולה לדיווח על הודעה זו";
 
 "a11y_enableExtension_ctaHint" = "הקשה כפולה לפתיחת הגדרות מערכת ההפעלה";
-
-"a11y_filterRow_targetLabel" = "יעד סינון: %@";
-
-"a11y_filterRow_matchLabel" = "סוג התאמה: %@";
-
-"a11y_filterRow_caseLabel" = "רגישות לאותיות: %@";
 
 "a11y_filterRow_folderLabel" = "תיקייה: %@";
 
@@ -889,5 +873,37 @@
 "whatsNew_freshLook_desc" = "האייקון קיבל רענון, המסכים עוצבו מחדש, והכל זז חלק יותר.";
 
 "stayReachable_saveChanges" = "שמירת השינויים";
+
+"addFilter_editFilter_allow" = "עריכת טקסט מאופשר";
+
+"addFilter_editFilter_deny" = "עריכת טקסט חסום";
+
+"addFilter_save" = "שמירה";
+
+"a11y_filterRow_editHint" = "הקשה כפולה לעריכת האפשרויות";
+
+"filterSummary_all_contains" = "השולח או ההודעה מכילים";
+
+"filterSummary_all_exact" = "השולח או ההודעה הם בדיוק";
+
+"filterSummary_all_regex" = "השולח או ההודעה תואמים לביטוי";
+
+"filterSummary_sender_contains" = "השולח מכיל";
+
+"filterSummary_sender_exact" = "השולח הוא בדיוק";
+
+"filterSummary_sender_regex" = "השולח תואם לביטוי";
+
+"filterSummary_body_contains" = "ההודעה מכילה";
+
+"filterSummary_body_exact" = "ההודעה היא בדיוק";
+
+"filterSummary_body_regex" = "ההודעה תואמת לביטוי";
+
+"filterSummary_caseSensitive" = "%@, כולל גודל האותיות";
+
+"filterList_delete" = "מחיקה";
+
+
 
 

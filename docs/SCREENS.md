@@ -72,16 +72,20 @@ The Subscribe from URL sheet: typing or pasting a link previews the list, and Su
 A sheet that adds a "deny language" filter.
 - It wraps itself in a `NavigationView`; the pushed `FilterListLanguagesView` uses Home's.
 
-## AddFilterView
-The add-filter sheet for allow and deny filters.
+## FilterEditorView
+Adds an allow or deny filter as a sheet, or edits one pushed from its row in the list.
 - The duplicate warning is computed live against Core Data; `didAddFilter` hides it right after adding, when the new filter would otherwise match itself.
-- The "More/Less" state of the advanced options is remembered across launches.
+- The "More/Less" state of the advanced options is remembered across launches. Editing always shows every option and leaves that state alone.
+- Editing can't switch a filter to or from Regex: a regex filter shows no matching picker, any other offers only Contains and Exact.
 - **The pickers' swipe-to-select (`HorizontalDragRecognizer`) is a UIKit pan installed on the picker's parent view,** so it gets the touch whichever option button was hit: taps still press the buttons and horizontal drags change the selection.
 
 ## FiltersView
 The list of one filter type (allow, deny or language), pushed from Home, with inline editing, swipe and bulk delete.
-- Regex filters get their own section.
-- **Reload trap:** section membership, row text and row options come from the row ViewModel's cached values, never the live `Filter`. Right after `reloadContainer()` resets the context, a `Filter` reads default values, so a regex row would drop into the regular section.
+- **A row has two tap targets:** the text edits in place, the rest of the row opens the filter editor. The text's tap area is sized by a hidden copy of the text, because `EditableText` fills whatever width it's given. While a text is being edited, a tap elsewhere in the row only ends the editing.
+- **The list-wide tap that closes the keyboard swallows taps on plain row buttons;** the Add button gets its own `highPriorityGesture` for that.
+- The Blocked list has one section per folder; regex filters sit with the others.
+- **Blocked Languages rows have their own swipe actions** (Delete and Folder). Adding any swipe action stops SwiftUI from synthesizing `onDelete`'s swipe-to-delete, so Delete there is a button of its own.
+- **Reload trap:** section membership, row text and row options come from the row ViewModel's cached values, never the live `Filter`. Right after `reloadContainer()` resets the context, a `Filter` reads default values, so a row would jump to the Junk section.
 - **`EditableText` crash trap:** after Return, ending the session, clearing focus and the business `onCommit` are deferred to the next main-loop turn. Return's `triggerPrimaryAction` still writes to the text field after `onCommit` returns, so rebuilding the `List` inside that callback crashes with `EXC_BAD_ACCESS`.
 - In `EditableText`, the idle `TextField` stays in the layout at opacity 0, which keeps right-to-left text from shifting.
 - **Empty state traps** (also Community Lists): the card sits in its own section and gets a fresh `.id` per appearance, or the list reuses the removed card with its old animation state and it comes back blank. The footer hides on `ListEmptyStateView.Presence.isActive`, not on the filters, or it fades out at the deleted row's slow pace. Adding a filter removes the card with no animation while the sheet still covers the list.

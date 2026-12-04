@@ -16,8 +16,6 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
     var isAppFirstRunSetCounter = 0
     var isAddFilterExpandedGetCounter = 0
     var isAddFilterExpandedSetCounter = 0
-    var isFilterOptionsCollapsedGetCounter = 0
-    var isFilterOptionsCollapsedSetCounter = 0
     var lastOfflineToastDismissGetCounter = 0
     var lastOfflineToastDismissSetCounter = 0
     var sessionStartDateGetCounter = 0
@@ -37,7 +35,6 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
 
     var isAppFirstRunClosure: (() -> (Bool))?
     var isAddFilterExpandedClosure: (() -> (Bool))?
-    var isFilterOptionsCollapsedClosure: (() -> (Bool))?
     var lastOfflineToastDismissClosure: (() -> (Date?))?
     var sessionStartDateClosure: (() -> (Date?))?
     var sessionCounterClosure: (() -> (Int))?
@@ -67,16 +64,6 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
         }
     }
 
-    var isFilterOptionsCollapsed: Bool {
-        get {
-            self.isFilterOptionsCollapsedGetCounter += 1
-            return self.isFilterOptionsCollapsedClosure?() ?? false
-        }
-        set {
-            self.isFilterOptionsCollapsedSetCounter += 1
-        }
-    }
-    
     var lastOfflineToastDismiss: Date? {
         get {
             self.lastOfflineToastDismissGetCounter += 1
@@ -175,8 +162,6 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
         self.isAppFirstRunSetCounter = 0
         self.isAddFilterExpandedGetCounter = 0
         self.isAddFilterExpandedSetCounter = 0
-        self.isFilterOptionsCollapsedGetCounter = 0
-        self.isFilterOptionsCollapsedSetCounter = 0
     }
     
     func reset() { }

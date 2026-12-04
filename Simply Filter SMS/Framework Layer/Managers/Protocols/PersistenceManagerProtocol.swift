@@ -40,7 +40,8 @@ protocol PersistenceManagerProtocol: AnyObject {
     func isDuplicateFilter(text: String,
                            filterTarget: FilterTarget,
                            filterMatching: FilterMatching,
-                           filterCase: FilterCase) -> Bool
+                           filterCase: FilterCase,
+                           excluding excludedFilter: Filter?) -> Bool
     
     @discardableResult
     func addFilter(text: String, type: FilterType,
@@ -51,10 +52,12 @@ protocol PersistenceManagerProtocol: AnyObject {
     
     func deleteFilters(withOffsets offsets: IndexSet, in filters: [Filter])
     func deleteFilters(_ filters: Set<Filter>)
-    func updateFilter(_ filter: Filter, denyFolder: MessageFolder)
-    func updateFilter(_ filter: Filter, filterMatching: FilterMatching)
-    func updateFilter(_ filter: Filter, filterCase: FilterCase)
-    func updateFilter(_ filter: Filter, filterTarget: FilterTarget)
+    func updateFilter(_ filter: Filter,
+                      text: String,
+                      denyFolder: MessageFolder,
+                      filterTarget: FilterTarget,
+                      filterMatching: FilterMatching,
+                      filterCase: FilterCase) -> Bool
     func updateFilter(_ filter: Filter, filterText: String)
     func cachedFilterLists() -> FilterListsSnapshot?
     func cachedFilterListCatalog() -> FilterListCatalogResponse?

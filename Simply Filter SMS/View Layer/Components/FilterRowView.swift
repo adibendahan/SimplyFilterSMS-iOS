@@ -15,7 +15,7 @@ struct FilterRowView: View {
     var dotFilterID: UUID?
     var focusedFilterID: FocusState<UUID?>.Binding
     @ObservedObject var model: ViewModel
-    var isOptionsCollapsed: Bool = false
+    var onOpenEditor: (() -> Void)? = nil
     @Environment(\.editMode) private var editMode
     @State private var isEditingText = false
     @State private var showDuplicateError = false
@@ -23,254 +23,184 @@ struct FilterRowView: View {
     @State private var dotOpacity: Double = 0
 
     var body: some View {
-        AdaptiveRow {
-            EmptyView()
-        } content: {
-            filterTextColumn
-        } trailing: {
-            optionButtons
-                .opacity(self.isOptionsHidden ? 0 : 1)
-                .allowsHitTesting(!self.isOptionsHidden)
-                .accessibilityHidden(self.isOptionsHidden)
+        if self.model.filterType.supportsAdvancedOptions {
+            self.editableRow
+        } else {
+            self.languageRow
         }
+    }
+
+    private var isListEditing: Bool {
+        return self.editMode?.wrappedValue.isEditing ?? false
+    }
+
+    private var editableRow: some View {
+        return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
+            self.leadingIcon
+                .accessibilityHidden(true)
+
+            self.filterText
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: AppDesign.Spacing.item) {
+                ForEach(self.model.optionIconNames, id: \.self) { iconName in
+                    Image(systemName: iconName)
+                        .font(.small)
+                        .foregroundStyle(Color.textSecondary)
+                }
+                Image(systemName: "chevron.forward")
+                    .font(.small.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .opacity(self.isListEditing ? 0 : 1)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(self.model.optionsSummary)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("a11y_filterRow_editHint"~)
+            .accessibilityIdentifier(TestIdentifier.editFilterButton.rawValue)
+            .accessibilityAction {
+                self.openEditor()
+            }
+        }
+        .overlay(alignment: .leading) {
+            self.marginDot
+        }
+        .contentShape(Rectangle())
+        .gesture(self.rowTapGesture, including: self.isListEditing ? .subviews : .all)
         .accessibilityElement(children: .contain)
     }
 
-    private var isOptionsHidden: Bool {
-        let isListEditing = self.editMode?.wrappedValue.isEditing ?? false
-        return self.isEditingText || isListEditing
+    private var languageRow: some View {
+        return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
+            self.leadingIcon
+                .accessibilityLabel(String(format: "a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
+
+            Text(self.model.languageName)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilitySortPriority(1)
+        }
+        .overlay(alignment: .leading) {
+            self.marginDot
+        }
+        .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var filterTextColumn: some View {
-        HStack(alignment: .center) {
-            Image(systemName: "circle.fill")
-                .resizable()
-                .frame(width: AppDesign.Apple.pageDot, height: AppDesign.Apple.pageDot)
-                .foregroundStyle(.tint)
-                .opacity(dotOpacity)
-                .onAppear {
-                    guard dotFilterID == model.id, dotOpacity == 0 else { return }
-                    dotOpacity = 1.0
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                        withAnimation(.easeOut(duration: 1.0)) {
-                            dotOpacity = 0.0
-                        }
-                    }
-                }
-                .onChange(of: dotFilterID) { _, newID in
-                    guard newID == model.id, dotOpacity == 0 else { return }
-                    dotOpacity = 1.0
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                        withAnimation(.easeOut(duration: 1.0)) {
-                            dotOpacity = 0.0
-                        }
-                    }
-                }
+    private var leadingIcon: some View {
+        return Image(systemName: self.model.leadingIconName)
+            .font(.plain)
+            .foregroundStyle(self.model.leadingIconColor)
+            .adaptiveIconColumn()
+    }
 
-            if self.model.filterType == .denyLanguage,
-               !self.model.committedText.isEmpty {
-                let blockedLanguage = NLLanguage(filterText: self.model.committedText)
-                if blockedLanguage != .undetermined,
-                   let localizedName = blockedLanguage.localizedName {
-                    Text(localizedName)
+    private var rowTapGesture: some Gesture {
+        return TapGesture()
+            .onEnded { _ in
+                self.rowTapped()
+            }
+    }
+
+    private func rowTapped() {
+        guard self.focusedFilterID.wrappedValue == nil else {
+            Log.debug("filter row tapped while editing, filter: \(self.model.id) → editing ended")
+            self.focusedFilterID.wrappedValue = nil
+            return
+        }
+        self.openEditor()
+    }
+
+    private func openEditor() {
+        Log.debug("filter row tapped, filter: \(self.model.id) → editor")
+        self.onOpenEditor?()
+    }
+
+    private var marginDot: some View {
+        return newItemDot
+            .offset(x: -(AppDesign.Apple.pageDot + AppDesign.Spacing.tight))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var newItemDot: some View {
+        return Image(systemName: "circle.fill")
+            .resizable()
+            .frame(width: AppDesign.Apple.pageDot, height: AppDesign.Apple.pageDot)
+            .foregroundStyle(.tint)
+            .opacity(dotOpacity)
+            .onAppear {
+                guard dotFilterID == model.id, dotOpacity == 0 else { return }
+                dotOpacity = 1.0
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                    withAnimation(.easeOut(duration: 1.0)) {
+                        dotOpacity = 0.0
+                    }
                 }
             }
-            else {
-                EditableText(
-                    $model.text,
-                    focusID: model.id,
-                    focusedID: focusedFilterID,
-                    minimumCharacters: kMinimumFilterLength,
-                    attributedText: self.model.filterMatching == .regex ? { $0.highlightedAsRegex } : nil,
-                    onCommit: {
-                        self.model.updateFilter(filterText: self.model.text)
+            .onChange(of: dotFilterID) { _, newID in
+                guard newID == model.id, dotOpacity == 0 else { return }
+                dotOpacity = 1.0
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                    withAnimation(.easeOut(duration: 1.0)) {
+                        dotOpacity = 0.0
+                    }
+                }
+            }
+    }
+
+    private var filterText: some View {
+        return HStack(alignment: .center) {
+            Text(self.model.text)
+                .lineLimit(1)
+                .hidden()
+                .frame(minWidth: AppDesign.Apple.minTapTarget,
+                       maxWidth: self.isEditingText ? .infinity : nil,
+                       alignment: .leading)
+                .overlay(alignment: .leading) {
+                    self.editableText
+                }
+                .font(self.model.filterMatching == .regex ? .plain.monospaced() : .plain)
+                .layoutPriority(1)
+
+            if self.isEditingText && self.showDuplicateError {
+                FilterBadge(text: "addFilter_duplicate"~, color: Color.textError, systemImage: "xmark.circle.fill")
+            } else if self.isEditingText && self.showInvalidRegexError {
+                FilterBadge(text: "addFilter_invalidRegex"~, color: Color.textError, systemImage: "xmark.circle.fill")
+            }
+        }
+    }
+
+    private var editableText: some View {
+        return EditableText(
+            $model.text,
+            focusID: model.id,
+            focusedID: focusedFilterID,
+            minimumCharacters: kMinimumFilterLength,
+            attributedText: self.model.filterMatching == .regex ? { $0.highlightedAsRegex } : nil,
+            onCommit: {
+                self.model.updateFilter(filterText: self.model.text)
+                self.showDuplicateError = false
+                self.showInvalidRegexError = false
+            },
+            onEditingChanged: { isEditing in
+                withAnimation {
+                    self.isEditingText = isEditing
+                    if !isEditing {
                         self.showDuplicateError = false
                         self.showInvalidRegexError = false
-                    },
-                    onEditingChanged: { isEditing in
-                        withAnimation {
-                            self.isEditingText = isEditing
-                            if !isEditing {
-                                self.showDuplicateError = false
-                                self.showInvalidRegexError = false
-                            }
-                        }
-                    },
-                    onTextChange: { text in
-                        self.showDuplicateError = self.model.isLiveDuplicate(text: text)
-                        self.showInvalidRegexError = self.model.isLiveInvalidRegex(text: text)
-                    })
-                    .font(self.model.filterMatching == .regex ? .plain.monospaced() : .plain)
-                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                    .layoutPriority(1)
-
-                if self.isEditingText && self.showDuplicateError {
-                    FilterBadge(text: "addFilter_duplicate"~, color: .red, systemImage: "xmark.circle.fill")
-                } else if self.isEditingText && self.showInvalidRegexError {
-                    FilterBadge(text: "addFilter_invalidRegex"~, color: .red, systemImage: "xmark.circle.fill")
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var optionButtons: some View {
-        if isOptionsCollapsed {
-            if self.model.filterType.supportsAdvancedOptions ||
-                self.model.filterType.supportsFolders {
-                collapsedOptionsMenu
-            }
-        } else {
-            HStack(spacing: AppDesign.Spacing.item) {
-                if self.model.filterType.supportsAdvancedOptions {
-                    targetMenu
-                    if self.model.filterMatching != .regex {
-                        matchingMenu
-                        caseMenu
                     }
                 }
-                if self.model.filterType.supportsFolders {
-                    folderMenu
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var collapsedOptionsMenu: some View {
-        Menu {
-            if self.model.filterType.supportsAdvancedOptions {
-                targetPicker
-
-                if self.model.filterMatching != .regex {
-                    Divider()
-                    matchingPicker
-                    Divider()
-                    casePicker
-                }
-            }
-            if self.model.filterType.supportsFolders {
-                Divider()
-                folderPicker
-            }
-        } label: {
-            FilterRowOptionChip(systemName: "slider.horizontal.3", isActive: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("filterList_options"~)
-    }
-
-    @ViewBuilder
-    private var targetMenu: some View {
-        Menu {
-            targetPicker
-        } label: {
-            FilterRowOptionChip(systemName: self.model.filterTarget.icon,
-                                isActive: self.model.filterTarget != .all)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(self.model.filterMatching == .regex
-            ? String(format: "a11y_filterRow_targetLabel"~, self.model.filterTarget.name) + ", " + String(format: "a11y_filterRow_matchLabel"~, FilterMatching.regex.name)
-            : String(format: "a11y_filterRow_targetLabel"~, self.model.filterTarget.name))
-    }
-
-    @ViewBuilder
-    private var matchingMenu: some View {
-        Menu {
-            matchingPicker
-        } label: {
-            FilterRowOptionChip(systemName: self.model.filterMatching.icon,
-                                isActive: self.model.filterMatching == .exact)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(format: "a11y_filterRow_matchLabel"~, self.model.filterMatching.name))
-    }
-
-    @ViewBuilder
-    private var caseMenu: some View {
-        Menu {
-            casePicker
-        } label: {
-            FilterRowOptionChip(systemName: self.model.filterCase.icon,
-                                isActive: self.model.filterCase == .caseSensitive)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(format: "a11y_filterRow_caseLabel"~, self.model.filterCase.name))
-    }
-
-    @ViewBuilder
-    private var folderMenu: some View {
-        Menu {
-            folderPicker
-        } label: {
-            FilterRowOptionChip(systemName: self.model.messageFolder.iconName, isActive: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(format: "a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
-    }
-
-    private var targetPicker: some View {
-        Picker(selection: Binding(
-            get: { self.model.filterTarget },
-            set: { self.model.updateFilter(filterTarget: $0) }
-        )) {
-            ForEach(FilterTarget.allCases) { filterTarget in
-                Label(filterTarget.name, systemImage: filterTarget.icon)
-                    .tag(filterTarget)
-            }
-        } label: {
-            EmptyView()
-        }
-    }
-
-    private var matchingPicker: some View {
-        Picker(selection: Binding(
-            get: { self.model.filterMatching },
-            set: { self.model.updateFilter(filterMatching: $0) }
-        )) {
-            ForEach(FilterMatching.allCases.filter { $0 != .regex }) { filterMatching in
-                Label(filterMatching.name, systemImage: filterMatching.icon)
-                    .tag(filterMatching)
-            }
-        } label: {
-            EmptyView()
-        }
-    }
-
-    private var casePicker: some View {
-        Picker(selection: Binding(
-            get: { self.model.filterCase },
-            set: { self.model.updateFilter(filterCase: $0) }
-        )) {
-            ForEach(FilterCase.allCases) { filterCase in
-                Label(filterCase.name, systemImage: filterCase.icon)
-                    .tag(filterCase)
-            }
-        } label: {
-            EmptyView()
-        }
-    }
-
-    private var folderPicker: some View {
-        Picker(selection: Binding(
-            get: { self.model.messageFolder },
-            set: { self.model.updateFilter(denyFolder: $0) }
-        )) {
-            ForEach(MessageFolder.allCases) { folder in
-                Label(folder.name, systemImage: folder.iconName)
-                    .tag(folder)
-            }
-        } label: {
-            EmptyView()
-        }
+            },
+            onTextChange: { text in
+                self.showDuplicateError = self.model.isLiveDuplicate(text: text)
+                self.showInvalidRegexError = self.model.isLiveInvalidRegex(text: text)
+            })
     }
 }
+
 
 //MARK: - View Model -
 extension FilterRowView {
     
-    class ViewModel: BaseViewModel, ObservableObject {
+    class ViewModel: BaseViewModel, ObservableObject, Identifiable {
         let id: UUID
         @Published private(set) var filter: Filter
         @Published private(set) var onUpdate: ((Bool) -> ())?
@@ -316,33 +246,53 @@ extension FilterRowView {
             self.cacheOptions()
         }
         
+        var optionsSummary: String {
+            return FilterRowContent.optionsSummary(target: self.filterTarget,
+                                                   matching: self.filterMatching,
+                                                   filterCase: self.filterCase)
+        }
+
+        var optionIconNames: [String] {
+            return FilterRowContent.optionIconNames(matching: self.filterMatching, filterCase: self.filterCase)
+        }
+
+        var leadingIconName: String {
+            return FilterRowContent.leadingIconName(type: self.filterType,
+                                                    target: self.filterTarget,
+                                                    folder: self.messageFolder)
+        }
+
+        var leadingIconColor: Color {
+            return self.filterType.iconColor
+        }
+
+        var languageName: String {
+            let language = NLLanguage(filterText: self.committedText)
+            guard language != .undetermined, let localizedName = language.localizedName else { return self.committedText }
+            return localizedName
+        }
+
         func updateFilter(denyFolder: MessageFolder) {
-            self.appManager.persistenceManager.updateFilter(self.filter, denyFolder: denyFolder)
-            self.onUpdate?(true)
-        }
-        
-        func updateFilter(filterMatching: FilterMatching) {
-            self.appManager.persistenceManager.updateFilter(self.filter, filterMatching: filterMatching)
-            self.onUpdate?(true)
-        }
-        
-        func updateFilter(filterCase: FilterCase) {
-            self.appManager.persistenceManager.updateFilter(self.filter, filterCase: filterCase)
-            self.onUpdate?(true)
-        }
-        
-        func updateFilter(filterTarget: FilterTarget) {
-            self.appManager.persistenceManager.updateFilter(self.filter, filterTarget: filterTarget)
+            let saved = self.appManager.persistenceManager.updateFilter(self.filter,
+                                                                        text: self.committedText,
+                                                                        denyFolder: denyFolder,
+                                                                        filterTarget: self.filterTarget,
+                                                                        filterMatching: self.filterMatching,
+                                                                        filterCase: self.filterCase)
+            guard saved else {
+                Log.debug("folder not saved, filter: \(self.id), folder: \(denyFolder) → skipped")
+                return
+            }
             self.onUpdate?(true)
         }
         
         func isLiveDuplicate(text: String) -> Bool {
-            guard text != self.committedText else { return false }
             return self.appManager.persistenceManager.isDuplicateFilter(
                 text: text,
                 filterTarget: self.filterTarget,
                 filterMatching: self.filterMatching,
-                filterCase: self.filterCase)
+                filterCase: self.filterCase,
+                excluding: self.filter)
         }
 
         func isLiveInvalidRegex(text: String) -> Bool {
@@ -350,29 +300,24 @@ extension FilterRowView {
             return (try? Regex(text)) == nil
         }
 
-        @discardableResult
-        func updateFilter(filterText: String) -> Bool {
+        func updateFilter(filterText: String) {
             let current = self.committedText
 
             guard filterText != current else {
                 Log.debug("text unchanged, text: \(current) → skipped")
-                return false
+                return
             }
 
-            if self.filterMatching == .regex, (try? Regex(filterText)) == nil {
+            guard !self.isLiveInvalidRegex(text: filterText) else {
                 Log.debug("invalid regex, text: \(filterText), current: \(current) → reverted")
                 self.text = current
-                return true
+                return
             }
 
-            guard !self.appManager.persistenceManager.isDuplicateFilter(
-                text: filterText,
-                filterTarget: self.filterTarget,
-                filterMatching: self.filterMatching,
-                filterCase: self.filterCase) else {
+            guard !self.isLiveDuplicate(text: filterText) else {
                 Log.debug("duplicate, text: \(filterText), current: \(current) → reverted")
                 self.text = current
-                return true
+                return
             }
 
             self.appManager.persistenceManager.updateFilter(self.filter, filterText: filterText)
@@ -380,12 +325,11 @@ extension FilterRowView {
             guard self.filter.text == filterText else {
                 Log.debug("save failed, text: \(filterText), current: \(current) → reverted")
                 self.text = current
-                return true
+                return
             }
 
             self.committedText = filterText
             self.onUpdate?(false)
-            return false
         }
 
         private func cacheOptions() {

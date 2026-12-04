@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld Filter";
 
-"general_lang" = "Sprache";
-
 "general_edit" = "Ändern";
 
 "lang_supported" = "Unterstützte Sprachen";
@@ -41,14 +39,6 @@
 "filterList_deleteFiltersCount" = "Löschen (%ld)";
 
 "filterList_folder" = "Ordner";
-
-"filterList_text" = "Text";
-
-"filterList_options" = "Optionen";
-
-"filterList_menu_collapseOptions" = "Optionen reduzieren";
-
-"filterList_menu_expandOptions" = "Optionen erweitern";
 
 "addFilter_add" = "Hinzufügen";
 
@@ -367,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Doppeltippen, um diese Nachricht zu melden";
 
 "a11y_enableExtension_ctaHint" = "Doppeltippen, um iOS-Einstellungen zu öffnen";
-
-"a11y_filterRow_targetLabel" = "Filterziel: %@";
-
-"a11y_filterRow_matchLabel" = "Übereinstimmungstyp: %@";
-
-"a11y_filterRow_caseLabel" = "Schreibweise: %@";
 
 "a11y_filterRow_folderLabel" = "Ordner: %@";
 
@@ -889,5 +873,37 @@
 "whatsNew_freshLook_desc" = "Ein aufgefrischtes App-Symbol, neu gestaltete Bildschirme und überall flüssigere Animationen.";
 
 "stayReachable_saveChanges" = "Änderungen sichern";
+
+"addFilter_editFilter_allow" = "Erlaubt ändern";
+
+"addFilter_editFilter_deny" = "Gesperrt ändern";
+
+"addFilter_save" = "Sichern";
+
+"a11y_filterRow_editHint" = "Doppeltippen, um Optionen zu ändern";
+
+"filterSummary_all_contains" = "Absender oder Nachricht enthält";
+
+"filterSummary_all_exact" = "Absender oder Nachricht ist genau";
+
+"filterSummary_all_regex" = "Absender oder Nachricht passt zu";
+
+"filterSummary_sender_contains" = "Absender enthält";
+
+"filterSummary_sender_exact" = "Absender ist genau";
+
+"filterSummary_sender_regex" = "Absender passt zu";
+
+"filterSummary_body_contains" = "Nachricht enthält";
+
+"filterSummary_body_exact" = "Nachricht ist genau";
+
+"filterSummary_body_regex" = "Nachricht passt zu";
+
+"filterSummary_caseSensitive" = "%@, Groß-/Kleinschreibung beachten";
+
+"filterList_delete" = "Löschen";
+
+
 
 

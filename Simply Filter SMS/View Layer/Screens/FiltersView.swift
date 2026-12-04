@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import NaturalLanguage
 
 
 //MARK: - View -
@@ -34,32 +33,29 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
     var body: some View {
         ScrollViewReader { proxy in
         List (selection: $model.selectedFilters) {
-            Section {
-                ForEach(self.model.regularRowViewModels, id: \.id) { rowModel in
-                    FilterRowView(
-                        dotFilterID: dotFilterID,
-                        focusedFilterID: $focusedFilterID,
-                        model: rowModel,
-                        isOptionsCollapsed: model.isFilterOptionsCollapsed)
-                    .revealHighlight(isRevealed: self.model.revealedFilterID == rowModel.id)
-                    .environment(\.editMode, $model.editMode)
-                    .id(rowModel.id)
-                    .tag(rowModel.filter)
+            if self.model.folderSections.isEmpty {
+                Section {
+                    if self.model.filterType == .denyLanguage {
+                        self.languageRows(self.model.rowViewModels)
+                    } else {
+                        self.filterRows(self.model.rowViewModels)
+                    }
+                } footer: {
+                    if !self.emptyStatePresence.isActive {
+                        listFooter
+                    }
                 }
-                .onDelete {
-                    self.model.deleteFilters(withOffsets: $0, rowViewModels: self.model.regularRowViewModels)
-                }
-                .deleteDisabled(self.model.editMode.isEditing)
-            } header: {
-                if !self.model.regularRowViewModels.isEmpty {
-                    AdaptiveColumnHeader(
-                        leading: self.model.filterType == .denyLanguage ? "general_lang"~ : "filterList_text"~,
-                        trailing: self.model.filterType.supportsAdvancedOptions ? "filterList_options"~ : "filterList_folder"~,
-                        trailingSecondary: false)
-                }
-            } footer: {
-                if !self.emptyStatePresence.isActive && self.model.regexRowViewModels.isEmpty {
-                    listFooter
+            } else {
+                ForEach(self.model.folderSections) { folder in
+                    Section {
+                        self.filterRows(self.model.rowViewModels(in: folder))
+                    } header: {
+                        Text(folder.name)
+                    } footer: {
+                        if folder == self.model.folderSections.last {
+                            listFooter
+                        }
+                    }
                 }
             }
 
@@ -67,30 +63,6 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                 Section {
                     self.emptyState
                         .id(self.emptyStatePresence.appearance)
-                }
-            }
-
-            if !self.model.regexRowViewModels.isEmpty {
-                Section {
-                    ForEach(self.model.regexRowViewModels, id: \.id) { rowModel in
-                        FilterRowView(
-                            dotFilterID: dotFilterID,
-                            focusedFilterID: $focusedFilterID,
-                            model: rowModel,
-                            isOptionsCollapsed: model.isFilterOptionsCollapsed)
-                        .revealHighlight(isRevealed: self.model.revealedFilterID == rowModel.id)
-                        .environment(\.editMode, $model.editMode)
-                        .id(rowModel.id)
-                        .tag(rowModel.filter)
-                    }
-                    .onDelete {
-                        self.model.deleteFilters(withOffsets: $0, rowViewModels: self.model.regexRowViewModels)
-                    }
-                    .deleteDisabled(self.model.editMode.isEditing)
-                } header: {
-                    Text("addFilter_match_regex"~)
-                } footer: {
-                    listFooter
                 }
             }
 
@@ -105,6 +77,8 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                             Image(systemName: self.model.filterType.addFilterIconName)
                                 .foregroundStyle(.tint)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .foregroundStyle(Color.text)
                     .highPriorityGesture(
@@ -132,11 +106,22 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
         .sheet(item: $model.sheetScreen) { } content: { sheetScreen in
             sheetScreen.build()
         }
+        .navigationDestination(item: $model.filterEditorViewModel) { vm in
+            FilterEditorView(model: vm)
+        }
         .sheet(item: $model.addFilterViewModel) { vm in
-            AddFilterView(model: vm)
+            FilterEditorView(model: vm)
         }
         .sheet(item: $model.addLanguageViewModel) { vm in
             BlockLanguageView(model: vm)
+        }
+        .sheet(item: $model.folderPickerRowViewModel) { rowModel in
+            FolderPickerSheet(title: rowModel.languageName,
+                              selectedFolder: rowModel.messageFolder,
+                              iconColor: rowModel.leadingIconColor,
+                              onPick: { folder in
+                self.model.moveFilter(rowModel, to: folder)
+            })
         }
         .onReceive(self.model.$sheetScreen, perform: { sheetScreen in
             if sheetScreen == nil {
@@ -181,6 +166,47 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
         .modifier(persistentStoreReload)
     }
 
+    private func filterRows(_ rowModels: [FilterRowView.ViewModel]) -> some View {
+        return ForEach(rowModels, id: \.id) { rowModel in
+            self.filterRow(rowModel)
+        }
+        .onDelete {
+            self.model.deleteFilters(withOffsets: $0, rowViewModels: rowModels)
+        }
+        .deleteDisabled(self.model.editMode.isEditing)
+    }
+
+    private func languageRows(_ rowModels: [FilterRowView.ViewModel]) -> some View {
+        return ForEach(rowModels, id: \.id) { rowModel in
+            self.filterRow(rowModel)
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) {
+                        self.model.deleteFilters([rowModel.filter])
+                    } label: {
+                        Label("filterList_delete"~, systemImage: "trash")
+                    }
+                    .tint(Color.destructive)
+                    Button {
+                        self.model.showFolderPicker(for: rowModel)
+                    } label: {
+                        Label("filterList_folder"~, systemImage: "folder")
+                    }
+                }
+        }
+    }
+
+    private func filterRow(_ rowModel: FilterRowView.ViewModel) -> some View {
+        return FilterRowView(
+            dotFilterID: dotFilterID,
+            focusedFilterID: $focusedFilterID,
+            model: rowModel,
+            onOpenEditor: { self.model.showFilterEditor(for: rowModel) })
+        .revealHighlight(isRevealed: self.model.revealedFilterID == rowModel.id)
+        .environment(\.editMode, $model.editMode)
+        .id(rowModel.id)
+        .tag(rowModel.filter)
+    }
+
     private var listFooter: some View {
         return Text(.init(self.model.footer))
     }
@@ -200,7 +226,7 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                     Text(String(format: "filterList_deleteFiltersCount"~, self.model.selectedFilters.count))
                 })
             .buttonStyle(.borderedProminent)
-            .tint(.red)
+            .tint(Color.destructive)
         }
     }
 
@@ -216,16 +242,6 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                     }
                 }) {
                     Label("general_edit"~, systemImage: "pencil")
-                }
-
-                Button {
-                    self.model.setFilterOptionsCollapsed(!self.model.isFilterOptionsCollapsed)
-                } label: {
-                    Label(
-                        self.model.isFilterOptionsCollapsed
-                            ? "filterList_menu_expandOptions"~
-                            : "filterList_menu_collapseOptions"~,
-                        systemImage: "slider.horizontal.3")
                 }
 
                 Button(action: {
@@ -268,19 +284,26 @@ extension FiltersView {
         @Published private(set) var footer: String
         @Published var selectedFilters: Set<Filter> = Set()
         @Published var editMode: EditMode = .inactive
-        @Published private(set) var isFilterOptionsCollapsed: Bool
         @Published var sheetScreen: Screen? = nil {
             didSet {
                 guard oldValue != self.sheetScreen else { return }
                 Log.debug("sheet changed, screen: \(oldValue) → \(self.sheetScreen)")
             }
         }
-        @Published var addFilterViewModel: AddFilterView.ViewModel? = nil {
+        @Published var addFilterViewModel: FilterEditorView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.addFilterViewModel != nil
                 guard wasShown != isShown else { return }
                 Log.debug("add filter sheet, shown: \(wasShown) → \(isShown)")
+            }
+        }
+        @Published var filterEditorViewModel: FilterEditorView.ViewModel? = nil {
+            didSet {
+                let wasShown = oldValue != nil
+                let isShown = self.filterEditorViewModel != nil
+                guard wasShown != isShown else { return }
+                Log.debug("filter editor, shown: \(wasShown) → \(isShown)")
             }
         }
         @Published var addLanguageViewModel: BlockLanguageView.ViewModel? = nil {
@@ -291,21 +314,33 @@ extension FiltersView {
                 Log.debug("add language sheet, shown: \(wasShown) → \(isShown)")
             }
         }
+        @Published var folderPickerRowViewModel: FilterRowView.ViewModel? = nil {
+            didSet {
+                let wasShown = oldValue != nil
+                let isShown = self.folderPickerRowViewModel != nil
+                guard wasShown != isShown else { return }
+                Log.debug("folder picker, shown: \(wasShown) → \(isShown)")
+            }
+        }
         @Published private(set) var newlyAddedFilter: Filter? = nil
         @Published private(set) var revealedFilterID: UUID? = nil
 
-        var regularRowViewModels: [FilterRowView.ViewModel] {
-            self.rowViewModels.filter({ $0.filterMatching != .regex })
+        var folderSections: [MessageFolder] {
+            guard self.filterType == .deny else { return [] }
+            let rows = self.rowViewModels
+            return MessageFolder.allCases.filter { folder in
+                rows.contains { $0.messageFolder == folder }
+            }
         }
-        var regexRowViewModels: [FilterRowView.ViewModel] {
-            self.rowViewModels.filter({ $0.filterMatching == .regex })
+
+        func rowViewModels(in folder: MessageFolder) -> [FilterRowView.ViewModel] {
+            return self.rowViewModels.filter { $0.messageFolder == folder }
         }
         
         init(filterType: FilterType,
              appManager: AppManagerProtocol = AppManager.shared) {
             
             self.filterType = filterType
-            self.isFilterOptionsCollapsed = appManager.defaultsManager.isFilterOptionsCollapsed
             
             self.isAllUnknownFilteringOn = appManager.smartFilterManager.isSmartFilterActive(for: .allUnknown)
             self.canBlockAnotherLanguage = !appManager.persistenceManager.blockableLanguages().isEmpty
@@ -326,13 +361,6 @@ extension FiltersView {
             self.updateRowViewModels()
         }
 
-        func setFilterOptionsCollapsed(_ isCollapsed: Bool) {
-            guard self.isFilterOptionsCollapsed != isCollapsed else { return }
-            Log.debug("filter options, collapsed: \(self.isFilterOptionsCollapsed) → \(isCollapsed)")
-            self.isFilterOptionsCollapsed = isCollapsed
-            self.appManager.defaultsManager.isFilterOptionsCollapsed = isCollapsed
-        }
-        
         func refresh() {
             let fetchedFilters = self.appManager.persistenceManager.fetchFilterRecords(for: self.filterType)
 
@@ -380,12 +408,33 @@ extension FiltersView {
                     self?.filterWasAdded(filter)
                 })
                 self.addLanguageViewModel = vm
+            } else {
+                let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
+                    self?.filterWasAdded(filter)
+                })
+                self.addFilterViewModel = vm
+            }
+        }
+
+        func showFilterEditor(for rowModel: FilterRowView.ViewModel) {
+            let vm = FilterEditorView.ViewModel(mode: .edit(rowModel.filter), onSaved: { [weak self] _ in
+                self?.refresh()
+            })
+            self.filterEditorViewModel = vm
+        }
+
+        func showFolderPicker(for rowModel: FilterRowView.ViewModel) {
+            self.folderPickerRowViewModel = rowModel
+        }
+
+        func moveFilter(_ rowModel: FilterRowView.ViewModel, to folder: MessageFolder) {
+            self.folderPickerRowViewModel = nil
+            guard folder != rowModel.messageFolder else {
+                Log.debug("move filter, filter: \(rowModel.id), folder: \(folder) → unchanged")
                 return
             }
-            let vm = AddFilterView.ViewModel(filterType: self.filterType, onAdded: { [weak self] filter in
-                self?.filterWasAdded(filter)
-            })
-            self.addFilterViewModel = vm
+            Log.debug("move filter, filter: \(rowModel.id), folder: \(rowModel.messageFolder) → \(folder)")
+            rowModel.updateFilter(denyFolder: folder)
         }
 
         private func filterWasAdded(_ filter: Filter) {
@@ -443,4 +492,3 @@ struct FiltersView_Previews: PreviewProvider {
         }
     }
 }
-

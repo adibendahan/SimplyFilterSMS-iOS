@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld filtros";
 
-"general_lang" = "Idioma";
-
 "general_edit" = "Editar";
 
 "lang_supported" = "Idiomas Suportados";
@@ -41,14 +39,6 @@
 "filterList_deleteFiltersCount" = "Excluir (%ld)";
 
 "filterList_folder" = "Pasta";
-
-"filterList_text" = "Texto";
-
-"filterList_options" = "Opções";
-
-"filterList_menu_collapseOptions" = "Recolher opções";
-
-"filterList_menu_expandOptions" = "Expandir opções";
 
 "addFilter_add" = "Adicionar";
 
@@ -367,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Toque duas vezes para reportar esta mensagem";
 
 "a11y_enableExtension_ctaHint" = "Toque duas vezes para abrir os Ajustes do iOS";
-
-"a11y_filterRow_targetLabel" = "Alvo do filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Correspondência: %@";
-
-"a11y_filterRow_caseLabel" = "Maiúsculas: %@";
 
 "a11y_filterRow_folderLabel" = "Pasta: %@";
 
@@ -889,5 +873,37 @@
 "whatsNew_freshLook_desc" = "Um ícone renovado, telas redesenhadas e animações mais suaves em todo o app.";
 
 "stayReachable_saveChanges" = "Salvar alterações";
+
+"addFilter_editFilter_allow" = "Editar Permitido";
+
+"addFilter_editFilter_deny" = "Editar Bloqueado";
+
+"addFilter_save" = "Salvar";
+
+"a11y_filterRow_editHint" = "Toque duas vezes para editar opções";
+
+"filterSummary_all_contains" = "o remetente ou a mensagem contém";
+
+"filterSummary_all_exact" = "o remetente ou a mensagem é exatamente";
+
+"filterSummary_all_regex" = "o remetente ou a mensagem corresponde a";
+
+"filterSummary_sender_contains" = "o remetente contém";
+
+"filterSummary_sender_exact" = "o remetente é exatamente";
+
+"filterSummary_sender_regex" = "o remetente corresponde a";
+
+"filterSummary_body_contains" = "a mensagem contém";
+
+"filterSummary_body_exact" = "a mensagem é exatamente";
+
+"filterSummary_body_regex" = "a mensagem corresponde a";
+
+"filterSummary_caseSensitive" = "%@, diferencia maiúsculas";
+
+"filterList_delete" = "Excluir";
+
+
 
 

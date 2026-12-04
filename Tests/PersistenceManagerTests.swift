@@ -173,7 +173,7 @@ class PersistenceManagerTests: XCTestCase {
         var isDuplicateFilter = true
         
         // Act
-        isDuplicateFilter = self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
+        isDuplicateFilter = self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil)
         
         // Verify
         XCTAssertFalse(isDuplicateFilter)
@@ -182,7 +182,7 @@ class PersistenceManagerTests: XCTestCase {
         self.testSubject.addFilter(text: filterName, type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         
         // Act
-        isDuplicateFilter = self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
+        isDuplicateFilter = self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil)
         
         // Verify
         XCTAssertTrue(isDuplicateFilter)
@@ -194,13 +194,13 @@ class PersistenceManagerTests: XCTestCase {
         _ = self.testSubject.addFilter(text: "Levi", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
 
         // Verify
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive))
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "DANA", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive))
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive))
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "Levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive))
-        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive))
-        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .sender, filterMatching: .exact, filterCase: .caseInsensitive))
-        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive, excluding: nil))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "DANA", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive, excluding: nil))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive, excluding: nil))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "Levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive, excluding: nil))
+        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "levi", filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive, excluding: nil))
+        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .sender, filterMatching: .exact, filterCase: .caseInsensitive, excluding: nil))
+        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "Dana", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil))
     }
 
     func test_isDuplicateFilter_regexComparesTheExactPattern() {
@@ -208,8 +208,19 @@ class PersistenceManagerTests: XCTestCase {
         _ = self.testSubject.addFilter(text: "[A-Z]+", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .regex, filterCase: .caseInsensitive)
 
         // Verify
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "[A-Z]+", filterTarget: .all, filterMatching: .regex, filterCase: .caseSensitive))
-        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "[a-z]+", filterTarget: .all, filterMatching: .regex, filterCase: .caseInsensitive))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "[A-Z]+", filterTarget: .all, filterMatching: .regex, filterCase: .caseSensitive, excluding: nil))
+        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "[a-z]+", filterTarget: .all, filterMatching: .regex, filterCase: .caseInsensitive, excluding: nil))
+    }
+
+    func test_isDuplicateFilter_excludingIgnoresOnlyThatFilter() {
+        // Prepare
+        _ = self.testSubject.addFilter(text: "adid", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
+        _ = self.testSubject.addFilter(text: "Pharmacy", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
+        let filter = self.testSubject.fetchFilterRecords().first { $0.text == "adid" }!
+
+        // Verify
+        XCTAssertFalse(self.testSubject.isDuplicateFilter(text: "Adid", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive, excluding: filter))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: "pharmacy", filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive, excluding: filter))
     }
 
     func test_updateFilter_caseAndCapitalizationChangesAreNotDuplicatesOfItself() {
@@ -218,25 +229,28 @@ class PersistenceManagerTests: XCTestCase {
         let filter = self.testSubject.fetchFilterRecords().first!
 
         // Act
-        self.testSubject.updateFilter(filter, filterCase: .caseSensitive)
-        self.testSubject.updateFilter(filter, filterCase: .caseInsensitive)
+        let savedCaseSensitive = self.testSubject.updateFilter(filter, text: "Dana", denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
+        let savedCaseInsensitive = self.testSubject.updateFilter(filter, text: "Dana", denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
         self.testSubject.updateFilter(filter, filterText: "DANA")
 
         // Verify
+        XCTAssertTrue(savedCaseSensitive)
+        XCTAssertTrue(savedCaseInsensitive)
         XCTAssertEqual(filter.filterCase, .caseInsensitive)
         XCTAssertEqual(filter.text, "DANA")
     }
 
-    func test_updateFilter_caseChangeThatDuplicatesAnotherFilterIsSkipped() {
+    func test_updateFilter_changeThatDuplicatesAnotherFilterIsSkipped() {
         // Prepare
         _ = self.testSubject.addFilter(text: "Dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
         _ = self.testSubject.addFilter(text: "dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
         let filter = self.testSubject.fetchFilterRecords().first { $0.text == "dana" }!
 
         // Act
-        self.testSubject.updateFilter(filter, filterCase: .caseInsensitive)
+        let saved = self.testSubject.updateFilter(filter, text: "dana", denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
 
         // Verify
+        XCTAssertFalse(saved)
         XCTAssertEqual(filter.filterCase, .caseSensitive)
     }
 
@@ -250,7 +264,7 @@ class PersistenceManagerTests: XCTestCase {
         
         // Verify
         self.waitForExpectations(timeout: 1, handler: nil)
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil))
     }
     
     func test_addFilter_allow() {
@@ -263,7 +277,7 @@ class PersistenceManagerTests: XCTestCase {
 
         // Verify
         self.waitForExpectations(timeout: 1, handler: nil)
-        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive))
+        XCTAssertTrue(self.testSubject.isDuplicateFilter(text: filterName, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil))
     }
     
     func test_deleteFiltersWithOffsets() {
@@ -280,9 +294,9 @@ class PersistenceManagerTests: XCTestCase {
         
         // Verify
         self.waitForExpectations(timeout: 1, handler: nil)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "1", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == false)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "2", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == true)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "3", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == false)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "1", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == false)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "2", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == true)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "3", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == false)
     }
     
     func test_deleteFiltersSet() {
@@ -299,25 +313,30 @@ class PersistenceManagerTests: XCTestCase {
         
         // Verify
         self.waitForExpectations(timeout: 1, handler: nil)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "1", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == false)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "2", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == false)
-        XCTAssert(self.testSubject.isDuplicateFilter(text: "3", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive) == true)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "1", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == false)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "2", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == false)
+        XCTAssert(self.testSubject.isDuplicateFilter(text: "3", filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive, excluding: nil) == true)
     }
 
     
-    func test_updateFilter() {
+    func test_updateFilter_savesEveryField() {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         let filter = self.testSubject.fetchFilterRecords().first!
         self.expectingSaveContext()
         
         // Act
-        self.testSubject.updateFilter(filter, denyFolder: .promotion)
+        let saved = self.testSubject.updateFilter(filter, text: "2", denyFolder: .promotion, filterTarget: .sender, filterMatching: .exact, filterCase: .caseSensitive)
         
         // Verify
         self.waitForExpectations(timeout: 1, handler: nil)
         let updatedFilter = self.testSubject.fetchFilterRecords().first!
-        XCTAssert(updatedFilter.messageFolder == .promotion)
+        XCTAssertTrue(saved)
+        XCTAssertEqual(updatedFilter.text, "2")
+        XCTAssertEqual(updatedFilter.messageFolder, .promotion)
+        XCTAssertEqual(updatedFilter.filterTarget, .sender)
+        XCTAssertEqual(updatedFilter.filterMatching, .exact)
+        XCTAssertEqual(updatedFilter.filterCase, .caseSensitive)
     }
 
     func test_saveCache_filterLists() throws {

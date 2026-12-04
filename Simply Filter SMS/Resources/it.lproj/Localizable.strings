@@ -6,8 +6,6 @@
 
 "general_active_count" = "%ld filtri";
 
-"general_lang" = "Lingua";
-
 "general_edit" = "Modifica";
 
 "lang_supported" = "Lingue supportate";
@@ -41,14 +39,6 @@
 "filterList_deleteFiltersCount" = "Elimina (%ld)";
 
 "filterList_folder" = "Cartella";
-
-"filterList_text" = "Testo";
-
-"filterList_options" = "Opzioni";
-
-"filterList_menu_collapseOptions" = "Comprimi opzioni";
-
-"filterList_menu_expandOptions" = "Espandi opzioni";
 
 "addFilter_add" = "Aggiungi";
 
@@ -381,12 +371,6 @@
 "a11y_reportMessage_submitHint" = "Doppio tocco per segnalare questo messaggio";
 
 "a11y_enableExtension_ctaHint" = "Doppio tocco per aprire Impostazioni iOS";
-
-"a11y_filterRow_targetLabel" = "Obiettivo filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Tipo di corrispondenza: %@";
-
-"a11y_filterRow_caseLabel" = "Maiuscole: %@";
 
 "a11y_filterRow_folderLabel" = "Cartella: %@";
 
@@ -889,5 +873,37 @@
 "whatsNew_freshLook_desc" = "Un’icona rinnovata, schermate ridisegnate e animazioni più fluide ovunque.";
 
 "stayReachable_saveChanges" = "Salva modifiche";
+
+"addFilter_editFilter_allow" = "Modifica consentito";
+
+"addFilter_editFilter_deny" = "Modifica bloccato";
+
+"addFilter_save" = "Salva";
+
+"a11y_filterRow_editHint" = "Doppio tocco per modificare le opzioni";
+
+"filterSummary_all_contains" = "mittente o messaggio contiene";
+
+"filterSummary_all_exact" = "mittente o messaggio è esattamente";
+
+"filterSummary_all_regex" = "mittente o messaggio corrisponde a";
+
+"filterSummary_sender_contains" = "il mittente contiene";
+
+"filterSummary_sender_exact" = "il mittente è esattamente";
+
+"filterSummary_sender_regex" = "il mittente corrisponde a";
+
+"filterSummary_body_contains" = "il messaggio contiene";
+
+"filterSummary_body_exact" = "il messaggio è esattamente";
+
+"filterSummary_body_regex" = "il messaggio corrisponde a";
+
+"filterSummary_caseSensitive" = "%@, distingue maiuscole";
+
+"filterList_delete" = "Elimina";
+
+
 
 

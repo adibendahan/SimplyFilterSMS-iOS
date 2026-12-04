@@ -124,7 +124,8 @@ class FilterTransferManager: FilterTransferManagerProtocol {
                 self.persistenceManager.isDuplicateFilter(text: candidate.text,
                                                           filterTarget: candidate.filterTarget,
                                                           filterMatching: candidate.filterMatching,
-                                                          filterCase: candidate.filterCase)
+                                                          filterCase: candidate.filterCase,
+                                                          excluding: nil)
             if isFileDuplicate || isStoreDuplicate {
                 Log.debug("record duplicate, text: \(candidate.text), inFile: \(isFileDuplicate), inStore: \(isStoreDuplicate) → skipped")
                 duplicateCount += 1

@@ -189,6 +189,7 @@ enum AppDesign {
         static let text = SwiftUI.Color.primary
         static let textSecondary = SwiftUI.Color.secondary
         static let textError = SwiftUI.Color.red
+        static let destructive = SwiftUI.Color.red
         static let glyph = SwiftUI.Color.white
 
         static let surfaceScreen = SwiftUI.Color(.systemGroupedBackground)
@@ -214,6 +215,7 @@ extension Color {
     static let text = AppDesign.Color.text
     static let textSecondary = AppDesign.Color.textSecondary
     static let textError = AppDesign.Color.textError
+    static let destructive = AppDesign.Color.destructive
     static let glyph = AppDesign.Color.glyph
     static let surfaceScreen = AppDesign.Color.surfaceScreen
     static let surfaceRow = AppDesign.Color.surfaceRow

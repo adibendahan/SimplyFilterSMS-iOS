@@ -8,8 +8,6 @@
 
 "general_active_count" = "%ld filtros";
 
-"general_lang" = "Idioma";
-
 "lang_supported" = "Idiomas compatibles";
 
 "lang_how" = "El procesamiento e identificación del idioma se realiza **localmente** mediante el motor de lenguaje natural de iOS. Un mensaje solo se filtrará si el **idioma dominante** del texto está en la lista de 'Idiomas bloqueados'.";
@@ -41,14 +39,6 @@
 "filterList_deleteFiltersCount" = "Eliminar (%ld)";
 
 "filterList_folder" = "Carpeta";
-
-"filterList_text" = "Texto";
-
-"filterList_options" = "Opciones";
-
-"filterList_menu_collapseOptions" = "Contraer opciones";
-
-"filterList_menu_expandOptions" = "Expandir opciones";
 
 "addFilter_add" = "Añadir";
 
@@ -367,12 +357,6 @@
 "a11y_reportMessage_submitHint" = "Toca dos veces para reportar este mensaje";
 
 "a11y_enableExtension_ctaHint" = "Toca dos veces para abrir Ajustes de iOS";
-
-"a11y_filterRow_targetLabel" = "Objetivo del filtro: %@";
-
-"a11y_filterRow_matchLabel" = "Tipo de coincidencia: %@";
-
-"a11y_filterRow_caseLabel" = "Mayúsculas: %@";
 
 "a11y_filterRow_folderLabel" = "Carpeta: %@";
 
@@ -889,5 +873,37 @@
 "whatsNew_freshLook_desc" = "Un icono renovado, pantallas rediseñadas y animaciones más fluidas en toda la app.";
 
 "stayReachable_saveChanges" = "Guardar cambios";
+
+"addFilter_editFilter_allow" = "Editar permitido";
+
+"addFilter_editFilter_deny" = "Editar bloqueado";
+
+"addFilter_save" = "Guardar";
+
+"a11y_filterRow_editHint" = "Toca dos veces para editar opciones";
+
+"filterSummary_all_contains" = "el remitente o el mensaje contiene";
+
+"filterSummary_all_exact" = "el remitente o el mensaje es exactamente";
+
+"filterSummary_all_regex" = "el remitente o el mensaje coincide con";
+
+"filterSummary_sender_contains" = "el remitente contiene";
+
+"filterSummary_sender_exact" = "el remitente es exactamente";
+
+"filterSummary_sender_regex" = "el remitente coincide con";
+
+"filterSummary_body_contains" = "el mensaje contiene";
+
+"filterSummary_body_exact" = "el mensaje es exactamente";
+
+"filterSummary_body_regex" = "el mensaje coincide con";
+
+"filterSummary_caseSensitive" = "%@, distingue mayúsculas";
+
+"filterList_delete" = "Eliminar";
+
+
 
 

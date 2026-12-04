@@ -19,10 +19,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     var isDuplicateFilterLanguageCounter = 0
     var deleteFiltersOffsetsCounter = 0
     var deleteFiltersCounter = 0
-    var updateFilterDenyFolderCounter = 0
-    var updateFilterCaseCounter = 0
-    var updateFilterTargetCounter = 0
-    var updateFilterMatchingCounter = 0
+    var updateFilterCounter = 0
     var updateFilterTextCounter = 0
     var fetchFilterRecordsCounter = 0
     var saveCacheCounter = 0
@@ -49,15 +46,12 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     var setSelectedCountriesCounter = 0
     
     var addFilterClosure: ((String, FilterType, MessageFolder, FilterTarget, FilterMatching, FilterCase) -> ())?
-    var isDuplicateFilterClosure: ((String, FilterTarget, FilterMatching, FilterCase) -> (Bool))?
+    var isDuplicateFilterClosure: ((String, FilterTarget, FilterMatching, FilterCase, Filter?) -> (Bool))?
     var blockableLanguagesClosure: (() -> ([NLLanguage]))?
     var isDuplicateFilterLanguageClosure: ((NLLanguage) -> (Bool))?
     var deleteFiltersOffsetsClosure: ((IndexSet, [Filter]) -> ())?
     var deleteFiltersClosure: ((Set<Filter>) -> ())?
-    var updateFilterDenyFolderClosure: ((Filter, MessageFolder) -> ())?
-    var updateFilterCaseClosure: ((Filter, FilterCase) -> ())?
-    var updateFilterTargetClosure: ((Filter, FilterTarget) -> ())?
-    var updateFilterMatchingClosure: ((Filter, FilterMatching) -> ())?
+    var updateFilterClosure: ((Filter, String, MessageFolder, FilterTarget, FilterMatching, FilterCase) -> (Bool))?
     var updateFilterTextClosure: ((Filter, String) -> ())?
     var fetchFilterRecordsClosure: (() -> ([Filter]))?
     var saveCacheClosure: ((FilterListsSnapshot) -> ())?
@@ -109,10 +103,11 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     func isDuplicateFilter(text: String,
                            filterTarget: FilterTarget,
                            filterMatching: FilterMatching,
-                           filterCase: FilterCase) -> Bool {
+                           filterCase: FilterCase,
+                           excluding excludedFilter: Filter?) -> Bool {
         
         self.isDuplicateFilterCounter += 1
-        return self.isDuplicateFilterClosure?(text, filterTarget, filterMatching, filterCase) ?? false
+        return self.isDuplicateFilterClosure?(text, filterTarget, filterMatching, filterCase, excludedFilter) ?? false
     }
 
     func blockableLanguages() -> [NLLanguage] {
@@ -135,24 +130,15 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
         self.deleteFiltersClosure?(filters)
     }
 
-    func updateFilter(_ filter: Filter, denyFolder: MessageFolder) {
-        self.updateFilterDenyFolderCounter += 1
-        self.updateFilterDenyFolderClosure?(filter, denyFolder)
-    }
-    
-    func updateFilter(_ filter: Filter, filterMatching: FilterMatching) {
-        self.updateFilterMatchingCounter += 1
-        self.updateFilterMatchingClosure?(filter, filterMatching)
-    }
-    
-    func updateFilter(_ filter: Filter, filterCase: FilterCase) {
-        self.updateFilterCaseCounter += 1
-        self.updateFilterCaseClosure?(filter, filterCase)
-    }
-    
-    func updateFilter(_ filter: Filter, filterTarget: FilterTarget) {
-        self.updateFilterTargetCounter += 1
-        self.updateFilterTargetClosure?(filter, filterTarget)
+    func updateFilter(_ filter: Filter,
+                      text: String,
+                      denyFolder: MessageFolder,
+                      filterTarget: FilterTarget,
+                      filterMatching: FilterMatching,
+                      filterCase: FilterCase) -> Bool {
+
+        self.updateFilterCounter += 1
+        return self.updateFilterClosure?(filter, text, denyFolder, filterTarget, filterMatching, filterCase) ?? true
     }
 
     func updateFilter(_ filter: Filter, filterText: String) {
@@ -290,10 +276,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
         self.isDuplicateFilterCounter = 0
         self.deleteFiltersOffsetsCounter = 0
         self.deleteFiltersCounter = 0
-        self.updateFilterDenyFolderCounter = 0
-        self.updateFilterCaseCounter = 0
-        self.updateFilterMatchingCounter = 0
-        self.updateFilterTargetCounter = 0
+        self.updateFilterCounter = 0
         self.fetchFilterRecordsCounter = 0
         self.saveCacheCounter = 0
         self.saveCachedListCounter = 0
