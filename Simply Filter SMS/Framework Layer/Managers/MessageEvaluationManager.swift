@@ -259,12 +259,12 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
                     continue
                 }
 
-                let matched = self.isMatching(text: listFilter.text,
-                                              target: listFilter.filterTarget,
-                                              matching: listFilter.filterMatching,
-                                              filterCase: listFilter.filterCase,
-                                              body: body,
-                                              sender: sender)
+                let matched = FilterMatcher.isMatching(text: listFilter.text,
+                                                       target: listFilter.filterTarget,
+                                                       matching: listFilter.filterMatching,
+                                                       filterCase: listFilter.filterCase,
+                                                       body: body,
+                                                       sender: sender)
                 guard matched else { continue }
 
                 let action: ILMessageFilterAction
@@ -376,56 +376,11 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
     }
 
     private func isMatching(filter: Filter, body: String, sender: String) -> Bool {
-        return self.isMatching(text: filter.text ?? "",
-                               target: filter.filterTarget,
-                               matching: filter.filterMatching,
-                               filterCase: filter.filterCase,
-                               body: body,
-                               sender: sender)
-    }
-
-    private func isMatching(text: String, target: FilterTarget, matching: FilterMatching, filterCase: FilterCase, body: String, sender: String) -> Bool {
-        var messageForEvaluation = ""
-        var textForEvaluation = text
-        switch target {
-        case .all:
-            messageForEvaluation = body + " " + sender
-        case .sender:
-            messageForEvaluation = sender
-        case .body:
-            messageForEvaluation = body
-        }
-        if matching == .regex {
-            do {
-                let regex = try Regex(textForEvaluation)
-                return messageForEvaluation.contains(regex)
-            } catch {
-                Log.error("invalid regex, text: \(private: textForEvaluation) → no match", error: error)
-                return false
-            }
-        }
-        if filterCase == .caseInsensitive {
-            messageForEvaluation = messageForEvaluation.lowercased()
-            textForEvaluation = textForEvaluation.lowercased()
-        }
-        guard matching == .exact else {
-            return messageForEvaluation.contains(textForEvaluation)
-        }
-        var isMatching = false
-        guard let range = messageForEvaluation.range(of: textForEvaluation, options: filterCase.compareOption) else { return isMatching }
-        let nsRange = NSRange(range, in: messageForEvaluation)
-        isMatching = true
-        if nsRange.location > 0,
-           let indexBefore = messageForEvaluation.index(at: nsRange.location - 1),
-           messageForEvaluation[indexBefore].isLetter {
-            isMatching = false
-        }
-        if isMatching,
-           nsRange.location + nsRange.length < messageForEvaluation.count,
-           let indexAfter = messageForEvaluation.index(at: nsRange.location + nsRange.length),
-           messageForEvaluation[indexAfter].isLetter {
-            isMatching = false
-        }
-        return isMatching
+        return FilterMatcher.isMatching(text: filter.text ?? "",
+                                        target: filter.filterTarget,
+                                        matching: filter.filterMatching,
+                                        filterCase: filter.filterCase,
+                                        body: body,
+                                        sender: sender)
     }
 }
