@@ -259,6 +259,7 @@ struct FilterTransferCandidateListView: View {
                 Image(systemName: optionIconName)
                     .font(.small)
                     .foregroundStyle(Color.textSecondary)
+                    .environment(\.locale, Locale(identifier: "en"))
             }
         }
         .tag(candidate.id)

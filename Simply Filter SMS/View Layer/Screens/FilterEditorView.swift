@@ -173,6 +173,7 @@ struct FilterEditorView: View {
 
                                 GlassPicker(selection: $model.selectedFilterCase) { filterCase in
                                     Label(filterCase.name, systemImage: filterCase.icon)
+                                        .environment(\.locale, Locale(identifier: "en"))
                                 }
                             }
                             .transition(reduceMotion ? .identity : .opacity)
