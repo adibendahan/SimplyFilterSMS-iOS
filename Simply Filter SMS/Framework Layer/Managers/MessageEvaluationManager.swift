@@ -82,34 +82,34 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
         }
         Log.debug("#2 all unknown senders → no match")
 
-        let activeFilterLists = self.loadActiveFilterLists()
-        result = self.runFilterLists(type: .allow, activeFilterLists: activeFilterLists, body: body, sender: sender)
-        guard !result.action.isFiltered else {
-            Log.debug("#3 AI allow lists → \(result.action.logName)")
-            return result
-        }
-        Log.debug("#3 AI allow lists → no match")
-
-        result = self.runSmartFilters(body: body, sender: sender)
-        guard !result.action.isFiltered else {
-            Log.debug("#4 filter rules → \(result.action.logName)")
-            return result
-        }
-        Log.debug("#4 filter rules → no match")
-
         result = self.runUserFilters(type: .deny, body: body, sender: sender)
         guard !result.action.isFiltered else {
-            Log.debug("#5 deny filters → \(result.action.logName)")
+            Log.debug("#3 deny filters → \(result.action.logName)")
             return result
         }
-        Log.debug("#5 deny filters → no match")
+        Log.debug("#3 deny filters → no match")
 
         result = self.runUserFilters(type: .denyLanguage, body: body, sender: sender)
         guard !result.action.isFiltered else {
-            Log.debug("#6 language filters → \(result.action.logName)")
+            Log.debug("#4 language filters → \(result.action.logName)")
             return result
         }
-        Log.debug("#6 language filters → no match")
+        Log.debug("#4 language filters → no match")
+
+        result = self.runSmartFilters(body: body, sender: sender)
+        guard !result.action.isFiltered else {
+            Log.debug("#5 filter rules → \(result.action.logName)")
+            return result
+        }
+        Log.debug("#5 filter rules → no match")
+
+        let activeFilterLists = self.loadActiveFilterLists()
+        result = self.runFilterLists(type: .allow, activeFilterLists: activeFilterLists, body: body, sender: sender)
+        guard !result.action.isFiltered else {
+            Log.debug("#6 AI allow lists → \(result.action.logName)")
+            return result
+        }
+        Log.debug("#6 AI allow lists → no match")
 
         result = self.runFilterLists(type: .deny, activeFilterLists: activeFilterLists, body: body, sender: sender)
         guard !result.action.isFiltered else {

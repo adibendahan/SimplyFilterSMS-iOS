@@ -48,12 +48,12 @@ class FilterListsFlowTests: XCTestCase {
         // Verify
         XCTAssertEqual(Set(self.filterListManager.filterListLanguages), [.hebrew, .english])
 
-        let allowedSender = self.evaluate(body: "check https://link.com", sender: "BituahLeumi")
-        XCTAssertEqual(allowedSender.action, .allow, "an allowed sender beats the links rule")
+        let allowedSender = self.evaluate(body: "הלוואה מהירה", sender: "BituahLeumi")
+        XCTAssertEqual(allowedSender.action, .allow, "an allowed sender beats the list's blocked phrases")
         XCTAssertEqual(allowedSender.match, .filterList(NLLanguage.hebrew.localizedName!))
 
-        let otherSender = self.evaluate(body: "check https://link.com", sender: "1234567")
-        XCTAssertEqual(otherSender.action, .junk, "the links rule still blocks everyone else")
+        let allowedSenderWithLink = self.evaluate(body: "check https://link.com", sender: "BituahLeumi")
+        XCTAssertEqual(allowedSenderWithLink.action, .junk, "the user's links rule beats a list's allowed sender")
 
         let blockedPhrase = self.evaluate(body: "הלוואה מהירה", sender: "1234567")
         XCTAssertEqual(blockedPhrase.action, .junk)

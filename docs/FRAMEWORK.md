@@ -10,14 +10,15 @@ What the code doesn't tell you: ordering, rules and the reasons behind them. For
 
 1. **Allow filters** → `.allow`.
 2. **All Unknown** rule → `.junk`. An absolute gate: only the user's own allows beat it.
-3. **AI list, then Community List, allow records** → `.allow`. Before the rules, so an allow-listed sender (e.g. a bank) isn't blocked by "links".
-4. **Smart rules** (links, numbers-only, short sender, email, emojis, country allowlist).
-5. **Deny filters** → the filter's folder.
-6. **Language deny** (dominant body language via `NLLanguageRecognizer`).
+3. **Deny filters** → the filter's folder.
+4. **Language deny** (dominant body language via `NLLanguageRecognizer`).
+5. **Smart rules** (links, numbers-only, short sender, email, emojis, country allowlist).
+6. **AI list, then Community List, allow records** → `.allow`.
 7. **AI list, then Community List, deny records** → the record's folder. Records are checked in file order and the first match wins, so list files keep `promotion` / `transaction` records after `junk` ones.
 8. **No match** → `.allow`.
 
-- The cache row is read once per message, before step 3, and only the lists whose language or `CommunityList` switch is on are decoded (`ActiveFilterLists`). Step 7 reuses it.
+- **The user's own choices always come before any list record:** allow and deny filters, All Unknown, language blocks and smart rules. No AI or Community list can override them.
+- The cache row is read once per message, before step 6, and only the lists whose language or `CommunityList` switch is on are decoded (`ActiveFilterLists`). Step 7 reuses it.
 - A list record whose settings don't convert is skipped; a regex that doesn't compile doesn't match. Lists are stored as downloaded, so this is the only validation they get.
 - If the extension's store fails to load, the message is allowed with `storeUnavailable`: never block on our own failure.
 

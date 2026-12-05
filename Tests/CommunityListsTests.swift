@@ -217,6 +217,26 @@ class CommunityListsTests: XCTestCase {
     }
 
     @MainActor
+    func test_evaluation_userDenyBeatsCommunityAllow() async {
+        // Prepare
+        await self.filterListManager.refreshFilterLists()
+        self.listsByURL[self.userURL] = self.payload(filters: [self.allowRecord("loan")])
+        await self.subscribe(self.userURL)
+        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+
+        // Act
+        _ = self.persistenceManager.addFilter(text: "loan",
+                                              type: .deny,
+                                              denyFolder: .junk,
+                                              filterTarget: .body,
+                                              filterMatching: .contains,
+                                              filterCase: .caseInsensitive)
+
+        // Verify
+        XCTAssertEqual(self.evaluate(body: "fast loan").action, .junk, "the user's own deny filters run before every list's allow records")
+    }
+
+    @MainActor
     func test_evaluation_aiListsMatchBeforeCommunityLists() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry,
