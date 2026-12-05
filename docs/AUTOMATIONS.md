@@ -74,7 +74,7 @@ fastlane place_search_banner version:4.0.2 suffix:4.0.2
 fastlane place_search_banner version:4.0.2 suffix:4.0.2 locales:en-US,he
 ```
 
-The App Asset Library skips any file name it already holds (the lane prints `Skipping <name>: already in the library`), so an updated image needs a new name. Uploaded images are only stored there, shown as "Prepare for Submission"; a *placement* is what puts an image on a version's page, one per language.
+The App Asset Library skips any file name it already holds (the lane prints `Skipping <name>: already in the library`), so an updated image needs a new name. An image that was ever submitted for review can't be deleted (Apple refuses: "previously submitted for App Review"), so the library keeps every release's banners. Uploaded images are only stored there, shown as "Prepare for Submission"; a *placement* is what puts an image on a version's page, one per language.
 
 `place_search_banner` finds the version in App Store Connect (create it there first, as you do for every release), and for each language deletes its current search banner placement and creates one with the new image: Apple allows only one search banner per language, so the old one must go first. If Apple refuses the new image, the lane puts the old one straight back and prints the error. A language whose image is already set is left alone, so running it twice is safe. It changes only the version you name; the live version keeps its banner until the new one is released.
 

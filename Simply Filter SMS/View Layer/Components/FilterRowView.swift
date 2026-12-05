@@ -47,6 +47,7 @@ struct FilterRowView: View {
                     Image(systemName: iconName)
                         .font(.small)
                         .foregroundStyle(Color.textSecondary)
+                        .environment(\.locale, Locale(identifier: "en"))
                 }
                 Image(systemName: "chevron.forward")
                     .font(.small.weight(.semibold))

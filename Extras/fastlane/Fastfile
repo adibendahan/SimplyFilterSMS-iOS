@@ -12,7 +12,8 @@ platform :ios do
 
   desc "Upload the framed screenshots (screenshots/latest/store, or path:screenshots/<version>/store) to App Store Connect"
   lane :upload_screenshots do |options|
-    path = File.realpath(options[:path] || "screenshots/latest/store")
+    extras_folder = File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+    path = File.realpath(options[:path] || "screenshots/latest/store", extras_folder)
     UI.message("Uploading #{path}")
     upload_to_app_store(
       api_key: api_key,
