@@ -170,18 +170,18 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
         
         let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "BituahLeumi", body: "בלה בלה בלה https://link.com", expectedAction: .allow),
-            MessageTestCase(sender: "100", body: "בלה בלה בלה https://link.com", expectedAction: .allow),
+            MessageTestCase(sender: "BituahLeumi", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
+            MessageTestCase(sender: "100", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
             MessageTestCase(sender: "BituahLeumit", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
             MessageTestCase(sender: "1000", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "bit", body: "הלוואה ולינק https://link.com", expectedAction: .allow),
+            MessageTestCase(sender: "bit", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
             MessageTestCase(sender: "bit ", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
             MessageTestCase(sender: "054123465", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
             MessageTestCase(sender: "054123465", body: "bla bla bit.ly/1224dsf4 bla", expectedAction: .junk),
             MessageTestCase(sender: "054123465", body: "bla bla adi@gmail.com bla", expectedAction: .allow),
             MessageTestCase(sender: "054123465", body: "bla bla 054-123456 bla", expectedAction: .allow),
-            MessageTestCase(sender: "Taasuka", body: "bla bla btl.gov.il/asdasdf", expectedAction: .allow),
-            MessageTestCase(sender: "Ontopo", body: "אנא אשרו הזמנתכם לשילה בקישור. tinyurl.com/ycq952f לחצו לצפייה", expectedAction: .allow),
+            MessageTestCase(sender: "Taasuka", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
+            MessageTestCase(sender: "Ontopo", body: "אנא אשרו הזמנתכם לשילה בקישור. tinyurl.com/ycq952f לחצו לצפייה", expectedAction: .junk),
             MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .junk)
         ]
         
@@ -295,17 +295,14 @@ class MessageEvaluationManagerTests: XCTestCase {
         XCTAssertEqual(result, .allow, "allow filters must override allUnknown")
     }
 
-    // P3 automatic allowSenders overrides P4 rules — trusted sender with a link must not be blocked by links rule
-    func test_priorityOrder_automaticAllowSendersBeatsRules() {
+    // P5 rules override P6 automatic allowSenders — a list's trusted sender doesn't escape the links rule
+    func test_priorityOrder_rulesBeatAutomaticAllowSenders() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
             NLLanguage.hebrew.rawValue: [self.allowSender("BituahLeumi")]
         ])
-
-        let langRecord = AutomaticFiltersLanguage(context: self.testSubject.context)
-        langRecord.lang = NLLanguage.hebrew.rawValue
-        langRecord.isActive = true
+        self.setLanguage(.hebrew, isActive: true)
 
         let linksRule = AutomaticFiltersRule(context: self.testSubject.context)
         linksRule.ruleId = SmartFilterType.links.rawValue
@@ -313,21 +310,19 @@ class MessageEvaluationManagerTests: XCTestCase {
         linksRule.selectedChoice = 0
         try? self.testSubject.context.save()
 
-        let result = self.testSubject.evaluateMessage(body: "check https://link.com", sender: "BituahLeumi").action
-        XCTAssertEqual(result, .allow, "automatic allowSenders must override links rule")
+        let result = self.testSubject.evaluateMessage(body: "check https://link.com", sender: "BituahLeumi")
+        XCTAssertEqual(result.action, .junk, "smart rules must run before AI list allow records")
+        XCTAssertEqual(result.match, .smartFilter(SmartFilterType.links.shortTitle))
     }
 
-    // P3 automatic allowBody overrides P4 rules — trusted body phrase with a link must not be blocked by links rule
-    func test_priorityOrder_automaticAllowBodyBeatsRules() {
+    // P5 rules override P6 automatic allowBody — a list's trusted phrase doesn't escape the links rule
+    func test_priorityOrder_rulesBeatAutomaticAllowBody() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
             NLLanguage.hebrew.rawValue: [self.allowBody("trusted phrase")]
         ])
-
-        let langRecord = AutomaticFiltersLanguage(context: self.testSubject.context)
-        langRecord.lang = NLLanguage.hebrew.rawValue
-        langRecord.isActive = true
+        self.setLanguage(.hebrew, isActive: true)
 
         let linksRule = AutomaticFiltersRule(context: self.testSubject.context)
         linksRule.ruleId = SmartFilterType.links.rawValue
@@ -336,10 +331,80 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "trusted phrase https://link.com", sender: "1234567").action
-        XCTAssertEqual(result, .allow, "automatic allowBody must override links rule")
+        XCTAssertEqual(result, .junk, "smart rules must run before AI list allow records")
     }
 
-    // P1 allUnknown overrides P3 automatic allowSenders — even a trusted sender must not escape allUnknown
+    // P4 language blocks override P6 automatic allowBody
+    func test_priorityOrder_languageBlocksBeatAutomaticAllow() {
+        self.flushPersistenceManager()
+
+        self.saveFilterLists([
+            NLLanguage.english.rawValue: [self.allowBody("delivery")]
+        ])
+        self.setLanguage(.english, isActive: true)
+
+        let languageFilter = Filter(context: self.testSubject.context)
+        languageFilter.uuid = UUID()
+        languageFilter.filterType = .denyLanguage
+        languageFilter.messageFolder = .junk
+        languageFilter.filterTarget = .body
+        languageFilter.filterMatching = .contains
+        languageFilter.filterCase = .caseInsensitive
+        languageFilter.text = NLLanguage.english.filterText
+        try? self.testSubject.context.save()
+
+        let body = "Your delivery is scheduled for tomorrow morning between nine and eleven."
+        let result = self.testSubject.evaluateMessage(body: body, sender: "1234567")
+        XCTAssertEqual(result.action, .junk, "language blocks must run before AI list allow records")
+        XCTAssertEqual(result.match, .userFilter(NLLanguage.english.localizedName!))
+    }
+
+    func test_priorityOrder_denyFiltersBeatAutomaticAllow() {
+        self.flushPersistenceManager()
+
+        self.saveFilterLists([
+            NLLanguage.hebrew.rawValue: [self.allowSender("BituahLeumi")]
+        ])
+        self.setLanguage(.hebrew, isActive: true)
+
+        let denyFilter = Filter(context: self.testSubject.context)
+        denyFilter.uuid = UUID()
+        denyFilter.filterType = .deny
+        denyFilter.messageFolder = .promotion
+        denyFilter.filterTarget = .body
+        denyFilter.filterMatching = .contains
+        denyFilter.filterCase = .caseInsensitive
+        denyFilter.text = "survey"
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: "Take our survey", sender: "BituahLeumi")
+        XCTAssertEqual(result.action, .promotion, "the user's own deny filters must beat AI list allow records")
+        XCTAssertEqual(result.match, .userFilter("survey"))
+    }
+
+    func test_priorityOrder_denyFiltersBeatSmartRules() {
+        self.flushPersistenceManager()
+
+        let linksRule = AutomaticFiltersRule(context: self.testSubject.context)
+        linksRule.ruleId = SmartFilterType.links.rawValue
+        linksRule.isActive = true
+        linksRule.selectedChoice = 0
+
+        let denyFilter = Filter(context: self.testSubject.context)
+        denyFilter.uuid = UUID()
+        denyFilter.filterType = .deny
+        denyFilter.messageFolder = .transaction
+        denyFilter.filterTarget = .body
+        denyFilter.filterMatching = .contains
+        denyFilter.filterCase = .caseInsensitive
+        denyFilter.text = "receipt"
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: "Your receipt: https://link.com", sender: "1234567")
+        XCTAssertEqual(result.action, .transaction, "the user's own deny filters run before smart rules")
+    }
+
+    // P2 allUnknown overrides P6 automatic allowSenders — even a trusted sender must not escape allUnknown
     func test_priorityOrder_allUnknownBeatsAutomaticAllow() {
         self.flushPersistenceManager()
 
