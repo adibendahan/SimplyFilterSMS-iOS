@@ -160,6 +160,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
         var result = MessageEvaluationResult(action: .none)
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: "Filter")
         fetchRequest.predicate = NSPredicate(format: "type == %ld", type.rawValue)
+        fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \Filter.folderType, ascending: true)]
         guard let filters = self.fetch(fetchRequest) else { return result }
 
         switch type {

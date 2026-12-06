@@ -10,7 +10,7 @@ What the code doesn't tell you: ordering, rules and the reasons behind them. For
 
 1. **Allow filters** → `.allow`.
 2. **All Unknown** rule → `.junk`. An absolute gate: only the user's own allows beat it.
-3. **Deny filters** → the filter's folder.
+3. **Deny filters** → the filter's folder. When several match, Junk wins, then Transactions, then Promotions.
 4. **Language deny** (dominant body language via `NLLanguageRecognizer`).
 5. **Smart rules** (links, numbers-only, short sender, email, emojis, country allowlist).
 6. **AI list, then Community List, allow records** → `.allow`.
