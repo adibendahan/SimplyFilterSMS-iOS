@@ -5,7 +5,10 @@
 //  Created by Adi Ben-Dahan on 14/06/2022.
 //
 
+import Foundation
+#if canImport(UIKit)
 import UIKit
+#endif
 
 extension ProcessInfo {
     var isInTestingMode: Bool {
@@ -37,7 +40,7 @@ extension ProcessInfo {
     }
 }
 
-#if DEBUG
+#if DEBUG && canImport(UIKit)
 extension UIApplication {
     var isInTestingMode: Bool {
         return ProcessInfo.processInfo.isInTestingMode

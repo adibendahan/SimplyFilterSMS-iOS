@@ -192,6 +192,7 @@ enum MessageFolder: Int64, CaseIterable, Identifiable, TestIdentifiable {
         }
     }
     
+    #if os(iOS)
     var action: ILMessageFilterAction {
         switch self {
         case .junk:
@@ -202,6 +203,7 @@ enum MessageFolder: Int64, CaseIterable, Identifiable, TestIdentifiable {
             return .promotion
         }
     }
+    #endif // os(iOS)
     
     static var title: String {
         return "addFilter_folder_caption"~

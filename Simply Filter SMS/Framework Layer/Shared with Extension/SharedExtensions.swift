@@ -152,6 +152,7 @@ extension NLLanguage: @retroactive Identifiable {
 }
 
 
+#if os(iOS)
 extension ILMessageFilterAction {
     var isFiltered: Bool {
         switch self {
@@ -204,6 +205,7 @@ extension ILMessageFilterAction {
     }
     #endif // DEBUG
 }
+#endif // os(iOS)
 
 extension String {
     var containsLink: Bool {
