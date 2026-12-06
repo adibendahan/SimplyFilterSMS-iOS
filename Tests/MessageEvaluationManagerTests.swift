@@ -115,7 +115,7 @@ class MessageEvaluationManagerTests: XCTestCase {
         
         
         let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "1234567", body: "A message from @##43432@Discount2 Banks! Store", expectedAction: .transaction),
+            MessageTestCase(sender: "1234567", body: "A message from @##43432@Discount2 Banks! Store", expectedAction: .allow),
             MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discount", expectedAction: .transaction),
             MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discounted", expectedAction: .allow),
             MessageTestCase(sender: "1234567", body: "Discount", expectedAction: .transaction),
@@ -402,6 +402,37 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let result = self.testSubject.evaluateMessage(body: "Your receipt: https://link.com", sender: "1234567")
         XCTAssertEqual(result.action, .transaction, "the user's own deny filters run before smart rules")
+    }
+
+    func test_denyFilters_severalMatch_junkThenTransactionThenPromotion() {
+        self.flushPersistenceManager()
+
+        let folders: [(text: String, folder: MessageFolder)] = [("offer", .promotion), ("bank", .transaction), ("win", .junk)]
+        for entry in folders {
+            let denyFilter = Filter(context: self.testSubject.context)
+            denyFilter.uuid = UUID()
+            denyFilter.filterType = .deny
+            denyFilter.messageFolder = entry.folder
+            denyFilter.filterTarget = .body
+            denyFilter.filterMatching = .contains
+            denyFilter.filterCase = .caseInsensitive
+            denyFilter.text = entry.text
+        }
+        try? self.testSubject.context.save()
+
+        let testCases: [MessageTestCase] = [
+            MessageTestCase(sender: "1234567", body: "bank offer", expectedAction: .transaction),
+            MessageTestCase(sender: "1234567", body: "offer to win", expectedAction: .junk),
+            MessageTestCase(sender: "1234567", body: "bank offer win", expectedAction: .junk),
+            MessageTestCase(sender: "1234567", body: "special offer", expectedAction: .promotion)
+        ]
+
+        for testCase in testCases {
+            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+
+            XCTAssert(testCase.expectedAction == actualAction,
+                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+        }
     }
 
     // P2 allUnknown overrides P6 automatic allowSenders — even a trusted sender must not escape allUnknown

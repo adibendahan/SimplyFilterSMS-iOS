@@ -344,7 +344,7 @@ enum FilterCase: Int64, CaseIterable, Identifiable, TestIdentifiable {
         case .caseInsensitive:
             return .caseInsensitive
         case .caseSensitive:
-            return .literal
+            return []
         }
     }
     

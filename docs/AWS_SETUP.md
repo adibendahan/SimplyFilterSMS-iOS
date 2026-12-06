@@ -140,3 +140,8 @@ iOS wraps userInfo under `classification` key: `{"classification": {"sender":...
 - **Lists:** `simply-filter-sms/3.3.0/ai/` — `catalog.json` (3.3) plus `<lang>.sfsfilters`. `simply-filter-sms/4.0.0/catalog.json` (version 2, from 4.0) lists the same files and the curated Community Lists. Local copies are in `ai/` (gitignored); the 4.0 catalog is `ai/catalog-4.0.0.json`. Upload a list before the catalog that points to it, and only when asked.
 - **`simply-filter-sms/3.0.0/automatic_filters.json`** is frozen for apps 3.0–3.2. Never edit or upload it.
 - **Test data:** `simply-filter-sms/ui-tests/` (from `Extras/test-data/ui-tests/`) for Scenario Tests and `simply-filter-sms/screenshots/<language>/` (from `Extras/test-data/screenshots/`) for the App Store screenshots. Made-up content only, rebuilt from the repo.
+
+## S3 — Reports archive
+
+- **Bucket:** `grizz-apps-dev-sfs-reports-archive` (`us-east-1`), the only place report archives go. Private: Block Public Access fully on, no bucket policy, bucket-owner-enforced ownership, SSE-S3 encryption, versioning on.
+- **`reports.sqlite`** holds every report ever scanned from `reported_messages`, keyed by `uuid` + `timestamp`. Only the `ai-lists archive` command in `simplyfilter-ai-lists` writes it, and it never removes a row. Every upload is a new version, so a bad upload is undone by restoring the previous version.
