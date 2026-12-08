@@ -46,7 +46,7 @@ Look for `Lambda.run REQUEST` log lines — these show the payload received. Ign
 
 Based on the findings, report:
 
-- **If a real POST hit the API and a record is in DynamoDB:** The pipeline works. Show the record and offer to run `/review-reports`.
+- **If a real POST hit the API and a record is in DynamoDB:** The pipeline works. Show the record.
 - **If the Lambda was invoked but no record in DynamoDB:** Lambda ran but failed to write — check for errors in the Lambda logs.
 - **If the API Gateway received a POST but Lambda wasn't invoked:** Integration issue between API GW and Lambda.
 - **If no POST hit the API at all (only AASA GETs):** iOS never sent the network report. Likely causes:
