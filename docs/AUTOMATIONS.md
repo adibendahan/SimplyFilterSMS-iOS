@@ -78,6 +78,14 @@ The App Asset Library skips any file name it already holds (the lane prints `Ski
 
 `place_search_banner` finds the version in App Store Connect (create it there first, as you do for every release), and for each language deletes its current search banner placement and creates one with the new image: Apple allows only one search banner per language, so the old one must go first. If Apple refuses the new image, the lane puts the old one straight back and prints the error. A language whose image is already set is left alone, so running it twice is safe. It changes only the version you name; the live version keeps its banner until the new one is released.
 
+## App Store stats dashboard
+
+`/app-stats` refreshes a private dashboard of downloads, tips and store analytics. Steps and setup: [workflows/app-stats.md](workflows/app-stats.md). The fetch step alone:
+
+```bash
+ruby Extras/app-stats/fetch.rb
+```
+
 ## App Store search banner
 
 The banner shown in App Store search results (`fastlane/creative_assets/search-3x2-<lang>.png`, 3840 × 2560, one per language). It is drawn from one template, `fastlane/creative_assets/source/search-3x2.html`: the tagline and the "Private by design" / "Open source" row from the store screenshots' captions file, over three phones showing the iPhone shots 1, 2 and 3 (Home in the middle, AI Filtering and Block List tilted on the sides). The same banner shows on every device, each cropping it differently, so keep its layout: a crop shows more or less of the phones.

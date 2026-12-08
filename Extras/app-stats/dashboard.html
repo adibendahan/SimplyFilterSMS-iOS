@@ -1,0 +1,618 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .as { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .as-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .as-lede { margin: var(--cds-gap-sm) 0 0; color: var(--color-fg-muted); max-width: 64ch; }
+  .as-lede b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .as-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--cds-gap-lg); padding: var(--cds-pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .as-field { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); }
+  .as-seg button { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); background: transparent; border: 0; border-radius: calc(var(--cds-radius) - 2px); padding: 6px 14px; min-height: 36px; cursor: pointer; }
+  .as-seg button.as-on { background: var(--color-panel); color: var(--color-fg); box-shadow: 0 0 0 1px var(--color-border-line); font-weight: var(--cds-font-weight-medium); }
+  .as-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-lg); flex: 1 1 420px; }
+  .as-range label { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-range b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .as-range input { width: 100%; }
+  .as-link { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: none; border: 0; padding: 8px 0; text-decoration: underline; cursor: pointer; }
+  .as-showing { margin: 0; color: var(--color-fg-muted); }
+  .as-showing b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .as-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+  .as-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .as-card-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as-card-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .as-card-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .as-good { color: var(--color-ok); }
+  .as-bad { color: var(--color-bad); }
+  .as-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .as-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .as-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+  .as-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .as-chart { position: relative; min-height: 260px; }
+  .as-chart svg { display: block; overflow: visible; }
+  .as-chart .as-axis text, .as-chart .as-grid text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .as-chart .as-axis line, .as-chart .as-axis path { stroke: var(--cds-chart-axis); }
+  .as-chart .as-grid line { stroke: var(--cds-chart-grid); }
+  .as-chart .as-value { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .as-chart .as-label { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+  .as-tip { position: absolute; pointer-events: none; z-index: 2; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .as-tip div:first-child { font-weight: var(--cds-font-weight-medium); }
+  .as-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-lg) 0; }
+  .as-table-wrap { overflow-x: auto; }
+  .as-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .as-table th { text-align: right; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .as-table td { text-align: right; padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .as-table th:first-child, .as-table td:first-child { text-align: left; }
+  .as-pending { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .as-pending p { margin: 0; color: var(--color-fg-muted); }
+  .as details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .as details summary { cursor: pointer; }
+  .as details dt { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-sm); }
+  .as details dd { margin: 0; }
+</style>
+
+<div class="as">
+  <header id="top">
+    <h1 class="as-title">Simply Filter SMS on the App Store</h1>
+    <p class="as-lede" id="takeaway">In <b data-draw="lm-month">—</b> the app got <b data-draw="lm-new" data-source="last_month" data-field="new_downloads" data-row="0">—</b> new downloads, <b data-draw="lm-change" data-source="last_month" data-field="change" data-row="0">—</b> on the month before, and <b data-draw="lm-tips" data-source="last_month" data-field="tips" data-row="0">—</b> tips worth <b data-draw="lm-usd" data-source="last_month" data-field="tip_usd" data-row="0">—</b>.</p>
+  </header>
+
+  <div class="as-controls" id="controls">
+    <div class="as-field">
+      <span>Group by</span>
+      <div class="as-seg" role="group" aria-label="Group by">
+        <button type="button" data-grain="day">Day</button>
+        <button type="button" data-grain="week">Week</button>
+        <button type="button" data-grain="month">Month</button>
+        <button type="button" data-grain="year">Year</button>
+      </div>
+    </div>
+    <label class="as-field">
+      <span>Show</span>
+      <select class="dash-select" id="metric-select" aria-label="Metric">
+        <option value="new_downloads">New downloads</option>
+        <option value="redownloads">Re-downloads</option>
+        <option value="updates">Updates</option>
+        <option value="tips">Tips</option>
+        <option value="tip_usd">Tip revenue</option>
+      </select>
+    </label>
+    <div class="as-range" data-draw="range" data-source="buckets"></div>
+    <button type="button" class="as-link" id="show-all">Show all</button>
+  </div>
+
+  <p class="as-showing" id="showing"><b data-draw="range-label">—</b>, compared with the same length of time just before it (<span data-draw="prev-label">—</span>).</p>
+
+  <div class="as-cards" id="cards">
+    <div class="as-card" id="card-new_downloads">
+      <span class="as-card-label">New downloads</span>
+      <span class="as-card-value" data-draw="card-new_downloads" data-source="range" data-field="new_downloads" data-row="0">—</span>
+      <span class="as-card-sub" data-draw="change-new_downloads" data-source="range" data-field="change_new_downloads" data-row="0">—</span>
+    </div>
+    <div class="as-card" id="card-redownloads">
+      <span class="as-card-label">Re-downloads</span>
+      <span class="as-card-value" data-draw="card-redownloads" data-source="range" data-field="redownloads" data-row="0">—</span>
+      <span class="as-card-sub" data-draw="change-redownloads" data-source="range" data-field="change_redownloads" data-row="0">—</span>
+    </div>
+    <div class="as-card" id="card-updates">
+      <span class="as-card-label">Updates</span>
+      <span class="as-card-value" data-draw="card-updates" data-source="range" data-field="updates" data-row="0">—</span>
+      <span class="as-card-sub" data-draw="change-updates" data-source="range" data-field="change_updates" data-row="0">—</span>
+    </div>
+    <div class="as-card" id="card-tips">
+      <span class="as-card-label">Tips</span>
+      <span class="as-card-value" data-draw="card-tips" data-source="range" data-field="tips" data-row="0">—</span>
+      <span class="as-card-sub" data-draw="change-tips" data-source="range" data-field="change_tips" data-row="0">—</span>
+    </div>
+    <div class="as-card" id="card-tip_usd">
+      <span class="as-card-label">Tip revenue</span>
+      <span class="as-card-value" data-draw="card-tip_usd" data-source="range" data-field="tip_usd" data-row="0">—</span>
+      <span class="as-card-sub" data-draw="change-tip_usd" data-source="range" data-field="change_tip_usd" data-row="0">—</span>
+    </div>
+  </div>
+
+  <section class="as-section" id="over-time">
+    <h2 data-draw="chart-title">—</h2>
+    <p class="as-note">Point at a bar for every number in it. Lighter bars are still in progress.</p>
+    <div class="as-chart" data-draw="main-chart" data-source="buckets"></div>
+  </section>
+
+  <section class="as-section" id="breakdown">
+    <div class="as-head">
+      <h2 data-draw="breakdown-title">—</h2>
+      <select class="dash-select" id="dimension-select" aria-label="Break down by">
+        <option value="country">By country</option>
+        <option value="device">By device</option>
+        <option value="version">By app version</option>
+        <option value="tip">By tip size</option>
+      </select>
+    </div>
+    <p class="as-note">For the dates picked above. App version is the version that was downloaded or updated to.</p>
+    <div class="as-chart" data-draw="breakdown-chart" data-source="breakdown_range"></div>
+  </section>
+
+  <section class="as-section" id="years">
+    <h2>Year by year</h2>
+    <div class="as-table-wrap">
+      <table class="as-table" data-source="totals" data-row-key="period">
+        <thead><tr><th data-field="period">Year</th><th data-field="new_downloads">New downloads</th><th data-field="redownloads">Re-downloads</th><th data-field="updates">Updates</th><th data-field="tips">Tips</th><th data-field="tip_usd">Tip revenue</th></tr></thead>
+        <tbody data-draw="years-body"></tbody>
+      </table>
+    </div>
+    <p class="as-note" data-draw="years-note"></p>
+  </section>
+
+  <section class="as-section" id="store-funnel">
+    <h2>How people find the app</h2>
+    <div class="as-pending">
+      <p>Store page views, search impressions, where downloads come from, deletions and crashes come from Apple's Analytics reports. They were requested on Dec 9, 2026 and show here once Apple delivers the first ones, usually within a day or two.</p>
+    </div>
+  </section>
+
+  <details id="definitions">
+    <summary>What the numbers mean</summary>
+    <dl>
+      <dt>New downloads</dt><dd>First-time downloads on an Apple ID, on any device.</dd>
+      <dt>Re-downloads</dt><dd>Someone getting the app again on an Apple ID that had it before: a reinstall or a new phone.</dd>
+      <dt>Updates</dt><dd>Installs of a newer version by people who already have the app.</dd>
+      <dt>Tips and tip revenue</dt><dd>Tip purchases, and Apple's payout for them after its cut. Tips paid in other currencies are converted at that day's exchange rate, or the month's last day for monthly and yearly totals, so they can differ by a few cents from what Apple pays.</dd>
+      <dt>How far back</dt><dd>Days go back a year and weeks are built from them. Months start in December 2025 and years in 2022. Apple deletes older daily and monthly reports, so each grows only as /app-stats keeps saving them.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  window.AS = (() => {
+    const METRICS = ['new_downloads', 'redownloads', 'updates', 'tips', 'tip_usd'];
+    const METRIC_NAMES = { new_downloads: 'New downloads', redownloads: 'Re-downloads', updates: 'Updates', tips: 'Tips', tip_usd: 'Tip revenue' };
+    const GRAIN_NAMES = { day: 'day', week: 'week', month: 'month', year: 'year' };
+    const DIMENSION_NAMES = { country: 'country', device: 'device', version: 'app version', tip: 'tip size' };
+    const num = (value) => (value == null || value === '' ? 0 : Number(value));
+    const parseDay = d3.utcParse('%Y-%m-%d');
+    const parseMonth = d3.utcParse('%Y-%m');
+    const dayLong = (d) => d3.utcFormat('%b %-d, %Y')(parseDay(d));
+    const monthLong = (m) => d3.utcFormat('%B %Y')(parseMonth(m));
+    const int = d3.format(',d');
+    const usd = d3.format('$,.2f');
+    const pct = d3.format('+.0%');
+    const share = d3.format('.0%');
+    const value = (metric, v) => (metric === 'tip_usd' ? usd(v) : int(v));
+    const shortValue = (metric, v) => (metric === 'tip_usd' ? (v >= 100 ? d3.format('$,.0f')(v) : usd(v)) : int(v));
+
+    const params = () => {
+      const p = dash.params();
+      return {
+        grain: p.grain || 'month',
+        metric: p.metric || 'new_downloads',
+        dimension: p.dimension || 'country',
+        from: p.from || null,
+        to: p.to || null
+      };
+    };
+
+    const weekStart = (day) => d3.utcFormat('%Y-%m-%d')(d3.utcMonday.floor(parseDay(day)));
+
+    function bucketLabel(grain, period) {
+      if (grain === 'day') return dayLong(period);
+      if (grain === 'week') return `Week of ${dayLong(period)}`;
+      if (grain === 'month') return monthLong(period);
+      return period;
+    }
+
+    function tick(grain, period) {
+      if (grain === 'day' || grain === 'week') {
+        const date = parseDay(period);
+        return date.getUTCDate() <= 7 && date.getUTCMonth() === 0 ? d3.utcFormat("%b %-d '%y")(date) : d3.utcFormat('%b %-d')(date);
+      }
+      if (grain === 'month') {
+        const date = parseMonth(period);
+        return date.getUTCMonth() === 0 ? d3.utcFormat("%b '%y")(date) : d3.utcFormat('%b')(date);
+      }
+      return period;
+    }
+
+    function selection(buckets) {
+      const p = params();
+      const last = buckets.length - 1;
+      let from = p.from ? buckets.findIndex((b) => b.period === p.from) : 0;
+      let to = p.to ? buckets.findIndex((b) => b.period === p.to) : last;
+      if (from < 0) from = 0;
+      if (to < 0) to = last;
+      if (from > to) from = to;
+      return { from, to };
+    }
+
+    function notReady(el, status, what) {
+      el.replaceChildren();
+      if (status === 'error') {
+        const p = document.createElement('p');
+        p.className = 'as-empty';
+        p.textContent = `Couldn't load ${what}.`;
+        el.appendChild(p);
+      } else {
+        el.textContent = '—';
+      }
+    }
+
+    function tooltip(el) {
+      const tip = document.createElement('div');
+      tip.className = 'as-tip';
+      tip.hidden = true;
+      el.appendChild(tip);
+      return {
+        show(event, lines) {
+          tip.replaceChildren(...lines.map((line) => {
+            const div = document.createElement('div');
+            div.textContent = line;
+            return div;
+          }));
+          tip.hidden = false;
+          const box = el.getBoundingClientRect();
+          let x = event.clientX - box.left + 12;
+          if (x + tip.offsetWidth > el.clientWidth) x = event.clientX - box.left - tip.offsetWidth - 12;
+          tip.style.left = `${Math.max(0, x)}px`;
+          tip.style.top = `${event.clientY - box.top + 12}px`;
+        },
+        hide() { tip.hidden = true; }
+      };
+    }
+
+    return { METRICS, METRIC_NAMES, GRAIN_NAMES, DIMENSION_NAMES, num, parseDay, dayLong, monthLong, int, usd, pct, share, value, shortValue, params, weekStart, bucketLabel, tick, selection, notReady, tooltip };
+  })();
+</script>
+
+<script>
+  const AS = window.AS;
+  const num = AS.num;
+
+  dash.calc('buckets', {
+    title: 'Totals for the picked grouping',
+    description: 'Every day, week, month or year, as picked on the page. Weeks add up days and start on Monday.',
+    inputs: ['totals'],
+    fn: (totals) => {
+      const grain = AS.params().grain;
+      const sourceGrain = grain === 'week' ? 'day' : grain;
+      const rows = totals.filter((row) => row.grain === sourceGrain).sort((a, b) => d3.ascending(a.period, b.period));
+      if (grain !== 'week') {
+        return rows.map((row) => ({
+          period: row.period,
+          through: row.through || '',
+          new_downloads: num(row.new_downloads), redownloads: num(row.redownloads), updates: num(row.updates),
+          tips: num(row.tips), tip_usd: Math.round(num(row.tip_usd) * 100) / 100
+        }));
+      }
+      const lastDay = rows.length ? rows[rows.length - 1].period : null;
+      const weeks = d3.rollups(rows, (days) => {
+        const sum = (metric) => d3.sum(days, (day) => num(day[metric]));
+        return { new_downloads: sum('new_downloads'), redownloads: sum('redownloads'), updates: sum('updates'), tips: sum('tips'), tip_usd: Math.round(sum('tip_usd') * 100) / 100, days: days.length };
+      }, (row) => AS.weekStart(row.period));
+      return weeks.sort((a, b) => d3.ascending(a[0], b[0])).map(([period, values], i) => ({
+        period,
+        through: i === weeks.length - 1 && values.days < 7 ? lastDay : '',
+        new_downloads: values.new_downloads, redownloads: values.redownloads, updates: values.updates, tips: values.tips, tip_usd: values.tip_usd
+      }));
+    }
+  });
+
+  dash.calc('range', {
+    title: 'Picked dates against the stretch before',
+    description: 'Totals for the dates picked on the page, and for the same number of days, weeks, months or years just before them.',
+    inputs: ['buckets'],
+    fn: (buckets) => {
+      if (!buckets || !buckets.length) return [];
+      const { from, to } = AS.selection(buckets);
+      const length = to - from + 1;
+      const current = buckets.slice(from, to + 1);
+      const previous = from - length >= 0 ? buckets.slice(from - length, from) : null;
+      const row = { from: buckets[from].period, to: buckets[to].period, previous_from: previous ? previous[0].period : '', previous_to: previous ? previous[previous.length - 1].period : '' };
+      AS.METRICS.forEach((metric) => {
+        const now = d3.sum(current, (b) => b[metric]);
+        const before = previous ? d3.sum(previous, (b) => b[metric]) : null;
+        row[metric] = metric === 'tip_usd' ? Math.round(now * 100) / 100 : now;
+        row[`previous_${metric}`] = before;
+        row[`change_${metric}`] = before ? Math.round(((now - before) / before) * 1000) / 1000 : null;
+      });
+      return [row];
+    }
+  });
+
+  dash.calc('breakdown_range', {
+    title: 'Breakdown for the picked dates',
+    description: 'The picked metric split by country, device, app version or tip size, over the picked dates.',
+    inputs: ['breakdown', 'buckets'],
+    fn: (breakdown, buckets) => {
+      if (!buckets || !buckets.length) return [];
+      const p = AS.params();
+      const { from, to } = AS.selection(buckets);
+      const picked = new Set(buckets.slice(from, to + 1).map((b) => b.period));
+      const sourceGrain = p.grain === 'week' ? 'day' : p.grain;
+      const inRange = (row) => (p.grain === 'week' ? picked.has(AS.weekStart(row.period)) : picked.has(row.period));
+      const rows = breakdown.filter((row) => row.grain === sourceGrain && row.dimension === p.dimension && inRange(row));
+      const totals = d3.rollups(rows, (group) => d3.sum(group, (row) => num(row[p.metric])), (row) => row.key)
+        .filter(([, total]) => total > 0);
+      const all = d3.sum(totals, ([, total]) => total) || 1;
+      const names = new Intl.DisplayNames(['en'], { type: 'region' });
+      const label = (key) => {
+        if (p.dimension !== 'country') return key;
+        try { return names.of(key) || key; } catch (error) { return key; }
+      };
+      return totals
+        .sort((a, b) => d3.descending(a[1], b[1]))
+        .slice(0, 15)
+        .map(([key, total]) => ({ key, name: label(key), value: p.metric === 'tip_usd' ? Math.round(total * 100) / 100 : total, share: Math.round((total / all) * 1000) / 1000 }));
+    }
+  });
+
+  dash.calc('last_month', {
+    title: 'Last full month',
+    description: 'The latest month with a full Apple report, against the month before it.',
+    inputs: ['totals'],
+    fn: (totals) => {
+      const full = totals.filter((row) => row.grain === 'month' && !row.through).sort((a, b) => d3.ascending(a.period, b.period));
+      if (full.length < 2) return [];
+      const current = full[full.length - 1];
+      const previous = full[full.length - 2];
+      return [{
+        month: current.period,
+        new_downloads: num(current.new_downloads),
+        change: Math.round(((num(current.new_downloads) - num(previous.new_downloads)) / num(previous.new_downloads)) * 1000) / 1000,
+        tips: num(current.tips),
+        tip_usd: num(current.tip_usd)
+      }];
+    }
+  });
+</script>
+
+<script>
+  const AS = window.AS;
+  const num = AS.num;
+
+  dash.onData(() => {
+    const p = AS.params();
+    document.querySelectorAll('[data-grain]').forEach((button) => {
+      const on = button.dataset.grain === p.grain;
+      button.classList.toggle('as-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#metric-select').forEach((select) => { if (document.activeElement !== select) select.value = p.metric; });
+    document.querySelectorAll('#dimension-select').forEach((select) => { if (document.activeElement !== select) select.value = p.dimension; });
+  });
+
+  document.querySelectorAll('[data-grain]').forEach((button) => {
+    button.addEventListener('click', () => dash.setParams({ grain: button.dataset.grain, from: null, to: null }));
+  });
+  document.querySelectorAll('#metric-select').forEach((select) => {
+    select.addEventListener('change', () => dash.setParams({ metric: select.value }));
+  });
+  document.querySelectorAll('#dimension-select').forEach((select) => {
+    select.addEventListener('change', () => dash.setParams({ dimension: select.value }));
+  });
+  document.querySelectorAll('#show-all').forEach((button) => {
+    button.addEventListener('click', () => dash.setParams({ from: null, to: null }));
+  });
+
+  dash.draw('range', {
+    mount(el) {
+      el.replaceChildren();
+      const make = (caption) => {
+        const label = document.createElement('label');
+        const line = document.createElement('span');
+        const strong = document.createElement('b');
+        line.append(`${caption}: `, strong);
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = '0';
+        input.step = '1';
+        label.append(line, input);
+        el.appendChild(label);
+        return { input, strong };
+      };
+      const fromPart = make('From');
+      const toPart = make('To');
+      const pick = (moved) => {
+        const source = dash.data('buckets');
+        if (source.status !== 'ok' || !source.data.length) return;
+        const buckets = source.data;
+        let from = Number(fromPart.input.value);
+        let to = Number(toPart.input.value);
+        if (from > to) {
+          if (moved === 'from') to = from; else from = to;
+        }
+        dash.setParams({
+          from: from === 0 ? null : buckets[from].period,
+          to: to === buckets.length - 1 ? null : buckets[to].period
+        });
+      };
+      fromPart.input.addEventListener('input', () => pick('from'));
+      toPart.input.addEventListener('input', () => pick('to'));
+      fromPart.input.setAttribute('aria-label', 'From');
+      toPart.input.setAttribute('aria-label', 'To');
+      return { fromPart, toPart };
+    },
+    update(el, made) {
+      const source = dash.data('buckets');
+      const ready = source.status === 'ok' && source.data.length > 0;
+      [made.fromPart, made.toPart].forEach((part) => { part.input.disabled = !ready; });
+      if (!ready) {
+        made.fromPart.strong.textContent = '—';
+        made.toPart.strong.textContent = '—';
+        return;
+      }
+      const buckets = source.data;
+      const grain = AS.params().grain;
+      const { from, to } = AS.selection(buckets);
+      [made.fromPart, made.toPart].forEach((part) => { part.input.max = String(buckets.length - 1); });
+      made.fromPart.input.value = String(from);
+      made.toPart.input.value = String(to);
+      made.fromPart.strong.textContent = AS.bucketLabel(grain, buckets[from].period);
+      made.toPart.strong.textContent = AS.bucketLabel(grain, buckets[to].period);
+    }
+  });
+
+  const rangeRow = () => {
+    const source = dash.data('range');
+    return source.status === 'ok' && source.data.length ? source.data[0] : null;
+  };
+
+  dash.draw('range-label', (el) => {
+    const row = rangeRow();
+    const grain = AS.params().grain;
+    el.textContent = row ? (row.from === row.to ? AS.bucketLabel(grain, row.from) : `${AS.bucketLabel(grain, row.from)} to ${AS.bucketLabel(grain, row.to)}`) : '—';
+  });
+
+  dash.draw('prev-label', (el) => {
+    const row = rangeRow();
+    const grain = AS.params().grain;
+    if (!row) { el.textContent = '—'; return; }
+    if (!row.previous_from) { el.textContent = 'no earlier data at this grouping'; return; }
+    el.textContent = row.previous_from === row.previous_to ? AS.bucketLabel(grain, row.previous_from) : `${AS.bucketLabel(grain, row.previous_from)} to ${AS.bucketLabel(grain, row.previous_to)}`;
+  });
+
+  AS.METRICS.forEach((metric) => {
+    dash.draw(`card-${metric}`, (el) => {
+      const row = rangeRow();
+      el.textContent = row ? AS.value(metric, row[metric]) : '—';
+    });
+    dash.draw(`change-${metric}`, (el) => {
+      const row = rangeRow();
+      const change = row ? row[`change_${metric}`] : null;
+      el.classList.toggle('as-good', change != null && change > 0);
+      el.classList.toggle('as-bad', change != null && change < 0);
+      if (!row) { el.textContent = '—'; return; }
+      if (change == null) { el.textContent = row.previous_from ? `none before (${AS.value(metric, row[`previous_${metric}`] || 0)})` : 'nothing to compare'; return; }
+      el.textContent = `${AS.pct(change)} vs ${AS.value(metric, row[`previous_${metric}`])}`;
+    });
+  });
+
+  dash.draw('chart-title', (el) => {
+    const p = AS.params();
+    el.textContent = `${AS.METRIC_NAMES[p.metric]} per ${AS.GRAIN_NAMES[p.grain]}`;
+  });
+
+  dash.draw('breakdown-title', (el) => {
+    const p = AS.params();
+    el.textContent = `${AS.METRIC_NAMES[p.metric]} by ${AS.DIMENSION_NAMES[p.dimension]}`;
+  });
+
+  dash.draw('main-chart', (el) => {
+    const source = dash.data('buckets');
+    if (source.status !== 'ok') { AS.notReady(el, source.status, 'the chart'); return; }
+    el.replaceChildren();
+    const p = AS.params();
+    const { from, to } = AS.selection(source.data);
+    const rows = source.data.slice(from, to + 1);
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.className = 'as-empty';
+      empty.textContent = 'No data for these dates.';
+      el.appendChild(empty);
+      return;
+    }
+    const width = el.clientWidth || 600;
+    const height = 260;
+    const m = { t: 18, r: 4, b: 24, l: 48 };
+    const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img')
+      .attr('aria-label', `Bar chart of ${AS.METRIC_NAMES[p.metric].toLowerCase()} per ${p.grain}`);
+    const x = d3.scaleBand(rows.map((r) => r.period), [m.l, width - m.r]).padding(rows.length > 60 ? 0.05 : 0.2);
+    const y = d3.scaleLinear([0, d3.max(rows, (r) => r[p.metric]) || 1], [height - m.b, m.t]).nice();
+    svg.append('g').attr('class', 'as-grid').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(width - m.l - m.r)).tickFormat(p.metric === 'tip_usd' ? (v) => `$${v}` : d3.format('~s')))
+      .call((g) => g.select('.domain').remove());
+    const tickWidth = p.grain === 'day' || p.grain === 'week' ? 64 : 44;
+    const every = Math.max(1, Math.ceil(rows.length / Math.max(1, Math.floor((width - m.l - m.r) / tickWidth))));
+    svg.append('g').attr('class', 'as-axis').attr('transform', `translate(0,${height - m.b})`)
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((d, i) => (i % every ? '' : AS.tick(p.grain, d))));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.period)).attr('width', Math.max(1, x.bandwidth()))
+      .attr('y', (r) => y(r[p.metric])).attr('height', (r) => Math.max(0, y(0) - y(r[p.metric])))
+      .style('fill', dash.colors[0]).style('opacity', (r) => (r.through ? 0.45 : 1));
+    if (x.bandwidth() >= 30) {
+      svg.append('g').selectAll('text').data(rows.filter((r) => r[p.metric] > 0)).join('text')
+        .attr('class', 'as-value').attr('text-anchor', 'middle')
+        .attr('x', (r) => x(r.period) + x.bandwidth() / 2).attr('y', (r) => y(r[p.metric]) - 5)
+        .text((r) => AS.shortValue(p.metric, r[p.metric]));
+    }
+    const tip = AS.tooltip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.period) - (x.step() - x.bandwidth()) / 2).attr('width', x.step())
+      .attr('y', m.t).attr('height', height - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (event, r) => tip.show(event, [
+        r.through ? `${AS.bucketLabel(p.grain, r.period)} (through ${AS.dayLong(r.through)})` : AS.bucketLabel(p.grain, r.period),
+        ...AS.METRICS.map((metric) => `${AS.METRIC_NAMES[metric]}: ${AS.value(metric, r[metric])}`)
+      ]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('breakdown-chart', (el) => {
+    const source = dash.data('breakdown_range');
+    if (source.status !== 'ok') { AS.notReady(el, source.status, 'the breakdown'); return; }
+    el.replaceChildren();
+    const p = AS.params();
+    const rows = source.data;
+    if (!rows.length) {
+      const empty = document.createElement('p');
+      empty.className = 'as-empty';
+      empty.textContent = 'Nothing for these dates.';
+      el.appendChild(empty);
+      return;
+    }
+    const width = el.clientWidth || 400;
+    const rowHeight = 26;
+    const height = rows.length * rowHeight + 4;
+    const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img')
+      .attr('aria-label', `Bar chart of ${AS.METRIC_NAMES[p.metric].toLowerCase()} by ${AS.DIMENSION_NAMES[p.dimension]}`);
+    const labels = svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'as-label').attr('y', (r, i) => i * rowHeight + rowHeight / 2).attr('dy', '0.35em').text((r) => r.name);
+    const labelWidth = Math.min(width * 0.4, d3.max(labels.nodes(), (node) => node.getComputedTextLength()) || 0) + 10;
+    const valueWidth = 110;
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => r.value) || 1], [0, Math.max(10, width - labelWidth - valueWidth)]);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', labelWidth).attr('y', (r, i) => i * rowHeight + 5).attr('height', rowHeight - 10)
+      .attr('width', (r) => Math.max(1, x(r.value))).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'as-value').attr('x', (r) => labelWidth + x(r.value) + 6)
+      .attr('y', (r, i) => i * rowHeight + rowHeight / 2).attr('dy', '0.35em')
+      .text((r) => `${AS.shortValue(p.metric, r.value)} · ${AS.share(r.share)}`);
+  });
+
+  const text = (name, format) => {
+    dash.draw(name, (el) => {
+      const source = dash.data('last_month');
+      const row = source.status === 'ok' && source.data.length ? source.data[0] : null;
+      el.textContent = row ? format(row) : '—';
+    });
+  };
+  text('lm-month', (row) => AS.monthLong(row.month));
+  text('lm-new', (row) => AS.int(row.new_downloads));
+  text('lm-tips', (row) => AS.int(row.tips));
+  text('lm-usd', (row) => AS.usd(row.tip_usd));
+  dash.draw('lm-change', (el) => {
+    const source = dash.data('last_month');
+    const row = source.status === 'ok' && source.data.length ? source.data[0] : null;
+    el.textContent = row ? AS.pct(row.change) : '—';
+    el.classList.toggle('as-good', !!row && row.change > 0);
+    el.classList.toggle('as-bad', !!row && row.change < 0);
+  });
+
+  dash.draw('years-body', (tbody) => {
+    const source = dash.data('totals');
+    tbody.replaceChildren();
+    if (source.status !== 'ok') return;
+    source.data.filter((row) => row.grain === 'year').sort((a, b) => d3.descending(a.period, b.period)).forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = row.period;
+      [row.period, AS.int(num(row.new_downloads)), AS.int(num(row.redownloads)), AS.int(num(row.updates)), AS.int(num(row.tips)), AS.usd(num(row.tip_usd))].forEach((cell) => {
+        const td = document.createElement('td');
+        td.textContent = cell;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  });
+
+  dash.draw('years-note', (el) => {
+    const source = dash.data('totals');
+    const open = source.status === 'ok' ? source.data.find((row) => row.grain === 'year' && row.through) : null;
+    el.textContent = open ? `${open.period} is through ${AS.dayLong(open.through)}.` : '';
+  });
+</script>
