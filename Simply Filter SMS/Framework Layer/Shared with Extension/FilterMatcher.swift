@@ -23,7 +23,14 @@ enum FilterMatcher {
         }
         let isMatching: Bool
         if matching == .regex {
-            isMatching = self.isMatchingRegex(text, in: messages)
+            let regexMessages: [String]
+            if target == .all {
+                let joinedMessage = body + " " + sender
+                regexMessages = messages + [joinedMessage]
+            } else {
+                regexMessages = messages
+            }
+            isMatching = self.isMatchingRegex(text, in: regexMessages)
         } else {
             isMatching = messages.contains { message in
                 return self.isMatchingText(text, matching: matching, filterCase: filterCase, in: message)

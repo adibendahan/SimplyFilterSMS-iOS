@@ -8,58 +8,158 @@
 import SwiftUI
 import UIKit
 
+
+//MARK: - Modifier -
+extension View {
+    func horizontalDragSelection<T>(_ selection: Binding<T>, options: [T], reduceMotion: Bool) -> some View where T: Equatable {
+        return self.modifier(HorizontalDragSelection(selection: selection, options: options, reduceMotion: reduceMotion))
+    }
+}
+
+private struct HorizontalDragSelection<T: Equatable>: ViewModifier {
+    @Binding var selection: T
+    let options: [T]
+    let reduceMotion: Bool
+
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    return proxy.size.width
+                } action: { width in
+                    self.width = width
+                }
+                .gesture(HorizontalDragGesture(selection: self.$selection, options: self.options, reduceMotion: self.reduceMotion, width: self.width))
+        } else {
+            content
+                .background(
+                    HorizontalDragRecognizer(selection: self.$selection, options: self.options, reduceMotion: self.reduceMotion)
+                )
+        }
+    }
+}
+
+
+//MARK: - Selection -
+private enum HorizontalDrag {
+    static let animation = Animation.spring(response: 0.28, dampingFraction: 0.72)
+
+    static func select<T: Equatable>(atX x: CGFloat, width: CGFloat, selection: Binding<T>, options: [T], reduceMotion: Bool) {
+        let segmentWidth = width / CGFloat(options.count)
+        guard segmentWidth > 0 else { return }
+        let rawIndex = Int((x - segmentWidth / 3.0) / segmentWidth)
+        let index = min(max(rawIndex, 0), options.count - 1)
+        let option = options[index]
+        guard selection.wrappedValue != option else { return }
+        withAnimation(reduceMotion ? nil : self.animation) {
+            selection.wrappedValue = option
+        }
+    }
+
+    static func isHorizontal(_ pan: UIPanGestureRecognizer) -> Bool {
+        let velocity = pan.velocity(in: pan.view)
+        return abs(velocity.x) > abs(velocity.y)
+    }
+}
+
+
+//MARK: - Gesture (iOS 18+) -
+@available(iOS 18.0, *)
+private struct HorizontalDragGesture<T: Equatable>: UIGestureRecognizerRepresentable {
+    @Binding var selection: T
+    let options: [T]
+    let reduceMotion: Bool
+    let width: CGFloat
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+        return Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        if recognizer.state == .began {
+            recognizer.view?.window?.endEditing(true)
+        }
+        guard recognizer.state == .changed else { return }
+        let location = context.converter.localLocation
+        HorizontalDrag.select(atX: location.x, width: self.width, selection: self.$selection, options: self.options, reduceMotion: self.reduceMotion)
+    }
+
+    class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
+            return HorizontalDrag.isHorizontal(pan)
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            return true
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            return other is UIPanGestureRecognizer
+        }
+    }
+}
+
+
+//MARK: - Recognizer (iOS 17) -
 class HorizontalDragHostView: UIView {
     var panGesture: UIPanGestureRecognizer?
     private weak var installedOn: UIView?
 
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
-        if let pan = panGesture, let old = installedOn {
+        if let pan = self.panGesture, let old = self.installedOn {
             old.removeGestureRecognizer(pan)
-            installedOn = nil
+            self.installedOn = nil
         }
-        if let pan = panGesture, let sup = superview {
+        if let pan = self.panGesture, let sup = self.superview {
             sup.addGestureRecognizer(pan)
-            installedOn = sup
+            self.installedOn = sup
         }
     }
 }
 
-struct HorizontalDragRecognizer<T>: UIViewRepresentable
-where T: CaseIterable & Equatable, T.AllCases: RandomAccessCollection {
+private struct HorizontalDragRecognizer<T: Equatable>: UIViewRepresentable {
     @Binding var selection: T
-    let allCases: [T]
+    let options: [T]
     let reduceMotion: Bool
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(selection: $selection, allCases: allCases, reduceMotion: reduceMotion)
+        return Coordinator(selection: self.$selection, options: self.options, reduceMotion: self.reduceMotion)
     }
 
     func makeUIView(context: Context) -> HorizontalDragHostView {
         let view = HorizontalDragHostView()
         view.backgroundColor = .clear
         view.isUserInteractionEnabled = false
-        let pan = UIPanGestureRecognizer(target: context.coordinator,
-                                         action: #selector(Coordinator.handlePan(_:)))
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePan(_:)))
         pan.delegate = context.coordinator
         view.panGesture = pan
         return view
     }
 
     func updateUIView(_ uiView: HorizontalDragHostView, context: Context) {
-        context.coordinator.selection = $selection
-        context.coordinator.allCases = allCases
-        context.coordinator.reduceMotion = reduceMotion
+        context.coordinator.selection = self.$selection
+        context.coordinator.options = self.options
+        context.coordinator.reduceMotion = self.reduceMotion
     }
 
     class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var selection: Binding<T>
-        var allCases: [T]
+        var options: [T]
         var reduceMotion: Bool
 
-        init(selection: Binding<T>, allCases: [T], reduceMotion: Bool) {
+        init(selection: Binding<T>, options: [T], reduceMotion: Bool) {
             self.selection = selection
-            self.allCases = allCases
+            self.options = options
             self.reduceMotion = reduceMotion
         }
 
@@ -69,25 +169,20 @@ where T: CaseIterable & Equatable, T.AllCases: RandomAccessCollection {
             }
             guard pan.state == .changed, let view = pan.view else { return }
             let location = pan.location(in: view)
-            let segmentWidth = view.bounds.width / CGFloat(allCases.count)
-            guard segmentWidth > 0 else { return }
-            let index = min(max(Int((location.x - segmentWidth / 3.0) / segmentWidth), 0), allCases.count - 1)
-            let option = allCases[index]
-            guard selection.wrappedValue != option else { return }
-            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72)) {
-                selection.wrappedValue = option
-            }
+            HorizontalDrag.select(atX: location.x, width: view.bounds.width, selection: self.selection, options: self.options, reduceMotion: self.reduceMotion)
         }
 
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
             guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return false }
-            let velocity = pan.velocity(in: pan.view)
-            return abs(velocity.x) > abs(velocity.y)
+            return HorizontalDrag.isHorizontal(pan)
         }
 
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
             return true
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            return other is UIPanGestureRecognizer
         }
     }
 }

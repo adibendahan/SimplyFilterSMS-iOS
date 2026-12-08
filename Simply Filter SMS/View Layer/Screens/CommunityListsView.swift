@@ -96,6 +96,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 communityListsTrailingMenu
             }
         }
+        .refreshable(action: self.model.refreshCommunityLists)
         .environment(\.editMode, $model.editMode)
         .sheet(item: $model.addCommunityListViewModel) { vm in
             AddCommunityListView(model: vm)
@@ -106,7 +107,6 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
                 self.model.refresh()
             }
         }
-        .refreshable(action: self.model.refreshCommunityLists)
         .onAppear {
             self.model.startMonitoring()
             self.model.revealSearchFocus()

@@ -20,6 +20,7 @@ What the code doesn't tell you: ordering, rules and the reasons behind them. For
 - **The user's own choices always come before any list record:** allow and deny filters, All Unknown, language blocks and smart rules. No AI or Community list can override them.
 - The cache row is read once per message, before step 6, and only the lists whose language or `CommunityList` switch is on are decoded (`ActiveFilterLists`). Step 7 reuses it.
 - A list record whose settings don't convert is skipped; a regex that doesn't compile doesn't match. Lists are stored as downloaded, so this is the only validation they get.
+- **Sender + Text** checks the text and the sender on their own, so contains and whole-word filters can't match across the two. A regex is also tried on `body + " " + sender`: that's the string 4.0.2 and earlier match every Sender + Text filter against, and the only way one record can require both a sender and words from its text. Keep that string and its order.
 - If the extension's store fails to load, the message is allowed with `storeUnavailable`: never block on our own failure.
 
 ### Two ways to build it

@@ -104,6 +104,22 @@ class FilterMatcherTests: XCTestCase {
         XCTAssertFalse(noMatch)
     }
 
+    func test_isMatching_targetAllRegex_matchesBodyAndSenderTogether() {
+        let pattern = "(?i)tracking.*\\bUSPS$"
+
+        let bothHalves = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "USPS")
+        XCTAssertTrue(bothHalves)
+
+        let otherSender = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "5551234")
+        XCTAssertFalse(otherSender)
+
+        let otherBody = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your package is held", sender: "USPS")
+        XCTAssertFalse(otherBody)
+
+        let senderTargetOnly = FilterMatcher.isMatching(text: pattern, target: .sender, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "USPS")
+        XCTAssertFalse(senderTargetOnly)
+    }
+
 
     //MARK: Private Variables and Helpers
     private func run(_ testCases: [WholeWordTestCase]) {

@@ -38,6 +38,7 @@ struct TipTierPicker: View {
                     .entrance(isShown: self.isRevealed, delay: SegmentMotion.delay(for: index), rise: SegmentMotion.rise, scale: SegmentMotion.startScale, blur: SegmentMotion.blur, animation: SegmentMotion.animation)
             }
         }
+        .horizontalDragSelection(self.$selection, options: self.options.map { $0.tier }, reduceMotion: self.reduceMotion)
         .padding(AppDesign.Spacing.tight)
         .background(
             RoundedRectangle(cornerRadius: AppDesign.Radius.large, style: .continuous)
