@@ -70,9 +70,7 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
                 .buttonStyle(.plain)
             }
         }
-        .background(
-            HorizontalDragRecognizer(selection: $selection, allCases: self.options, reduceMotion: reduceMotion)
-        )
+        .horizontalDragSelection($selection, options: self.options, reduceMotion: reduceMotion)
         .accessibilityRepresentation {
             Picker("", selection: $selection) {
                 ForEach(self.options) { option in
