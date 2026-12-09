@@ -85,6 +85,10 @@ struct LanguageEntityQuery: EnumerableEntityQuery {
         return languages.map({ LanguageEntity(id: $0.rawValue) })
     }
 
+    func suggestedEntities() async throws -> [LanguageEntity] {
+        return try await self.allEntities()
+    }
+
     func entities(for identifiers: [String]) async throws -> [LanguageEntity] {
         let supportedIdentifiers = NLLanguage.allSupportedCases.map(\.rawValue)
         let identifiers = identifiers.filter({ supportedIdentifiers.contains($0) })
