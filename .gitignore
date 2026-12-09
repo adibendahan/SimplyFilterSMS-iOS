@@ -84,6 +84,7 @@ Extras/fastlane/test_output
 /Extras/screenshots/
 /Extras/fastlane/creative_assets/source/screens/
 /Extras/local/
+/Extras/app-stats/data.js
 
 # Code Injection
 #

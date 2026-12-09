@@ -314,6 +314,13 @@ def write_sales_summary(reports)
   end
   write_csv("totals.csv", %w[grain period through] + METRICS.map(&:to_s), totals)
   write_csv("breakdown.csv", %w[grain period dimension key] + METRICS.map(&:to_s), breakdown)
+  write_local_preview_data
+end
+
+def write_local_preview_data
+  files = %w[totals breakdown].to_h { |name| [name, File.read(File.join(OUT, "#{name}.csv"))] }
+  File.write(File.join(__dir__, "data.js"), "window.APP_STATS_DATA = #{JSON.generate(files)};\n")
+  puts "out: Extras/app-stats/data.js (git-ignored, for opening dashboard.html locally)"
 end
 
 

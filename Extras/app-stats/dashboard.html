@@ -1,5 +1,9 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="data.js"></script>
+<script src="local-preview.js"></script>
 <style>
   .as { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
   .as-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
@@ -262,8 +266,6 @@
 </script>
 
 <script>
-  const AS = window.AS;
-  const num = AS.num;
 
   dash.calc('buckets', {
     title: 'Totals for the picked grouping',
@@ -277,13 +279,13 @@
         return rows.map((row) => ({
           period: row.period,
           through: row.through || '',
-          new_downloads: num(row.new_downloads), redownloads: num(row.redownloads), updates: num(row.updates),
-          tips: num(row.tips), tip_usd: Math.round(num(row.tip_usd) * 100) / 100
+          new_downloads: AS.num(row.new_downloads), redownloads: AS.num(row.redownloads), updates: AS.num(row.updates),
+          tips: AS.num(row.tips), tip_usd: Math.round(AS.num(row.tip_usd) * 100) / 100
         }));
       }
       const lastDay = rows.length ? rows[rows.length - 1].period : null;
       const weeks = d3.rollups(rows, (days) => {
-        const sum = (metric) => d3.sum(days, (day) => num(day[metric]));
+        const sum = (metric) => d3.sum(days, (day) => AS.num(day[metric]));
         return { new_downloads: sum('new_downloads'), redownloads: sum('redownloads'), updates: sum('updates'), tips: sum('tips'), tip_usd: Math.round(sum('tip_usd') * 100) / 100, days: days.length };
       }, (row) => AS.weekStart(row.period));
       return weeks.sort((a, b) => d3.ascending(a[0], b[0])).map(([period, values], i) => ({
@@ -328,7 +330,7 @@
       const sourceGrain = p.grain === 'week' ? 'day' : p.grain;
       const inRange = (row) => (p.grain === 'week' ? picked.has(AS.weekStart(row.period)) : picked.has(row.period));
       const rows = breakdown.filter((row) => row.grain === sourceGrain && row.dimension === p.dimension && inRange(row));
-      const totals = d3.rollups(rows, (group) => d3.sum(group, (row) => num(row[p.metric])), (row) => row.key)
+      const totals = d3.rollups(rows, (group) => d3.sum(group, (row) => AS.num(row[p.metric])), (row) => row.key)
         .filter(([, total]) => total > 0);
       const all = d3.sum(totals, ([, total]) => total) || 1;
       const names = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -354,18 +356,16 @@
       const previous = full[full.length - 2];
       return [{
         month: current.period,
-        new_downloads: num(current.new_downloads),
-        change: Math.round(((num(current.new_downloads) - num(previous.new_downloads)) / num(previous.new_downloads)) * 1000) / 1000,
-        tips: num(current.tips),
-        tip_usd: num(current.tip_usd)
+        new_downloads: AS.num(current.new_downloads),
+        change: Math.round(((AS.num(current.new_downloads) - AS.num(previous.new_downloads)) / AS.num(previous.new_downloads)) * 1000) / 1000,
+        tips: AS.num(current.tips),
+        tip_usd: AS.num(current.tip_usd)
       }];
     }
   });
 </script>
 
 <script>
-  const AS = window.AS;
-  const num = AS.num;
 
   dash.onData(() => {
     const p = AS.params();
@@ -601,7 +601,7 @@
     source.data.filter((row) => row.grain === 'year').sort((a, b) => d3.descending(a.period, b.period)).forEach((row) => {
       const tr = document.createElement('tr');
       tr.dataset.key = row.period;
-      [row.period, AS.int(num(row.new_downloads)), AS.int(num(row.redownloads)), AS.int(num(row.updates)), AS.int(num(row.tips)), AS.usd(num(row.tip_usd))].forEach((cell) => {
+      [row.period, AS.int(AS.num(row.new_downloads)), AS.int(AS.num(row.redownloads)), AS.int(AS.num(row.updates)), AS.int(AS.num(row.tips)), AS.usd(AS.num(row.tip_usd))].forEach((cell) => {
         const td = document.createElement('td');
         td.textContent = cell;
         tr.appendChild(td);
