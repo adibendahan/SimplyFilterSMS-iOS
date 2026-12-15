@@ -23,6 +23,7 @@ class ScreenshotTestCase: XCTestCase {
         if UIDevice.current.userInterfaceIdiom == .pad {
             XCUIDevice.shared.orientation = .landscapeRight
         }
+        self.foldDuo()
         let studio = ScreenshotStudio()
         self.studio = studio
         return studio
@@ -34,8 +35,7 @@ class ScreenshotTestCase: XCTestCase {
             return
         }
         self.settle()
-        let screen = Self.screen(showing: studio.device)
-        let upright = Self.upright(screen.screenshot())
+        let upright = Self.upright(XCUIScreen.main.screenshot())
         let image = Self.stretched(upright, to: studio.device.stretchedPixelSize)
         guard let data = image.pngData() else {
             XCTFail("\(shot) could not be encoded", file: file, line: line)
@@ -53,11 +53,20 @@ class ScreenshotTestCase: XCTestCase {
     private var studio: ScreenshotStudio?
     private let settleDuration: TimeInterval = 1.5
     private let deliveryFolderKey = "SCREENSHOT_DELIVERY_FOLDER"
+    private let deviceKey = "SCREENSHOT_DEVICE"
     private var pendingShots: [PendingShot] = []
 
     private struct PendingShot {
         let data: Data
         let fileName: String
+    }
+
+    private func foldDuo() {
+        let requestedName = ProcessInfo.processInfo.environment[self.deviceKey] ?? ""
+        guard let hinge = XCUIDevice.shared.hinge,
+              let requestedDevice = ShotDevice(rawValue: requestedName) else { return }
+        hinge.angle = requestedDevice == .duoInner ? .pi : 0
+        self.settle()
     }
 
     private func deliverIfPassed() {
@@ -78,17 +87,6 @@ class ScreenshotTestCase: XCTestCase {
         let animationsFinished = XCTestExpectation(description: "animations finished")
         animationsFinished.isInverted = true
         self.wait(for: [animationsFinished], timeout: self.settleDuration)
-    }
-
-    private static func screen(showing device: ShotDevice) -> XCUIScreen {
-        guard device == .duoInner else { return XCUIScreen.main }
-        let largest = XCUIScreen.screens.max { Self.pixelCount(of: $0) < Self.pixelCount(of: $1) }
-        return largest ?? XCUIScreen.main
-    }
-
-    private static func pixelCount(of screen: XCUIScreen) -> CGFloat {
-        let image = screen.screenshot().image
-        return image.size.width * image.size.height * image.scale * image.scale
     }
 
     private static func stretched(_ image: UIImage, to pixelSize: CGSize?) -> UIImage {
