@@ -218,12 +218,12 @@
 				69EEDD2730ABBDDB007C4758 /* Message Filter Extension */,
 				69EEDD2F30ABBDDE007C4758 /* Reporting Extension */,
 				69EEDD3730ABBDE5007C4758 /* Classification Report Lambda */,
+				692D451830D1FA5800022CEB /* Tests */,
 				69EEDB5F30AA6BCD007C4758 /* UI Test Kit */,
 				698D9A7D30AA58C400B06561 /* Screenshots Automation */,
 				69AC922E30AA1BD400043F04 /* Scenario Tests */,
 				69CD70C72770D4D100F91A2F /* Products */,
 				6973D01B278B537300A173CD /* Frameworks */,
-				692D451830D1FA5800022CEB /* Tests */,
 			);
 			sourceTree = "<group>";
 		};
