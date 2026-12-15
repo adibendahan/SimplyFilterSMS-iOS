@@ -127,7 +127,7 @@ iOS wraps userInfo under `classification` key: `{"classification": {"sender":...
 5. iOS system (outside sandbox) POSTs `{"classification": {sender, bodies, type}, ...}` to `https://api.ben-dahan.com/report`
 6. API Gateway Velocity template extracts `sender`, `bodies`, `type` → passes to `ClassificationReport` Lambda
 7. Lambda writes one DynamoDB record per body to `reported_messages` table
-8. Records are archived and reviewed by the weekly `ai-lists` run in the `simplyfilter-ai-lists` repo and used to improve the AI Filtering lists
+8. Records are archived and reviewed by the weekly `sfs-tools` run in the `SimplyFilterSMS-Tools` repo and used to improve the AI Filtering lists
 
 **Verified end-to-end:** Network reporting pipeline confirmed working on TestFlight build (2026-03-19).
 
@@ -137,11 +137,11 @@ iOS wraps userInfo under `classification` key: `{"classification": {"sender":...
 
 - **Bucket:** `grizz-apps-dev` (`us-east-2`). **The app's folders are world-readable:** never upload user data or report archives.
 - **Public reads are granted per folder** by the bucket policy: `1.0.0/`, `3.0.0/`, `3.3.0/`, `4.0.0/`, `screenshots/`, `ui-tests/` and `test/` under `simply-filter-sms/`. A new folder the app or tests fetch from returns 403 until it's added to the policy.
-- **Lists:** `simply-filter-sms/4.0.0/catalog.json` (version 2, from 4.0) and its lists in `simply-filter-sms/4.0.0/ai/`, uploaded only by `ai-lists` in the `simplyfilter-ai-lists` repo. 3.3 reads `simply-filter-sms/3.3.0/ai/`, which nothing updates any more.
+- **Lists:** `simply-filter-sms/4.0.0/catalog.json` (version 2, from 4.0) and its lists in `simply-filter-sms/4.0.0/ai/`, uploaded only by `sfs-tools` in the `SimplyFilterSMS-Tools` repo. 3.3 reads `simply-filter-sms/3.3.0/ai/`, which nothing updates any more.
 - **`simply-filter-sms/3.0.0/automatic_filters.json`** is frozen for apps 3.0–3.2. Never edit or upload it.
 - **Test data:** `simply-filter-sms/ui-tests/` (from `Extras/test-data/ui-tests/`) for Scenario Tests and `simply-filter-sms/screenshots/<language>/` (from `Extras/test-data/screenshots/`) for the App Store screenshots. Made-up content only, rebuilt from the repo.
 
 ## S3 — Reports archive
 
 - **Bucket:** `grizz-apps-dev-sfs-reports-archive` (`us-east-1`), the only place report archives go. Private: Block Public Access fully on, no bucket policy, bucket-owner-enforced ownership, SSE-S3 encryption, versioning on.
-- **`reports.sqlite`** holds every report ever scanned from `reported_messages`, keyed by `uuid` + `timestamp`. Only the `ai-lists archive` command in `simplyfilter-ai-lists` writes it, and it never removes a row. Every upload is a new version, so a bad upload is undone by restoring the previous version.
+- **`reports.sqlite`** holds every report ever scanned from `reported_messages`, keyed by `uuid` + `timestamp`. Only the `sfs-tools archive` command in `SimplyFilterSMS-Tools` writes it, and it never removes a row. Every upload is a new version, so a bad upload is undone by restoring the previous version.
