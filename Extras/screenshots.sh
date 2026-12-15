@@ -7,8 +7,7 @@
 # system language switched for every run. Each shot is written to
 # <output>/<app version>/captures/<App Store Connect locale>/ as soon as its test passes.
 # With --set-latest, a run that captures everything points <output>/latest at that version.
-# The iPhone Duo is shot folded and unfolded; hinge
-# (brew install artemnovichkov/tap/hinge) folds it between the two runs.
+# The iPhone Duo is shot folded and unfolded; the tests fold it themselves.
 #
 set -Eeuo pipefail
 
@@ -373,19 +372,15 @@ preflight() {
         command -v "${tool}" >/dev/null || die "${tool} not found; install Xcode and its command line tools"
     done
     [[ -d "${PROJECT}" ]] || die "project not found at ${PROJECT}"
-    local entry key type
+    local entry type
     for entry in "${selected_devices[@]}"; do
-        IFS='|' read -r key _ type _ <<<"${entry}"
+        IFS='|' read -r _ _ type _ <<<"${entry}"
         xcrun simctl list devicetypes | grep -q "(${type})" || die "this Xcode has no simulator type ${type}"
         [[ -n "$(runtime_for "${type}")" ]] || die "no installed iOS runtime runs ${type} (Xcode ▸ Settings ▸ Components)"
-        if [[ "${key}" = "duo" ]]; then
-            command -v hinge >/dev/null || die "the iPhone Duo needs hinge to fold it: brew install artemnovichkov/tap/hinge"
-        fi
     done
 }
 
-# The newest installed iOS runtime that runs the device type. The iPhone Duo has
-# a runtime build of its own that runs no other device.
+# The newest installed iOS runtime that runs the device type.
 runtime_for() {
     xcrun simctl list runtimes -j | python3 -I -c '
 import json, sys
@@ -456,35 +451,6 @@ start_simulator() {
         progress "${red}the simulator did not start (status ${status})${reset}"
     fi
     return "${status}"
-}
-
-# Folds (close) or unfolds (open) the iPhone Duo, then waits until the screen
-# that goes with it hosts the UI: the outer one is the primary display.
-fold() {
-    local udid="$1" pose="$2" expected primary attempt
-    [[ "${pose}" = "close" ]] && progress "folding the iPhone Duo" || progress "unfolding the iPhone Duo"
-    local active=""
-    for (( attempt = 0; attempt < 60; attempt++ )); do
-        active=$(hinge -d "${udid}" posture --json | python3 -I -c '
-import json, sys
-print(str(any(d["active"] for d in json.load(sys.stdin)["displays"])).lower())')
-        [[ "${active}" = "true" ]] && break
-        sleep 0.5
-    done
-    [[ "${active}" = "true" ]] || return 1
-    if [[ "${pose}" = "open" ]]; then
-        hinge -d "${udid}" -t 5 close || return 1
-    fi
-    hinge -d "${udid}" -t 5 "${pose}" || return 1
-    [[ "${pose}" = "close" ]] && expected=true || expected=false
-    for (( attempt = 0; attempt < 20; attempt++ )); do
-        primary=$(hinge -d "${udid}" posture --json | python3 -I -c '
-import json, sys
-print(str(next((d["primary"] for d in json.load(sys.stdin)["displays"] if d["active"]), "")).lower())')
-        [[ "${primary}" = "${expected}" ]] && return 0
-        sleep 0.5
-    done
-    return 1
 }
 
 # Every running process started under the given one, deepest first.
@@ -621,6 +587,7 @@ run_tests() {
     local reported
     reported=$(wc -l <"${log}" | tr -d ' ')
     TEST_RUNNER_SCREENSHOT_DELIVERY_FOLDER="${delivery}" TEST_RUNNER_SCREENSHOT_FILTER_LISTS="${FILTER_LISTS}" \
+    TEST_RUNNER_SCREENSHOT_DEVICE="${screen}" \
     xcodebuild test-without-building -project "${PROJECT}" -scheme "${SCHEME}" "$@" \
         -derivedDataPath "${DERIVED_DATA}" -resultBundlePath "${bundle}" \
         -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIME_ALLOWANCE}" \
@@ -683,16 +650,9 @@ attempt_device() {
         return
     fi
 
-    local screen pose reason
+    local screen reason
     for screen in $(device_screens "${key}"); do
         [[ $(shot_count "${screen}" "${selected_shots[@]}") -gt 0 ]] || continue
-        if [[ "${key}" = "duo" ]]; then
-            [[ "${screen}" = "duo-outer" ]] && pose="close" || pose="open"
-            if ! fold "${udid}" "${pose}" >>"${log}" 2>&1; then
-                echo "hinge could not ${pose} the iPhone Duo"
-                return
-            fi
-        fi
         reason=$(run_screen "${results}.${screen}.xcresult" "${log}" "${udid}" "${delivery}" "${screen}" "${began}")
         [[ -z "${reason}" ]] || { echo "${reason}"; return; }
     done

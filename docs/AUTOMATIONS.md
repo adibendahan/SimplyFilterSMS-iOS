@@ -11,7 +11,7 @@ Three steps, all from `Extras/`: capture (`screenshots/<version>/captures/`), fr
 - **Move `latest` only once the set is whole.** The upload replaces every screenshot in App Store Connect, so a `latest` pointing at a half-captured version uploads half a set. During a release, frame the new captures with `-v <version>`, and pass `--set-latest` only on the run that frames everything.
 - **Old versions stay on disk** (about 390 MB each) until you delete their folders; nothing reads them unless given `-v` or `path:`.
 
-Needs `hinge` for the Duo (`brew install artemnovichkov/tap/hinge`), Google Chrome for framing, and Apple's device frames in `Extras/local/bezels/`. Captions live in `Extras/fastlane/store_screenshots/captions/<locale>.json`.
+Needs Google Chrome for framing and Apple's device frames in `Extras/local/bezels/`. Captions live in `Extras/fastlane/store_screenshots/captions/<locale>.json`.
 
 ```sh
 cd Extras
