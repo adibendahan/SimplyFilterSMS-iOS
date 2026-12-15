@@ -2,14 +2,15 @@
 //  StayReachableViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 18/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class StayReachableViewModelTests: XCTestCase {
+@MainActor
+final class StayReachableViewModelTests {
 
     private var appManager: mock_AppManager!
     private var persistenceManager: mock_PersistenceManager!
@@ -17,8 +18,7 @@ class StayReachableViewModelTests: XCTestCase {
     private var testSubject: StayReachableView.ViewModel!
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.appManager = mock_AppManager()
         self.persistenceManager = mock_PersistenceManager()
         self.defaultsManager = mock_DefaultsManager()
@@ -29,15 +29,8 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject = StayReachableView.ViewModel(appManager: self.appManager)
     }
 
-    override func tearDown() {
-        self.testSubject = nil
-        self.defaultsManager = nil
-        self.persistenceManager = nil
-        self.appManager = nil
-        super.tearDown()
-    }
-
     //MARK: Tests
+    @Test
     func test_init_inEnglish_startsWithEnglishThenTheFirstOtherPhoneLanguage() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
@@ -49,14 +42,15 @@ class StayReachableViewModelTests: XCTestCase {
                                                        phoneLanguages: [.english, hebrew, french])
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [.english, hebrew])
-        XCTAssertEqual(self.testSubject.appLanguage, .english)
-        XCTAssertEqual(self.testSubject.phoneLanguages, [hebrew, french])
-        XCTAssertFalse(self.testSubject.otherLanguages.contains(.english))
-        XCTAssertFalse(self.testSubject.otherLanguages.contains(hebrew))
-        XCTAssertFalse(self.testSubject.otherLanguages.contains(french))
+        #expect(self.testSubject.sections.map(\.language) == [.english, hebrew])
+        #expect(self.testSubject.appLanguage == .english)
+        #expect(self.testSubject.phoneLanguages == [hebrew, french])
+        #expect(!self.testSubject.otherLanguages.contains(.english))
+        #expect(!self.testSubject.otherLanguages.contains(hebrew))
+        #expect(!self.testSubject.otherLanguages.contains(french))
     }
 
+    @Test
     func test_init_inEnglishWithNoOtherPhoneLanguage_startsWithEnglishOnly() {
         // Act
         self.testSubject = StayReachableView.ViewModel(appManager: self.appManager,
@@ -64,10 +58,11 @@ class StayReachableViewModelTests: XCTestCase {
                                                        phoneLanguages: [.english])
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [.english])
-        XCTAssertTrue(self.testSubject.phoneLanguages.isEmpty)
+        #expect(self.testSubject.sections.map(\.language) == [.english])
+        #expect(self.testSubject.phoneLanguages.isEmpty)
     }
 
+    @Test
     func test_init_inAnotherAppLanguage_startsWithItThenEnglish() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
@@ -79,14 +74,15 @@ class StayReachableViewModelTests: XCTestCase {
                                                        phoneLanguages: [hebrew, arabic])
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [hebrew, .english])
-        XCTAssertEqual(self.testSubject.appLanguage, hebrew)
-        XCTAssertEqual(self.testSubject.phoneLanguages, [arabic])
-        XCTAssertTrue(self.testSubject.otherLanguages.contains(.english))
-        XCTAssertFalse(self.testSubject.otherLanguages.contains(hebrew))
-        XCTAssertFalse(self.testSubject.otherLanguages.contains(arabic))
+        #expect(self.testSubject.sections.map(\.language) == [hebrew, .english])
+        #expect(self.testSubject.appLanguage == hebrew)
+        #expect(self.testSubject.phoneLanguages == [arabic])
+        #expect(self.testSubject.otherLanguages.contains(.english))
+        #expect(!self.testSubject.otherLanguages.contains(hebrew))
+        #expect(!self.testSubject.otherLanguages.contains(arabic))
     }
 
+    @Test
     func test_newFilterTexts_skipsBlankRepeatedAndAllowed() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
@@ -106,11 +102,12 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections = [english, hebrew]
 
         // Verify
-        XCTAssertEqual(self.testSubject.newFilterTexts, ["Adi", "בן דהן", "הרצל"])
-        XCTAssertTrue(self.testSubject.isAlreadyAllowed("Ben-Dahan"))
-        XCTAssertFalse(self.testSubject.isAlreadyAllowed("  "))
+        #expect(self.testSubject.newFilterTexts == ["Adi", "בן דהן", "הרצל"])
+        #expect(self.testSubject.isAlreadyAllowed("Ben-Dahan"))
+        #expect(!self.testSubject.isAlreadyAllowed("  "))
     }
 
+    @Test
     func test_isSkipped_marksOnlyTheLaterRepeat() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
@@ -124,13 +121,14 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections = [english, hebrew]
 
         // Verify
-        XCTAssertFalse(self.testSubject.isSkipped(.firstName, in: english))
-        XCTAssertFalse(self.testSubject.isSkipped(.surname, in: english))
-        XCTAssertTrue(self.testSubject.isSkipped(.street, in: english))
-        XCTAssertTrue(self.testSubject.isSkipped(.firstName, in: hebrew))
-        XCTAssertEqual(self.testSubject.newFilterTexts, ["Adi", "Herzl"])
+        #expect(!self.testSubject.isSkipped(.firstName, in: english))
+        #expect(!self.testSubject.isSkipped(.surname, in: english))
+        #expect(self.testSubject.isSkipped(.street, in: english))
+        #expect(self.testSubject.isSkipped(.firstName, in: hebrew))
+        #expect(self.testSubject.newFilterTexts == ["Adi", "Herzl"])
     }
 
+    @Test
     func test_skippedNote_namesAllowedAndRepeatedTexts() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
@@ -147,10 +145,11 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections = [english]
 
         // Verify
-        XCTAssertEqual(self.testSubject.skippedNote(for: english), "\u{2068}Adi\u{2069} is already allowed. \u{2068}Cohen\u{2069} is entered twice.")
-        XCTAssertEqual(self.testSubject.skippedNote(for: StayReachableView.LanguageSection(language: .english)), "")
+        #expect(self.testSubject.skippedNote(for: english) == "\u{2068}Adi\u{2069} is already allowed. \u{2068}Cohen\u{2069} is entered twice.")
+        #expect(self.testSubject.skippedNote(for: StayReachableView.LanguageSection(language: .english)) == "")
     }
 
+    @Test
     func test_skippedNote_namesEachTextOnce() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
@@ -167,9 +166,10 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections = [english]
 
         // Verify
-        XCTAssertEqual(self.testSubject.skippedNote(for: english), "\u{2068}Aaa\u{2069} is already allowed.")
+        #expect(self.testSubject.skippedNote(for: english) == "\u{2068}Aaa\u{2069} is already allowed.")
     }
 
+    @Test
     func test_sectionLabels_followTheSectionLanguage() {
         // Prepare
         let polish = StayReachableView.LanguageSection(language: Locale.LanguageCode("pl"))
@@ -178,17 +178,18 @@ class StayReachableViewModelTests: XCTestCase {
         let klingon = StayReachableView.LanguageSection(language: Locale.LanguageCode("tlh"))
 
         // Verify
-        XCTAssertEqual(self.testSubject.title(for: .firstName, in: polish), "Imię")
-        XCTAssertEqual(self.testSubject.title(for: polish), Locale.LanguageCode("pl").nativeName)
-        XCTAssertEqual(self.testSubject.layoutDirection(for: polish), .leftToRight)
-        XCTAssertEqual(self.testSubject.prompt(for: .street, in: persian), "فقط نام، بدون پلاک")
-        XCTAssertEqual(self.testSubject.layoutDirection(for: persian), .rightToLeft)
-        XCTAssertEqual(self.testSubject.title(for: .street, in: hebrew), "רחוב")
-        XCTAssertEqual(self.testSubject.title(for: .street, in: klingon), "stayReachable_street"~)
-        XCTAssertEqual(self.testSubject.title(for: klingon), Locale.LanguageCode("tlh").displayName)
-        XCTAssertNil(self.testSubject.layoutDirection(for: klingon))
+        #expect(self.testSubject.title(for: .firstName, in: polish) == "Imię")
+        #expect(self.testSubject.title(for: polish) == Locale.LanguageCode("pl").nativeName)
+        #expect(self.testSubject.layoutDirection(for: polish) == .leftToRight)
+        #expect(self.testSubject.prompt(for: .street, in: persian) == "فقط نام، بدون پلاک")
+        #expect(self.testSubject.layoutDirection(for: persian) == .rightToLeft)
+        #expect(self.testSubject.title(for: .street, in: hebrew) == "רחוב")
+        #expect(self.testSubject.title(for: .street, in: klingon) == "stayReachable_street"~)
+        #expect(self.testSubject.title(for: klingon) == Locale.LanguageCode("tlh").displayName)
+        #expect(self.testSubject.layoutDirection(for: klingon) == nil)
     }
 
+    @Test
     func test_init_loadsAllowedTextsOnce() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
@@ -207,12 +208,13 @@ class StayReachableViewModelTests: XCTestCase {
         let skippedNote = self.testSubject.skippedNote(for: english)
 
         // Verify
-        XCTAssertEqual(newFilterTexts, ["Cohen"])
-        XCTAssertFalse(skippedNote.isEmpty)
-        XCTAssertEqual(self.persistenceManager.fetchFilterRecordsCounter, 1)
-        XCTAssertEqual(self.persistenceManager.isDuplicateFilterCounter, 0)
+        #expect(newFilterTexts == ["Cohen"])
+        #expect(!skippedNote.isEmpty)
+        #expect(self.persistenceManager.fetchFilterRecordsCounter == 1)
+        #expect(self.persistenceManager.isDuplicateFilterCounter == 0)
     }
 
+    @Test
     func test_isAlreadyAllowed_ignoresCase() {
         // Prepare
         let existingFilters = self.allowFilters(["dana", "LEVI"])
@@ -224,11 +226,12 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject = StayReachableView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(self.testSubject.isAlreadyAllowed("Dana"))
-        XCTAssertTrue(self.testSubject.isAlreadyAllowed(" levi "))
-        XCTAssertFalse(self.testSubject.isAlreadyAllowed("Danaher"))
+        #expect(self.testSubject.isAlreadyAllowed("Dana"))
+        #expect(self.testSubject.isAlreadyAllowed(" levi "))
+        #expect(!self.testSubject.isAlreadyAllowed("Danaher"))
     }
 
+    @Test
     func test_isAlreadyAllowed_followsTheDuplicateRule() {
         // Prepare
         let caseSensitive = self.allowFilters(["Herzl"], filterCase: .caseSensitive)
@@ -241,10 +244,11 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject = StayReachableView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(self.testSubject.isAlreadyAllowed("herzl"))
-        XCTAssertFalse(self.testSubject.isAlreadyAllowed("Cohen"))
+        #expect(self.testSubject.isAlreadyAllowed("herzl"))
+        #expect(!self.testSubject.isAlreadyAllowed("Cohen"))
     }
 
+    @Test
     func test_init_remembered_restoresTheFiltersCurrentText() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
@@ -260,13 +264,14 @@ class StayReachableViewModelTests: XCTestCase {
                                                        phoneLanguages: [.english, Locale.LanguageCode("he")])
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [.english])
-        XCTAssertEqual(self.testSubject.sections[0].texts, ["Adi", "", "Herzl St"])
-        XCTAssertEqual(self.testSubject.changeCount, 0)
-        XCTAssertFalse(self.testSubject.isSkipped(.firstName, in: self.testSubject.sections[0]))
-        XCTAssertTrue(self.testSubject.skippedNote(for: self.testSubject.sections[0]).isEmpty)
+        #expect(self.testSubject.sections.map(\.language) == [.english])
+        #expect(self.testSubject.sections[0].texts == ["Adi", "", "Herzl St"])
+        #expect(self.testSubject.changeCount == 0)
+        #expect(!self.testSubject.isSkipped(.firstName, in: self.testSubject.sections[0]))
+        #expect(self.testSubject.skippedNote(for: self.testSubject.sections[0]).isEmpty)
     }
 
+    @Test
     func test_restoredFieldEdited_countsAsAnEditOfItsOwnFilter() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -282,13 +287,14 @@ class StayReachableViewModelTests: XCTestCase {
         let section = self.testSubject.sections[0]
 
         // Verify
-        XCTAssertFalse(self.testSubject.isSkipped(.firstName, in: section))
-        XCTAssertTrue(self.testSubject.skippedNote(for: section).isEmpty)
-        XCTAssertTrue(self.testSubject.newFilterTexts.isEmpty)
-        XCTAssertEqual(self.testSubject.editedTexts, ["ADI"])
-        XCTAssertEqual(self.testSubject.changeCount, 1)
+        #expect(!self.testSubject.isSkipped(.firstName, in: section))
+        #expect(self.testSubject.skippedNote(for: section).isEmpty)
+        #expect(self.testSubject.newFilterTexts.isEmpty)
+        #expect(self.testSubject.editedTexts == ["ADI"])
+        #expect(self.testSubject.changeCount == 1)
     }
 
+    @Test
     func test_restoredFieldCleared_countsAsAChange() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -303,11 +309,12 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections[0].firstName = ""
 
         // Verify
-        XCTAssertEqual(self.testSubject.clearedFieldCount, 1)
-        XCTAssertEqual(self.testSubject.changeCount, 1)
-        XCTAssertEqual(self.testSubject.addButtonTitle, "stayReachable_saveChanges"~)
+        #expect(self.testSubject.clearedFieldCount == 1)
+        #expect(self.testSubject.changeCount == 1)
+        #expect(self.testSubject.addButtonTitle == "stayReachable_saveChanges"~)
     }
 
+    @Test
     func test_addButtonTitle_newTextsAlongsideEdits_countsOnlyTheNewOnes() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -323,10 +330,11 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.sections[0].street = "Herzl"
 
         // Verify
-        XCTAssertEqual(self.testSubject.changeCount, 2)
-        XCTAssertEqual(self.testSubject.addButtonTitle, String.localizedStringWithFormat("stayReachable_addFilters"~, 1))
+        #expect(self.testSubject.changeCount == 2)
+        #expect(self.testSubject.addButtonTitle == String.localizedStringWithFormat("stayReachable_addFilters"~, 1))
     }
 
+    @Test
     func test_restoredFieldEditedToAnotherAllowedText_isSkipped() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Dana"])
@@ -342,11 +350,12 @@ class StayReachableViewModelTests: XCTestCase {
         let section = self.testSubject.sections[0]
 
         // Verify
-        XCTAssertTrue(self.testSubject.isSkipped(.firstName, in: section))
-        XCTAssertFalse(self.testSubject.skippedNote(for: section).isEmpty)
-        XCTAssertEqual(self.testSubject.changeCount, 0)
+        #expect(self.testSubject.isSkipped(.firstName, in: section))
+        #expect(!self.testSubject.skippedNote(for: section).isEmpty)
+        #expect(self.testSubject.changeCount == 0)
     }
 
+    @Test
     func test_addFilters_savesTheSections() {
         // Prepare
         let stayReachableManager = mock_StayReachableManager()
@@ -362,10 +371,11 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.addFilters()
 
         // Verify
-        XCTAssertEqual(stayReachableManager.saveCounter, 1)
-        XCTAssertEqual(savedSections.map(\.firstName), ["Adi"])
+        #expect(stayReachableManager.saveCounter == 1)
+        #expect(savedSections.map(\.firstName) == ["Adi"])
     }
 
+    @Test
     func test_init_rememberedOtherLanguageOnly_keepsTheAppLanguageFirst() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
@@ -380,10 +390,11 @@ class StayReachableViewModelTests: XCTestCase {
                                                        phoneLanguages: [.english, hebrew])
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [.english, hebrew])
-        XCTAssertEqual(self.testSubject.sections[1].firstName, "עדי")
+        #expect(self.testSubject.sections.map(\.language) == [.english, hebrew])
+        #expect(self.testSubject.sections[1].firstName == "עדי")
     }
 
+    @Test
     func test_addAndRemoveSection_updatesUnusedLanguages() {
         // Prepare
         let french = Locale.LanguageCode("fr")
@@ -396,10 +407,11 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.removeSection(frenchSection)
 
         // Verify
-        XCTAssertFalse(unusedAfterAdd.contains(french))
-        XCTAssertEqual(self.testSubject.unusedLanguages(in: [french]), [french])
+        #expect(!unusedAfterAdd.contains(french))
+        #expect(self.testSubject.unusedLanguages(in: [french]) == [french])
     }
 
+    @Test
     func test_languageChoices_keepOwnLanguageAndSkipOthers() {
         // Prepare
         let french = Locale.LanguageCode("fr")
@@ -412,9 +424,10 @@ class StayReachableViewModelTests: XCTestCase {
         let choices = self.testSubject.languageChoices(in: [french, german], for: frenchSection)
 
         // Verify
-        XCTAssertEqual(choices, [french])
+        #expect(choices == [french])
     }
 
+    @Test
     func test_setLanguage_changesOnlyThatSection() {
         // Prepare
         let french = Locale.LanguageCode("fr")
@@ -426,7 +439,7 @@ class StayReachableViewModelTests: XCTestCase {
         self.testSubject.setLanguage(german, for: frenchSection)
 
         // Verify
-        XCTAssertEqual(self.testSubject.sections.map(\.language), [.english, german])
+        #expect(self.testSubject.sections.map(\.language) == [.english, german])
     }
 
 

@@ -4,25 +4,29 @@
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class NetworkStatusTests: XCTestCase {
+@MainActor
+struct NetworkStatusTests {
 
+    @Test
     func test_comingBackFromOfflineIsAReconnection() {
-        XCTAssertTrue(NetworkStatus.online.isReconnection(from: .offline))
+        #expect(NetworkStatus.online.isReconnection(from: .offline))
     }
 
+    @Test
     func test_theFirstReportIsNotAReconnection() {
-        XCTAssertFalse(NetworkStatus.online.isReconnection(from: .unknown))
-        XCTAssertFalse(NetworkStatus.offline.isReconnection(from: .unknown))
+        #expect(!NetworkStatus.online.isReconnection(from: .unknown))
+        #expect(!NetworkStatus.offline.isReconnection(from: .unknown))
     }
 
+    @Test
     func test_nothingElseIsAReconnection() {
-        XCTAssertFalse(NetworkStatus.online.isReconnection(from: .online))
-        XCTAssertFalse(NetworkStatus.offline.isReconnection(from: .online))
-        XCTAssertFalse(NetworkStatus.offline.isReconnection(from: .offline))
-        XCTAssertFalse(NetworkStatus.unknown.isReconnection(from: .offline))
-        XCTAssertFalse(NetworkStatus.unknown.isReconnection(from: .online))
+        #expect(!NetworkStatus.online.isReconnection(from: .online))
+        #expect(!NetworkStatus.offline.isReconnection(from: .online))
+        #expect(!NetworkStatus.offline.isReconnection(from: .offline))
+        #expect(!NetworkStatus.unknown.isReconnection(from: .offline))
+        #expect(!NetworkStatus.unknown.isReconnection(from: .online))
     }
 }

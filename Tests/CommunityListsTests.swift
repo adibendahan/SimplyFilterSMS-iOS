@@ -2,20 +2,20 @@
 //  CommunityListsTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 12/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 import NaturalLanguage
 import IdentityLookup
 @testable import Simply_Filter_SMS
 
-class CommunityListsTests: XCTestCase {
+@MainActor
+final class CommunityListsTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.persistenceManager = PersistenceManager(inMemory: true)
         self.filterListService = mock_FilterListService()
         self.networkSyncManager = mock_NetworkSyncManager()
@@ -40,7 +40,7 @@ class CommunityListsTests: XCTestCase {
 
 
     //MARK: Tests
-    @MainActor
+    @Test
     func test_curatedEntry_startsOff() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
@@ -51,22 +51,22 @@ class CommunityListsTests: XCTestCase {
 
         // Verify
         let communityLists = self.filterListManager.communityLists
-        XCTAssertEqual(communityLists.map(\.url), [self.curatedURL])
-        XCTAssertEqual(communityLists.first?.name, "Scam Guard")
-        XCTAssertEqual(communityLists.first?.description, "Blocks scams")
-        XCTAssertEqual(communityLists.first?.homepage, URL(string: "https://example.com"))
-        XCTAssertEqual(communityLists.first?.isCurated, true)
-        XCTAssertEqual(communityLists.first?.isActive, false)
-        XCTAssertEqual(communityLists.first?.locale?.identifier, "en-US", "the catalog's locale beats the file's")
-        XCTAssertTrue(self.filterListManager.filterListLanguages.isEmpty, "a Community List isn't an AI Filtering language")
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+        #expect(communityLists.map(\.url) == [self.curatedURL])
+        #expect(communityLists.first?.name == "Scam Guard")
+        #expect(communityLists.first?.description == "Blocks scams")
+        #expect(communityLists.first?.homepage == URL(string: "https://example.com"))
+        #expect(communityLists.first?.isCurated == true)
+        #expect(communityLists.first?.isActive == false)
+        #expect(communityLists.first?.locale?.identifier == "en-US", "the catalog's locale beats the file's")
+        #expect(self.filterListManager.filterListLanguages.isEmpty, "a Community List isn't an AI Filtering language")
+        #expect(self.evaluate(body: "fast loan").action == .allow)
 
         self.filterListManager.setCommunityListActive(self.communityList(self.curatedURL), value: true)
-        XCTAssertEqual(self.filterListManager.activeCommunityListsCount, 1)
-        XCTAssertEqual(self.evaluate(body: "fast loan").match, .filterList("Scam Guard"))
+        #expect(self.filterListManager.activeCommunityListsCount == 1)
+        #expect(self.evaluate(body: "fast loan").match == .filterList("Scam Guard"))
     }
 
-    @MainActor
+    @Test
     func test_subscribe_downloadsAndAppliesLikeAILists() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -78,17 +78,17 @@ class CommunityListsTests: XCTestCase {
 
         // Verify
         let blocked = self.evaluate(body: "fast loan")
-        XCTAssertEqual(blocked.action, .junk)
-        XCTAssertEqual(blocked.match, .filterList("Mine"))
-        XCTAssertEqual(self.evaluate(body: "loan approved", sender: "MyBank").action, .allow)
-        XCTAssertEqual(self.filterListManager.communityLists.first?.isCurated, false)
-        XCTAssertEqual(self.filterListManager.communityLists.first?.locale?.identifier, "he-IL")
+        #expect(blocked.action == .junk)
+        #expect(blocked.match == .filterList("Mine"))
+        #expect(self.evaluate(body: "loan approved", sender: "MyBank").action == .allow)
+        #expect(self.filterListManager.communityLists.first?.isCurated == false)
+        #expect(self.filterListManager.communityLists.first?.locale?.identifier == "he-IL")
 
         self.filterListManager.setCommunityListActive(self.communityList(self.userURL), value: false)
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+        #expect(self.evaluate(body: "fast loan").action == .allow)
     }
 
-    @MainActor
+    @Test
     func test_subscribe_savesThePreviewedFile_withoutRefreshing() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -100,20 +100,20 @@ class CommunityListsTests: XCTestCase {
         await self.subscribe(self.userURL)
 
         // Verify
-        XCTAssertEqual(self.filterListService.fetchFilterListCounter, 1, "only the preview downloads the file")
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 0)
-        XCTAssertEqual(self.filterListManager.filterListsLastUpdated, lastUpdated, "the daily check still runs")
-        XCTAssertEqual(self.persistenceManager.cachedFilterLists()?.cacheSection(for: self.userURL)?.etag, "mine.sfsfilters-1")
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .junk)
+        #expect(self.filterListService.fetchFilterListCounter == 1, "only the preview downloads the file")
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 0)
+        #expect(self.filterListManager.filterListsLastUpdated == lastUpdated, "the daily check still runs")
+        #expect(self.persistenceManager.cachedFilterLists()?.cacheSection(for: self.userURL)?.etag == "mine.sfsfilters-1")
+        #expect(self.evaluate(body: "fast loan").action == .junk)
     }
 
-    @MainActor
+    @Test
     func test_subscribe_withoutCache_failsAndStaysOff() async {
         // Prepare
         self.listsByURL[self.userURL] = self.payload(filters: [self.denyRecord("loan")])
         let preview = await self.filterListManager.previewCommunityList(at: URL(string: self.userURL)!)
         guard case .success(let communityList) = preview else {
-            XCTFail("preview failed")
+            Issue.record("preview failed")
             return
         }
 
@@ -121,12 +121,12 @@ class CommunityListsTests: XCTestCase {
         let isSubscribed = await self.filterListManager.subscribeCommunityList(communityList)
 
         // Verify
-        XCTAssertFalse(isSubscribed)
-        XCTAssertTrue(self.filterListManager.communityLists.isEmpty)
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+        #expect(!isSubscribed)
+        #expect(self.filterListManager.communityLists.isEmpty)
+        #expect(self.evaluate(body: "fast loan").action == .allow)
     }
 
-    @MainActor
+    @Test
     func test_refresh_keepsSubscribedLists_dropsRemovedOnes() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -138,15 +138,15 @@ class CommunityListsTests: XCTestCase {
         await self.filterListManager.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.evaluate(body: "casino bonus").action, .junk, "a list outside the catalog still refreshes")
+        #expect(self.evaluate(body: "casino bonus").action == .junk, "a list outside the catalog still refreshes")
 
         self.filterListManager.removeCommunityList(self.communityList(self.userURL))
         await self.filterListManager.refreshFilterLists()
-        XCTAssertTrue(self.filterListManager.communityLists.isEmpty)
-        XCTAssertNil(self.persistenceManager.cachedFilterLists()?.lists.first(where: { $0.url == self.userURL }))
+        #expect(self.filterListManager.communityLists.isEmpty)
+        #expect(self.persistenceManager.cachedFilterLists()?.lists.first(where: { $0.url == self.userURL }) == nil)
     }
 
-    @MainActor
+    @Test
     func test_refresh_activeListUpdated_namesCommunityLists() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -163,10 +163,10 @@ class CommunityListsTests: XCTestCase {
         await self.filterListManager.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(updatedEntryType, .curatedCommunityList)
+        #expect(updatedEntryType == .curatedCommunityList)
     }
 
-    @MainActor
+    @Test
     func test_removeCuratedList_onlyTurnsItOff() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
@@ -178,10 +178,10 @@ class CommunityListsTests: XCTestCase {
         self.filterListManager.removeCommunityList(self.communityList(self.curatedURL))
 
         // Verify
-        XCTAssertEqual(self.filterListManager.communityLists.map(\.isActive), [false])
+        #expect(self.filterListManager.communityLists.map(\.isActive) == [false])
     }
 
-    @MainActor
+    @Test
     func test_curatedListLeavesCatalog_removedEvenWhenOn() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
@@ -194,12 +194,12 @@ class CommunityListsTests: XCTestCase {
         await self.filterListManager.refreshFilterLists()
 
         // Verify
-        XCTAssertTrue(self.filterListManager.communityLists.isEmpty)
-        XCTAssertTrue(self.persistenceManager.fetchCommunityListRecords().isEmpty)
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+        #expect(self.filterListManager.communityLists.isEmpty)
+        #expect(self.persistenceManager.fetchCommunityListRecords().isEmpty)
+        #expect(self.evaluate(body: "fast loan").action == .allow)
     }
 
-    @MainActor
+    @Test
     func test_evaluation_communityAllowBeatsAIDeny() async {
         // Prepare
         self.catalogEntries = [FilterListCatalogEntry(id: "ai-en", name: "English", url: self.englishURL, language: "en")]
@@ -207,22 +207,22 @@ class CommunityListsTests: XCTestCase {
         self.listsByURL[self.userURL] = self.payload(filters: [self.allowRecord("loan")])
         await self.filterListManager.refreshFilterLists()
         self.filterListManager.setFilterListActive(for: .english, value: true)
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .junk)
+        #expect(self.evaluate(body: "fast loan").action == .junk)
 
         // Act
         await self.subscribe(self.userURL)
 
         // Verify
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow, "allow lists run before deny lists, whoever owns them")
+        #expect(self.evaluate(body: "fast loan").action == .allow, "allow lists run before deny lists, whoever owns them")
     }
 
-    @MainActor
+    @Test
     func test_evaluation_userDenyBeatsCommunityAllow() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [self.allowRecord("loan")])
         await self.subscribe(self.userURL)
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .allow)
+        #expect(self.evaluate(body: "fast loan").action == .allow)
 
         // Act
         _ = self.persistenceManager.addFilter(text: "loan",
@@ -233,10 +233,10 @@ class CommunityListsTests: XCTestCase {
                                               filterCase: .caseInsensitive)
 
         // Verify
-        XCTAssertEqual(self.evaluate(body: "fast loan").action, .junk, "the user's own deny filters run before every list's allow records")
+        #expect(self.evaluate(body: "fast loan").action == .junk, "the user's own deny filters run before every list's allow records")
     }
 
-    @MainActor
+    @Test
     func test_evaluation_aiListsMatchBeforeCommunityLists() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry,
@@ -250,10 +250,10 @@ class CommunityListsTests: XCTestCase {
         self.filterListManager.setFilterListActive(for: .english, value: true)
 
         // Verify
-        XCTAssertEqual(self.evaluate(body: "fast loan").match, .filterList(NLLanguage.english.localizedName!))
+        #expect(self.evaluate(body: "fast loan").match == .filterList(NLLanguage.english.localizedName!))
     }
 
-    @MainActor
+    @Test
     func test_preview_refusesNamesAndAuthorsTooWideForTheRow() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -275,14 +275,14 @@ class CommunityListsTests: XCTestCase {
         let wideJapaneseName = await self.filterListManager.previewCommunityList(at: url)
 
         // Verify
-        XCTAssertNil(atTheLimit.failure)
-        XCTAssertEqual(longName.failure, .nameTooLong)
-        XCTAssertEqual(longAuthor.failure, .authorTooLong)
-        XCTAssertNil(japaneseAtTheLimit.failure)
-        XCTAssertEqual(wideJapaneseName.failure, .nameTooLong)
+        #expect(atTheLimit.failure == nil)
+        #expect(longName.failure == .nameTooLong)
+        #expect(longAuthor.failure == .authorTooLong)
+        #expect(japaneseAtTheLimit.failure == nil)
+        #expect(wideJapaneseName.failure == .nameTooLong)
     }
 
-    @MainActor
+    @Test
     func test_preview_refusesBadLinks() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
@@ -309,24 +309,24 @@ class CommunityListsTests: XCTestCase {
         let offline = await self.filterListManager.previewCommunityList(at: URL(string: "https://lists.example.com/b.sfsfilters")!)
 
         // Verify
-        XCTAssertEqual(httpLink.failure, .invalidURL)
-        XCTAssertEqual(listed.failure, .alreadySubscribed)
-        XCTAssertEqual(notAList.failure, .notAList)
-        XCTAssertEqual(noName.failure, .missingName)
-        XCTAssertEqual(blankDescription.failure, .missingDescription)
-        XCTAssertEqual(noAuthor.failure, .missingAuthor)
-        XCTAssertEqual(httpHomepage.failure, .invalidHomepage)
-        XCTAssertEqual(noLocale.failure, .invalidLocale)
+        #expect(httpLink.failure == .invalidURL)
+        #expect(listed.failure == .alreadySubscribed)
+        #expect(notAList.failure == .notAList)
+        #expect(noName.failure == .missingName)
+        #expect(blankDescription.failure == .missingDescription)
+        #expect(noAuthor.failure == .missingAuthor)
+        #expect(httpHomepage.failure == .invalidHomepage)
+        #expect(noLocale.failure == .invalidLocale)
         let previewed = try? valid.get()
-        XCTAssertEqual(previewed?.name, "Fresh")
-        XCTAssertEqual(previewed?.author, "Jane Doe")
-        XCTAssertEqual(previewed?.locale?.identifier, "he-IL")
-        XCTAssertEqual(previewed?.isActive, false)
-        XCTAssertEqual(previewed?.isCurated, false)
-        XCTAssertEqual(offline.failure, .offline)
+        #expect(previewed?.name == "Fresh")
+        #expect(previewed?.author == "Jane Doe")
+        #expect(previewed?.locale?.identifier == "he-IL")
+        #expect(previewed?.isActive == false)
+        #expect(previewed?.isCurated == false)
+        #expect(offline.failure == .offline)
     }
 
-    @MainActor
+    @Test
     func test_curatedEntry_bareFile_usesTheCatalog() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
@@ -338,13 +338,13 @@ class CommunityListsTests: XCTestCase {
 
         // Verify
         let communityList = self.filterListManager.communityLists.first
-        XCTAssertEqual(communityList?.name, "Scam Guard")
-        XCTAssertEqual(communityList?.author, "Scam Guard Team")
-        XCTAssertEqual(communityList?.locale?.identifier, "en-US")
-        XCTAssertEqual(self.evaluate(body: "fast loan").match, .filterList("Scam Guard"))
+        #expect(communityList?.name == "Scam Guard")
+        #expect(communityList?.author == "Scam Guard Team")
+        #expect(communityList?.locale?.identifier == "en-US")
+        #expect(self.evaluate(body: "fast loan").match == .filterList("Scam Guard"))
     }
 
-    @MainActor
+    @Test
     func test_curatedEntry_overridesTheFile() async {
         // Prepare
         self.catalogEntries = [FilterListCatalogEntry(id: "community-scam",
@@ -364,14 +364,14 @@ class CommunityListsTests: XCTestCase {
 
         // Verify
         let communityList = self.filterListManager.communityLists.first
-        XCTAssertEqual(communityList?.name, "Our Title")
-        XCTAssertEqual(communityList?.description, "Our subtitle")
-        XCTAssertEqual(communityList?.author, "Our Team")
-        XCTAssertEqual(communityList?.homepage, URL(string: "https://ours.example.com"))
-        XCTAssertEqual(self.evaluate(body: "fast loan").match, .filterList("Our Title"))
+        #expect(communityList?.name == "Our Title")
+        #expect(communityList?.description == "Our subtitle")
+        #expect(communityList?.author == "Our Team")
+        #expect(communityList?.homepage == URL(string: "https://ours.example.com"))
+        #expect(self.evaluate(body: "fast loan").match == .filterList("Our Title"))
     }
 
-    @MainActor
+    @Test
     func test_catalogEntry_ignoredWhenItsTypeIsUnknownOrIncomplete() async {
         // Prepare
         let curatedType = FilterListCatalogEntryType.curatedCommunityList.rawValue
@@ -387,19 +387,21 @@ class CommunityListsTests: XCTestCase {
         await self.filterListManager.refreshFilterLists()
 
         // Verify
-        XCTAssertTrue(self.filterListManager.communityLists.isEmpty)
-        XCTAssertTrue(self.filterListManager.filterListLanguages.isEmpty)
+        #expect(self.filterListManager.communityLists.isEmpty)
+        #expect(self.filterListManager.filterListLanguages.isEmpty)
     }
 
+    @Test
     func test_catalogEntryType_untypedWithLanguageIsAIFiltering() {
         let untyped = FilterListCatalogEntry(id: "ai-he", name: "Hebrew", url: "he.sfsfilters", language: "he")
         let typed = FilterListCatalogEntry(id: "ai-he", name: "Hebrew", url: "he.sfsfilters", language: "he", type: "ai-filtering-language")
 
-        XCTAssertEqual(untyped.entryType, .aiFilteringLanguage)
-        XCTAssertEqual(typed.entryType, .aiFilteringLanguage)
-        XCTAssertEqual(self.curatedEntry.entryType, .curatedCommunityList)
+        #expect(untyped.entryType == .aiFilteringLanguage)
+        #expect(typed.entryType == .aiFilteringLanguage)
+        #expect(self.curatedEntry.entryType == .curatedCommunityList)
     }
 
+    @Test
     func test_ensuredRecord_mergesDuplicates() {
         // Prepare
         let earlierDate = Date(timeIntervalSince1970: 100)
@@ -416,11 +418,12 @@ class CommunityListsTests: XCTestCase {
         _ = self.persistenceManager.commitContext()
 
         // Verify
-        XCTAssertTrue(ensured.isActive)
-        XCTAssertEqual(ensured.subscribedDate, earlierDate)
-        XCTAssertEqual(self.persistenceManager.fetchCommunityListRecords().count, 1)
+        #expect(ensured.isActive)
+        #expect(ensured.subscribedDate == earlierDate)
+        #expect(self.persistenceManager.fetchCommunityListRecords().count == 1)
     }
 
+    @Test
     func test_userLists_listedInSubscriptionOrder() {
         // Prepare
         let firstURL = "https://lists.example.com/zeta.sfsfilters"
@@ -435,30 +438,33 @@ class CommunityListsTests: XCTestCase {
         let communityLists = self.filterListManager.communityLists
 
         // Verify
-        XCTAssertEqual(communityLists.map(\.url), [firstURL, secondURL])
+        #expect(communityLists.map(\.url) == [firstURL, secondURL])
     }
 
+    @Test
     func test_displayName_fallsBackToFileName() {
-        XCTAssertEqual(FilterExportPayload.displayName(name: nil, url: "https://example.com/lists/simply.sfsfilters"), "simply")
-        XCTAssertEqual(FilterExportPayload.displayName(name: "", url: "https://example.com/lists/simply.sfsfilters"), "simply")
-        XCTAssertEqual(FilterExportPayload.displayName(name: "Named", url: self.userURL), "Named")
+        #expect(FilterExportPayload.displayName(name: nil, url: "https://example.com/lists/simply.sfsfilters") == "simply")
+        #expect(FilterExportPayload.displayName(name: "", url: "https://example.com/lists/simply.sfsfilters") == "simply")
+        #expect(FilterExportPayload.displayName(name: "Named", url: self.userURL) == "Named")
     }
 
+    @Test
     func test_homepage_acceptsOnlyHTTPSLinks() {
-        XCTAssertEqual(CommunityListItem.homepageURL(from: "https://example.com"), URL(string: "https://example.com"))
-        XCTAssertNil(CommunityListItem.homepageURL(from: "http://example.com"))
-        XCTAssertNil(CommunityListItem.homepageURL(from: "javascript:alert(1)"))
-        XCTAssertNil(CommunityListItem.homepageURL(from: "mailto:a@example.com"))
-        XCTAssertNil(CommunityListItem.homepageURL(from: nil))
+        #expect(CommunityListItem.homepageURL(from: "https://example.com") == URL(string: "https://example.com"))
+        #expect(CommunityListItem.homepageURL(from: "http://example.com") == nil)
+        #expect(CommunityListItem.homepageURL(from: "javascript:alert(1)") == nil)
+        #expect(CommunityListItem.homepageURL(from: "mailto:a@example.com") == nil)
+        #expect(CommunityListItem.homepageURL(from: nil) == nil)
     }
 
+    @Test
     func test_listLocale_acceptsOnlyISOCodes() {
-        XCTAssertEqual(Locale.listLocale(from: "en-US")?.identifier, "en-US")
-        XCTAssertEqual(Locale.listLocale(from: "he")?.identifier, "he")
-        XCTAssertNil(Locale.listLocale(from: "zz-99"))
-        XCTAssertNil(Locale.listLocale(from: "english"))
-        XCTAssertNil(Locale.listLocale(from: ""))
-        XCTAssertNil(Locale.listLocale(from: nil))
+        #expect(Locale.listLocale(from: "en-US")?.identifier == "en-US")
+        #expect(Locale.listLocale(from: "he")?.identifier == "he")
+        #expect(Locale.listLocale(from: "zz-99") == nil)
+        #expect(Locale.listLocale(from: "english") == nil)
+        #expect(Locale.listLocale(from: "") == nil)
+        #expect(Locale.listLocale(from: nil) == nil)
     }
 
 
@@ -507,20 +513,19 @@ class CommunityListsTests: XCTestCase {
                                    forceClearBeforeImport: nil)
     }
 
-    @MainActor
     private func subscribe(_ url: String) async {
         let preview = await self.filterListManager.previewCommunityList(at: URL(string: url)!)
         guard case .success(let communityList) = preview else {
-            XCTFail("preview failed for \(url)")
+            Issue.record("preview failed for \(url)")
             return
         }
         let isSubscribed = await self.filterListManager.subscribeCommunityList(communityList)
-        XCTAssertTrue(isSubscribed, "subscribing failed for \(url)")
+        #expect(isSubscribed, "subscribing failed for \(url)")
     }
 
     private func communityList(_ url: String) -> CommunityListItem {
         guard let communityList = self.filterListManager.communityLists.first(where: { $0.url == url }) else {
-            XCTFail("no community list for \(url)")
+            Issue.record("no community list for \(url)")
             return CommunityListItem(url: url, catalogEntry: nil, cacheSection: nil, isActive: false)
         }
         return communityList

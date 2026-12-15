@@ -2,22 +2,21 @@
 //  FilterListServiceTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 15/02/2022.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class FilterListServiceTests: XCTestCase {
+@MainActor
+final class FilterListServiceTests {
 
     var httpService = mock_HTTPService()
     var networkSyncManager = mock_NetworkSyncManager()
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-
+    init() {
         self.httpService = mock_HTTPService()
         self.networkSyncManager = mock_NetworkSyncManager()
         self.networkSyncManager.networkStatusClosure = { .online }
@@ -25,6 +24,7 @@ class FilterListServiceTests: XCTestCase {
     }
     
     //MARK: Tests
+    @Test
     func test_fetchFilterListCatalog() async {
         // Prepare
         var requestedURL: URL?
@@ -39,11 +39,12 @@ class FilterListServiceTests: XCTestCase {
         let response = await self.testSubject.fetchFilterListCatalog(etag: "old-etag")
 
         // Verify
-        XCTAssertEqual(requestedURL?.absoluteString, "https://grizz-apps-dev.s3.us-east-2.amazonaws.com/simply-filter-sms/4.0.0/catalog.json")
-        XCTAssertEqual(sentETag, "old-etag")
-        XCTAssertEqual(response, .modified(FilterListCatalogResponse(data: self.catalogData())!, etag: "new-etag"))
+        #expect(requestedURL?.absoluteString == "https://grizz-apps-dev.s3.us-east-2.amazonaws.com/simply-filter-sms/4.0.0/catalog.json")
+        #expect(sentETag == "old-etag")
+        #expect(response == .modified(FilterListCatalogResponse(data: self.catalogData())!, etag: "new-etag"))
     }
 
+    @Test
     func test_fetchFilterList_notModified() async {
         // Prepare
         let url = URL(string: "https://example.com/he.sfsfilters")!
@@ -57,10 +58,11 @@ class FilterListServiceTests: XCTestCase {
         let response = await self.testSubject.fetchFilterList(at: url, etag: "etag")
 
         // Verify
-        XCTAssertEqual(requestedURL, url)
-        XCTAssertEqual(response, .notModified)
+        #expect(requestedURL == url)
+        #expect(response == .notModified)
     }
 
+    @Test
     func test_fetchFilterList_invalidData() async {
         // Prepare
         self.httpService.fetchIfModifiedClosure = { _ in .modified(Data("not json".utf8), etag: "etag") }
@@ -69,9 +71,10 @@ class FilterListServiceTests: XCTestCase {
         let response = await self.testSubject.fetchFilterList(at: URL(string: "https://example.com/he.sfsfilters")!, etag: nil)
 
         // Verify
-        XCTAssertNil(response)
+        #expect(response == nil)
     }
 
+    @Test
     func test_fetchFilterList_requestFails() async {
         // Prepare
         self.httpService.fetchIfModifiedClosure = { _ in throw RequestError.noData }
@@ -80,9 +83,10 @@ class FilterListServiceTests: XCTestCase {
         let response = await self.testSubject.fetchFilterList(at: URL(string: "https://example.com/he.sfsfilters")!, etag: nil)
 
         // Verify
-        XCTAssertNil(response)
+        #expect(response == nil)
     }
 
+    @Test
     func test_fetch_offline() async {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
@@ -91,8 +95,8 @@ class FilterListServiceTests: XCTestCase {
         let response = await self.testSubject.fetchFilterListCatalog(etag: nil)
 
         // Verify
-        XCTAssertNil(response)
-        XCTAssertEqual(self.httpService.fetchIfModifiedCounter, 0)
+        #expect(response == nil)
+        #expect(self.httpService.fetchIfModifiedCounter == 0)
     }
     
     // MARK: Private Variables and Helpers

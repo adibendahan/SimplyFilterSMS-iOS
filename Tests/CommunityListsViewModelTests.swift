@@ -2,18 +2,18 @@
 //  CommunityListsViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 12/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class CommunityListsViewModelTests: XCTestCase {
+@MainActor
+final class CommunityListsViewModelTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.filterListManager = mock_FilterListManager()
         self.appManager = mock_AppManager()
         self.appManager.filterListManager = self.filterListManager
@@ -22,43 +22,48 @@ class CommunityListsViewModelTests: XCTestCase {
 
 
     //MARK: Tests
+    @Test
     func test_lists_comeFromTheManager() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.rowViewModels.map(\.id), [self.curatedList.url, self.userList.url])
-        XCTAssertEqual(viewModel.rowViewModels.map(\.isActive), [false, true])
+        #expect(viewModel.rowViewModels.map(\.id) == [self.curatedList.url, self.userList.url])
+        #expect(viewModel.rowViewModels.map(\.isActive) == [false, true])
     }
 
+    @Test
     func test_lists_splitIntoFeaturedAndAddedByYou() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.curatedRowViewModels.map(\.id), [self.curatedList.url])
-        XCTAssertEqual(viewModel.userRowViewModels.map(\.id), [self.userList.url])
+        #expect(viewModel.curatedRowViewModels.map(\.id) == [self.curatedList.url])
+        #expect(viewModel.userRowViewModels.map(\.id) == [self.userList.url])
     }
 
+    @Test
     func test_headline_countsActiveLists() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.activeListsCount, 1)
-        XCTAssertEqual(viewModel.headline, String.localizedStringWithFormat("communityLists_active_count"~, 1))
+        #expect(viewModel.activeListsCount == 1)
+        #expect(viewModel.headline == String.localizedStringWithFormat("communityLists_active_count"~, 1))
     }
 
+    @Test
     func test_badgeTitle_splitsAroundTheNumber() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Verify
         let title = viewModel.badgeTitle
-        XCTAssertEqual(title.count, 1)
-        XCTAssertEqual(title.text, viewModel.headline)
+        #expect(title.count == 1)
+        #expect(title.text == viewModel.headline)
     }
 
+    @Test
     func test_badgeTitle_noActiveLists_isTheOffTitle() {
         // Prepare
         self.filterListManager.communityListsClosure = { [self.curatedList] }
@@ -67,10 +72,11 @@ class CommunityListsViewModelTests: XCTestCase {
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.activeListsCount, 0)
-        XCTAssertEqual(viewModel.badgeTitle.text, viewModel.badgeOffTitle)
+        #expect(viewModel.activeListsCount == 0)
+        #expect(viewModel.badgeTitle.text == viewModel.badgeOffTitle)
     }
 
+    @Test
     func test_addedByYouFooter_withLastUpdated_startsWithIt() {
         // Prepare
         self.filterListManager.filterListsLastUpdatedClosure = { Date() }
@@ -81,10 +87,11 @@ class CommunityListsViewModelTests: XCTestCase {
 
         // Verify
         let lastUpdatedFooter = viewModel.lastUpdatedFooter ?? ""
-        XCTAssertFalse(lastUpdatedFooter.isEmpty)
-        XCTAssertEqual(footer, lastUpdatedFooter + " " + "communityLists_createList"~ + " · " + "communityLists_submitList"~)
+        #expect(!lastUpdatedFooter.isEmpty)
+        #expect(footer == lastUpdatedFooter + " " + "communityLists_createList"~ + " · " + "communityLists_submitList"~)
     }
 
+    @Test
     func test_toggle_setsTheListActive() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
@@ -97,10 +104,11 @@ class CommunityListsViewModelTests: XCTestCase {
         viewModel.rowViewModels[0].updateCommunityList(isActive: true)
 
         // Verify
-        XCTAssertEqual(changes.map(\.0), [self.curatedList.url])
-        XCTAssertEqual(changes.map(\.1), [true])
+        #expect(changes.map(\.0) == [self.curatedList.url])
+        #expect(changes.map(\.1) == [true])
     }
 
+    @Test
     func test_refresh_keepsRowViewModelsByID() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
@@ -113,11 +121,12 @@ class CommunityListsViewModelTests: XCTestCase {
         viewModel.refresh()
 
         // Verify
-        XCTAssertTrue(viewModel.rowViewModels[0] === curatedRow)
-        XCTAssertTrue(curatedRow.isActive)
-        XCTAssertEqual(viewModel.rowViewModels.count, 1)
+        #expect(viewModel.rowViewModels[0] === curatedRow)
+        #expect(curatedRow.isActive)
+        #expect(viewModel.rowViewModels.count == 1)
     }
 
+    @Test
     func test_remove_removesTheSwipedUserList() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
@@ -128,9 +137,10 @@ class CommunityListsViewModelTests: XCTestCase {
         viewModel.removeCommunityLists(at: IndexSet([0]))
 
         // Verify
-        XCTAssertEqual(removedURLs, [self.userList.url])
+        #expect(removedURLs == [self.userList.url])
     }
 
+    @Test
     func test_addList_presentsAFreshSheet() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
@@ -139,10 +149,11 @@ class CommunityListsViewModelTests: XCTestCase {
         viewModel.presentAddCommunityList()
 
         // Verify
-        XCTAssertNotNil(viewModel.addCommunityListViewModel)
-        XCTAssertEqual(viewModel.addCommunityListViewModel?.previewState, .empty)
+        #expect(viewModel.addCommunityListViewModel != nil)
+        #expect(viewModel.addCommunityListViewModel?.previewState == .empty)
     }
 
+    @Test
     func test_addListPreview_loadsTheList() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -153,10 +164,11 @@ class CommunityListsViewModelTests: XCTestCase {
         await self.waitForPreview(viewModel)
 
         // Verify
-        XCTAssertEqual(viewModel.previewState, .loaded(self.previewedList))
-        XCTAssertTrue(viewModel.canSubscribe)
+        #expect(viewModel.previewState == .loaded(self.previewedList))
+        #expect(viewModel.canSubscribe)
     }
 
+    @Test
     func test_addListPreview_groupsTheFiltersByType() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -192,12 +204,13 @@ class CommunityListsViewModelTests: XCTestCase {
         await self.waitForPreview(viewModel)
 
         // Verify
-        XCTAssertTrue(viewModel.isLoaded)
-        XCTAssertEqual(viewModel.filterTypes, [.allow, .deny])
-        XCTAssertEqual(viewModel.candidates(for: .deny).map(\.text), ["loan", "prize"])
-        XCTAssertEqual(viewModel.candidates(for: .allow).map(\.text), ["MyBank"])
+        #expect(viewModel.isLoaded)
+        #expect(viewModel.filterTypes == [.allow, .deny])
+        #expect(viewModel.candidates(for: .deny).map(\.text) == ["loan", "prize"])
+        #expect(viewModel.candidates(for: .allow).map(\.text) == ["MyBank"])
     }
 
+    @Test
     func test_addListPreview_showsTheError() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -208,10 +221,11 @@ class CommunityListsViewModelTests: XCTestCase {
         await self.waitForPreview(viewModel)
 
         // Verify
-        XCTAssertEqual(viewModel.previewState, .failed(.invalidLocale))
-        XCTAssertFalse(viewModel.canSubscribe)
+        #expect(viewModel.previewState == .failed(.invalidLocale))
+        #expect(!viewModel.canSubscribe)
     }
 
+    @Test
     func test_addListPreview_emptyTextClearsIt() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -223,11 +237,11 @@ class CommunityListsViewModelTests: XCTestCase {
         viewModel.urlText = "   "
 
         // Verify
-        XCTAssertEqual(viewModel.previewState, .empty)
-        XCTAssertFalse(viewModel.canSubscribe)
+        #expect(viewModel.previewState == .empty)
+        #expect(!viewModel.canSubscribe)
     }
 
-    @MainActor
+    @Test
     func test_subscribe_passesThePreviewedList() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -244,12 +258,12 @@ class CommunityListsViewModelTests: XCTestCase {
         let isSubscribed = await viewModel.subscribe()
 
         // Verify
-        XCTAssertTrue(isSubscribed)
-        XCTAssertEqual(subscribedURLs, [self.previewedList.url])
-        XCTAssertFalse(viewModel.didFailToSubscribe)
+        #expect(isSubscribed)
+        #expect(subscribedURLs == [self.previewedList.url])
+        #expect(!viewModel.didFailToSubscribe)
     }
 
-    @MainActor
+    @Test
     func test_subscribe_failureIsShown() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -262,11 +276,11 @@ class CommunityListsViewModelTests: XCTestCase {
         let isSubscribed = await viewModel.subscribe()
 
         // Verify
-        XCTAssertFalse(isSubscribed)
-        XCTAssertTrue(viewModel.didFailToSubscribe)
+        #expect(!isSubscribed)
+        #expect(viewModel.didFailToSubscribe)
     }
 
-    @MainActor
+    @Test
     func test_subscribe_withoutAPreview_doesNothing() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
@@ -275,11 +289,12 @@ class CommunityListsViewModelTests: XCTestCase {
         let isSubscribed = await viewModel.subscribe()
 
         // Verify
-        XCTAssertFalse(isSubscribed)
-        XCTAssertEqual(self.filterListManager.subscribeCommunityListCounter, 0)
+        #expect(!isSubscribed)
+        #expect(self.filterListManager.subscribeCommunityListCounter == 0)
     }
 
 
+    @Test
     func test_localeLabel_showsTheFlagOnlyWithARegion() {
         // Prepare
         let withRegion = self.curatedList
@@ -291,12 +306,12 @@ class CommunityListsViewModelTests: XCTestCase {
         let languageLabel = withoutRegion.localeLabel
 
         // Verify
-        XCTAssertEqual(Locale.Region("US").flagEmoji, "🇺🇸")
-        XCTAssertEqual(Locale.Region("IL").flagEmoji, "🇮🇱")
-        XCTAssertNil(Locale.Region("419").flagEmoji)
-        XCTAssertEqual(regionLabel?.hasPrefix("🇺🇸 "), true)
-        XCTAssertEqual(languageLabel, Locale.current.localizedString(forLanguageCode: "he")?.localizedCapitalized)
-        XCTAssertNil(self.userList.localeLabel)
+        #expect(Locale.Region("US").flagEmoji == "🇺🇸")
+        #expect(Locale.Region("IL").flagEmoji == "🇮🇱")
+        #expect(Locale.Region("419").flagEmoji == nil)
+        #expect(regionLabel?.hasPrefix("🇺🇸 ") == true)
+        #expect(languageLabel == Locale.current.localizedString(forLanguageCode: "he")?.localizedCapitalized)
+        #expect(self.userList.localeLabel == nil)
     }
 
 
@@ -349,6 +364,6 @@ class CommunityListsViewModelTests: XCTestCase {
                 try? await Task.sleep(for: .milliseconds(10))
             }
         }
-        XCTFail("preview never finished")
+        Issue.record("preview never finished")
     }
 }

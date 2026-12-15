@@ -2,23 +2,22 @@
 //  AppHomeViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 03/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class AppHomeViewModelTests: XCTestCase {
+@MainActor
+final class AppHomeViewModelTests {
 
     private var appManager = mock_AppManager()
     private var defaultsManager = mock_DefaultsManager()
     private var networkSyncManager = mock_NetworkSyncManager()
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-
+    init() {
         self.appManager = mock_AppManager()
         self.defaultsManager = mock_DefaultsManager()
         self.networkSyncManager = mock_NetworkSyncManager()
@@ -32,6 +31,7 @@ class AppHomeViewModelTests: XCTestCase {
     }
 
     //MARK: Tests
+    @Test
     func test_nudgeWhileSheetOpen_waitsUntilDismissed() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
@@ -44,10 +44,11 @@ class AppHomeViewModelTests: XCTestCase {
         testSubject.sheetScreen = nil
 
         // Verify
-        XCTAssertNotEqual(titleWhileSheetOpen, ToastView.Toast.tipPromotion.title)
-        XCTAssertEqual(testSubject.overlayWindow.toastViewModel.title, ToastView.Toast.tipPromotion.title)
+        #expect(titleWhileSheetOpen != ToastView.Toast.tipPromotion.title)
+        #expect(testSubject.overlayWindow.toastViewModel.title == ToastView.Toast.tipPromotion.title)
     }
 
+    @Test
     func test_smartFilterTurnedOn_offersStayReachable() {
         // Prepare
         let flowManager = mock_FlowManager()
@@ -62,9 +63,10 @@ class AppHomeViewModelTests: XCTestCase {
         testSubject.rules[0].state = true
 
         // Verify
-        XCTAssertEqual(flowManager.offerStayReachableCounter, 1)
+        #expect(flowManager.offerStayReachableCounter == 1)
     }
 
+    @Test
     func test_smartFilterTurnedOff_doesNotOfferStayReachable() {
         // Prepare
         let flowManager = mock_FlowManager()
@@ -79,9 +81,10 @@ class AppHomeViewModelTests: XCTestCase {
         testSubject.rules[0].state = false
 
         // Verify
-        XCTAssertEqual(flowManager.offerStayReachableCounter, 0)
+        #expect(flowManager.offerStayReachableCounter == 0)
     }
 
+    @Test
     func test_resultWhileSheetOpen_showsImmediately() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
@@ -92,9 +95,10 @@ class AppHomeViewModelTests: XCTestCase {
         self.appManager.flowManager.requestToast(.filtersImported(added: 1, skipped: 0))
 
         // Verify
-        XCTAssertEqual(testSubject.overlayWindow.toastViewModel.title, ToastView.Toast.filtersImported(added: 1, skipped: 0).title)
+        #expect(testSubject.overlayWindow.toastViewModel.title == ToastView.Toast.filtersImported(added: 1, skipped: 0).title)
     }
 
+    @Test
     func test_screenRequest_presentsSheet() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
@@ -104,9 +108,10 @@ class AppHomeViewModelTests: XCTestCase {
         self.appManager.flowManager.requestScreen(.tipJar)
 
         // Verify
-        XCTAssertEqual(testSubject.sheetScreen, .tipJar)
+        #expect(testSubject.sheetScreen == .tipJar)
     }
 
+    @Test
     func test_launch_offlineDismissedRecently_noOfflineToast() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
@@ -117,10 +122,11 @@ class AppHomeViewModelTests: XCTestCase {
 
         // Verify
         withExtendedLifetime(testSubject) {
-            XCTAssertFalse(self.appManager.flowManager.isToastShowing)
+            #expect(!self.appManager.flowManager.isToastShowing)
         }
     }
 
+    @Test
     func test_launch_offlineDismissedOverAnHourAgo_showsOffline() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
@@ -131,7 +137,7 @@ class AppHomeViewModelTests: XCTestCase {
 
         // Verify
         withExtendedLifetime(testSubject) {
-            XCTAssertTrue(self.appManager.flowManager.isToastShowing)
+            #expect(self.appManager.flowManager.isToastShowing)
         }
     }
 }

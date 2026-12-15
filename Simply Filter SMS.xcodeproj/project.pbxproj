@@ -21,7 +21,7 @@
 			remoteGlobalIDString = 69CD70C52770D4D100F91A2F;
 			remoteInfo = "Simply Filter SMS";
 		};
-		694E53E027A42EA8009A7E0E /* PBXContainerItemProxy */ = {
+		69ADD1A230D1FA6600DA44D7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 69CD70BE2770D4D100F91A2F /* Project object */;
 			proxyType = 1;
@@ -61,8 +61,8 @@
 
 /* Begin PBXFileReference section */
 		1355C48B10FE4519937D804C /* Reporting Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Reporting Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6904B73830D1FA5700F92F60 /* Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		691AA72E285508EC00FCA4AF /* Screenshots Automation.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Screenshots Automation.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		694E53DC27A42EA8009A7E0E /* Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6973D01C278B537300A173CD /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = System/Library/Frameworks/CloudKit.framework; sourceTree = SDKROOT; };
 		69AC922D30AA1BD400043F04 /* Scenario Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Scenario Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		69CD70C62770D4D100F91A2F /* Simply Filter SMS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Simply Filter SMS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -144,8 +144,8 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		692D451830D1FA5800022CEB /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
 		698D9A7D30AA58C400B06561 /* Screenshots Automation */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Screenshots Automation"; sourceTree = "<group>"; };
-		698D9AB730AA58FC00B06561 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
 		69AC922E30AA1BD400043F04 /* Scenario Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Scenario Tests"; sourceTree = "<group>"; };
 		69EEDB5F30AA6BCD007C4758 /* UI Test Kit */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "UI Test Kit"; sourceTree = "<group>"; };
 		69EEDC9E30ABBDD0007C4758 /* Simply Filter SMS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (69EEDD1F30ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2030ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2130ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2230ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2330ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "Simply Filter SMS"; sourceTree = "<group>"; };
@@ -170,7 +170,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		694E53D927A42EA8009A7E0E /* Frameworks */ = {
+		69A732A330D1FA65004FD15B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -218,12 +218,12 @@
 				69EEDD2730ABBDDB007C4758 /* Message Filter Extension */,
 				69EEDD2F30ABBDDE007C4758 /* Reporting Extension */,
 				69EEDD3730ABBDE5007C4758 /* Classification Report Lambda */,
-				698D9AB730AA58FC00B06561 /* Tests */,
 				69EEDB5F30AA6BCD007C4758 /* UI Test Kit */,
 				698D9A7D30AA58C400B06561 /* Screenshots Automation */,
 				69AC922E30AA1BD400043F04 /* Scenario Tests */,
 				69CD70C72770D4D100F91A2F /* Products */,
 				6973D01B278B537300A173CD /* Frameworks */,
+				692D451830D1FA5800022CEB /* Tests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -233,9 +233,9 @@
 				69CD70C62770D4D100F91A2F /* Simply Filter SMS.app */,
 				69CD70FC2770D65D00F91A2F /* Message Filter Extension.appex */,
 				1355C48B10FE4519937D804C /* Reporting Extension.appex */,
-				694E53DC27A42EA8009A7E0E /* Tests.xctest */,
 				691AA72E285508EC00FCA4AF /* Screenshots Automation.xctest */,
 				69AC922D30AA1BD400043F04 /* Scenario Tests.xctest */,
+				6904B73830D1FA5700F92F60 /* Tests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -265,6 +265,29 @@
 			productReference = 1355C48B10FE4519937D804C /* Reporting Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		6904B73730D1FA5700F92F60 /* Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6904B73B30D1FA5700F92F60 /* Build configuration list for PBXNativeTarget "Tests" */;
+			buildPhases = (
+				6996AB5130D1FA65005B16C2 /* Sources */,
+				69A732A330D1FA65004FD15B /* Frameworks */,
+				69AA227530D1FA6500CF10B1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				69ADD1A330D1FA6600DA44D7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				692D451830D1FA5800022CEB /* Tests */,
+			);
+			name = Tests;
+			packageProductDependencies = (
+			);
+			productName = Tests;
+			productReference = 6904B73830D1FA5700F92F60 /* Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		691AA72D285508EC00FCA4AF /* Screenshots Automation */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 691AA738285508EC00FCA4AF /* Build configuration list for PBXNativeTarget "Screenshots Automation" */;
@@ -286,27 +309,6 @@
 			productName = "UI Tests";
 			productReference = 691AA72E285508EC00FCA4AF /* Screenshots Automation.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		694E53DB27A42EA8009A7E0E /* Tests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 694E53E427A42EA8009A7E0E /* Build configuration list for PBXNativeTarget "Tests" */;
-			buildPhases = (
-				694E53D827A42EA8009A7E0E /* Sources */,
-				694E53D927A42EA8009A7E0E /* Frameworks */,
-				694E53DA27A42EA8009A7E0E /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				694E53E127A42EA8009A7E0E /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				698D9AB730AA58FC00B06561 /* Tests */,
-			);
-			name = Tests;
-			productName = "Simply Filter SMS Tests";
-			productReference = 694E53DC27A42EA8009A7E0E /* Tests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		69AC922C30AA1BD400043F04 /* Scenario Tests */ = {
 			isa = PBXNativeTarget;
@@ -385,10 +387,6 @@
 						CreatedOnToolsVersion = 13.4.1;
 						TestTargetID = 69CD70C52770D4D100F91A2F;
 					};
-					694E53DB27A42EA8009A7E0E = {
-						CreatedOnToolsVersion = 13.2.1;
-						TestTargetID = 69CD70C52770D4D100F91A2F;
-					};
 					69AC922C30AA1BD400043F04 = {
 						CreatedOnToolsVersion = 27.2;
 					};
@@ -426,9 +424,9 @@
 				69CD70C52770D4D100F91A2F /* Simply Filter SMS */,
 				69CD70FB2770D65D00F91A2F /* Message Filter Extension */,
 				27D207A4BE0B737DCB991319 /* Reporting Extension */,
-				694E53DB27A42EA8009A7E0E /* Tests */,
 				691AA72D285508EC00FCA4AF /* Screenshots Automation */,
 				69AC922C30AA1BD400043F04 /* Scenario Tests */,
+				6904B73730D1FA5700F92F60 /* Tests */,
 			);
 		};
 /* End PBXProject section */
@@ -448,7 +446,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		694E53DA27A42EA8009A7E0E /* Resources */ = {
+		69AA227530D1FA6500CF10B1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -493,7 +491,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		694E53D827A42EA8009A7E0E /* Sources */ = {
+		6996AB5130D1FA65005B16C2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -529,10 +527,10 @@
 			target = 69CD70C52770D4D100F91A2F /* Simply Filter SMS */;
 			targetProxy = 691AA734285508EC00FCA4AF /* PBXContainerItemProxy */;
 		};
-		694E53E127A42EA8009A7E0E /* PBXTargetDependency */ = {
+		69ADD1A330D1FA6600DA44D7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 69CD70C52770D4D100F91A2F /* Simply Filter SMS */;
-			targetProxy = 694E53E027A42EA8009A7E0E /* PBXContainerItemProxy */;
+			targetProxy = 69ADD1A230D1FA6600DA44D7 /* PBXContainerItemProxy */;
 		};
 		69CD71022770D65D00F91A2F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -571,6 +569,42 @@
 			};
 			name = Debug;
 		};
+		6904B73930D1FA5700F92F60 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 202612091832;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 4.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.grizz.apps.dev.Simply-Filter-SMS-Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Simply Filter SMS.app/Simply Filter SMS";
+			};
+			name = Debug;
+		};
+		6904B73A30D1FA5700F92F60 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 202612091832;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				MARKETING_VERSION = 4.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.grizz.apps.dev.Simply-Filter-SMS-Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Simply Filter SMS.app/Simply Filter SMS";
+			};
+			name = Release;
+		};
 		691AA736285508EC00FCA4AF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -602,42 +636,6 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = "Simply Filter SMS";
-			};
-			name = Release;
-		};
-		694E53E227A42EA8009A7E0E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612091832;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 4.0.5;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.grizz.apps.dev.Simply-Filter-SMS-Tests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Simply Filter SMS.app/Simply Filter SMS";
-			};
-			name = Debug;
-		};
-		694E53E327A42EA8009A7E0E /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612091832;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 4.0.5;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.grizz.apps.dev.Simply-Filter-SMS-Tests";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Simply Filter SMS.app/Simply Filter SMS";
 			};
 			name = Release;
 		};
@@ -979,20 +977,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		6904B73B30D1FA5700F92F60 /* Build configuration list for PBXNativeTarget "Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6904B73930D1FA5700F92F60 /* Debug */,
+				6904B73A30D1FA5700F92F60 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		691AA738285508EC00FCA4AF /* Build configuration list for PBXNativeTarget "Screenshots Automation" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				691AA736285508EC00FCA4AF /* Debug */,
 				691AA737285508EC00FCA4AF /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		694E53E427A42EA8009A7E0E /* Build configuration list for PBXNativeTarget "Tests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				694E53E227A42EA8009A7E0E /* Debug */,
-				694E53E327A42EA8009A7E0E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

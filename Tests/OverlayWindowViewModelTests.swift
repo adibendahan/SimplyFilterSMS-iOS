@@ -2,23 +2,22 @@
 //  OverlayWindowViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 06/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class OverlayWindowViewModelTests: XCTestCase {
+@MainActor
+final class OverlayWindowViewModelTests {
 
     private var appManager = mock_AppManager()
     private var defaultsManager = mock_DefaultsManager()
     private var networkSyncManager = mock_NetworkSyncManager()
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-
+    init() {
         self.appManager = mock_AppManager()
         self.defaultsManager = mock_DefaultsManager()
         self.networkSyncManager = mock_NetworkSyncManager()
@@ -32,6 +31,7 @@ class OverlayWindowViewModelTests: XCTestCase {
     }
 
     //MARK: Tests
+    @Test
     func test_requestToast_presentsIt() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -40,9 +40,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         self.appManager.flowManager.requestToast(.saveFailed)
 
         // Verify
-        XCTAssertEqual(testSubject.toastViewModel.title, ToastView.Toast.saveFailed.title)
+        #expect(testSubject.toastViewModel.title == ToastView.Toast.saveFailed.title)
     }
 
+    @Test
     func test_init_presentsToastRequestedBefore() {
         // Prepare
         self.appManager.flowManager.requestToast(.filterExportFailed)
@@ -51,9 +52,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(testSubject.toastViewModel.title, ToastView.Toast.filterExportFailed.title)
+        #expect(testSubject.toastViewModel.title == ToastView.Toast.filterExportFailed.title)
     }
 
+    @Test
     func test_hide_hidesToast() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -64,9 +66,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.hideToast()
 
         // Verify
-        XCTAssertFalse(testSubject.toastViewModel.show)
+        #expect(!testSubject.toastViewModel.show)
     }
 
+    @Test
     func test_tipPromotionTap_requestsTipJar() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -76,9 +79,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.toastViewModel.onTap?()
 
         // Verify
-        XCTAssertEqual(self.appManager.flowManager.nextScreen(), .tipJar)
+        #expect(self.appManager.flowManager.nextScreen() == .tipJar)
     }
 
+    @Test
     func test_reportingExtensionTap_dismissesNudgeAndRequestsSheet() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -88,10 +92,11 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.toastViewModel.onTap?()
 
         // Verify
-        XCTAssertEqual(self.appManager.flowManager.nextScreen(), .enableReportingExtension)
-        XCTAssertEqual(self.defaultsManager.didDismissReportingExtensionNudgeSetCounter, 1)
+        #expect(self.appManager.flowManager.nextScreen() == .enableReportingExtension)
+        #expect(self.defaultsManager.didDismissReportingExtensionNudgeSetCounter == 1)
     }
 
+    @Test
     func test_offlineCancelled_hidesToast() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
@@ -105,9 +110,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         NotificationCenter.default.post(name: .networkStatusChange, object: NetworkStatus.online)
 
         // Verify
-        XCTAssertFalse(testSubject.toastViewModel.show)
+        #expect(!testSubject.toastViewModel.show)
     }
 
+    @Test
     func test_offlineHideButton_recordsDismiss() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -118,9 +124,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.toastViewModel.onButtonTap?()
 
         // Verify
-        XCTAssertEqual(self.defaultsManager.lastOfflineToastDismissSetCounter, 1)
+        #expect(self.defaultsManager.lastOfflineToastDismissSetCounter == 1)
     }
 
+    @Test
     func test_offlineHideButton_repeatedCalls_recordDismissOnce() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -133,16 +140,17 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.toastViewModel.onButtonTap?()
 
         // Verify
-        XCTAssertEqual(self.defaultsManager.lastOfflineToastDismissSetCounter, 1)
-        XCTAssertFalse(testSubject.toastViewModel.show)
+        #expect(self.defaultsManager.lastOfflineToastDismissSetCounter == 1)
+        #expect(!testSubject.toastViewModel.show)
     }
 
-    func test_requestToast_showsAfterItsDelay() {
+    @Test
+    func test_requestToast_showsAfterItsDelay() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
-        let beforeDelay = expectation(description: "before the sync delay")
-        let afterDelay = expectation(description: "after the sync delay")
+        let beforeDelay = TestExpectation("before the sync delay")
+        let afterDelay = TestExpectation("after the sync delay")
         var shownBeforeDelay = true
         var shownAfterDelay = false
 
@@ -156,18 +164,20 @@ class OverlayWindowViewModelTests: XCTestCase {
             shownAfterDelay = testSubject.toastViewModel.show
             afterDelay.fulfill()
         }
-        wait(for: [beforeDelay, afterDelay], timeout: syncDelay + 2)
+        #expect(await beforeDelay.wait(timeout: syncDelay + 2))
+        #expect(await afterDelay.wait(timeout: syncDelay + 2))
 
         // Verify
-        XCTAssertFalse(shownBeforeDelay)
-        XCTAssertTrue(shownAfterDelay)
+        #expect(!shownBeforeDelay)
+        #expect(shownAfterDelay)
     }
 
-    func test_requestToast_noDelay_showsBeforeDelayedOnesWould() {
+    @Test
+    func test_requestToast_noDelay_showsBeforeDelayedOnesWould() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
-        let beforeSyncDelay = expectation(description: "before the sync delay")
+        let beforeSyncDelay = TestExpectation("before the sync delay")
         var shownBeforeSyncDelay = false
 
         // Act
@@ -176,12 +186,13 @@ class OverlayWindowViewModelTests: XCTestCase {
             shownBeforeSyncDelay = testSubject.toastViewModel.show
             beforeSyncDelay.fulfill()
         }
-        wait(for: [beforeSyncDelay], timeout: syncDelay + 2)
+        #expect(await beforeSyncDelay.wait(timeout: syncDelay + 2))
 
         // Verify
-        XCTAssertTrue(shownBeforeSyncDelay)
+        #expect(shownBeforeSyncDelay)
     }
 
+    @Test
     func test_tipSuccessful_playsConfettiForItsTier() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -190,9 +201,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         self.appManager.flowManager.requestToast(.tipSuccessful(.large))
 
         // Verify
-        XCTAssertEqual(testSubject.confettiTier, .large)
+        #expect(testSubject.confettiTier == .large)
     }
 
+    @Test
     func test_tipSuccessfulHidden_stopsConfetti() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -202,9 +214,10 @@ class OverlayWindowViewModelTests: XCTestCase {
         testSubject.toastViewModel.onHide?()
 
         // Verify
-        XCTAssertNil(testSubject.confettiTier)
+        #expect(testSubject.confettiTier == nil)
     }
 
+    @Test
     func test_otherToast_noConfetti() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -213,15 +226,16 @@ class OverlayWindowViewModelTests: XCTestCase {
         self.appManager.flowManager.requestToast(.onClipboardSet("Email"))
 
         // Verify
-        XCTAssertNil(testSubject.confettiTier)
+        #expect(testSubject.confettiTier == nil)
     }
 
-    func test_replacingShownToast_slidesOldOutThenNewIn() {
+    @Test
+    func test_replacingShownToast_slidesOldOutThenNewIn() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
         testSubject.toastViewModel.show = true
-        let afterReplace = expectation(description: "after the replace delay")
+        let afterReplace = TestExpectation("after the replace delay")
 
         // Act
         self.appManager.flowManager.requestToast(.saveFailed)
@@ -230,15 +244,16 @@ class OverlayWindowViewModelTests: XCTestCase {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             afterReplace.fulfill()
         }
-        wait(for: [afterReplace], timeout: 3)
+        #expect(await afterReplace.wait(timeout: 3))
 
         // Verify
-        XCTAssertFalse(shownDuringExit)
-        XCTAssertEqual(titleDuringExit, ToastView.Toast.offline.title)
-        XCTAssertTrue(testSubject.toastViewModel.show)
-        XCTAssertEqual(testSubject.toastViewModel.title, ToastView.Toast.saveFailed.title)
+        #expect(!shownDuringExit)
+        #expect(titleDuringExit == ToastView.Toast.offline.title)
+        #expect(testSubject.toastViewModel.show)
+        #expect(testSubject.toastViewModel.title == ToastView.Toast.saveFailed.title)
     }
 
+    @Test
     func test_replacingShownToast_oldExitDoesNotFinishNew() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
@@ -251,25 +266,26 @@ class OverlayWindowViewModelTests: XCTestCase {
         self.appManager.flowManager.requestToast(.tipPromotion)
 
         // Verify
-        XCTAssertNil(self.appManager.flowManager.nextToast())
+        #expect(self.appManager.flowManager.nextToast() == nil)
     }
 
-    func test_replacingShownToast_usesNewTimeout() {
+    @Test
+    func test_replacingShownToast_usesNewTimeout() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
         testSubject.toastViewModel.show = true
         let clipboardTimeout = ToastView.Toast.onClipboardSet("").timeout ?? 0
-        let afterTimeout = expectation(description: "after the clipboard timeout")
+        let afterTimeout = TestExpectation("after the clipboard timeout")
 
         // Act
         self.appManager.flowManager.requestToast(.onClipboardSet("Email"))
         DispatchQueue.main.asyncAfter(deadline: .now() + clipboardTimeout + 1) {
             afterTimeout.fulfill()
         }
-        wait(for: [afterTimeout], timeout: clipboardTimeout + 3)
+        #expect(await afterTimeout.wait(timeout: clipboardTimeout + 3))
 
         // Verify
-        XCTAssertFalse(testSubject.toastViewModel.show)
+        #expect(!testSubject.toastViewModel.show)
     }
 }

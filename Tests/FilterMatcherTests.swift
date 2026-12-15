@@ -2,13 +2,13 @@
 //  FilterMatcherTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 06/12/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class FilterMatcherTests: XCTestCase {
+struct FilterMatcherTests {
 
     struct WholeWordTestCase {
         let text: String
@@ -19,6 +19,7 @@ class FilterMatcherTests: XCTestCase {
 
 
     //MARK: Tests
+    @Test
     func test_isMatching_wholeWord() {
         let testCases: [WholeWordTestCase] = [
             WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "Get free cash", expectedMatch: true),
@@ -31,6 +32,7 @@ class FilterMatcherTests: XCTestCase {
         self.run(testCases)
     }
 
+    @Test
     func test_isMatching_wholeWord_afterMultiUnitCharacters() {
         let testCases: [WholeWordTestCase] = [
             WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "🎁 Get free cash", expectedMatch: true),
@@ -46,6 +48,7 @@ class FilterMatcherTests: XCTestCase {
         self.run(testCases)
     }
 
+    @Test
     func test_isMatching_wholeWord_laterOccurrence() {
         let testCases: [WholeWordTestCase] = [
             WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "freedom is free", expectedMatch: true),
@@ -57,6 +60,7 @@ class FilterMatcherTests: XCTestCase {
         self.run(testCases)
     }
 
+    @Test
     func test_isMatching_wholeWord_digitsArePartOfTheWord() {
         let testCases: [WholeWordTestCase] = [
             WholeWordTestCase(text: "50", filterCase: .caseInsensitive, body: "Get 50% off", expectedMatch: true),
@@ -70,6 +74,7 @@ class FilterMatcherTests: XCTestCase {
         self.run(testCases)
     }
 
+    @Test
     func test_isMatching_wholeWord_accentStoredEitherWay() {
         let singleCharacter = "caf\u{E9}"
         let letterAndMark = "cafe\u{301}"
@@ -84,40 +89,42 @@ class FilterMatcherTests: XCTestCase {
         self.run(testCases)
     }
 
+    @Test
     func test_isMatching_targetAll_checksBodyAndSenderApart() {
         let crossesTheJoin = FilterMatcher.isMatching(text: "cash 555", target: .all, matching: .contains, filterCase: .caseInsensitive, body: "get cash", sender: "555123")
-        XCTAssertFalse(crossesTheJoin)
+        #expect(!crossesTheJoin)
 
         let regexWholeSender = FilterMatcher.isMatching(text: "^\\d+$", target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Hi", sender: "12345")
-        XCTAssertTrue(regexWholeSender)
+        #expect(regexWholeSender)
 
         let regexWholeBody = FilterMatcher.isMatching(text: "^Hi$", target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Hi", sender: "12345")
-        XCTAssertTrue(regexWholeBody)
+        #expect(regexWholeBody)
 
         let containsInBody = FilterMatcher.isMatching(text: "cash", target: .all, matching: .contains, filterCase: .caseInsensitive, body: "get cash", sender: "555123")
-        XCTAssertTrue(containsInBody)
+        #expect(containsInBody)
 
         let wholeWordInSender = FilterMatcher.isMatching(text: "bank", target: .all, matching: .exact, filterCase: .caseInsensitive, body: "Hi", sender: "BANK")
-        XCTAssertTrue(wholeWordInSender)
+        #expect(wholeWordInSender)
 
         let noMatch = FilterMatcher.isMatching(text: "bank", target: .all, matching: .exact, filterCase: .caseInsensitive, body: "Hi", sender: "banking")
-        XCTAssertFalse(noMatch)
+        #expect(!noMatch)
     }
 
+    @Test
     func test_isMatching_targetAllRegex_matchesBodyAndSenderTogether() {
         let pattern = "(?i)tracking.*\\bUSPS$"
 
         let bothHalves = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "USPS")
-        XCTAssertTrue(bothHalves)
+        #expect(bothHalves)
 
         let otherSender = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "5551234")
-        XCTAssertFalse(otherSender)
+        #expect(!otherSender)
 
         let otherBody = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your package is held", sender: "USPS")
-        XCTAssertFalse(otherBody)
+        #expect(!otherBody)
 
         let senderTargetOnly = FilterMatcher.isMatching(text: pattern, target: .sender, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "USPS")
-        XCTAssertFalse(senderTargetOnly)
+        #expect(!senderTargetOnly)
     }
 
 
@@ -131,8 +138,8 @@ class FilterMatcherTests: XCTestCase {
                                                        body: testCase.body,
                                                        sender: "")
 
-            XCTAssertEqual(testCase.expectedMatch, actualMatch,
-                           "text \"\(testCase.text)\", case \(testCase.filterCase), body \"\(testCase.body)\"")
+            #expect(testCase.expectedMatch == actualMatch,
+                    "text \"\(testCase.text)\", case \(testCase.filterCase), body \"\(testCase.body)\"")
         }
     }
 }

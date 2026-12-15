@@ -4,11 +4,12 @@
 //
 
 import Foundation
-import XCTest
+import Testing
 import UserNotifications
 @testable import Simply_Filter_SMS
 
-class SchedulingManagerTests: XCTestCase {
+@MainActor
+final class SchedulingManagerTests {
 
     private var filterListManager: mock_FilterListManager!
     private var defaultsManager: mock_DefaultsManager!
@@ -19,25 +20,24 @@ class SchedulingManagerTests: XCTestCase {
     private var authorizationStatus: UNAuthorizationStatus = .notDetermined
     private var sessionCounter = 0
 
-    override func setUp() {
-        super.setUp()
+    init() {
         self.hasActiveFilterLists = true
         self.authorizationStatus = .notDetermined
         self.sessionCounter = 2
 
         self.filterListManager = mock_FilterListManager()
-        self.filterListManager.hasActiveFilterListsClosure = { [unowned self] in
-            return self.hasActiveFilterLists
+        self.filterListManager.hasActiveFilterListsClosure = { [weak self] in
+            return self?.hasActiveFilterLists ?? true
         }
 
         self.defaultsManager = mock_DefaultsManager()
-        self.defaultsManager.sessionCounterClosure = { [unowned self] in
-            return self.sessionCounter
+        self.defaultsManager.sessionCounterClosure = { [weak self] in
+            return self?.sessionCounter ?? 0
         }
 
         self.userNotificationCenterService = mock_UserNotificationCenterService()
-        self.userNotificationCenterService.authorizationStatusClosure = { [unowned self] in
-            return self.authorizationStatus
+        self.userNotificationCenterService.authorizationStatusClosure = { [weak self] in
+            return self?.authorizationStatus ?? .notDetermined
         }
 
         self.testSubject = SchedulingManager(filterListManager: self.filterListManager,
@@ -45,221 +45,223 @@ class SchedulingManagerTests: XCTestCase {
                                              userNotificationCenterService: self.userNotificationCenterService)
     }
 
-    override func tearDown() {
-        self.testSubject = nil
-        self.userNotificationCenterService = nil
-        self.defaultsManager = nil
-        self.filterListManager = nil
-        super.tearDown()
-    }
-
 
     //MARK: - Asking -
+    @Test
     func test_neverAsksInTheFirstSession() async {
         self.sessionCounter = 1
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
 
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
     }
 
+    @Test
     func test_asksWhenFilteringIsOnAndAlertsAreNotAllowed() async {
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
 
-        XCTAssertTrue(shouldShow)
+        #expect(shouldShow)
     }
 
+    @Test
     func test_doesNotAskWhenFilterListsAreOff() async {
         self.hasActiveFilterLists = false
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
 
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
     }
 
+    @Test
     func test_doesNotAskWhenAlertsAreAlreadyAllowed() async {
         self.authorizationStatus = .authorized
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
 
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
     }
 
+    @Test
     func test_askingChangesNothing() async {
         _ = await self.testSubject.shouldShowInactivityNotificationAlert()
 
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationDeclineCount, 0)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationLastDeclineSession, 0)
-        XCTAssertFalse(self.defaultsManager.inactivityNotificationWasGranted)
-        XCTAssertEqual(self.userNotificationCenterService.scheduleCounter, 0)
+        #expect(self.defaultsManager.inactivityNotificationDeclineCount == 0)
+        #expect(self.defaultsManager.inactivityNotificationLastDeclineSession == 0)
+        #expect(!self.defaultsManager.inactivityNotificationWasGranted)
+        #expect(self.userNotificationCenterService.scheduleCounter == 0)
     }
 
+    @Test
     func test_aDeclineWaitsOutTheSessionGap() async {
         self.testSubject.recordInactivityNotificationDecline()
 
         var shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
 
         self.sessionCounter += kInactivityNotificationMinSessionsBetweenAsks - 1
         shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
 
         self.sessionCounter += 1
         shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-        XCTAssertTrue(shouldShow)
+        #expect(shouldShow)
     }
 
+    @Test
     func test_theThirdDeclineEndsTheAsking() async {
         for ask in 1...kInactivityNotificationMaxAsks {
             let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-            XCTAssertTrue(shouldShow, "expected ask #\(ask) to be offered")
+            #expect(shouldShow, "expected ask #\(ask) to be offered")
 
             self.testSubject.recordInactivityNotificationDecline()
             self.sessionCounter += kInactivityNotificationMinSessionsBetweenAsks
         }
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-        XCTAssertFalse(shouldShow)
+        #expect(!shouldShow)
     }
 
+    @Test
     func test_onlyTheLastAskIsFinal() {
-        XCTAssertFalse(self.testSubject.isFinalInactivityNotificationAsk)
+        #expect(!self.testSubject.isFinalInactivityNotificationAsk)
 
         self.defaultsManager.inactivityNotificationDeclineCount = kInactivityNotificationMaxAsks - 1
-        XCTAssertTrue(self.testSubject.isFinalInactivityNotificationAsk)
+        #expect(self.testSubject.isFinalInactivityNotificationAsk)
     }
 
 
     //MARK: - Permission -
+    @Test
     func test_continueArmsTheReminderWhenAlertsAreGranted() async {
-        self.userNotificationCenterService.requestAlertAuthorizationClosure = { [unowned self] in
-            self.authorizationStatus = .authorized
+        self.userNotificationCenterService.requestAlertAuthorizationClosure = { [weak self] in
+            self?.authorizationStatus = .authorized
             return true
         }
         let scheduled = self.expectReminderScheduled()
 
         await self.testSubject.requestInactivityNotificationPermission()
 
-        await self.fulfillment(of: [scheduled], timeout: 1)
-        XCTAssertTrue(self.defaultsManager.inactivityNotificationWasGranted)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationDeclineCount, 0)
+        #expect(await scheduled.wait(timeout: 1))
+        #expect(self.defaultsManager.inactivityNotificationWasGranted)
+        #expect(self.defaultsManager.inactivityNotificationDeclineCount == 0)
     }
 
+    @Test
     func test_continueCountsAsADeclineWhenAlertsAreDenied() async {
         self.userNotificationCenterService.requestAlertAuthorizationClosure = { return false }
         self.sessionCounter = 7
 
         await self.testSubject.requestInactivityNotificationPermission()
 
-        XCTAssertFalse(self.defaultsManager.inactivityNotificationWasGranted)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationDeclineCount, 1)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationLastDeclineSession, 7)
+        #expect(!self.defaultsManager.inactivityNotificationWasGranted)
+        #expect(self.defaultsManager.inactivityNotificationDeclineCount == 1)
+        #expect(self.defaultsManager.inactivityNotificationLastDeclineSession == 7)
     }
 
+    @Test
     func test_revokingAlertsInSettingsStartsTheConversationOver() async {
         self.defaultsManager.inactivityNotificationWasGranted = true
         self.defaultsManager.inactivityNotificationDeclineCount = kInactivityNotificationMaxAsks
         self.defaultsManager.inactivityNotificationLastDeclineSession = 4
         self.authorizationStatus = .denied
-        let settled = self.expectNoReminderScheduled()
+        let settled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
 
-        await self.fulfillment(of: [settled], timeout: 0.5)
-        XCTAssertFalse(self.defaultsManager.inactivityNotificationWasGranted)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationDeclineCount, 0)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationLastDeclineSession, 0)
+        #expect(await !settled.wait(timeout: 0.5))
+        #expect(!self.defaultsManager.inactivityNotificationWasGranted)
+        #expect(self.defaultsManager.inactivityNotificationDeclineCount == 0)
+        #expect(self.defaultsManager.inactivityNotificationLastDeclineSession == 0)
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
-        XCTAssertTrue(shouldShow)
+        #expect(shouldShow)
     }
 
+    @Test
     func test_aDeclinerWhoNeverGrantedKeepsTheirHistory() async {
         self.testSubject.recordInactivityNotificationDecline()
         self.authorizationStatus = .denied
-        let settled = self.expectNoReminderScheduled()
+        let settled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
 
-        await self.fulfillment(of: [settled], timeout: 0.5)
-        XCTAssertEqual(self.defaultsManager.inactivityNotificationDeclineCount, 1)
+        #expect(await !settled.wait(timeout: 0.5))
+        #expect(self.defaultsManager.inactivityNotificationDeclineCount == 1)
     }
 
 
     //MARK: - Reminder -
+    @Test
     func test_refreshSchedulesOneMonthOutWhenAlertsAreAllowed() async {
         self.authorizationStatus = .authorized
         let scheduled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
 
-        await self.fulfillment(of: [scheduled], timeout: 1)
+        #expect(await scheduled.wait(timeout: 1))
         let request = self.userNotificationCenterService.scheduledRequest
-        XCTAssertEqual(request?.identifier, kInactivityReminderNotificationIdentifier)
-        XCTAssertTrue(self.defaultsManager.inactivityNotificationWasGranted)
+        #expect(request?.identifier == kInactivityReminderNotificationIdentifier)
+        #expect(self.defaultsManager.inactivityNotificationWasGranted)
 
         let trigger = request?.trigger as? UNCalendarNotificationTrigger
-        XCTAssertEqual(trigger?.repeats, true)
-        XCTAssertEqual(trigger?.dateComponents.hour, kInactivityReminderHour)
-        XCTAssertEqual(trigger?.dateComponents.minute, 0)
-        XCTAssertLessThanOrEqual(trigger?.dateComponents.day ?? 0, kInactivityReminderLatestDay)
+        #expect(trigger?.repeats == true)
+        #expect(trigger?.dateComponents.hour == kInactivityReminderHour)
+        #expect(trigger?.dateComponents.minute == 0)
+        #expect(trigger?.dateComponents.day ?? 0 <= kInactivityReminderLatestDay)
 
         let secondsUntilFirstFire = trigger?.nextTriggerDate()?.timeIntervalSinceNow ?? 0
-        XCTAssertGreaterThan(secondsUntilFirstFire, 26 * 24 * 60 * 60)
-        XCTAssertLessThan(secondsUntilFirstFire, 31 * 24 * 60 * 60)
+        #expect(secondsUntilFirstFire > 26 * 24 * 60 * 60)
+        #expect(secondsUntilFirstFire < 31 * 24 * 60 * 60)
     }
 
+    @Test
     func test_refreshOnlyCancelsWhenAlertsAreNotAllowed() async {
-        let settled = self.expectNoReminderScheduled()
+        let settled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
 
-        await self.fulfillment(of: [settled], timeout: 0.5)
-        XCTAssertEqual(self.userNotificationCenterService.cancelPendingNotificationCounter, 1)
+        #expect(await !settled.wait(timeout: 0.5))
+        #expect(self.userNotificationCenterService.cancelPendingNotificationCounter == 1)
     }
 
+    @Test
     func test_refreshOnlyCancelsWhenFilterListsAreOff() async {
         self.authorizationStatus = .authorized
         self.hasActiveFilterLists = false
-        let settled = self.expectNoReminderScheduled()
+        let settled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
 
-        await self.fulfillment(of: [settled], timeout: 0.5)
-        XCTAssertEqual(self.userNotificationCenterService.cancelPendingNotificationCounter, 1)
+        #expect(await !settled.wait(timeout: 0.5))
+        #expect(self.userNotificationCenterService.cancelPendingNotificationCounter == 1)
     }
 
+    @Test
     func test_turningFilterListsOffCancelsTheReminder() async {
         self.hasActiveFilterLists = false
-        let cancelled = self.expectation(description: "reminder cancelled")
+        let cancelled = TestExpectation("reminder cancelled")
         self.userNotificationCenterService.cancelPendingNotificationClosure = { _ in cancelled.fulfill() }
 
         NotificationCenter.default.post(name: .filtersStateChanged, object: nil)
 
-        await self.fulfillment(of: [cancelled], timeout: 1)
+        #expect(await cancelled.wait(timeout: 1))
     }
 
+    @Test
     func test_editingFiltersWhileFilteringIsOnLeavesTheReminderAlone() async {
-        let cancelled = self.expectation(description: "reminder cancelled")
-        cancelled.isInverted = true
+        let cancelled = TestExpectation("reminder cancelled")
         self.userNotificationCenterService.cancelPendingNotificationClosure = { _ in cancelled.fulfill() }
 
         NotificationCenter.default.post(name: .filtersStateChanged, object: nil)
 
-        await self.fulfillment(of: [cancelled], timeout: 0.5)
+        #expect(await !cancelled.wait(timeout: 0.5))
     }
 
 
     //MARK: - Private -
-    private func expectReminderScheduled() -> XCTestExpectation {
-        let expectation = self.expectation(description: "inactivity reminder scheduled")
+    private func expectReminderScheduled() -> TestExpectation {
+        let expectation = TestExpectation("inactivity reminder scheduled")
         self.userNotificationCenterService.scheduleClosure = { _ in expectation.fulfill() }
-        return expectation
-    }
-
-    private func expectNoReminderScheduled() -> XCTestExpectation {
-        let expectation = self.expectReminderScheduled()
-        expectation.isInverted = true
         return expectation
     }
 }

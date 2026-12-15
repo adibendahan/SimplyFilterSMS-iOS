@@ -2,18 +2,18 @@
 //  AddFilterIntentTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 19/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class AddFilterIntentTests: XCTestCase {
+@MainActor
+final class AddFilterIntentTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.persistenceManager = PersistenceManager(inMemory: true)
         let appManager = mock_AppManager()
         appManager.persistenceManager = self.persistenceManager
@@ -22,34 +22,34 @@ class AddFilterIntentTests: XCTestCase {
 
 
     //MARK: Tests
-    @MainActor
+    @Test
     func test_perform_block_addsDeniedFilterWithAddFilterDefaults() async throws {
         // Act
         try await self.perform(list: .block, text: "  Free Prize. ")
 
         // Verify
         let filters = self.persistenceManager.fetchFilterRecords()
-        XCTAssertEqual(filters.count, 1)
-        let filter = try XCTUnwrap(filters.first)
-        XCTAssertEqual(filter.text, "Free Prize")
-        XCTAssertEqual(filter.filterType, .deny)
-        XCTAssertEqual(filter.messageFolder, .junk)
-        XCTAssertEqual(filter.filterTarget, .all)
-        XCTAssertEqual(filter.filterMatching, .contains)
-        XCTAssertEqual(filter.filterCase, .caseInsensitive)
+        #expect(filters.count == 1)
+        let filter = try #require(filters.first)
+        #expect(filter.text == "Free Prize")
+        #expect(filter.filterType == .deny)
+        #expect(filter.messageFolder == .junk)
+        #expect(filter.filterTarget == .all)
+        #expect(filter.filterMatching == .contains)
+        #expect(filter.filterCase == .caseInsensitive)
     }
 
-    @MainActor
+    @Test
     func test_perform_allow_addsAllowedFilter() async throws {
         // Act
         try await self.perform(list: .allow, text: "Dana")
 
         // Verify
         let filters = self.persistenceManager.fetchFilterRecords(for: .allow)
-        XCTAssertEqual(filters.map({ $0.text }), ["Dana"])
+        #expect(filters.map({ $0.text }) == ["Dana"])
     }
 
-    @MainActor
+    @Test
     func test_perform_duplicate_doesNotAddSecondFilter() async throws {
         // Prepare
         try await self.perform(list: .block, text: "prize")
@@ -59,34 +59,34 @@ class AddFilterIntentTests: XCTestCase {
 
         // Verify
         let filters = self.persistenceManager.fetchFilterRecords()
-        XCTAssertEqual(filters.count, 1)
-        XCTAssertEqual(filters.first?.filterType, .deny)
+        #expect(filters.count == 1)
+        #expect(filters.first?.filterType == .deny)
     }
 
-    @MainActor
+    @Test
     func test_perform_onlyPunctuation_addsNothing() async throws {
         // Act
         try await self.perform(list: .block, text: " . ")
 
         // Verify
-        XCTAssertTrue(self.persistenceManager.fetchFilterRecords().isEmpty)
+        #expect(self.persistenceManager.fetchFilterRecords().isEmpty)
     }
 
+    @Test
     func test_dictatedFilterText() {
-        XCTAssertEqual("  win cash. ".dictatedFilterText, "win cash")
-        XCTAssertEqual("win cash?!".dictatedFilterText, "win cash")
-        XCTAssertEqual("הלוואה מהירה.".dictatedFilterText, "הלוואה מהירה")
-        XCTAssertEqual("無料。".dictatedFilterText, "無料")
-        XCTAssertEqual("bit.ly/abc".dictatedFilterText, "bit.ly/abc")
-        XCTAssertEqual("win . ".dictatedFilterText, "win")
-        XCTAssertEqual("...".dictatedFilterText, "")
+        #expect("  win cash. ".dictatedFilterText == "win cash")
+        #expect("win cash?!".dictatedFilterText == "win cash")
+        #expect("הלוואה מהירה.".dictatedFilterText == "הלוואה מהירה")
+        #expect("無料。".dictatedFilterText == "無料")
+        #expect("bit.ly/abc".dictatedFilterText == "bit.ly/abc")
+        #expect("win . ".dictatedFilterText == "win")
+        #expect("...".dictatedFilterText == "")
     }
 
 
     //MARK: Private
     private var persistenceManager: PersistenceManager!
 
-    @MainActor
     private func perform(list: FilterListChoice, text: String) async throws {
         let intent = AddFilterIntent()
         intent.list = list

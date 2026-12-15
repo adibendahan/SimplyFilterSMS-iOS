@@ -2,14 +2,15 @@
 //  FiltersViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 29/01/2022.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class FiltersViewModelTests: XCTestCase {
+@MainActor
+final class FiltersViewModelTests {
     
     private var testSubject: FiltersView.ViewModel = FiltersView.ViewModel(filterType: .deny)
     private var persistenceManager = mock_PersistenceManager()
@@ -19,9 +20,7 @@ class FiltersViewModelTests: XCTestCase {
     private var appManager = mock_AppManager()
     
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-
+    init() {
         let appManager = mock_AppManager()
         self.appManager = appManager
         self.persistenceManager = mock_PersistenceManager()
@@ -41,6 +40,7 @@ class FiltersViewModelTests: XCTestCase {
     
     //MARK: Tests
     
+    @Test
     func test_refresh() {
         // Prepare
         self.defaultsManager.isAppFirstRunClosure = { return false }
@@ -61,13 +61,14 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.refresh()
         
         // Verify
-        XCTAssertEqual(self.persistenceManager.fetchFilterRecordsForTypeCounter, 1)
-        XCTAssertEqual(self.smartFilterManager.isSmartFilterActiveCounter, 1)
-        XCTAssertEqual(self.persistenceManager.blockableLanguagesCounter, 1)
-        XCTAssertEqual(self.testSubject.isAllUnknownFilteringOn, true)
-        XCTAssertEqual(self.testSubject.canBlockAnotherLanguage, true)
+        #expect(self.persistenceManager.fetchFilterRecordsForTypeCounter == 1)
+        #expect(self.smartFilterManager.isSmartFilterActiveCounter == 1)
+        #expect(self.persistenceManager.blockableLanguagesCounter == 1)
+        #expect(self.testSubject.isAllUnknownFilteringOn == true)
+        #expect(self.testSubject.canBlockAnotherLanguage == true)
     }
 
+    @Test
     func test_canAddFilter_textListsIgnoreBlockableLanguages() {
         // Prepare
         self.persistenceManager.blockableLanguagesClosure = { return [] }
@@ -76,23 +77,25 @@ class FiltersViewModelTests: XCTestCase {
         let testSubject = FiltersView.ViewModel(filterType: .deny, appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(testSubject.canAddFilter)
+        #expect(testSubject.canAddFilter)
     }
 
+    @Test
     func test_canAddFilter_languageListNeedsABlockableLanguage() {
         // Prepare
         self.persistenceManager.blockableLanguagesClosure = { return [] }
         let testSubject = FiltersView.ViewModel(filterType: .denyLanguage, appManager: self.appManager)
-        XCTAssertFalse(testSubject.canAddFilter)
+        #expect(!testSubject.canAddFilter)
         self.persistenceManager.blockableLanguagesClosure = { return [.hebrew] }
 
         // Act
         testSubject.refresh()
 
         // Verify
-        XCTAssertTrue(testSubject.canAddFilter)
+        #expect(testSubject.canAddFilter)
     }
 
+    @Test
     func test_showFilterEditor_editsTheRowsFilter() {
         // Prepare
         let filter = Filter(context: self.persistenceManager.context)
@@ -105,10 +108,11 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.showFilterEditor(for: rowModel)
 
         // Verify
-        XCTAssertEqual(self.testSubject.filterEditorViewModel?.isEditing, true)
-        XCTAssertEqual(self.testSubject.filterEditorViewModel?.filterText, "Pharmacy")
+        #expect(self.testSubject.filterEditorViewModel?.isEditing == true)
+        #expect(self.testSubject.filterEditorViewModel?.filterText == "Pharmacy")
     }
 
+    @Test
     func test_rowSummary_readsAsASentence() {
         // Prepare
         let filter = Filter(context: self.persistenceManager.context)
@@ -133,14 +137,15 @@ class FiltersViewModelTests: XCTestCase {
 
         // Verify
         let withCase = String(format: "filterSummary_caseSensitive"~, "filterSummary_sender_exact"~)
-        XCTAssertEqual(denyRow.optionsSummary, withCase)
-        XCTAssertEqual(denyRow.leadingIconName, FilterTarget.sender.icon)
-        XCTAssertEqual(denyRow.optionIconNames, [FilterMatching.exact.icon, FilterCase.caseSensitive.icon])
-        XCTAssertEqual(allowRow.optionIconNames, [])
-        XCTAssertEqual(allowRow.optionsSummary, "filterSummary_all_regex"~)
-        XCTAssertEqual(allowRow.leadingIconColor, FilterType.allow.iconColor)
+        #expect(denyRow.optionsSummary == withCase)
+        #expect(denyRow.leadingIconName == FilterTarget.sender.icon)
+        #expect(denyRow.optionIconNames == [FilterMatching.exact.icon, FilterCase.caseSensitive.icon])
+        #expect(allowRow.optionIconNames == [])
+        #expect(allowRow.optionsSummary == "filterSummary_all_regex"~)
+        #expect(allowRow.leadingIconColor == FilterType.allow.iconColor)
     }
 
+    @Test
     func test_folderSections_groupBlockedRowsByFolder() {
         // Prepare
         let folders: [(String, MessageFolder, FilterMatching)] = [("Bet", .promotion, .contains), ("Cash", .junk, .contains), ("^[0-9]+$", .transaction, .regex)]
@@ -160,11 +165,12 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.refresh()
 
         // Verify
-        XCTAssertEqual(self.testSubject.folderSections, [.junk, .transaction, .promotion])
-        XCTAssertEqual(self.testSubject.rowViewModels(in: .promotion).map(\.filter.text), ["Bet"])
-        XCTAssertEqual(self.testSubject.rowViewModels(in: .transaction).map(\.filter.text), ["^[0-9]+$"])
+        #expect(self.testSubject.folderSections == [.junk, .transaction, .promotion])
+        #expect(self.testSubject.rowViewModels(in: .promotion).map(\.filter.text) == ["Bet"])
+        #expect(self.testSubject.rowViewModels(in: .transaction).map(\.filter.text) == ["^[0-9]+$"])
     }
 
+    @Test
     func test_languageRow_showsItsFolderIcon() {
         // Prepare
         let filter = self.makeFilter()
@@ -175,9 +181,10 @@ class FiltersViewModelTests: XCTestCase {
         let rowModel = FilterRowView.ViewModel(filter: filter, appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(rowModel.leadingIconName, MessageFolder.promotion.iconName)
+        #expect(rowModel.leadingIconName == MessageFolder.promotion.iconName)
     }
 
+    @Test
     func test_moveFilter_toTheCurrentFolder_onlyClosesThePicker() {
         // Prepare
         let filter = self.makeFilter()
@@ -190,10 +197,11 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.moveFilter(rowModel, to: .transaction)
 
         // Verify
-        XCTAssertNil(self.testSubject.folderPickerRowViewModel)
-        XCTAssertEqual(self.persistenceManager.updateFilterCounter, 0)
+        #expect(self.testSubject.folderPickerRowViewModel == nil)
+        #expect(self.persistenceManager.updateFilterCounter == 0)
     }
 
+    @Test
     func test_moveFilter_savesTheNewFolderOnly() {
         // Prepare
         let filter = self.makeFilter()
@@ -207,19 +215,20 @@ class FiltersViewModelTests: XCTestCase {
             return true
         }
         self.testSubject.showFolderPicker(for: rowModel)
-        XCTAssertNotNil(self.testSubject.folderPickerRowViewModel)
+        #expect(self.testSubject.folderPickerRowViewModel != nil)
 
         // Act
         self.testSubject.moveFilter(rowModel, to: .promotion)
 
         // Verify
-        XCTAssertEqual(self.persistenceManager.updateFilterCounter, 1)
-        XCTAssertEqual(saved?.0, "ar")
-        XCTAssertEqual(saved?.1, .promotion)
-        XCTAssertEqual(saved?.2, .body)
-        XCTAssertNil(self.testSubject.folderPickerRowViewModel)
+        #expect(self.persistenceManager.updateFilterCounter == 1)
+        #expect(saved?.0 == "ar")
+        #expect(saved?.1 == .promotion)
+        #expect(saved?.2 == .body)
+        #expect(self.testSubject.folderPickerRowViewModel == nil)
     }
 
+    @Test
     func test_deleteFiltersOffsets() {
         // Prepare
         let filter = self.makeFilter()
@@ -229,17 +238,18 @@ class FiltersViewModelTests: XCTestCase {
             stored.removeAll { deleted.contains($0) }
         }
         self.testSubject.refresh()
-        XCTAssertEqual(self.testSubject.rowViewModels.count, 1)
+        #expect(self.testSubject.rowViewModels.count == 1)
         
         // Act
         self.testSubject.deleteFilters(withOffsets: IndexSet(arrayLiteral: 0),
                                        rowViewModels: self.testSubject.rowViewModels)
         
         // Verify
-        XCTAssertEqual(self.persistenceManager.deleteFiltersCounter, 1)
-        XCTAssertTrue(self.testSubject.filters.isEmpty)
+        #expect(self.persistenceManager.deleteFiltersCounter == 1)
+        #expect(self.testSubject.filters.isEmpty)
     }
     
+    @Test
     func test_deleteFilters() {
         // Prepare
         let filter = self.makeFilter()
@@ -254,10 +264,11 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.deleteFilters(Set(arrayLiteral: filter))
         
         // Verify
-        XCTAssertEqual(self.persistenceManager.deleteFiltersCounter, 1)
-        XCTAssertTrue(self.testSubject.filters.isEmpty)
+        #expect(self.persistenceManager.deleteFiltersCounter == 1)
+        #expect(self.testSubject.filters.isEmpty)
     }
     
+    @Test
     func test_folderSections_keepRowFolderAfterContextReset() throws {
         // Prepare
         let filter = self.makeFilter()
@@ -265,16 +276,17 @@ class FiltersViewModelTests: XCTestCase {
         try self.persistenceManager.context.save()
         self.persistenceManager.fetchFilterRecordsForTypeClosure = { _ in [filter] }
         self.testSubject.refresh()
-        XCTAssertEqual(self.testSubject.folderSections, [.promotion])
+        #expect(self.testSubject.folderSections == [.promotion])
 
         // Act
         self.persistenceManager.context.reset()
 
         // Verify
-        XCTAssertEqual(self.testSubject.folderSections, [.promotion])
-        XCTAssertEqual(self.testSubject.rowViewModels(in: .promotion).count, 1)
+        #expect(self.testSubject.folderSections == [.promotion])
+        #expect(self.testSubject.rowViewModels(in: .promotion).count == 1)
     }
 
+    @Test
     func test_rowText_followsRemoteRenameAfterContextReset() throws {
         // Prepare
         let filter = self.makeFilter()
@@ -282,7 +294,7 @@ class FiltersViewModelTests: XCTestCase {
         var stored = [filter]
         self.persistenceManager.fetchFilterRecordsForTypeClosure = { _ in stored }
         self.testSubject.refresh()
-        XCTAssertEqual(self.testSubject.rowViewModels.first?.text, "newFilter")
+        #expect(self.testSubject.rowViewModels.first?.text == "newFilter")
 
         // Act
         self.persistenceManager.context.reset()
@@ -293,8 +305,8 @@ class FiltersViewModelTests: XCTestCase {
         self.testSubject.refresh()
 
         // Verify
-        XCTAssertEqual(self.testSubject.rowViewModels.count, 1)
-        XCTAssertEqual(self.testSubject.rowViewModels.first?.text, "renamedFilter")
+        #expect(self.testSubject.rowViewModels.count == 1)
+        #expect(self.testSubject.rowViewModels.first?.text == "renamedFilter")
     }
 
     private func makeFilter() -> Filter {

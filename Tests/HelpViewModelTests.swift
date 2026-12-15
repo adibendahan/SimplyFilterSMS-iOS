@@ -4,16 +4,16 @@
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class HelpViewModelTests: XCTestCase {
+@MainActor
+final class HelpViewModelTests {
 
     private var appManager = mock_AppManager()
     private var defaultsManager = mock_DefaultsManager()
 
-    override func setUp() {
-        super.setUp()
+    init() {
         let appManager = mock_AppManager()
         let defaultsManager = mock_DefaultsManager()
         appManager.defaultsManager = defaultsManager
@@ -25,38 +25,42 @@ class HelpViewModelTests: XCTestCase {
         HelpView.ViewModel(appManager: self.appManager)
     }
 
+    @Test
     func test_siriTips_startOnOneOfTheTips() {
         let vm = makeViewModel()
-        XCTAssertTrue(vm.showsSiriTips)
-        let slot = try! XCTUnwrap(vm.siriTipSlot)
-        XCTAssertTrue((HelpSiriTip.allCases.count..<HelpSiriTip.allCases.count * 2).contains(slot))
+        #expect(vm.showsSiriTips)
+        let slot = try! #require(vm.siriTipSlot)
+        #expect((HelpSiriTip.allCases.count..<HelpSiriTip.allCases.count * 2).contains(slot))
     }
 
+    @Test
     func test_recenterSiriTips_movesOuterCopyToSameTipInMiddle() {
         let vm = makeViewModel()
         let tipCount = HelpSiriTip.allCases.count
         vm.siriTipSlot = tipCount * 2 + 1
         vm.recenterSiriTips()
-        XCTAssertEqual(vm.siriTipSlot, tipCount + 1)
+        #expect(vm.siriTipSlot == tipCount + 1)
         vm.siriTipSlot = tipCount - 1
         vm.recenterSiriTips()
-        XCTAssertEqual(vm.siriTipSlot, tipCount * 2 - 1)
-        XCTAssertEqual(vm.currentSiriTip, HelpSiriTip.allCases.last)
+        #expect(vm.siriTipSlot == tipCount * 2 - 1)
+        #expect(vm.currentSiriTip == HelpSiriTip.allCases.last)
     }
 
+    @Test
     func test_siriTipLanguage_isNotTheDeviceLanguage() {
         let deviceLanguage = Locale.preferredLanguages.first ?? ""
         for _ in 0..<20 {
             let language = makeViewModel().siriTipLanguage
-            XCTAssertNotNil(language)
-            XCTAssertFalse(deviceLanguage.hasPrefix(language?.id ?? ""))
+            #expect(language != nil)
+            #expect(!deviceLanguage.hasPrefix(language?.id ?? ""))
         }
     }
 
+    @Test
     func test_siriTips_dismissSavesAndHidesNextTime() {
         let vm = makeViewModel()
         vm.showsSiriTips = false
-        XCTAssertTrue(self.defaultsManager.didDismissHelpSiriTips)
-        XCTAssertFalse(makeViewModel().showsSiriTips)
+        #expect(self.defaultsManager.didDismissHelpSiriTips)
+        #expect(!makeViewModel().showsSiriTips)
     }
 }

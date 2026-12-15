@@ -2,31 +2,34 @@
 //  FilterListCatalogResponseTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 28/10/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class FilterListCatalogResponseTests: XCTestCase {
+@MainActor
+struct FilterListCatalogResponseTests {
 
     //MARK: Tests
+    @Test
     func test_initData_valid() throws {
         // Prepare
         let data = self.json()
 
         // Act
-        let response = try XCTUnwrap(FilterListCatalogResponse(data: data))
+        let response = try #require(FilterListCatalogResponse(data: data))
 
         // Verify
-        XCTAssertEqual(response.version, 1)
-        XCTAssertEqual(response.lists, [
+        #expect(response.version == 1)
+        #expect(response.lists == [
             FilterListCatalogEntry(id: "ai-he", name: "Hebrew", url: "he.sfsfilters", language: "he"),
             FilterListCatalogEntry(id: "community", name: "Community", url: "https://example.com/list.sfsfilters", language: nil, type: "curated-community-list", locale: "en-US")
         ])
     }
 
+    @Test
     func test_initData_wrongFormat() {
         // Prepare
         let data = self.json(format: FilterExportPayload.formatIdentifier)
@@ -35,9 +38,10 @@ class FilterListCatalogResponseTests: XCTestCase {
         let response = FilterListCatalogResponse(data: data)
 
         // Verify
-        XCTAssertNil(response)
+        #expect(response == nil)
     }
 
+    @Test
     func test_initData_unsupportedVersion() {
         // Prepare
         let newerData = self.json(version: FilterListCatalogResponse.currentVersion + 1)
@@ -48,10 +52,11 @@ class FilterListCatalogResponseTests: XCTestCase {
         let zeroResponse = FilterListCatalogResponse(data: zeroData)
 
         // Verify
-        XCTAssertNil(newerResponse)
-        XCTAssertNil(zeroResponse)
+        #expect(newerResponse == nil)
+        #expect(zeroResponse == nil)
     }
 
+    @Test
     func test_initData_garbage() {
         // Prepare
         let data = Data("not json".utf8)
@@ -60,7 +65,7 @@ class FilterListCatalogResponseTests: XCTestCase {
         let response = FilterListCatalogResponse(data: data)
 
         // Verify
-        XCTAssertNil(response)
+        #expect(response == nil)
     }
 
 

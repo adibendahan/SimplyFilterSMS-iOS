@@ -4,15 +4,15 @@
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class FilterEditorViewModelTests: XCTestCase {
+@MainActor
+final class FilterEditorViewModelTests {
 
     private var appManager = mock_AppManager()
 
-    override func setUp() {
-        super.setUp()
+    init() {
         let appManager = mock_AppManager()
         let persistenceManager = mock_PersistenceManager()
         let defaultsManager = mock_DefaultsManager()
@@ -29,104 +29,118 @@ class FilterEditorViewModelTests: XCTestCase {
 
     // MARK: Siri tip tests
 
+    @Test
     func test_showsSiriTip_trueWhenNotDismissed() {
         let vm = makeViewModel()
-        XCTAssertTrue(vm.showsSiriTip)
-        XCTAssertEqual(vm.siriTipIntent?.list, .block)
+        #expect(vm.showsSiriTip)
+        #expect(vm.siriTipIntent?.list == .block)
     }
 
+    @Test
     func test_showsSiriTip_dismissSavesAndHidesNextSheet() {
         let vm = makeViewModel()
         vm.showsSiriTip = false
         let defaultsManager = self.appManager.defaultsManager as! mock_DefaultsManager
-        XCTAssertTrue(defaultsManager.didDismissAddFilterSiriTip)
-        XCTAssertFalse(makeViewModel().showsSiriTip)
+        #expect(defaultsManager.didDismissAddFilterSiriTip)
+        #expect(!makeViewModel().showsSiriTip)
     }
 
+    @Test
     func test_siriTipIntent_allowSheetUsesAllowedList() {
         let vm = FilterEditorView.ViewModel(mode: .add(.allow), appManager: appManager)
-        XCTAssertEqual(vm.siriTipIntent?.list, .allow)
+        #expect(vm.siriTipIntent?.list == .allow)
     }
 
+    @Test
     func test_siriTipIntent_nilForLanguageSheet() {
         let vm = FilterEditorView.ViewModel(mode: .add(.denyLanguage), appManager: appManager)
-        XCTAssertNil(vm.siriTipIntent)
+        #expect(vm.siriTipIntent == nil)
     }
 
     // MARK: isInvalidRegex tests
 
+    @Test
     func test_isInvalidRegex_falseWhenNotRegexMatching() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .contains
         vm.filterText = "[unclosed"
-        XCTAssertFalse(vm.isInvalidRegex, "isInvalidRegex should be false when matching is not .regex")
+        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false when matching is not .regex")
     }
 
+    @Test
     func test_isInvalidRegex_falseWhenEmpty() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = ""
-        XCTAssertFalse(vm.isInvalidRegex, "isInvalidRegex should be false when filterText is empty")
+        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false when filterText is empty")
     }
 
+    @Test
     func test_isInvalidRegex_trueForInvalidPattern() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = "[unclosed"
-        XCTAssertTrue(vm.isInvalidRegex, "isInvalidRegex should be true for invalid regex pattern")
+        #expect(vm.isInvalidRegex, "isInvalidRegex should be true for invalid regex pattern")
     }
 
+    @Test
     func test_isInvalidRegex_falseForValidPattern() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = #"\d{5}"#
-        XCTAssertFalse(vm.isInvalidRegex, "isInvalidRegex should be false for valid regex pattern")
+        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false for valid regex pattern")
     }
 
     // MARK: regexTestResult tests
 
+    @Test
     func test_regexTestResult_emptyWhenNotRegex() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .contains
         vm.filterText = #"\d+"#
         vm.regexTestText = "123"
-        XCTAssertEqual(vm.regexTestResult, .empty, "regexTestResult should be .empty when matching is not .regex")
+        #expect(vm.regexTestResult == .empty, "regexTestResult should be .empty when matching is not .regex")
     }
 
+    @Test
     func test_regexTestResult_emptyWhenTestTextEmpty() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = #"\d+"#
         vm.regexTestText = ""
-        XCTAssertEqual(vm.regexTestResult, .empty, "regexTestResult should be .empty when regexTestText is empty")
+        #expect(vm.regexTestResult == .empty, "regexTestResult should be .empty when regexTestText is empty")
     }
 
+    @Test
     func test_regexTestResult_invalidPatternForBadRegex() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = "[unclosed"
         vm.regexTestText = "hello"
-        XCTAssertEqual(vm.regexTestResult, .invalidPattern, "regexTestResult should be .invalidPattern for bad regex")
+        #expect(vm.regexTestResult == .invalidPattern, "regexTestResult should be .invalidPattern for bad regex")
     }
 
+    @Test
     func test_regexTestResult_matchWhenPatternMatches() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = #"\d{5}"#
         vm.regexTestText = "code 12345"
-        XCTAssertEqual(vm.regexTestResult, .match, "regexTestResult should be .match when pattern matches test text")
+        #expect(vm.regexTestResult == .match, "regexTestResult should be .match when pattern matches test text")
     }
 
+    @Test
     func test_regexTestResult_noMatchWhenPatternDoesNotMatch() {
         let vm = makeViewModel()
         vm.selectedFilterMatching = .regex
         vm.filterText = #"\d{5}"#
         vm.regexTestText = "hello world"
-        XCTAssertEqual(vm.regexTestResult, .noMatch, "regexTestResult should be .noMatch when pattern does not match test text")
+        #expect(vm.regexTestResult == .noMatch, "regexTestResult should be .noMatch when pattern does not match test text")
     }
 
     // MARK: Edit mode tests
 
+    @Test
     func test_edit_prefillsFromFilter() {
         // Prepare
         let filter = self.makeFilter()
@@ -135,22 +149,23 @@ class FilterEditorViewModelTests: XCTestCase {
         let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(vm.isEditing)
-        XCTAssertEqual(vm.filterText, "Pharmacy")
-        XCTAssertEqual(vm.selectedMessageFolder, .promotion)
-        XCTAssertEqual(vm.selectedFilterTarget, .sender)
-        XCTAssertEqual(vm.selectedFilterMatching, .contains)
-        XCTAssertEqual(vm.selectedFilterCase, .caseSensitive)
-        XCTAssertTrue(vm.isExpanded)
-        XCTAssertNil(vm.siriTipIntent)
-        XCTAssertEqual(vm.title, "addFilter_editFilter_deny"~)
-        XCTAssertEqual(vm.confirmTitle, "addFilter_save"~)
+        #expect(vm.isEditing)
+        #expect(vm.filterText == "Pharmacy")
+        #expect(vm.selectedMessageFolder == .promotion)
+        #expect(vm.selectedFilterTarget == .sender)
+        #expect(vm.selectedFilterMatching == .contains)
+        #expect(vm.selectedFilterCase == .caseSensitive)
+        #expect(vm.isExpanded)
+        #expect(vm.siriTipIntent == nil)
+        #expect(vm.title == "addFilter_editFilter_deny"~)
+        #expect(vm.confirmTitle == "addFilter_save"~)
     }
 
+    @Test
     func test_edit_canConfirmOnlyAfterAChange() {
         // Prepare
         let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
-        XCTAssertFalse(vm.canConfirm)
+        #expect(!vm.canConfirm)
 
         // Act
         vm.selectedFilterTarget = .body
@@ -159,10 +174,11 @@ class FilterEditorViewModelTests: XCTestCase {
         let canConfirmAfterRevert = vm.canConfirm
 
         // Verify
-        XCTAssertTrue(canConfirmAfterChange)
-        XCTAssertFalse(canConfirmAfterRevert)
+        #expect(canConfirmAfterChange)
+        #expect(!canConfirmAfterRevert)
     }
 
+    @Test
     func test_edit_duplicateCheckExcludesTheEditedFilter() {
         // Prepare
         let filter = self.makeFilter()
@@ -177,10 +193,11 @@ class FilterEditorViewModelTests: XCTestCase {
         vm.filterText = "PHARMACY"
 
         // Verify
-        XCTAssertFalse(vm.isDuplicateFilter)
-        XCTAssertEqual(excluded, filter)
+        #expect(!vm.isDuplicateFilter)
+        #expect(excluded == filter)
     }
 
+    @Test
     func test_edit_duplicateOfAnotherFilterBlocksSave() {
         // Prepare
         self.persistenceManager.isDuplicateFilterClosure = { _, _, _, _, _ in
@@ -192,10 +209,11 @@ class FilterEditorViewModelTests: XCTestCase {
         vm.filterText = "Adid"
 
         // Verify
-        XCTAssertTrue(vm.isDuplicateFilter)
-        XCTAssertFalse(vm.canConfirm)
+        #expect(vm.isDuplicateFilter)
+        #expect(!vm.canConfirm)
     }
 
+    @Test
     func test_edit_confirmSavesEveryFieldOnceAndCallsBack() {
         // Prepare
         let filter = self.makeFilter()
@@ -217,18 +235,19 @@ class FilterEditorViewModelTests: XCTestCase {
         let shouldClose = vm.confirm()
 
         // Verify
-        XCTAssertTrue(shouldClose)
-        XCTAssertEqual(self.persistenceManager.updateFilterCounter, 1)
-        XCTAssertEqual(saved?.0, "Pharm")
-        XCTAssertEqual(saved?.1, .junk)
-        XCTAssertEqual(saved?.2, .body)
-        XCTAssertEqual(saved?.3, .exact)
-        XCTAssertEqual(saved?.4, .caseInsensitive)
-        XCTAssertEqual(savedFilter, filter)
-        XCTAssertEqual(self.persistenceManager.addFilterCounter, 0)
-        XCTAssertEqual(flowManager.offerStayReachableCounter, 0)
+        #expect(shouldClose)
+        #expect(self.persistenceManager.updateFilterCounter == 1)
+        #expect(saved?.0 == "Pharm")
+        #expect(saved?.1 == .junk)
+        #expect(saved?.2 == .body)
+        #expect(saved?.3 == .exact)
+        #expect(saved?.4 == .caseInsensitive)
+        #expect(savedFilter == filter)
+        #expect(self.persistenceManager.addFilterCounter == 0)
+        #expect(flowManager.offerStayReachableCounter == 0)
     }
 
+    @Test
     func test_edit_failedSaveStaysOpen() {
         // Prepare
         self.persistenceManager.updateFilterClosure = { _, _, _, _, _, _ in
@@ -242,19 +261,21 @@ class FilterEditorViewModelTests: XCTestCase {
         let shouldClose = vm.confirm()
 
         // Verify
-        XCTAssertFalse(shouldClose)
-        XCTAssertFalse(didCallBack)
+        #expect(!shouldClose)
+        #expect(!didCallBack)
     }
 
+    @Test
     func test_edit_matchingOptionsLeaveOutRegex() {
         // Act
         let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(vm.showsMatchingPicker)
-        XCTAssertEqual(vm.matchingOptions, [.contains, .exact])
+        #expect(vm.showsMatchingPicker)
+        #expect(vm.matchingOptions == [.contains, .exact])
     }
 
+    @Test
     func test_edit_regexFilterHidesMatchingPicker() {
         // Prepare
         let filter = self.makeFilter(text: "[0-9]+", matching: .regex)
@@ -263,18 +284,19 @@ class FilterEditorViewModelTests: XCTestCase {
         let vm = FilterEditorView.ViewModel(mode: .edit(filter), appManager: self.appManager)
 
         // Verify
-        XCTAssertFalse(vm.showsMatchingPicker)
+        #expect(!vm.showsMatchingPicker)
     }
 
+    @Test
     func test_add_offersAllMatchingOptions() {
         // Act
         let vm = self.makeViewModel()
 
         // Verify
-        XCTAssertFalse(vm.isEditing)
-        XCTAssertTrue(vm.showsMatchingPicker)
-        XCTAssertEqual(vm.matchingOptions, FilterMatching.allCases)
-        XCTAssertEqual(vm.confirmTitle, "addFilter_add"~)
+        #expect(!vm.isEditing)
+        #expect(vm.showsMatchingPicker)
+        #expect(vm.matchingOptions == FilterMatching.allCases)
+        #expect(vm.confirmTitle == "addFilter_add"~)
     }
 
     // MARK: Private Variables and Helpers
