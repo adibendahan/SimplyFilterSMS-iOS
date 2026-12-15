@@ -2,19 +2,19 @@
 //  FilterListLanguagesViewModelTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 21/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 import NaturalLanguage
 @testable import Simply_Filter_SMS
 
-class FilterListLanguagesViewModelTests: XCTestCase {
+@MainActor
+final class FilterListLanguagesViewModelTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.filterListManager = mock_FilterListManager()
         self.appManager = mock_AppManager()
         self.appManager.filterListManager = self.filterListManager
@@ -25,25 +25,28 @@ class FilterListLanguagesViewModelTests: XCTestCase {
 
 
     //MARK: Tests
+    @Test
     func test_headline_countsActiveLanguages() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.activeLanguagesCount, 2)
-        XCTAssertEqual(viewModel.headline, String.localizedStringWithFormat("autoFilter_languagesOn"~, 2))
+        #expect(viewModel.activeLanguagesCount == 2)
+        #expect(viewModel.headline == String.localizedStringWithFormat("autoFilter_languagesOn"~, 2))
     }
 
+    @Test
     func test_badgeTitle_splitsAroundTheNumber() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
         let title = viewModel.badgeTitle
-        XCTAssertEqual(title.number, String.localizedStringWithFormat("%ld", 2))
-        XCTAssertEqual(title.text, viewModel.headline)
+        #expect(title.number == String.localizedStringWithFormat("%ld", 2))
+        #expect(title.text == viewModel.headline)
     }
 
+    @Test
     func test_badgeTitle_noLanguages_isOnePart() {
         // Prepare
         self.filterListManager.isFilterListActiveClosure = { _ in false }
@@ -52,19 +55,21 @@ class FilterListLanguagesViewModelTests: XCTestCase {
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.badgeTitle.prefix, viewModel.headline)
-        XCTAssertEqual(viewModel.badgeTitle.number, "")
-        XCTAssertEqual(viewModel.badgeOffTitle, viewModel.headline)
+        #expect(viewModel.badgeTitle.prefix == viewModel.headline)
+        #expect(viewModel.badgeTitle.number == "")
+        #expect(viewModel.badgeOffTitle == viewModel.headline)
     }
 
+    @Test
     func test_footer_sumsRulesOfActiveLanguages() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.footer, String.localizedStringWithFormat("autoFilter_rulesFromLanguages"~, 1215, 2))
+        #expect(viewModel.footer == String.localizedStringWithFormat("autoFilter_rulesFromLanguages"~, 1215, 2))
     }
 
+    @Test
     func test_footer_noActiveLanguages_asksToTurnOneOn() {
         // Prepare
         self.filterListManager.isFilterListActiveClosure = { _ in false }
@@ -73,10 +78,11 @@ class FilterListLanguagesViewModelTests: XCTestCase {
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.activeLanguagesCount, 0)
-        XCTAssertEqual(viewModel.footer, "autoFilter_turnOnHint"~)
+        #expect(viewModel.activeLanguagesCount == 0)
+        #expect(viewModel.footer == "autoFilter_turnOnHint"~)
     }
 
+    @Test
     func test_footer_endsWithLastUpdated() {
         // Prepare
         let lastUpdated = Date(timeIntervalSince1970: 1_800_000_000)
@@ -86,9 +92,10 @@ class FilterListLanguagesViewModelTests: XCTestCase {
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertTrue(viewModel.footer.hasSuffix(". " + lastUpdated.lastUpdatedText))
+        #expect(viewModel.footer.hasSuffix(". " + lastUpdated.lastUpdatedText))
     }
 
+    @Test
     func test_toggle_updatesHeadlineAndFooter() {
         // Prepare
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
@@ -97,21 +104,23 @@ class FilterListLanguagesViewModelTests: XCTestCase {
         viewModel.languages[1].state = false
 
         // Verify
-        XCTAssertEqual(self.filterListManager.setFilterListActiveCounter, 1)
-        XCTAssertEqual(viewModel.activeLanguagesCount, 1)
-        XCTAssertEqual(viewModel.footer, String.localizedStringWithFormat("autoFilter_rulesFromLanguages"~, 833, 1))
+        #expect(self.filterListManager.setFilterListActiveCounter == 1)
+        #expect(viewModel.activeLanguagesCount == 1)
+        #expect(viewModel.footer == String.localizedStringWithFormat("autoFilter_rulesFromLanguages"~, 833, 1))
     }
 
+    @Test
     func test_ruleCountTexts_onlyForDownloadedLists() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Verify
-        XCTAssertEqual(viewModel.ruleCountTexts[.hebrew], String.localizedStringWithFormat("autoFilter_ruleCount"~, 382))
-        XCTAssertEqual(viewModel.ruleCountTexts[.english], String.localizedStringWithFormat("autoFilter_ruleCount"~, 833))
-        XCTAssertNil(viewModel.ruleCountTexts[.arabic])
+        #expect(viewModel.ruleCountTexts[.hebrew] == String.localizedStringWithFormat("autoFilter_ruleCount"~, 382))
+        #expect(viewModel.ruleCountTexts[.english] == String.localizedStringWithFormat("autoFilter_ruleCount"~, 833))
+        #expect(viewModel.ruleCountTexts[.arabic] == nil)
     }
 
+    @Test
     func test_nativeNames_hiddenWhenSameAsPhoneLanguage() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
@@ -124,7 +133,7 @@ class FilterListLanguagesViewModelTests: XCTestCase {
         else {
             expectedHebrewName = "עברית"
         }
-        XCTAssertEqual(viewModel.nativeNames[.hebrew], expectedHebrewName)
+        #expect(viewModel.nativeNames[.hebrew] == expectedHebrewName)
     }
 
     //MARK: Private

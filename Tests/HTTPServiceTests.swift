@@ -2,30 +2,29 @@
 //  HTTPServiceTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 29/10/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class HTTPServiceTests: XCTestCase {
+final class HTTPServiceTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         URLProtocol.registerClass(StubURLProtocol.self)
         StubURLProtocol.reset()
     }
 
-    override func tearDown() {
+    deinit {
         URLProtocol.unregisterClass(StubURLProtocol.self)
         StubURLProtocol.reset()
-        super.tearDown()
     }
 
 
     //MARK: Tests
+    @Test
     func test_fetchIfModified_modified() async throws {
         // Prepare
         let data = Data("list".utf8)
@@ -36,11 +35,12 @@ class HTTPServiceTests: XCTestCase {
         let result = try await self.testSubject.fetchIfModified(request: request)
 
         // Verify
-        XCTAssertEqual(result, .modified(data, etag: "\"he-2\""))
-        XCTAssertEqual(StubURLProtocol.lastRequest?.url, self.listURL)
-        XCTAssertEqual(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "If-None-Match"), "\"he-1\"")
+        #expect(result == .modified(data, etag: "\"he-2\""))
+        #expect(StubURLProtocol.lastRequest?.url == self.listURL)
+        #expect(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "If-None-Match") == "\"he-1\"")
     }
 
+    @Test
     func test_fetchIfModified_notModified() async throws {
         // Prepare
         StubURLProtocol.respond(statusCode: 304, headers: [:], data: Data())
@@ -50,9 +50,10 @@ class HTTPServiceTests: XCTestCase {
         let result = try await self.testSubject.fetchIfModified(request: request)
 
         // Verify
-        XCTAssertEqual(result, .notModified)
+        #expect(result == .notModified)
     }
 
+    @Test
     func test_fetchIfModified_noETag() async throws {
         // Prepare
         let data = Data("list".utf8)
@@ -63,10 +64,11 @@ class HTTPServiceTests: XCTestCase {
         let result = try await self.testSubject.fetchIfModified(request: request)
 
         // Verify
-        XCTAssertEqual(result, .modified(data, etag: nil))
-        XCTAssertNil(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "If-None-Match"))
+        #expect(result == .modified(data, etag: nil))
+        #expect(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "If-None-Match") == nil)
     }
 
+    @Test
     func test_fetchIfModified_serverError() async {
         // Prepare
         StubURLProtocol.respond(statusCode: 500, headers: [:], data: Data())
@@ -82,7 +84,7 @@ class HTTPServiceTests: XCTestCase {
         }
 
         // Verify
-        XCTAssertEqual(thrownStatusCode, 500)
+        #expect(thrownStatusCode == 500)
     }
 
 

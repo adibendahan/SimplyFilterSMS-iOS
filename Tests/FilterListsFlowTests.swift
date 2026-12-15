@@ -2,20 +2,20 @@
 //  FilterListsFlowTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 29/10/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 import NaturalLanguage
 import IdentityLookup
 @testable import Simply_Filter_SMS
 
-class FilterListsFlowTests: XCTestCase {
+@MainActor
+final class FilterListsFlowTests {
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.persistenceManager = PersistenceManager(inMemory: true)
         self.filterListService = mock_FilterListService()
         self.filterListManager = FilterListManager(persistenceManager: self.persistenceManager,
@@ -26,7 +26,7 @@ class FilterListsFlowTests: XCTestCase {
 
 
     //MARK: Tests
-    @MainActor
+    @Test
     func test_refreshThenEvaluate() async {
         // Prepare
         self.filterListService.fetchFilterListCatalogClosure = { _ in
@@ -38,7 +38,7 @@ class FilterListsFlowTests: XCTestCase {
         self.smartFilterManager.setSmartFilterActive(for: .links, value: true)
 
         let beforeRefresh = self.evaluate(body: "הלוואה מהירה", sender: "1234567")
-        XCTAssertEqual(beforeRefresh.action, .allow, "nothing is blocked before the lists are downloaded")
+        #expect(beforeRefresh.action == .allow, "nothing is blocked before the lists are downloaded")
 
         // Act
         await self.filterListManager.refreshFilterLists()
@@ -46,26 +46,26 @@ class FilterListsFlowTests: XCTestCase {
         self.filterListManager.setFilterListActive(for: .english, value: false)
 
         // Verify
-        XCTAssertEqual(Set(self.filterListManager.filterListLanguages), [.hebrew, .english])
+        #expect(Set(self.filterListManager.filterListLanguages) == [.hebrew, .english])
 
         let allowedSender = self.evaluate(body: "הלוואה מהירה", sender: "BituahLeumi")
-        XCTAssertEqual(allowedSender.action, .allow, "an allowed sender beats the list's blocked phrases")
-        XCTAssertEqual(allowedSender.match, .filterList(NLLanguage.hebrew.localizedName!))
+        #expect(allowedSender.action == .allow, "an allowed sender beats the list's blocked phrases")
+        #expect(allowedSender.match == .filterList(NLLanguage.hebrew.localizedName!))
 
         let allowedSenderWithLink = self.evaluate(body: "check https://link.com", sender: "BituahLeumi")
-        XCTAssertEqual(allowedSenderWithLink.action, .junk, "the user's links rule beats a list's allowed sender")
+        #expect(allowedSenderWithLink.action == .junk, "the user's links rule beats a list's allowed sender")
 
         let blockedPhrase = self.evaluate(body: "הלוואה מהירה", sender: "1234567")
-        XCTAssertEqual(blockedPhrase.action, .junk)
-        XCTAssertEqual(blockedPhrase.match, .filterList(NLLanguage.hebrew.localizedName!))
+        #expect(blockedPhrase.action == .junk)
+        #expect(blockedPhrase.match == .filterList(NLLanguage.hebrew.localizedName!))
 
         let englishOff = self.evaluate(body: "fast loan", sender: "1234567")
-        XCTAssertEqual(englishOff.action, .allow, "a list whose language is off doesn't block")
+        #expect(englishOff.action == .allow, "a list whose language is off doesn't block")
 
         self.filterListManager.setFilterListActive(for: .english, value: true)
 
         let englishOn = self.evaluate(body: "fast loan", sender: "1234567")
-        XCTAssertEqual(englishOn.action, .promotion, "the English list lives at an absolute URL and blocks to its record's folder")
+        #expect(englishOn.action == .promotion, "the English list lives at an absolute URL and blocks to its record's folder")
     }
 
 
@@ -120,7 +120,7 @@ class FilterListsFlowTests: XCTestCase {
             return .modified(self.payload(filters: [denyBody]), etag: "en-1")
 
         default:
-            XCTFail("unexpected list URL: \(url.absoluteString)")
+            Issue.record("unexpected list URL: \(url.absoluteString)")
             return nil
         }
     }

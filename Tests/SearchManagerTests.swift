@@ -2,15 +2,16 @@
 //  SearchManagerTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 21/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 import NaturalLanguage
 @testable import Simply_Filter_SMS
 
-class SearchManagerTests: XCTestCase {
+@MainActor
+final class SearchManagerTests {
 
     private var persistenceManager = mock_PersistenceManager()
     private var smartFilterManager = mock_SmartFilterManager()
@@ -19,8 +20,7 @@ class SearchManagerTests: XCTestCase {
     private var testSubject: SearchManager!
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.persistenceManager = mock_PersistenceManager()
         self.smartFilterManager = mock_SmartFilterManager()
         self.filterListManager = mock_FilterListManager()
@@ -33,16 +33,18 @@ class SearchManagerTests: XCTestCase {
 
 
     //MARK: Tests
+    @Test
     func test_sections_emptyQuery_searchesNothing() {
         // Act
         let sections = self.testSubject.sections(matching: "   ")
 
         // Verify
-        XCTAssertTrue(sections.isEmpty)
-        XCTAssertEqual(self.persistenceManager.fetchFilterRecordsForTypeCounter, 0)
-        XCTAssertEqual(self.smartFilterManager.smartFilterTypesGetCounter, 0)
+        #expect(sections.isEmpty)
+        #expect(self.persistenceManager.fetchFilterRecordsForTypeCounter == 0)
+        #expect(self.smartFilterManager.smartFilterTypesGetCounter == 0)
     }
 
+    @Test
     func test_sections_followHomeOrder() {
         // Prepare
         let query = "zeta"
@@ -64,9 +66,10 @@ class SearchManagerTests: XCTestCase {
         let sections = self.testSubject.sections(matching: query)
 
         // Verify
-        XCTAssertEqual(sections.map(\.kind), [.communityList, .allowFilter, .denyFilter])
+        #expect(sections.map(\.kind) == [.communityList, .allowFilter, .denyFilter])
     }
 
+    @Test
     func test_filters_matchIgnoringCaseAndAccents() {
         // Prepare
         let filter = self.makeFilter(text: "Café Promo", type: .deny)
@@ -76,10 +79,11 @@ class SearchManagerTests: XCTestCase {
         let sections = self.testSubject.sections(matching: "cafe promo")
 
         // Verify
-        XCTAssertEqual(sections.map(\.kind), [.denyFilter])
-        XCTAssertEqual(sections.first?.results.count, 1)
+        #expect(sections.map(\.kind) == [.denyFilter])
+        #expect(sections.first?.results.count == 1)
     }
 
+    @Test
     func test_languageFilter_matchesTheLanguageName() {
         // Prepare
         let filter = self.makeFilter(text: NLLanguage.russian.filterText, type: .denyLanguage)
@@ -90,9 +94,10 @@ class SearchManagerTests: XCTestCase {
         let sections = self.testSubject.sections(matching: languageName)
 
         // Verify
-        XCTAssertTrue(sections.contains { $0.kind == .languageFilter })
+        #expect(sections.contains { $0.kind == .languageFilter })
     }
 
+    @Test
     func test_smartFilters_matchTheirTitle() {
         // Prepare
         self.smartFilterManager.smartFilterTypesClosure = { SmartFilterType.allCases }
@@ -102,18 +107,20 @@ class SearchManagerTests: XCTestCase {
         let smartSection = sections.first { $0.kind == .smartFilter }
 
         // Verify
-        XCTAssertEqual(smartSection?.results.map(\.id), [SearchResult.smartFilter(.links).id])
+        #expect(smartSection?.results.map(\.id) == [SearchResult.smartFilter(.links).id])
     }
 
+    @Test
     func test_lists_matchTheirTitle() {
         // Act
         let sections = self.testSubject.sections(matching: SearchList.allow.title)
         let listSection = sections.first { $0.kind == .list }
 
         // Verify
-        XCTAssertEqual(listSection?.results.map(\.id), [SearchResult.list(.allow).id])
+        #expect(listSection?.results.map(\.id) == [SearchResult.list(.allow).id])
     }
 
+    @Test
     func test_spotlightResult_mapsEveryIndexedScreen() {
         // Prepare
         let listIDs = SearchList.allCases.map { SearchResult.list($0).id }
@@ -123,10 +130,11 @@ class SearchManagerTests: XCTestCase {
         let resolvedIDs = (listIDs + actionIDs).map { self.testSubject.spotlightResult(for: $0)?.id }
 
         // Verify
-        XCTAssertEqual(resolvedIDs, listIDs + actionIDs)
-        XCTAssertNil(self.testSubject.spotlightResult(for: SearchResult.action(.tipJar).id))
+        #expect(resolvedIDs == listIDs + actionIDs)
+        #expect(self.testSubject.spotlightResult(for: SearchResult.action(.tipJar).id) == nil)
     }
 
+    @Test
     func test_exportAction_onlyWithFilters() {
         // Prepare
         let query = SearchAction.exportFilters.title
@@ -138,10 +146,11 @@ class SearchManagerTests: XCTestCase {
 
         // Verify
         let exportID = SearchResult.action(.exportFilters).id
-        XCTAssertFalse(withoutFilters.flatMap(\.results).contains { $0.id == exportID })
-        XCTAssertTrue(withFilters.flatMap(\.results).contains { $0.id == exportID })
+        #expect(!withoutFilters.flatMap(\.results).contains { $0.id == exportID })
+        #expect(withFilters.flatMap(\.results).contains { $0.id == exportID })
     }
 
+    @Test
     func test_focus_isTakenOnceByItsOwnKind() {
         // Prepare
         self.testSubject.setPendingFocus(.communityList("list-1"))
@@ -154,14 +163,15 @@ class SearchManagerTests: XCTestCase {
         let secondListFocus = self.testSubject.takeFocus(\.communityListID)
 
         // Verify
-        XCTAssertNil(filterFocus)
-        XCTAssertNil(faqFocus)
-        XCTAssertNil(languageFocus)
-        XCTAssertEqual(listFocus, "list-1")
-        XCTAssertNil(secondListFocus)
+        #expect(filterFocus == nil)
+        #expect(faqFocus == nil)
+        #expect(languageFocus == nil)
+        #expect(listFocus == "list-1")
+        #expect(secondListFocus == nil)
     }
 
 
+    @Test
     func test_recordSearch_keepsNewestFirstWithoutDuplicates() {
         // Act
         self.testSubject.recordSearch("promo")
@@ -169,10 +179,11 @@ class SearchManagerTests: XCTestCase {
         self.testSubject.recordSearch("Promo ")
 
         // Verify
-        XCTAssertEqual(self.testSubject.recentQueries, ["Promo", "bank"])
-        XCTAssertEqual(self.testSubject.lastQuery, "Promo")
+        #expect(self.testSubject.recentQueries == ["Promo", "bank"])
+        #expect(self.testSubject.lastQuery == "Promo")
     }
 
+    @Test
     func test_recordSearch_keepsOnlyTheNewest() {
         // Act
         for index in 0..<(kSearchHistoryMaxCount + 2) {
@@ -180,10 +191,11 @@ class SearchManagerTests: XCTestCase {
         }
 
         // Verify
-        XCTAssertEqual(self.testSubject.recentQueries.count, kSearchHistoryMaxCount)
-        XCTAssertEqual(self.testSubject.recentQueries.first, "query \(kSearchHistoryMaxCount + 1)")
+        #expect(self.testSubject.recentQueries.count == kSearchHistoryMaxCount)
+        #expect(self.testSubject.recentQueries.first == "query \(kSearchHistoryMaxCount + 1)")
     }
 
+    @Test
     func test_resetSession_forgetsTheLastSearch() {
         // Prepare
         self.testSubject.recordSearch("promo")
@@ -192,10 +204,11 @@ class SearchManagerTests: XCTestCase {
         self.testSubject.resetSession()
 
         // Verify
-        XCTAssertNil(self.testSubject.lastQuery)
-        XCTAssertEqual(self.testSubject.recentQueries.isEmpty, !kSearchHistoryKeepsAcrossLaunches)
+        #expect(self.testSubject.lastQuery == nil)
+        #expect(self.testSubject.recentQueries.isEmpty == !kSearchHistoryKeepsAcrossLaunches)
     }
 
+    @Test
     func test_clearRecentQueries_forgetsEverything() {
         // Prepare
         self.testSubject.recordSearch("promo")
@@ -204,10 +217,11 @@ class SearchManagerTests: XCTestCase {
         self.testSubject.clearRecentQueries()
 
         // Verify
-        XCTAssertTrue(self.testSubject.recentQueries.isEmpty)
-        XCTAssertNil(self.testSubject.lastQuery)
+        #expect(self.testSubject.recentQueries.isEmpty)
+        #expect(self.testSubject.lastQuery == nil)
     }
 
+    @Test
     func test_forgetLastQuery_keepsRecents() {
         // Prepare
         self.testSubject.recordSearch("promo")
@@ -216,11 +230,12 @@ class SearchManagerTests: XCTestCase {
         self.testSubject.forgetLastQuery()
 
         // Verify
-        XCTAssertNil(self.testSubject.lastQuery)
-        XCTAssertEqual(self.testSubject.recentQueries, ["promo"])
+        #expect(self.testSubject.lastQuery == nil)
+        #expect(self.testSubject.recentQueries == ["promo"])
     }
 
 
+    @Test
     func test_suggestions_areDistinctPicksFromThePool() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
@@ -230,10 +245,11 @@ class SearchManagerTests: XCTestCase {
         let ids = self.testSubject.suggestions.map(\.id)
 
         // Verify
-        XCTAssertEqual(ids.count, kSearchSuggestionCount)
-        XCTAssertEqual(Set(ids).count, ids.count)
+        #expect(ids.count == kSearchSuggestionCount)
+        #expect(Set(ids).count == ids.count)
     }
 
+    @Test
     func test_suggestions_neverOfferWhatIsAlreadyOn() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
@@ -246,9 +262,10 @@ class SearchManagerTests: XCTestCase {
         let drawnIDs = (0..<50).flatMap { _ in self.testSubject.suggestions.map(\.id) }
 
         // Verify
-        XCTAssertTrue(Set(drawnIDs).isDisjoint(with: offIDs))
+        #expect(Set(drawnIDs).isDisjoint(with: offIDs))
     }
 
+    @Test
     func test_suggestions_listHigherGradesFirst() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
@@ -261,10 +278,11 @@ class SearchManagerTests: XCTestCase {
         // Verify
         for ids in draws {
             guard let highIndex = ids.firstIndex(of: highID), let lowIndex = ids.firstIndex(of: lowID) else { continue }
-            XCTAssertLessThan(highIndex, lowIndex)
+            #expect(highIndex < lowIndex)
         }
     }
 
+    @Test
     func test_suggestions_offerTheTipJarUntilTipped() {
         // Prepare
         let tipJarID = SearchResult.action(.tipJar).id
@@ -276,8 +294,8 @@ class SearchManagerTests: XCTestCase {
         let afterTipping = self.testSubject.suggestions.map(\.id)
 
         // Verify
-        XCTAssertEqual(beforeTipping.last, tipJarID)
-        XCTAssertFalse(afterTipping.contains(tipJarID))
+        #expect(beforeTipping.last == tipJarID)
+        #expect(!afterTipping.contains(tipJarID))
     }
 
 

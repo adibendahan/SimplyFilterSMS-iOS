@@ -14,10 +14,11 @@
       codeCoverageEnabled = "YES">
       <Testables>
          <TestableReference
-            skipped = "NO">
+            skipped = "NO"
+            parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "694E53DB27A42EA8009A7E0E"
+               BlueprintIdentifier = "6904B73730D1FA5700F92F60"
                BuildableName = "Tests.xctest"
                BlueprintName = "Tests"
                ReferencedContainer = "container:Simply Filter SMS.xcodeproj">

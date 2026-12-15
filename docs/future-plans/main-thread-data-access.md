@@ -68,7 +68,7 @@ Each step builds, passes every unit test, and is reviewed on its own.
 2. **Prepare, no annotations.** The background task hop, and a test that evaluates a message from a background queue with `MessageEvaluationManager(inMemory: true)`. No test does that today, and it's the extension's only guard.
 3. **From the outside in:** `BaseViewModel` and `AppManager` first, then the managers, `PersistenceManager` last. Marked types can call unmarked ones, so most steps compile on their own.
 4. **Clear the warnings** with the fixes above. Never silence one with `@unchecked Sendable`, `nonisolated(unsafe)` or `@preconcurrency`.
-5. **Tests:** mark the mocks and the test classes that use them. A `@MainActor` `XCTestCase` with the usual `setUp()` / `tearDown()` compiled cleanly in Swift 5 mode.
+5. **Tests:** mark the mocks and the test classes that use them.
 6. **Prove it:** put back each of the four bugs, one at a time, and record what stops it: the compiler, `ConcurrencyDebug` or nothing.
 7. **Docs:** add the rule to `CLAUDE.md` (database types are `@MainActor`; a Combine `sink` that touches them needs `receive(on: DispatchQueue.main)`; fetched objects never leave the main thread), then delete this plan.
 

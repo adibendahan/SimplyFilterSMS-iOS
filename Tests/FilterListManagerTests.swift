@@ -2,25 +2,24 @@
 //  FilterListManagerTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 13/02/2022.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 import CoreData
 import NaturalLanguage
 @testable import Simply_Filter_SMS
 
-class FilterListManagerTests: XCTestCase {
+@MainActor
+final class FilterListManagerTests {
     
     var persistenceManager = mock_PersistenceManager()
     var filterListService = mock_FilterListService()
     var networkSyncManager = mock_NetworkSyncManager()
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-
+    init() {
         self.filterListService = mock_FilterListService()
         self.networkSyncManager = mock_NetworkSyncManager()
         self.testSubject = FilterListManager(persistenceManager: self.persistenceManager,
@@ -31,14 +30,15 @@ class FilterListManagerTests: XCTestCase {
         self.filterListsUpdatedCount = 0
         self.filterListsUpdatedEntryType = nil
         self.filterListsUpdatedObserver = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: nil) { [weak self] notification in
-            self?.filterListsUpdatedCount += 1
-            self?.filterListsUpdatedEntryType = notification.object as? FilterListCatalogEntryType
+            let entryType = notification.object as? FilterListCatalogEntryType
+            MainActor.assumeIsolated {
+                self?.filterListsUpdatedCount += 1
+                self?.filterListsUpdatedEntryType = entryType
+            }
         }
     }
     
-    override func tearDown() {
-        super.tearDown()
-
+    deinit {
         if let observer = self.filterListsUpdatedObserver {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -49,6 +49,7 @@ class FilterListManagerTests: XCTestCase {
     
     
     //MARK: Tests
+    @Test
     func test_hasActiveFilterLists_on() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
@@ -66,11 +67,12 @@ class FilterListManagerTests: XCTestCase {
         let hasActiveFilterListsResult = self.testSubject.hasActiveFilterLists
         
         // Verify
-        XCTAssertTrue(hasActiveFilterListsResult)
-        XCTAssertEqual(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter, 1)
-        XCTAssertEqual(self.persistenceManager.cachedFilterListCatalogCounter, 1)
+        #expect(hasActiveFilterListsResult)
+        #expect(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter == 1)
+        #expect(self.persistenceManager.cachedFilterListCatalogCounter == 1)
     }
     
+    @Test
     func test_hasActiveFilterLists_off() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
@@ -88,11 +90,12 @@ class FilterListManagerTests: XCTestCase {
         let hasActiveFilterListsResult = self.testSubject.hasActiveFilterLists
         
         // Verify
-        XCTAssertFalse(hasActiveFilterListsResult)
-        XCTAssertEqual(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter, 1)
-        XCTAssertEqual(self.persistenceManager.cachedFilterListCatalogCounter, 1)
+        #expect(!hasActiveFilterListsResult)
+        #expect(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter == 1)
+        #expect(self.persistenceManager.cachedFilterListCatalogCounter == 1)
     }
     
+    @Test
     func test_activeFilterListsTitle_twoLanguages() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
@@ -113,11 +116,12 @@ class FilterListManagerTests: XCTestCase {
         let activeFilterListsTitleResult = self.testSubject.activeFilterListsTitle
         
         // Verify
-        XCTAssertEqual(activeFilterListsTitleResult, "\(NLLanguage.english.localizedName!), \(NLLanguage.hebrew.localizedName!)")
-        XCTAssertEqual(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter, 1)
-        XCTAssertEqual(self.persistenceManager.cachedFilterListCatalogCounter, 1)
+        #expect(activeFilterListsTitleResult == "\(NLLanguage.english.localizedName!), \(NLLanguage.hebrew.localizedName!)")
+        #expect(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter == 1)
+        #expect(self.persistenceManager.cachedFilterListCatalogCounter == 1)
     }
     
+    @Test
     func test_activeFilterListsTitle_off() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
@@ -138,11 +142,12 @@ class FilterListManagerTests: XCTestCase {
         let activeFilterListsTitleResult = self.testSubject.activeFilterListsTitle
         
         // Verify
-        XCTAssertNil(activeFilterListsTitleResult)
-        XCTAssertEqual(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter, 1)
-        XCTAssertEqual(self.persistenceManager.cachedFilterListCatalogCounter, 1)
+        #expect(activeFilterListsTitleResult == nil)
+        #expect(self.persistenceManager.fetchAutomaticFiltersLanguageRecordsCounter == 1)
+        #expect(self.persistenceManager.cachedFilterListCatalogCounter == 1)
     }
     
+    @Test
     func test_filterListsLastUpdated() {
         // Prepare
         let expectedCacheAge = Date()
@@ -160,10 +165,11 @@ class FilterListManagerTests: XCTestCase {
         let cacheAgeResult = self.testSubject.filterListsLastUpdated
         
         // Verify
-        XCTAssertEqual(expectedCacheAge, cacheAgeResult)
-        XCTAssertEqual(self.persistenceManager.fetchFilterListsCacheRecordsCounter, 1)
+        #expect(expectedCacheAge == cacheAgeResult)
+        #expect(self.persistenceManager.fetchFilterListsCacheRecordsCounter == 1)
     }
     
+    @Test
     func test_filterListLanguages() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
@@ -174,10 +180,11 @@ class FilterListManagerTests: XCTestCase {
         let languagesResult = self.testSubject.filterListLanguages
         
         // Verify
-        XCTAssertEqual(Set(languagesResult), [.hebrew, .english])
-        XCTAssertEqual(self.persistenceManager.cachedFilterListCatalogCounter, 1)
+        #expect(Set(languagesResult) == [.hebrew, .english])
+        #expect(self.persistenceManager.cachedFilterListCatalogCounter == 1)
     }
     
+    @Test
     func test_filterListRuleCounts() {
         // Prepare
         let englishSection = self.section("en", etag: "en-1", text: "en")
@@ -205,17 +212,19 @@ class FilterListManagerTests: XCTestCase {
         let ruleCountsResult = self.testSubject.filterListRuleCounts
 
         // Verify
-        XCTAssertEqual(ruleCountsResult, [.hebrew: 2, .english: 1])
+        #expect(ruleCountsResult == [.hebrew: 2, .english: 1])
     }
 
+    @Test
     func test_filterListRuleCounts_noCache() {
         // Act
         let ruleCountsResult = self.testSubject.filterListRuleCounts
 
         // Verify
-        XCTAssertEqual(ruleCountsResult, [:])
+        #expect(ruleCountsResult == [:])
     }
 
+    @Test
     func test_isFilterListActive() {
         // Prepare
         self.persistenceManager.ensuredAutomaticFiltersLanguageRecordClosure = { language in
@@ -230,20 +239,22 @@ class FilterListManagerTests: XCTestCase {
         let resultExpectedFalse = self.testSubject.isFilterListActive(for: .english)
         
         // Verify
-        XCTAssertTrue(resultExpectedTrue)
-        XCTAssertFalse(resultExpectedFalse)
-        XCTAssertEqual(self.persistenceManager.ensuredAutomaticFiltersLanguageRecordCounter, 2)
+        #expect(resultExpectedTrue)
+        #expect(!resultExpectedFalse)
+        #expect(self.persistenceManager.ensuredAutomaticFiltersLanguageRecordCounter == 2)
     }
     
+    @Test
     func test_setFilterListActive() {
         // Act
         self.testSubject.setFilterListActive(for: .english, value: true)
         
         // Verify
-        XCTAssertEqual(self.persistenceManager.ensuredAutomaticFiltersLanguageRecordCounter, 1)
-        XCTAssertEqual(self.persistenceManager.commitContextCounter, 1)
+        #expect(self.persistenceManager.ensuredAutomaticFiltersLanguageRecordCounter == 1)
+        #expect(self.persistenceManager.commitContextCounter == 1)
     }
     
+    @Test
     func test_update_noCache_downloadsEverything() async {
         // Prepare
         var catalogETag: String? = "unset"
@@ -263,15 +274,16 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertNil(catalogETag)
-        XCTAssertEqual(listETags, [nil, nil])
-        XCTAssertEqual(savedCache, FilterListsSnapshot(catalogETag: "catalog-1",
-                                                    catalog: self.catalog(["he", "en"]),
-                                                    lists: [self.section("he", etag: "he.sfsfilters-1", text: "he.sfsfilters"),
-                                                            self.section("en", etag: "en.sfsfilters-1", text: "en.sfsfilters")]))
-        XCTAssertEqual(self.filterListsUpdatedCount, 1)
+        #expect(catalogETag == nil)
+        #expect(listETags == [nil, nil])
+        #expect(savedCache == FilterListsSnapshot(catalogETag: "catalog-1",
+                                             catalog: self.catalog(["he", "en"]),
+                                             lists: [self.section("he", etag: "he.sfsfilters-1", text: "he.sfsfilters"),
+                                                     self.section("en", etag: "en.sfsfilters-1", text: "en.sfsfilters")]))
+        #expect(self.filterListsUpdatedCount == 1)
     }
 
+    @Test
     func test_update_freshLegacyCache_downloadsEverything() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -292,10 +304,11 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 1)
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
+        #expect(self.persistenceManager.saveCacheCounter == 1)
     }
 
+    @Test
     func test_update_freshCache_stillChecksWithETags() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he"]) }
@@ -317,11 +330,12 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(catalogETag, "catalog-1")
-        XCTAssertEqual(self.filterListService.fetchFilterListCounter, 1)
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 0)
+        #expect(catalogETag == "catalog-1")
+        #expect(self.filterListService.fetchFilterListCounter == 1)
+        #expect(self.persistenceManager.saveCacheCounter == 0)
     }
 
+    @Test
     func test_update_nothingChanged_touchesCache() async {
         // Prepare
         let cache = self.cache(["he", "en"])
@@ -341,13 +355,14 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(catalogETag, "catalog-1")
-        XCTAssertEqual(listETags, ["he-1", "en-1"])
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 0)
-        XCTAssertEqual(self.persistenceManager.touchCacheCounter, 1)
-        XCTAssertEqual(self.filterListsUpdatedCount, 0)
+        #expect(catalogETag == "catalog-1")
+        #expect(listETags == ["he-1", "en-1"])
+        #expect(self.persistenceManager.saveCacheCounter == 0)
+        #expect(self.persistenceManager.touchCacheCounter == 1)
+        #expect(self.filterListsUpdatedCount == 0)
     }
 
+    @Test
     func test_update_oneListChanged_replacesOnlyThatSection() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
@@ -364,11 +379,12 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(savedCache?.lists, [self.section("he", etag: "he-2", text: "new"),
-                                           self.section("en", etag: "en-1", text: "en")])
-        XCTAssertEqual(self.filterListsUpdatedCount, 1)
+        #expect(savedCache?.lists == [self.section("he", etag: "he-2", text: "new"),
+                                    self.section("en", etag: "en-1", text: "en")])
+        #expect(self.filterListsUpdatedCount == 1)
     }
 
+    @Test
     func test_update_activeLanguageChanged_namesAIFiltering() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
@@ -388,10 +404,11 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.filterListsUpdatedCount, 1)
-        XCTAssertEqual(self.filterListsUpdatedEntryType, .aiFilteringLanguage)
+        #expect(self.filterListsUpdatedCount == 1)
+        #expect(self.filterListsUpdatedEntryType == .aiFilteringLanguage)
     }
 
+    @Test
     func test_update_inactiveLanguageChanged_namesNothing() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
@@ -411,10 +428,11 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.filterListsUpdatedCount, 1)
-        XCTAssertNil(self.filterListsUpdatedEntryType)
+        #expect(self.filterListsUpdatedCount == 1)
+        #expect(self.filterListsUpdatedEntryType == nil)
     }
 
+    @Test
     func test_update_listFails_keepsSectionAndDoesNotTouch() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
@@ -428,11 +446,12 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.filterListService.fetchFilterListCounter, 2)
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 0)
-        XCTAssertEqual(self.persistenceManager.touchCacheCounter, 0)
+        #expect(self.filterListService.fetchFilterListCounter == 2)
+        #expect(self.persistenceManager.saveCacheCounter == 0)
+        #expect(self.persistenceManager.touchCacheCounter == 0)
     }
 
+    @Test
     func test_update_catalogFails_changesNothing() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he"]) }
@@ -442,11 +461,12 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.filterListService.fetchFilterListCounter, 0)
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 0)
-        XCTAssertEqual(self.persistenceManager.touchCacheCounter, 0)
+        #expect(self.filterListService.fetchFilterListCounter == 0)
+        #expect(self.persistenceManager.saveCacheCounter == 0)
+        #expect(self.persistenceManager.touchCacheCounter == 0)
     }
 
+    @Test
     func test_update_dropsListsNotInCatalog() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
@@ -459,10 +479,11 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(savedCache?.lists, [self.section("he", etag: "he-1", text: "he")])
-        XCTAssertEqual(self.filterListsUpdatedCount, 1)
+        #expect(savedCache?.lists == [self.section("he", etag: "he-1", text: "he")])
+        #expect(self.filterListsUpdatedCount == 1)
     }
 
+    @Test
     func test_update_filtersUnchanged_savesWithoutNotification() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = {
@@ -477,14 +498,14 @@ class FilterListManagerTests: XCTestCase {
         await self.testSubject.refreshFilterLists()
 
         // Verify
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 1)
-        XCTAssertEqual(self.filterListsUpdatedCount, 0)
+        #expect(self.persistenceManager.saveCacheCounter == 1)
+        #expect(self.filterListsUpdatedCount == 0)
     }
 
-    @MainActor
+    @Test
     func test_update_concurrentCallsShareOneRefresh() async {
         // Prepare
-        let firstCatalogRequestStarted = self.expectation(description: "first catalog request started")
+        let firstCatalogRequestStarted = TestExpectation("first catalog request started")
         var releaseFirstCatalogRequest: CheckedContinuation<Void, Never>?
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             let isFirstRequest = self.filterListService.fetchFilterListCatalogCounter == 1
@@ -502,7 +523,7 @@ class FilterListManagerTests: XCTestCase {
         let firstCall = Task {
             await self.testSubject.refreshFilterLists()
         }
-        await self.fulfillment(of: [firstCatalogRequestStarted], timeout: 1)
+        #expect(await firstCatalogRequestStarted.wait(timeout: 1))
         Task {
             releaseFirstCatalogRequest?.resume()
         }
@@ -510,11 +531,11 @@ class FilterListManagerTests: XCTestCase {
         await firstCall.value
 
         // Verify
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
-        XCTAssertEqual(self.persistenceManager.saveCacheCounter, 1)
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
+        #expect(self.persistenceManager.saveCacheCounter == 1)
     }
     
-    @MainActor
+    @Test
     func test_updateWhenOnline_checkedToday_skips() {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -531,11 +552,11 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.updateFilterListsWhenOnline()
 
         // Verify
-        XCTAssertEqual(self.networkSyncManager.networkStatusGetCounter, 0)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 0)
+        #expect(self.networkSyncManager.networkStatusGetCounter == 0)
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 0)
     }
 
-    @MainActor
+    @Test
     func test_updateWhenOnline_checkedTodayOlderCatalog_fetches() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -551,7 +572,7 @@ class FilterListManagerTests: XCTestCase {
                                       lists: self.catalog(["he"]).lists)
         }
         self.networkSyncManager.networkStatusClosure = { .online }
-        let catalogRequested = self.expectation(description: "catalog requested")
+        let catalogRequested = TestExpectation("catalog requested")
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             catalogRequested.fulfill()
             return nil
@@ -561,11 +582,11 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.updateFilterListsWhenOnline()
 
         // Verify
-        await self.fulfillment(of: [catalogRequested], timeout: 1)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
+        #expect(await catalogRequested.wait(timeout: 1))
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
     }
 
-    @MainActor
+    @Test
     func test_updateWhenOnline_checkedTodayEmptyCatalog_fetches() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -581,7 +602,7 @@ class FilterListManagerTests: XCTestCase {
                                       lists: [])
         }
         self.networkSyncManager.networkStatusClosure = { .online }
-        let catalogRequested = self.expectation(description: "catalog requested")
+        let catalogRequested = TestExpectation("catalog requested")
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             catalogRequested.fulfill()
             return nil
@@ -591,11 +612,11 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.updateFilterListsWhenOnline()
 
         // Verify
-        await self.fulfillment(of: [catalogRequested], timeout: 1)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
+        #expect(await catalogRequested.wait(timeout: 1))
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
     }
 
-    @MainActor
+    @Test
     func test_updateWhenOnline_checkedTodayUnreadableCache_fetches() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -607,7 +628,7 @@ class FilterListManagerTests: XCTestCase {
         }
         self.persistenceManager.cachedFilterListCatalogClosure = { nil }
         self.networkSyncManager.networkStatusClosure = { .online }
-        let catalogRequested = self.expectation(description: "catalog requested")
+        let catalogRequested = TestExpectation("catalog requested")
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             catalogRequested.fulfill()
             return nil
@@ -617,11 +638,11 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.updateFilterListsWhenOnline()
 
         // Verify
-        await self.fulfillment(of: [catalogRequested], timeout: 1)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
+        #expect(await catalogRequested.wait(timeout: 1))
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
     }
 
-    @MainActor
+    @Test
     func test_updateWhenOnline_notCheckedToday_fetches() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -632,7 +653,7 @@ class FilterListManagerTests: XCTestCase {
             return [cacheRecord]
         }
         self.networkSyncManager.networkStatusClosure = { .online }
-        let catalogRequested = self.expectation(description: "catalog requested")
+        let catalogRequested = TestExpectation("catalog requested")
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             catalogRequested.fulfill()
             return nil
@@ -642,16 +663,16 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.updateFilterListsWhenOnline()
 
         // Verify
-        await self.fulfillment(of: [catalogRequested], timeout: 1)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
+        #expect(await catalogRequested.wait(timeout: 1))
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
     }
 
-    @MainActor
+    @Test
     func test_updateWhenOnline_offline_fetchesOnceBackOnline() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
         self.networkSyncManager.networkStatusClosure = { .offline }
-        let catalogRequested = self.expectation(description: "catalog requested")
+        let catalogRequested = TestExpectation("catalog requested")
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             catalogRequested.fulfill()
             return nil
@@ -664,12 +685,12 @@ class FilterListManagerTests: XCTestCase {
         NotificationCenter.default.post(name: .networkStatusChange, object: NetworkStatus.online)
 
         // Verify
-        await self.fulfillment(of: [catalogRequested], timeout: 1)
-        XCTAssertEqual(fetchedWhileOffline, 0)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 1)
+        #expect(await catalogRequested.wait(timeout: 1))
+        #expect(fetchedWhileOffline == 0)
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 1)
     }
 
-    @MainActor
+    @Test
     func test_filterListsUpdate_updatedToday_finishesImmediately() {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -687,10 +708,10 @@ class FilterListManagerTests: XCTestCase {
         self.testSubject.onFilterListsUpdateFinished { didFinish = true }
 
         // Verify
-        XCTAssertTrue(didFinish)
+        #expect(didFinish)
     }
 
-    @MainActor
+    @Test
     func test_filterListsUpdate_online_finishesAfterRefresh() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
@@ -701,7 +722,7 @@ class FilterListManagerTests: XCTestCase {
             didFinishBeforeFetch = didFinish
             return nil
         }
-        let updateFinished = self.expectation(description: "updateFinished")
+        let updateFinished = TestExpectation("updateFinished")
 
         // Act
         self.testSubject.updateFilterListsWhenOnline()
@@ -711,24 +732,24 @@ class FilterListManagerTests: XCTestCase {
         }
 
         // Verify
-        await self.fulfillment(of: [updateFinished], timeout: 1)
-        XCTAssertFalse(didFinishBeforeFetch)
+        #expect(await updateFinished.wait(timeout: 1))
+        #expect(!didFinishBeforeFetch)
     }
 
-    @MainActor
+    @Test
     func test_filterListsUpdate_offline_finishesImmediately() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
         self.networkSyncManager.networkStatusClosure = { .offline }
-        let updateFinished = self.expectation(description: "updateFinished")
+        let updateFinished = TestExpectation("updateFinished")
 
         // Act
         self.testSubject.updateFilterListsWhenOnline()
         self.testSubject.onFilterListsUpdateFinished { updateFinished.fulfill() }
 
         // Verify
-        await self.fulfillment(of: [updateFinished], timeout: 1)
-        XCTAssertEqual(self.filterListService.fetchFilterListCatalogCounter, 0)
+        #expect(await updateFinished.wait(timeout: 1))
+        #expect(self.filterListService.fetchFilterListCatalogCounter == 0)
     }
 
     private var testSubject: FilterListManagerProtocol = FilterListManager(persistenceManager: mock_PersistenceManager())

@@ -2,36 +2,30 @@
 //  StayReachableManagerTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 24/11/2026.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
-import XCTest
+import Testing
 @testable import Simply_Filter_SMS
 
-class StayReachableManagerTests: XCTestCase {
+@MainActor
+final class StayReachableManagerTests {
 
     private var persistenceManager: mock_PersistenceManager!
     private var defaultsManager: mock_DefaultsManager!
     private var testSubject: StayReachableManager!
 
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
+    init() {
         self.persistenceManager = mock_PersistenceManager()
         self.defaultsManager = mock_DefaultsManager()
         self.testSubject = StayReachableManager(persistenceManager: self.persistenceManager,
                                                 defaultsManager: self.defaultsManager)
     }
 
-    override func tearDown() {
-        self.testSubject = nil
-        self.defaultsManager = nil
-        self.persistenceManager = nil
-        super.tearDown()
-    }
-
     //MARK: Tests
+    @Test
     func test_rememberedSections_restoresEachFiltersCurrentText() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
@@ -44,13 +38,14 @@ class StayReachableManagerTests: XCTestCase {
         let sections = self.testSubject.rememberedSections(in: filters)
 
         // Verify
-        XCTAssertEqual(sections.map(\.language), [.english])
-        XCTAssertEqual(sections[0].texts, ["Adi", "", "Herzl St"])
-        XCTAssertEqual(sections[0].restoredFilters[.firstName], filters[0])
-        XCTAssertEqual(sections[0].restoredFilters[.street], filters[1])
-        XCTAssertTrue(sections[0].isUnchanged(.street))
+        #expect(sections.map(\.language) == [.english])
+        #expect(sections[0].texts == ["Adi", "", "Herzl St"])
+        #expect(sections[0].restoredFilters[.firstName] == filters[0])
+        #expect(sections[0].restoredFilters[.street] == filters[1])
+        #expect(sections[0].isUnchanged(.street))
     }
 
+    @Test
     func test_rememberedSections_deletedFilters_dropsTheirFieldsAndBlankSections() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -64,11 +59,12 @@ class StayReachableManagerTests: XCTestCase {
         let sections = self.testSubject.rememberedSections(in: filters)
 
         // Verify
-        XCTAssertEqual(sections.map(\.language), [.english])
-        XCTAssertEqual(sections[0].texts, ["Adi", "", ""])
-        XCTAssertNil(sections[0].restoredFilters[.surname])
+        #expect(sections.map(\.language) == [.english])
+        #expect(sections[0].texts == ["Adi", "", ""])
+        #expect(sections[0].restoredFilters[.surname] == nil)
     }
 
+    @Test
     func test_isAlreadyAllowed_skipsTheFieldsOwnFilter() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -78,10 +74,11 @@ class StayReachableManagerTests: XCTestCase {
         let isAllowedExcludingOwn = self.testSubject.isAlreadyAllowed("ADI", excluding: filters[0], in: filters)
 
         // Verify
-        XCTAssertTrue(isAllowedByAnother)
-        XCTAssertFalse(isAllowedExcludingOwn)
+        #expect(isAllowedByAnother)
+        #expect(!isAllowedExcludingOwn)
     }
 
+    @Test
     func test_save_addsExactCaseInsensitiveAllowFilters() {
         // Prepare
         var english = StayReachableSection(language: .english)
@@ -89,10 +86,10 @@ class StayReachableManagerTests: XCTestCase {
         english.street = " Herzl "
         var addedTexts: [String] = []
         self.persistenceManager.addFilterClosure = { text, type, _, target, matching, filterCase in
-            XCTAssertEqual(type, .allow)
-            XCTAssertEqual(target, .all)
-            XCTAssertEqual(matching, .exact)
-            XCTAssertEqual(filterCase, .caseInsensitive)
+            #expect(type == .allow)
+            #expect(target == .all)
+            #expect(matching == .exact)
+            #expect(filterCase == .caseInsensitive)
             addedTexts.append(text)
         }
 
@@ -100,10 +97,11 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english])
 
         // Verify
-        XCTAssertEqual(addedTexts, ["Adi", "Herzl"])
-        XCTAssertEqual(self.persistenceManager.updateFilterTextCounter, 0)
+        #expect(addedTexts == ["Adi", "Herzl"])
+        #expect(self.persistenceManager.updateFilterTextCounter == 0)
     }
 
+    @Test
     func test_save_editedRestoredField_updatesItsFilter() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -121,11 +119,12 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english])
 
         // Verify
-        XCTAssertEqual(updatedFilter, filters[0])
-        XCTAssertEqual(updatedText, "Adie")
-        XCTAssertEqual(self.persistenceManager.addFilterCounter, 0)
+        #expect(updatedFilter == filters[0])
+        #expect(updatedText == "Adie")
+        #expect(self.persistenceManager.addFilterCounter == 0)
     }
 
+    @Test
     func test_save_unchangedRestoredField_leavesItsFilter() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
@@ -137,10 +136,11 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english])
 
         // Verify
-        XCTAssertEqual(self.persistenceManager.updateFilterTextCounter, 0)
-        XCTAssertEqual(self.persistenceManager.addFilterCounter, 0)
+        #expect(self.persistenceManager.updateFilterTextCounter == 0)
+        #expect(self.persistenceManager.addFilterCounter == 0)
     }
 
+    @Test
     func test_save_clearedRestoredField_deletesItsFilter() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
@@ -156,10 +156,11 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english])
 
         // Verify
-        XCTAssertEqual(deletedFilters, [filters[0]])
-        XCTAssertEqual(self.persistenceManager.deleteFiltersCounter, 1)
+        #expect(deletedFilters == [filters[0]])
+        #expect(self.persistenceManager.deleteFiltersCounter == 1)
     }
 
+    @Test
     func test_save_nothingCleared_deletesNothing() {
         // Prepare
         var english = StayReachableSection(language: .english)
@@ -169,9 +170,10 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english])
 
         // Verify
-        XCTAssertEqual(self.persistenceManager.deleteFiltersCounter, 0)
+        #expect(self.persistenceManager.deleteFiltersCounter == 0)
     }
 
+    @Test
     func test_save_remembersEachFieldsFilterID() {
         // Prepare
         let restoredFilters = self.allowFilters(["Adi"])
@@ -187,9 +189,9 @@ class StayReachableManagerTests: XCTestCase {
         self.testSubject.save([english, emptyHebrew])
 
         // Verify
-        XCTAssertEqual(self.defaultsManager.stayReachableFilterIDs, [["language": "en",
-                                                                      "firstName": restoredFilters[0].uuid!.uuidString,
-                                                                      "street": savedFilters[0].uuid!.uuidString]])
+        #expect(self.defaultsManager.stayReachableFilterIDs == [["language": "en",
+                                                               "firstName": restoredFilters[0].uuid!.uuidString,
+                                                               "street": savedFilters[0].uuid!.uuidString]])
     }
 
     //MARK: Private

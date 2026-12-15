@@ -2,17 +2,19 @@
 //  MessageEvaluationManagerTests.swift
 //  Tests
 //
-//  Created by Adi Ben-Dahan on 01/02/2022.
+//  Created by Adi Ben-Dahan on 16/12/2026.
 //
 
 import Foundation
+import Testing
 import XCTest
 import CoreData
 import NaturalLanguage
 import IdentityLookup
 @testable import Simply_Filter_SMS
 
-class MessageEvaluationManagerTests: XCTestCase {
+@MainActor
+final class MessageEvaluationManagerTests {
     
     struct MessageTestCase {
         let sender: String
@@ -21,21 +23,14 @@ class MessageEvaluationManagerTests: XCTestCase {
     }
     
     //MARK: Test Lifecycle
-    override func setUp() {
-        super.setUp()
-        
+    init() {
         self.testSubject = MessageEvaluationManager(inMemory: true)
         self.loadTestingData()
     }
     
-    override func tearDown() {
-        super.tearDown()
-        
-        self.flushPersistenceManager()
-    }
-    
     
     //MARK: Tests
+    @Test
     func test_evaluateMessage() {
         let testCases: [MessageTestCase] = [
             MessageTestCase(sender: "1234567", body: "מה המצב עדי?", expectedAction: .allow),
@@ -63,11 +58,12 @@ class MessageEvaluationManagerTests: XCTestCase {
             
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
             
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
     }
     
+    @Test
     func test_evaluateMessage_allUnknownFilteringOn() {
         let automaticFilterRule = AutomaticFiltersRule(context: self.testSubject.context)
         automaticFilterRule.ruleId = SmartFilterType.allUnknown.rawValue
@@ -83,11 +79,12 @@ class MessageEvaluationManagerTests: XCTestCase {
             
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
             
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
     }
     
+    @Test
     func test_evaluateMessage_advanced() {
         self.flushPersistenceManager()
         
@@ -131,11 +128,12 @@ class MessageEvaluationManagerTests: XCTestCase {
             
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
             
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
     }
     
+    @Test
     func test_evaluateMessage_automatic() {
         self.flushPersistenceManager()
         
@@ -190,8 +188,8 @@ class MessageEvaluationManagerTests: XCTestCase {
             
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
             
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
         
         numbersOnly.isActive = false
@@ -209,11 +207,12 @@ class MessageEvaluationManagerTests: XCTestCase {
             
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
             
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
     }
     
+    @Test
     func test_evaluateMessage_countryAllowlist() {
         self.flushPersistenceManager()
 
@@ -237,11 +236,12 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         for testCase in testCases {
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "countryAllowlist sender \"\(testCase.sender)\": expected \(testCase.expectedAction.debugName), got \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "countryAllowlist sender \"\(testCase.sender)\": expected \(testCase.expectedAction.debugName), got \(actualAction.debugName).")
         }
     }
 
+    @Test
     func test_evaluateMessage_countryAllowlist_emptyCountries_skipsRule() {
         self.flushPersistenceManager()
 
@@ -254,9 +254,10 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "hello", sender: "+1-800-555-1234").action
-        XCTAssertEqual(result, .allow, "countryAllowlist with empty countries list should skip the rule and allow")
+        #expect(result == .allow, "countryAllowlist with empty countries list should skip the rule and allow")
     }
 
+    @Test
     func test_evaluateMessage_countryAllowlist_disabledRule_skipsRule() {
         self.flushPersistenceManager()
 
@@ -271,10 +272,11 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         // US number — would be blocked if rule were active, but rule is disabled
         let result = self.testSubject.evaluateMessage(body: "hello", sender: "+1-800-555-1234").action
-        XCTAssertEqual(result, .allow, "countryAllowlist with isActive=false should skip the rule and allow")
+        #expect(result == .allow, "countryAllowlist with isActive=false should skip the rule and allow")
     }
 
     // P1 allUnknown overrides P2 allow filters — explicit allow veats everything
+    @Test
     func test_priorityOrder_allowFiltersBeatsAllUnknown() {
         self.flushPersistenceManager()
 
@@ -292,10 +294,11 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "hello world", sender: "1234567").action
-        XCTAssertEqual(result, .allow, "allow filters must override allUnknown")
+        #expect(result == .allow, "allow filters must override allUnknown")
     }
 
     // P5 rules override P6 automatic allowSenders — a list's trusted sender doesn't escape the links rule
+    @Test
     func test_priorityOrder_rulesBeatAutomaticAllowSenders() {
         self.flushPersistenceManager()
 
@@ -311,11 +314,12 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "check https://link.com", sender: "BituahLeumi")
-        XCTAssertEqual(result.action, .junk, "smart rules must run before AI list allow records")
-        XCTAssertEqual(result.match, .smartFilter(SmartFilterType.links.shortTitle))
+        #expect(result.action == .junk, "smart rules must run before AI list allow records")
+        #expect(result.match == .smartFilter(SmartFilterType.links.shortTitle))
     }
 
     // P5 rules override P6 automatic allowBody — a list's trusted phrase doesn't escape the links rule
+    @Test
     func test_priorityOrder_rulesBeatAutomaticAllowBody() {
         self.flushPersistenceManager()
 
@@ -331,10 +335,11 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "trusted phrase https://link.com", sender: "1234567").action
-        XCTAssertEqual(result, .junk, "smart rules must run before AI list allow records")
+        #expect(result == .junk, "smart rules must run before AI list allow records")
     }
 
     // P4 language blocks override P6 automatic allowBody
+    @Test
     func test_priorityOrder_languageBlocksBeatAutomaticAllow() {
         self.flushPersistenceManager()
 
@@ -355,10 +360,11 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let body = "Your delivery is scheduled for tomorrow morning between nine and eleven."
         let result = self.testSubject.evaluateMessage(body: body, sender: "1234567")
-        XCTAssertEqual(result.action, .junk, "language blocks must run before AI list allow records")
-        XCTAssertEqual(result.match, .userFilter(NLLanguage.english.localizedName!))
+        #expect(result.action == .junk, "language blocks must run before AI list allow records")
+        #expect(result.match == .userFilter(NLLanguage.english.localizedName!))
     }
 
+    @Test
     func test_priorityOrder_denyFiltersBeatAutomaticAllow() {
         self.flushPersistenceManager()
 
@@ -378,10 +384,11 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Take our survey", sender: "BituahLeumi")
-        XCTAssertEqual(result.action, .promotion, "the user's own deny filters must beat AI list allow records")
-        XCTAssertEqual(result.match, .userFilter("survey"))
+        #expect(result.action == .promotion, "the user's own deny filters must beat AI list allow records")
+        #expect(result.match == .userFilter("survey"))
     }
 
+    @Test
     func test_priorityOrder_denyFiltersBeatSmartRules() {
         self.flushPersistenceManager()
 
@@ -401,9 +408,10 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Your receipt: https://link.com", sender: "1234567")
-        XCTAssertEqual(result.action, .transaction, "the user's own deny filters run before smart rules")
+        #expect(result.action == .transaction, "the user's own deny filters run before smart rules")
     }
 
+    @Test
     func test_denyFilters_severalMatch_junkThenTransactionThenPromotion() {
         self.flushPersistenceManager()
 
@@ -430,12 +438,13 @@ class MessageEvaluationManagerTests: XCTestCase {
         for testCase in testCases {
             let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
 
-            XCTAssert(testCase.expectedAction == actualAction,
-                      "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+            #expect(testCase.expectedAction == actualAction,
+                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
         }
     }
 
     // P2 allUnknown overrides P6 automatic allowSenders — even a trusted sender must not escape allUnknown
+    @Test
     func test_priorityOrder_allUnknownBeatsAutomaticAllow() {
         self.flushPersistenceManager()
 
@@ -454,11 +463,12 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "hello", sender: "BituahLeumi").action
-        XCTAssertEqual(result, .junk, "allUnknown must override automatic allowSenders")
+        #expect(result == .junk, "allUnknown must override automatic allowSenders")
     }
 
     // Regression: block filter "Test" (all) must not be bypassed by unrelated allow filter "2" (all)
     // Repro: body="Test", sender="" → expected .junk, was .allow (reason "2")
+    @Test
     func test_blockFilterNotBypassedByUnrelatedAllowFilter() {
         self.flushPersistenceManager()
 
@@ -482,12 +492,13 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Test", sender: "")
-        XCTAssertEqual(result.action, .junk,
-                       "Block filter 'Test' must not be bypassed by allow filter '2' when body='Test' sender=''. Got: \(result.action.debugName), reason: '\(result.reason ?? "nil")'")
+        #expect(result.action == .junk,
+                "Block filter 'Test' must not be bypassed by allow filter '2' when body='Test' sender=''. Got: \(result.action.debugName), reason: '\(result.reason ?? "nil")'")
     }
 
     // MARK: Regex filter tests
 
+    @Test
     func test_evaluateMessage_regexMatch() {
         self.flushPersistenceManager()
 
@@ -501,9 +512,10 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Your code is 12345", sender: "1234567").action
-        XCTAssertEqual(result, .junk, "regex \\d{5} should match body containing 5-digit number")
+        #expect(result == .junk, "regex \\d{5} should match body containing 5-digit number")
     }
 
+    @Test
     func test_evaluateMessage_regexNoMatch() {
         self.flushPersistenceManager()
 
@@ -517,9 +529,10 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Hello world", sender: "1234567").action
-        XCTAssertEqual(result, .allow, "regex \\d{5} should not match body with no 5-digit number")
+        #expect(result == .allow, "regex \\d{5} should not match body with no 5-digit number")
     }
 
+    @Test
     func test_evaluateMessage_invalidRegexReturnsFalse() {
         self.flushPersistenceManager()
 
@@ -533,9 +546,10 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let result = self.testSubject.evaluateMessage(body: "Hello world [unclosed", sender: "1234567").action
-        XCTAssertEqual(result, .allow, "invalid regex pattern should not match any message")
+        #expect(result == .allow, "invalid regex pattern should not match any message")
     }
 
+    @Test
     func test_evaluateMessage_regexCaseSensitive() {
         self.flushPersistenceManager()
 
@@ -549,12 +563,13 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let upperResult = self.testSubject.evaluateMessage(body: "ABC", sender: "1234567").action
-        XCTAssertEqual(upperResult, .junk, "pattern [A-Z]{3} should match uppercase ABC")
+        #expect(upperResult == .junk, "pattern [A-Z]{3} should match uppercase ABC")
 
         let lowerResult = self.testSubject.evaluateMessage(body: "abc", sender: "1234567").action
-        XCTAssertEqual(lowerResult, .allow, "pattern [A-Z]{3} should not match lowercase abc (no (?i) flag)")
+        #expect(lowerResult == .allow, "pattern [A-Z]{3} should not match lowercase abc (no (?i) flag)")
     }
 
+    @Test
     func test_evaluateMessage_regexInlineFlag() {
         self.flushPersistenceManager()
 
@@ -568,14 +583,15 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
 
         let lowerResult = self.testSubject.evaluateMessage(body: "abc", sender: "1234567").action
-        XCTAssertEqual(lowerResult, .junk, "(?i)[a-z]{3} should match lowercase abc")
+        #expect(lowerResult == .junk, "(?i)[a-z]{3} should match lowercase abc")
 
         let upperResult = self.testSubject.evaluateMessage(body: "ABC", sender: "1234567").action
-        XCTAssertEqual(upperResult, .junk, "(?i)[a-z]{3} should match uppercase ABC via inline flag")
+        #expect(upperResult == .junk, "(?i)[a-z]{3} should match uppercase ABC via inline flag")
     }
 
     // MARK: AI Filtering list tests
 
+    @Test
     func test_filterLists_onlyActiveLanguagesApply() {
         self.flushPersistenceManager()
         self.saveFilterLists([
@@ -589,10 +605,11 @@ class MessageEvaluationManagerTests: XCTestCase {
         let hebrewResult = self.testSubject.evaluateMessage(body: "הלוואה מהירה", sender: "1234567").action
         let englishResult = self.testSubject.evaluateMessage(body: "fast loan", sender: "1234567").action
 
-        XCTAssertEqual(hebrewResult, .junk)
-        XCTAssertEqual(englishResult, .allow, "a list whose language is off must not block")
+        #expect(hebrewResult == .junk)
+        #expect(englishResult == .allow, "a list whose language is off must not block")
     }
 
+    @Test
     func test_filterLists_denyUsesRecordFolder() {
         self.flushPersistenceManager()
         self.saveFilterLists([
@@ -603,10 +620,11 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let result = self.testSubject.evaluateMessage(body: "big sale today", sender: "1234567")
 
-        XCTAssertEqual(result.action, .promotion)
-        XCTAssertEqual(result.match, .filterList(NLLanguage.hebrew.localizedName!))
+        #expect(result.action == .promotion)
+        #expect(result.match == .filterList(NLLanguage.hebrew.localizedName!))
     }
 
+    @Test
     func test_filterLists_skipsRecordsItCannotUse() {
         self.flushPersistenceManager()
         let unknownMatching = FilterExportRecord(text: "spam",
@@ -633,9 +651,10 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let result = self.testSubject.evaluateMessage(body: "(spam here", sender: "1234567").action
 
-        XCTAssertEqual(result, .transaction, "only the last record is usable")
+        #expect(result == .transaction, "only the last record is usable")
     }
 
+    @Test
     func test_filterLists_readsNewestCacheRow() {
         self.flushPersistenceManager()
         let olderRecord = FilterListsCache(context: self.testSubject.context)
@@ -650,9 +669,10 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let result = self.testSubject.evaluateMessage(body: "word", sender: "1234567").action
 
-        XCTAssertEqual(result, .junk, "the newest row is the one the app refreshed")
+        #expect(result == .junk, "the newest row is the one the app refreshed")
     }
 
+    @Test
     func test_filterLists_newCacheWinsOverLegacy() {
         self.saveLegacyFilterLists()
         self.saveFilterLists([
@@ -660,50 +680,56 @@ class MessageEvaluationManagerTests: XCTestCase {
         ])
         try? self.testSubject.context.save()
 
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "Claim now", sender: "1234567").action, .allow)
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "spam", sender: "1234567").action, .junk)
+        #expect(self.testSubject.evaluateMessage(body: "Claim now", sender: "1234567").action == .allow)
+        #expect(self.testSubject.evaluateMessage(body: "spam", sender: "1234567").action == .junk)
     }
 
+    @Test
     func test_legacyFilterLists_allowSenderIsCaseInsensitiveEquality() {
         self.saveLegacyFilterLists()
 
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "Claim now", sender: "amber.it").action, .allow)
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "Claim now", sender: "AmberXIT").action, .junk, "the dot is literal")
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "Claim now", sender: "Amber.IT store").action, .junk, "equality, not contains")
+        #expect(self.testSubject.evaluateMessage(body: "Claim now", sender: "amber.it").action == .allow)
+        #expect(self.testSubject.evaluateMessage(body: "Claim now", sender: "AmberXIT").action == .junk, "the dot is literal")
+        #expect(self.testSubject.evaluateMessage(body: "Claim now", sender: "Amber.IT store").action == .junk, "equality, not contains")
     }
 
+    @Test
     func test_legacyFilterLists_allowBodyIsCaseInsensitiveContains() {
         self.saveLegacyFilterLists()
 
         let result = self.testSubject.evaluateMessage(body: "Here is YOUR CODE: 1234. Claim now", sender: "1234567").action
 
-        XCTAssertEqual(result, .allow)
+        #expect(result == .allow)
     }
 
+    @Test
     func test_legacyFilterLists_denySenderIsCaseInsensitiveEqualityToJunk() {
         self.saveLegacyFilterLists()
 
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "hello", sender: "spamco").action, .junk)
-        XCTAssertEqual(self.testSubject.evaluateMessage(body: "hello", sender: "SpamCo2").action, .allow)
+        #expect(self.testSubject.evaluateMessage(body: "hello", sender: "spamco").action == .junk)
+        #expect(self.testSubject.evaluateMessage(body: "hello", sender: "SpamCo2").action == .allow)
     }
 
+    @Test
     func test_legacyFilterLists_denyBodyIsCaseInsensitiveContainsToJunk() {
         self.saveLegacyFilterLists()
 
         let result = self.testSubject.evaluateMessage(body: "CLAIM NOW for a prize", sender: "1234567").action
 
-        XCTAssertEqual(result, .junk)
+        #expect(result == .junk)
     }
 
+    @Test
     func test_legacyFilterLists_unreadableIsNil() {
-        XCTAssertNil(FilterListsSnapshot(legacyEncoded: "not base64 at all"))
-        XCTAssertNil(FilterListsSnapshot(legacyEncoded: FilterListsSnapshot(catalogETag: nil,
-                                                                     catalog: FilterListCatalogResponse(format: FilterListCatalogResponse.formatIdentifier,
-                                                                                                        version: 1,
-                                                                                                        lists: []),
-                                                                     lists: []).encoded ?? ""))
+        #expect(FilterListsSnapshot(legacyEncoded: "not base64 at all") == nil)
+        #expect(FilterListsSnapshot(legacyEncoded: FilterListsSnapshot(catalogETag: nil,
+                                                                catalog: FilterListCatalogResponse(format: FilterListCatalogResponse.formatIdentifier,
+                                                                                                   version: 1,
+                                                                                                   lists: []),
+                                                                lists: []).encoded ?? "") == nil)
     }
 
+    @Test
     func test_activeFilterLists_decodesOnlyActiveLanguages() {
         self.flushPersistenceManager()
         let records = [self.denyBody("spam")]
@@ -718,42 +744,13 @@ class MessageEvaluationManagerTests: XCTestCase {
 
         let activeFilterLists = ActiveFilterLists(encoded: filtersData, activeLanguages: [NLLanguage.hebrew.rawValue])
 
-        XCTAssertEqual(activeFilterLists?.lists.count, 1)
-        XCTAssertEqual(activeFilterLists?.lists.first?.name, NLLanguage.hebrew.localizedName)
-        XCTAssertEqual(activeFilterLists?.lists.first?.records, records)
-    }
-
-    func test_filterLists_performance() {
-        self.flushPersistenceManager()
-        let languages: [NLLanguage] = [.hebrew, .english, .arabic, .spanish, .french,
-                                       .portuguese, .german, .japanese, .korean, .italian]
-        var recordsByLanguage: [String: [FilterExportRecord]] = [:]
-
-        for language in languages {
-            var records: [FilterExportRecord] = []
-            for index in 0..<48 {
-                records.append(self.allowSender("Sender\(language.rawValue)\(index)"))
-            }
-            for index in 0..<197 {
-                records.append(self.denyBody("phrase \(language.rawValue) \(index)"))
-            }
-            recordsByLanguage[language.rawValue] = records
-            self.setLanguage(language, isActive: true)
-        }
-        self.saveFilterLists(recordsByLanguage)
-        try? self.testSubject.context.save()
-
-        let options = XCTMeasureOptions()
-        options.iterationCount = 10
-
-        self.measure(metrics: [XCTClockMetric(), XCTMemoryMetric()], options: options) {
-            let result = self.testSubject.evaluateMessage(body: "a message that matches nothing", sender: "1234567")
-            XCTAssertEqual(result.action, .allow)
-        }
+        #expect(activeFilterLists?.lists.count == 1)
+        #expect(activeFilterLists?.lists.first?.name == NLLanguage.hebrew.localizedName)
+        #expect(activeFilterLists?.lists.first?.records == records)
     }
 
     // MARK: Private Variables and Helpers
-    private var testSubject: MessageEvaluationManagerProtocol = MessageEvaluationManager(inMemory: true)
+    fileprivate var testSubject: MessageEvaluationManagerProtocol = MessageEvaluationManager(inMemory: true)
     
     private func flushEntity(name: String) {
         let fetchRequest:NSFetchRequest<NSFetchRequestResult> = NSFetchRequest<NSFetchRequestResult>(entityName: name)
@@ -764,7 +761,7 @@ class MessageEvaluationManagerTests: XCTestCase {
         }
     }
     
-    private func allowSender(_ sender: String) -> FilterExportRecord {
+    fileprivate func allowSender(_ sender: String) -> FilterExportRecord {
         let pattern = "(?i)^\(NSRegularExpression.escapedPattern(for: sender))$"
         return FilterExportRecord(text: pattern,
                                   type: "allow",
@@ -783,7 +780,7 @@ class MessageEvaluationManagerTests: XCTestCase {
                                   caseSensitivity: "insensitive")
     }
 
-    private func denyBody(_ text: String, folder: String = "junk") -> FilterExportRecord {
+    fileprivate func denyBody(_ text: String, folder: String = "junk") -> FilterExportRecord {
         return FilterExportRecord(text: text,
                                   type: "deny",
                                   folder: folder,
@@ -792,13 +789,13 @@ class MessageEvaluationManagerTests: XCTestCase {
                                   caseSensitivity: "insensitive")
     }
 
-    private func setLanguage(_ language: NLLanguage, isActive: Bool) {
+    fileprivate func setLanguage(_ language: NLLanguage, isActive: Bool) {
         let languageRecord = AutomaticFiltersLanguage(context: self.testSubject.context)
         languageRecord.lang = language.rawValue
         languageRecord.isActive = isActive
     }
 
-    private func saveFilterLists(_ recordsByLanguage: [String: [FilterExportRecord]]) {
+    fileprivate func saveFilterLists(_ recordsByLanguage: [String: [FilterExportRecord]]) {
         var entries: [FilterListCatalogEntry] = []
         var sections: [FilterListsCacheSection] = []
 
@@ -846,7 +843,7 @@ class MessageEvaluationManagerTests: XCTestCase {
         try? self.testSubject.context.save()
     }
 
-    private func flushPersistenceManager() {
+    fileprivate func flushPersistenceManager() {
         self.flushEntity(name: "Filter")
         self.flushEntity(name: "AutomaticFiltersCache")
         self.flushEntity(name: "FilterListsCache")
@@ -856,7 +853,7 @@ class MessageEvaluationManagerTests: XCTestCase {
         do {
             try self.testSubject.context.save()
         } catch {
-            XCTAssert(false, "flushMessageEvaluationManager failed")
+            Issue.record("flushMessageEvaluationManager failed")
         }
     }
     
@@ -916,5 +913,41 @@ class MessageEvaluationManagerTests: XCTestCase {
         automaticFiltersLanguageEN.isActive = false
         
         try? self.testSubject.context.save()
+    }
+}
+
+
+@MainActor
+final class MessageEvaluationManagerPerformanceTests: XCTestCase {
+
+    //MARK: Tests
+    func test_filterLists_performance() {
+        let fixture = MessageEvaluationManagerTests()
+        fixture.flushPersistenceManager()
+        let languages: [NLLanguage] = [.hebrew, .english, .arabic, .spanish, .french,
+                                       .portuguese, .german, .japanese, .korean, .italian]
+        var recordsByLanguage: [String: [FilterExportRecord]] = [:]
+
+        for language in languages {
+            var records: [FilterExportRecord] = []
+            for index in 0..<48 {
+                records.append(fixture.allowSender("Sender\(language.rawValue)\(index)"))
+            }
+            for index in 0..<197 {
+                records.append(fixture.denyBody("phrase \(language.rawValue) \(index)"))
+            }
+            recordsByLanguage[language.rawValue] = records
+            fixture.setLanguage(language, isActive: true)
+        }
+        fixture.saveFilterLists(recordsByLanguage)
+        try? fixture.testSubject.context.save()
+
+        let options = XCTMeasureOptions()
+        options.iterationCount = 10
+
+        self.measure(metrics: [XCTClockMetric(), XCTMemoryMetric()], options: options) {
+            let result = fixture.testSubject.evaluateMessage(body: "a message that matches nothing", sender: "1234567")
+            XCTAssertEqual(result.action, .allow)
+        }
     }
 }
