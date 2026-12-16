@@ -5,63 +5,67 @@
 //  Created by Adi Ben-Dahan on 16/11/2026.
 //
 
-import XCTest
+import Testing
 
-final class AppStoreShots: ScreenshotTestCase {
+@Suite(.pauseBeforeTest)
+@MainActor
+struct AppStoreShots {
 
-    func testHome() throws {
-        let studio = self.launchStudio()
-        try XCTSkipIf(studio.device.usesSplitLayout, "The split layout shows Home next to every other shot")
-        self.capture(.home)
+    @Test func home() throws {
+        let studio = try ScreenshotStudio()
+        if studio.device.usesSplitLayout {
+            try Test.cancel("The split layout shows Home next to every other shot")
+        }
+        try studio.capture(.home)
     }
 
-    func testAIFiltering() {
-        let studio = self.launchStudio()
-        studio.aiFiltering.show(activeLanguage: .current)
-        self.capture(.aiFiltering)
+    @Test func aiFiltering() throws {
+        let studio = try ScreenshotStudio()
+        try studio.aiFiltering.show(activeLanguage: .current)
+        try studio.capture(.aiFiltering)
     }
 
-    func testBlockedTexts() {
-        let studio = self.launchStudio()
-        studio.blockedTexts.show()
-        self.capture(.blockedTexts)
+    @Test func blockedTexts() throws {
+        let studio = try ScreenshotStudio()
+        try studio.blockedTexts.show()
+        try studio.capture(.blockedTexts)
     }
 
-    func testAllowedTexts() {
-        let studio = self.launchStudio()
-        studio.allowedTexts.show()
-        self.capture(.allowedTexts)
+    @Test func allowedTexts() throws {
+        let studio = try ScreenshotStudio()
+        try studio.allowedTexts.show()
+        try studio.capture(.allowedTexts)
     }
 
-    func testAddFilter() {
-        let studio = self.launchStudio()
-        studio.blockedTexts.showAddFilter(StudioLanguage.current.blockedText, folder: .junk, target: .body, matching: .exact, letterCase: .insensitive)
-        self.capture(.addFilter)
+    @Test func addFilter() throws {
+        let studio = try ScreenshotStudio()
+        try studio.blockedTexts.showAddFilter(StudioLanguage.current.blockedText, folder: .junk, target: .body, matching: .exact, letterCase: .insensitive)
+        try studio.capture(.addFilter)
     }
 
-    func testBlockedLanguages() {
-        let studio = self.launchStudio()
-        studio.blockedLanguages.show()
-        self.capture(.blockedLanguages)
+    @Test func blockedLanguages() throws {
+        let studio = try ScreenshotStudio()
+        try studio.blockedLanguages.show()
+        try studio.capture(.blockedLanguages)
     }
 
-    func testFilterTester() {
-        let studio = self.launchStudio()
-        studio.fillDetailPane()
-        studio.filterTester.show(Message(from: "Apple", "Your Apple ID Code is: 444291. Don't share it with anyone."))
-        self.capture(.testYourFilters)
+    @Test func filterTester() throws {
+        let studio = try ScreenshotStudio()
+        try studio.fillDetailPane()
+        try studio.filterTester.show(Message(from: "Apple", "Your Apple ID Code is: 444291. Don't share it with anyone."))
+        try studio.capture(.testYourFilters)
     }
 
-    func testCountries() {
-        let studio = self.launchStudio()
-        studio.fillDetailPane()
-        studio.countries.show()
-        self.capture(.countries)
+    @Test func countries() throws {
+        let studio = try ScreenshotStudio()
+        try studio.fillDetailPane()
+        try studio.countries.show()
+        try studio.capture(.countries)
     }
 
-    func testCommunityLists() {
-        let studio = self.launchStudio()
-        studio.communityLists.show(subscribingTo: StudioLanguage.current.subscribedListURLs)
-        self.capture(.communityLists)
+    @Test func communityLists() throws {
+        let studio = try ScreenshotStudio()
+        try studio.communityLists.show(subscribingTo: StudioLanguage.current.subscribedListURLs)
+        try studio.capture(.communityLists)
     }
 }

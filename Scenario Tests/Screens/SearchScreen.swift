@@ -5,7 +5,9 @@
 //  Created by Adi Ben-Dahan on 21/11/2026.
 //
 
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 
 struct SearchScreen: Screen {
     enum ResultKind: String {
@@ -33,26 +35,26 @@ struct SearchScreen: Screen {
 
     private let landingTimeout: TimeInterval = 8
 
-    func drillDown(searching query: String, to title: String, kind: ResultKind, landsOn destination: Destination) {
-        self.step("Search \"\(query)\" and open the \(kind.rawValue) result \"\(title)\"") {
-            self.search(query)
+    func drillDown(searching query: String, to title: String, kind: ResultKind, landsOn destination: Destination) throws {
+        try self.step("Search \"\(query)\" and open the \(kind.rawValue) result \"\(title)\"") {
+            try self.search(query)
             let result = self.app.buttons["\(TestIdentifier.searchResult.rawValue)-\(kind.rawValue)-\(title)"].firstMatch
-            XCTAssertTrue(result.waitForExistence(timeout: 5), "No \(kind.rawValue) result \"\(title)\" for \"\(query)\"")
+            try #require(result.waitForExistence(timeout: 5), "No \(kind.rawValue) result \"\(title)\" for \"\(query)\"")
             result.tap()
 
-            XCTAssertTrue(self.element(of: destination).waitForExistence(timeout: self.landingTimeout),
+            try #require(self.element(of: destination).waitForExistence(timeout: self.landingTimeout),
                           "Opening \"\(title)\" did not land on \(destination)")
             self.leave(destination)
-            self.expectSearchClosed()
+            try self.expectSearchClosed()
         }
     }
 
-    func reopen(expecting query: String) {
-        self.step("Reopen search and find \"\(query)\" restored") {
+    func reopen(expecting query: String) throws {
+        try self.step("Reopen search and find \"\(query)\" restored") {
             let field = self.searchField
             field.tap()
-            XCTAssertTrue(field.waitForValue(query), "Search reopened with \"\(field.value as? String ?? "")\" instead of \"\(query)\"")
-            XCTAssertTrue(self.anyResult.waitForExistence(timeout: 5), "The restored search shows no results")
+            try #require(field.waitForValue(query), "Search reopened with \"\(field.value as? String ?? "")\" instead of \"\(query)\"")
+            try #require(self.anyResult.waitForExistence(timeout: 5), "The restored search shows no results")
         }
     }
 
@@ -67,9 +69,9 @@ struct SearchScreen: Screen {
         return self.app.buttons.matching(predicate).firstMatch
     }
 
-    private func search(_ query: String) {
-        XCTAssertTrue(self.searchField.waitForExistence(timeout: 5), "Home has no search field")
-        self.type(query, into: self.searchField)
+    private func search(_ query: String) throws {
+        try #require(self.searchField.waitForExistence(timeout: 5), "Home has no search field")
+        try self.type(query, into: self.searchField)
     }
 
     private func element(of destination: Destination) -> XCUIElement {
@@ -104,7 +106,7 @@ struct SearchScreen: Screen {
         }
     }
 
-    private func expectSearchClosed() {
-        XCTAssertTrue(self.anyResult.waitForNonExistence(timeout: 5), "Search results are still showing after the drill-down")
+    private func expectSearchClosed() throws {
+        try #require(self.anyResult.waitForNonExistence(timeout: 5), "Search results are still showing after the drill-down")
     }
 }

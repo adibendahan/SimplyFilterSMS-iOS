@@ -5,7 +5,8 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
-import XCTest
+import UIKit
+import XCUIAutomation
 
 @MainActor
 final class SimplyFilterApp {
@@ -29,7 +30,10 @@ final class SimplyFilterApp {
     let search: SearchScreen
     private let filterTester: FilterTesterScreen
 
-    init(remoteLists: RemoteLists, phoneLanguages: [Language], startingData: StartingData) {
+    init(remoteLists: RemoteLists = .off, phoneLanguages: [Language] = [.english], startingData: StartingData = .empty) throws {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = .landscapeRight
+        }
         let languageCodes = phoneLanguages.map(\.rawValue).joined(separator: ", ")
         var arguments = ["-AppleLanguages", "(\(languageCodes))", "-AppleLocale", "en_US"]
         if remoteLists == .testCatalog {
@@ -38,7 +42,7 @@ final class SimplyFilterApp {
         if startingData == .debug {
             arguments.append("-DebugData")
         }
-        let app = XCUIApplication.launchSimplyFilter(arguments: arguments)
+        let app = try XCUIApplication.launchSimplyFilter(arguments: arguments)
 
         self.home = HomeScreen(app: app)
         self.allowList = FilterListScreen(app: app, kind: .allow)
@@ -51,15 +55,15 @@ final class SimplyFilterApp {
         self.filterTester = FilterTesterScreen(app: app)
     }
 
-    func expect(_ message: Message, toBe verdict: Verdict, file: StaticString = #filePath, line: UInt = #line) {
-        self.testYourFilters { tester in
-            tester.expect(message, toBe: verdict, file: file, line: line)
+    func expect(_ message: Message, toBe verdict: Verdict) throws {
+        try self.testYourFilters { tester in
+            try tester.expect(message, toBe: verdict)
         }
     }
 
-    func testYourFilters(_ checks: (FilterTesterScreen) -> Void) {
-        self.filterTester.open()
-        checks(self.filterTester)
-        self.filterTester.close()
+    func testYourFilters(_ checks: (FilterTesterScreen) throws -> Void) throws {
+        try self.filterTester.open()
+        try checks(self.filterTester)
+        try self.filterTester.close()
     }
 }
