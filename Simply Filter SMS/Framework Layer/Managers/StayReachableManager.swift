@@ -45,16 +45,13 @@ class StayReachableManager: StayReachableManagerProtocol {
     }
 
     func save(_ sections: [StayReachableSection]) {
-        var clearedFilters: Set<Filter> = []
-        for section in sections {
+        let claimedSections = self.claimingFiltersByText(in: sections)
+        self.deleteUnclaimedFilters(of: sections, claimedSections: claimedSections)
+        for section in claimedSections {
             for field in StayReachableField.allCases {
                 let trimmedText = section.trimmedText(field)
-                let restoredFilter = section.restoredFilters[field]
-                if trimmedText.isEmpty, let restoredFilter {
-                    clearedFilters.insert(restoredFilter)
-                }
                 guard trimmedText.count >= kMinimumFilterLength, !section.isUnchanged(field) else { continue }
-                if let restoredFilter {
+                if let restoredFilter = section.restoredFilters[field] {
                     self.persistenceManager.updateFilter(restoredFilter, filterText: trimmedText)
                 } else {
                     let signature = Self.allowSignature(for: trimmedText)
@@ -67,11 +64,7 @@ class StayReachableManager: StayReachableManagerProtocol {
                 }
             }
         }
-        if !clearedFilters.isEmpty {
-            Log.debug("restored fields cleared, texts: \(clearedFilters.map { $0.text ?? "" }) → deleting their filters")
-            self.persistenceManager.deleteFilters(clearedFilters)
-        }
-        self.rememberFilterIDs(for: sections)
+        self.rememberFilterIDs(for: claimedSections)
     }
 
 
@@ -86,6 +79,51 @@ class StayReachableManager: StayReachableManagerProtocol {
                                filterTarget: .all,
                                filterMatching: .exact,
                                filterCase: .caseInsensitive)
+    }
+
+    private static func restoredFilters(of sections: [StayReachableSection]) -> [Filter] {
+        return sections.flatMap { section in
+            return StayReachableField.allCases.compactMap { section.restoredFilters[$0] }
+        }
+    }
+
+    private func claimingFiltersByText(in sections: [StayReachableSection]) -> [StayReachableSection] {
+        var unclaimedFilters = Self.restoredFilters(of: sections)
+        var claimedSections = sections
+        for index in claimedSections.indices {
+            claimedSections[index].restoredFilters = [:]
+        }
+
+        func claimFilters(_ isClaimed: (Filter, StayReachableSection, StayReachableField) -> Bool) {
+            for (index, section) in sections.enumerated() {
+                for field in StayReachableField.allCases {
+                    let needsFilter = !section.trimmedText(field).isEmpty && !claimedSections[index].hasRestoredFilter(field)
+                    guard needsFilter,
+                          let filter = unclaimedFilters.first(where: { isClaimed($0, section, field) }) else { continue }
+                    claimedSections[index].restoredFilters[field] = filter
+                    unclaimedFilters.removeAll { $0 == filter }
+                }
+            }
+        }
+
+        claimFilters { filter, section, field in
+            return filter == section.restoredFilters[field] && section.isUnchanged(field)
+        }
+        claimFilters { filter, section, field in
+            return Self.allowSignature(for: section.trimmedText(field)).isDuplicate(of: filter.signature)
+        }
+        claimFilters { filter, section, field in
+            return filter == section.restoredFilters[field]
+        }
+        return claimedSections
+    }
+
+    private func deleteUnclaimedFilters(of sections: [StayReachableSection], claimedSections: [StayReachableSection]) {
+        let claimedFilters = Set(Self.restoredFilters(of: claimedSections))
+        let unclaimedFilters = Set(Self.restoredFilters(of: sections)).subtracting(claimedFilters)
+        guard !unclaimedFilters.isEmpty else { return }
+        Log.debug("restored texts no longer used, texts: \(unclaimedFilters.map { $0.text ?? "" }) → deleting their filters")
+        self.persistenceManager.deleteFilters(unclaimedFilters)
     }
 
     private func rememberFilterIDs(for sections: [StayReachableSection]) {

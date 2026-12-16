@@ -13,15 +13,14 @@ class mock_HTTPService: HTTPServiceProtocol {
     var executeCounter = 0
     var fetchIfModifiedCounter = 0
     
-    var executeClosure: ((AnyClass.Type?, URLRequestProtocol) -> ())?
+    var executeClosure: ((URLRequestProtocol) throws -> (Any))?
     var fetchIfModifiedClosure: ((URLRequestProtocol) throws -> (FetchResult<Data>))?
     
     func execute<T>(type: T.Type, request: URLRequestProtocol) async throws -> T where T : Decodable {
         
         self.executeCounter += 1
-        self.executeClosure?(type as? AnyClass.Type, request)
-        
-        fatalError("Unsupported mock object?")
+        guard let response = try self.executeClosure?(request) as? T else { throw RequestError.noData }
+        return response
     }
 
     func fetchIfModified(request: URLRequestProtocol) async throws -> FetchResult<Data> {

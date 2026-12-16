@@ -45,12 +45,83 @@ final class SmartFilterManagerTests {
     
     @Test
     func test_setSmartFilterActive() {
+        // Prepare
+        let rule = AutomaticFiltersRule(context: self.persistenceManager.context)
+        rule.smartFilterType = .links
+        var requestedRules: [SmartFilterType] = []
+        self.persistenceManager.ensuredAutomaticFiltersRuleRecordClosure = { smartFilterType in
+            requestedRules.append(smartFilterType)
+            return rule
+        }
+
         // Act
         self.testSubject.setSmartFilterActive(for: .links, value: true)
-        
+        let isActiveAfterTurningOn = rule.isActive
+        self.testSubject.setSmartFilterActive(for: .links, value: false)
+
         // Verify
-        #expect(self.persistenceManager.ensuredAutomaticFiltersRuleRecordCounter == 1)
-        #expect(self.persistenceManager.commitContextCounter == 1)
+        #expect(isActiveAfterTurningOn)
+        #expect(!rule.isActive)
+        #expect(requestedRules == [.links, .links])
+        #expect(self.persistenceManager.commitContextCounter == 2)
+    }
+
+    @Test(arguments: [(0, 6), (2, 6), (3, 3), (6, 6), (7, 6)])
+    func test_setSmartFilterActive_shortSender_savesAValidLength(savedChoice: Int64, expectedChoice: Int64) {
+        // Prepare
+        let rule = AutomaticFiltersRule(context: self.persistenceManager.context)
+        rule.smartFilterType = .shortSender
+        rule.selectedChoice = savedChoice
+        self.persistenceManager.ensuredAutomaticFiltersRuleRecordClosure = { _ in rule }
+
+        // Act
+        self.testSubject.setSmartFilterActive(for: .shortSender, value: true)
+
+        // Verify
+        #expect(rule.isActive)
+        #expect(rule.selectedChoice == expectedChoice)
+    }
+
+    @Test
+    func test_turningOffADuplicatedRule_stopsTheFiltering() throws {
+        // Prepare
+        let persistenceManager = PersistenceManager(inMemory: true)
+        let testSubject = SmartFilterManager(persistenceManager: persistenceManager)
+        let evaluator = MessageEvaluationManager(persistenceManager: persistenceManager)
+        for _ in 0..<2 {
+            let rule = AutomaticFiltersRule(context: persistenceManager.context)
+            rule.smartFilterType = .links
+            rule.isActive = true
+            try persistenceManager.context.save()
+        }
+        let body = "Pay at https://link.com"
+        let actionWhenOn = evaluator.evaluateMessage(body: body, sender: "1234567").action
+
+        // Act
+        testSubject.setSmartFilterActive(for: .links, value: false)
+
+        // Verify
+        #expect(actionWhenOn == .junk)
+        #expect(!testSubject.isSmartFilterActive(for: .links))
+        #expect(evaluator.evaluateMessage(body: body, sender: "1234567").action == .allow)
+    }
+
+    @Test
+    func test_setSelectedCountries_passesThemOn() {
+        // Prepare
+        var savedCountries: [String] = []
+        var savedRule: SmartFilterType?
+        self.persistenceManager.setSelectedCountriesClosure = { countries, rule in
+            savedCountries = countries
+            savedRule = rule
+        }
+
+        // Act
+        self.testSubject.setSelectedCountries(["+972", "+44"], for: .countryAllowlist)
+
+        // Verify
+        #expect(savedCountries == ["+972", "+44"])
+        #expect(savedRule == .countryAllowlist)
     }
     
     @Test

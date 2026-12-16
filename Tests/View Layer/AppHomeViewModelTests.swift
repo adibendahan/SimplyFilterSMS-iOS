@@ -140,4 +140,224 @@ final class AppHomeViewModelTests {
             #expect(self.appManager.flowManager.isToastShowing)
         }
     }
+
+    @Test(arguments: [
+        ("simplyfiltersms://tip-jar", Screen.tipJar),
+        ("simplyfiltersms://test-filters", .filterTester),
+        ("simplyfiltersms://unknown", nil),
+        ("https://tip-jar", nil)
+    ])
+    func test_deepLink_opensOnlyKnownScreens(link: String, expectedScreen: Screen?) throws {
+        // Prepare
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.handleDeepLink(url: try #require(URL(string: link)))
+
+        // Verify
+        #expect(testSubject.sheetScreen == expectedScreen)
+    }
+
+    @Test
+    func test_deepLinkWhileSheetOpen_replacesIt() async throws {
+        // Prepare
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.requestSheet(.about)
+
+        // Act
+        testSubject.handleDeepLink(url: try #require(URL(string: "simplyfiltersms://tip-jar")))
+        let sheetWhileReplacing = testSubject.sheetScreen
+        let didCompleteSheet = testSubject.completeInterruptedSheet()
+        let didPresent = await waitUntil { testSubject.sheetScreen == .tipJar }
+
+        // Verify
+        #expect(sheetWhileReplacing == nil)
+        #expect(didCompleteSheet)
+        #expect(didPresent)
+    }
+
+    @Test
+    func test_importedFile_opensThePreviewAndReportsTheResult() {
+        // Prepare
+        let filterTransferManager = self.useImportFile(candidates: [self.makeCandidate()])
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.handleDeepLink(url: self.importFileURL)
+        let openedSheet = testSubject.sheetScreen
+        filterTransferManager.lastImportResult = FilterTransferResult(added: 1, duplicateCount: 0, invalidCount: 0)
+        testSubject.sheetScreen = nil
+
+        // Verify
+        #expect(openedSheet == .filterImport)
+        #expect(testSubject.overlayWindow.toastViewModel.title == ToastView.Toast.filtersImported(added: 1, skipped: 0).title)
+        #expect(filterTransferManager.pendingPreview == .empty)
+    }
+
+    @Test
+    func test_importedFile_withoutFilters_showsAnAlertInsteadOfThePreview() {
+        // Prepare
+        _ = self.useImportFile(candidates: [])
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.handleDeepLink(url: self.importFileURL)
+
+        // Verify
+        #expect(testSubject.showNothingToImportAlert)
+        #expect(testSubject.sheetScreen == nil)
+    }
+
+    @Test
+    func test_importedFile_unreadable_saysItFailed() {
+        // Prepare
+        let filterTransferManager = self.useImportFile(candidates: [])
+        filterTransferManager.readFileClosure = { _ in throw CocoaError(.fileReadNoPermission) }
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.handleDeepLink(url: self.importFileURL)
+
+        // Verify
+        #expect(testSubject.overlayWindow.toastViewModel.title == ToastView.Toast.filterImportFailed.title)
+        #expect(testSubject.sheetScreen == nil)
+    }
+
+    @Test
+    func test_filePicker_reportsFailuresButNotCancelling() {
+        // Prepare
+        let flowManager = mock_FlowManager()
+        self.appManager.flowManager = flowManager
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.handlePickedFiles(.failure(CocoaError(.userCancelled)))
+        let toastsAfterCancelling = flowManager.requestToastCounter
+        testSubject.handlePickedFiles(.failure(CocoaError(.fileReadUnknown)))
+        testSubject.handlePickedFiles(.success([]))
+
+        // Verify
+        #expect(toastsAfterCancelling == 0)
+        #expect(flowManager.requestToastCounter == 2)
+    }
+
+    @Test
+    func test_searchResults_openTheirListFocusedOnTheItem() {
+        // Prepare
+        let searchManager = mock_SearchManager()
+        var focuses: [SearchFocus] = []
+        searchManager.setPendingFocusClosure = { focuses.append($0) }
+        self.appManager.searchManager = searchManager
+        let filter = Filter(context: mock_PersistenceManager().context)
+        let filterID = UUID()
+        filter.uuid = filterID
+        filter.filterType = .allow
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.openSearchResult(.filter(filter))
+        let filterScreen = testSubject.searchPushRequest
+        testSubject.openSearchResult(.aiLanguage(.hebrew))
+        let languageScreen = testSubject.searchPushRequest
+        testSubject.openSearchResult(.help(.privacy))
+
+        // Verify
+        #expect(filterScreen == .allowFilters)
+        #expect(languageScreen == .filterLists)
+        #expect(testSubject.sheetScreen == .help)
+        #expect(focuses == [.filter(filterID), .aiLanguage(.hebrew), .help(.privacy)])
+    }
+
+    @Test
+    func test_searchResult_smartFilter_isRevealedOnHome() {
+        // Prepare
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.openSearchResult(.smartFilter(.links))
+
+        // Verify
+        #expect(testSubject.revealedSmartFilter == .links)
+        #expect(testSubject.searchPushRequest == nil)
+    }
+
+    @Test(arguments: [
+        ([], "autoFilter_countryAllowlist_empty"~),
+        (["+44"], CallingCodeEntry.byCallingCode["+44"]?.summaryName ?? ""),
+        (["+44", "+972", "+1"], "\(CallingCodeEntry.byCallingCode["+1"]?.summaryName ?? "") + 2 \("general_more"~)")
+    ])
+    func test_selectedCountriesSummary(codes: [String], expectedSummary: String) {
+        // Prepare
+        let smartFilterManager = mock_SmartFilterManager()
+        smartFilterManager.selectedCountriesClosure = { _ in return codes }
+        self.appManager.smartFilterManager = smartFilterManager
+
+        // Act
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Verify
+        #expect(testSubject.selectedCountriesSummary == expectedSummary)
+    }
+
+    @Test
+    func test_savedFilters_refreshTheCounts() async {
+        // Prepare
+        let persistenceManager = mock_PersistenceManager()
+        self.appManager.persistenceManager = persistenceManager
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        let filter = Filter(context: persistenceManager.context)
+        filter.filterType = .deny
+        persistenceManager.fetchFilterRecordsClosure = { return [filter] }
+        let countBefore = testSubject.activeCount(for: .deny)
+
+        // Act
+        NotificationCenter.default.post(name: .filtersStateChanged, object: nil)
+        let didRefresh = await waitUntil { testSubject.activeCount(for: .deny) == 1 }
+
+        // Verify
+        #expect(countBefore == 0)
+        #expect(didRefresh)
+        #expect(testSubject.activeCount(for: .allow) == 0)
+    }
+
+    @Test
+    func test_returningHome_asksAboutTheReminder() async {
+        // Prepare
+        let schedulingManager = mock_SchedulingManager()
+        schedulingManager.shouldShowInactivityNotificationAlertClosure = { return true }
+        self.appManager.schedulingManager = schedulingManager
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.navigationScreen = .denyFilters
+        testSubject.navigationScreen = nil
+        let didAsk = await waitUntil { testSubject.showInactivityNotificationAlert }
+
+        // Verify
+        #expect(didAsk)
+    }
+
+
+    //MARK: Private Variables and Helpers
+    private let importFileURL = URL(fileURLWithPath: "/filters.sfsfilters")
+
+    private func useImportFile(candidates: [FilterTransferCandidate]) -> mock_FilterTransferManager {
+        let filterTransferManager = mock_FilterTransferManager()
+        filterTransferManager.isExportFileClosure = { _ in return true }
+        filterTransferManager.readFileClosure = { _ in return Data() }
+        filterTransferManager.previewImportClosure = { _ in
+            return FilterTransferPreview(candidates: candidates, duplicateCount: 0, invalidCount: 0, forceClearTypes: [])
+        }
+        self.appManager.filterTransferManager = filterTransferManager
+        return filterTransferManager
+    }
+
+    private func makeCandidate() -> FilterTransferCandidate {
+        return FilterTransferCandidate(text: "loan",
+                                       type: .deny,
+                                       denyFolder: .junk,
+                                       filterTarget: .all,
+                                       filterMatching: .contains,
+                                       filterCase: .caseInsensitive)
+    }
 }

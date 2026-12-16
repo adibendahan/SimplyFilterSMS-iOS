@@ -309,6 +309,47 @@ final class FiltersViewModelTests {
         #expect(self.testSubject.rowViewModels.first?.text == "renamedFilter")
     }
 
+    @Test
+    func test_addedFilter_isListedAndHighlighted() throws {
+        // Prepare
+        let filter = self.makeFilter()
+        self.persistenceManager.addFilterClosure = { _, _, _, _, _, _ in return filter }
+        self.persistenceManager.fetchFilterRecordsForTypeClosure = { _ in return [filter] }
+        self.testSubject.showAddFilter()
+        let editor = try #require(self.testSubject.addFilterViewModel)
+        editor.filterText = "newFilter"
+
+        // Act
+        let shouldClose = editor.confirm()
+
+        // Verify
+        #expect(shouldClose)
+        #expect(self.persistenceManager.addFilterCounter == 1)
+        #expect(self.testSubject.newlyAddedFilter == filter)
+        #expect(self.testSubject.filters == [filter])
+    }
+
+    @Test
+    func test_searchFocus_revealsOnlyAListedFilter() {
+        // Prepare
+        let searchManager = mock_SearchManager()
+        self.appManager.searchManager = searchManager
+        let filter = self.makeFilter()
+        self.persistenceManager.fetchFilterRecordsForTypeClosure = { _ in return [filter] }
+        self.testSubject.refresh()
+
+        // Act
+        searchManager.pendingFocus = .filter(UUID())
+        self.testSubject.revealSearchFocus()
+        let revealedAfterUnknown = self.testSubject.revealedFilterID
+        searchManager.pendingFocus = filter.uuid.map { .filter($0) }
+        self.testSubject.revealSearchFocus()
+
+        // Verify
+        #expect(revealedAfterUnknown == nil)
+        #expect(self.testSubject.revealedFilterID == filter.uuid)
+    }
+
     private func makeFilter() -> Filter {
         let filter = Filter(context: self.persistenceManager.context)
         filter.messageFolder = .junk

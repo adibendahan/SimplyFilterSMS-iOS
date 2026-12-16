@@ -66,6 +66,22 @@ struct CallingCodesTests {
     }
 
     @Test
+    func test_everyCode_findsItsOwnCountry() {
+        for entry in CallingCodeEntry.allCases {
+            #expect(CallingCodes.callingCode(for: "\(entry.callingCode)5550123") == entry)
+        }
+    }
+
+    @Test
+    func test_everyCode_hasANameAndAFlag() {
+        for entry in CallingCodeEntry.allCases {
+            #expect(!entry.displayName.isEmpty)
+            #expect(entry.flagEmoji.count == 1, "\(entry) has no flag")
+            #expect(entry.flagEmoji != "🌍", "\(entry) has no flag")
+        }
+    }
+
+    @Test
     func test_longestPrefixWins() {
         // +972 should win over a hypothetical +97 or +9 match
         let entry = CallingCodes.callingCode(for: "+97250000000")

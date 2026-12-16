@@ -16,12 +16,36 @@ import IdentityLookup
 @MainActor
 final class MessageEvaluationManagerTests {
     
-    struct MessageTestCase {
+    struct MessageTestCase: Identifiable, CustomTestStringConvertible {
         let sender: String
         let body: String
         let expectedAction: ILMessageFilterAction
+
+        var id: String {
+            return "\(self.sender)|\(self.body)"
+        }
+
+        var testDescription: String {
+            return "\"\(self.body)\" from \"\(self.sender)\" → \(self.expectedAction.debugName)"
+        }
     }
     
+    struct SmartFilterTestCase: Identifiable, CustomTestStringConvertible {
+        let smartFilterType: SmartFilterType
+        let sender: String
+        let body: String
+        let isBlocked: Bool
+
+        var id: String {
+            return "\(self.smartFilterType)|\(self.sender)|\(self.body)"
+        }
+
+        var testDescription: String {
+            let expectation = self.isBlocked ? "blocks" : "allows"
+            return "\(self.smartFilterType) \(expectation) \"\(self.body)\" from \"\(self.sender)\""
+        }
+    }
+
     //MARK: Test Lifecycle
     init() {
         self.testSubject = MessageEvaluationManager(inMemory: true)
@@ -30,62 +54,58 @@ final class MessageEvaluationManagerTests {
     
     
     //MARK: Tests
-    @Test
-    func test_evaluateMessage() {
-        let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "1234567", body: "מה המצב עדי?", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "מה המצב עדי? רוצה לקנות weed?", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "הלוואה חינם התקשר עכשיו", expectedAction: .promotion),
-            MessageTestCase(sender: "1234567", body: "הודעה עם לינק http://123.com", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "הודעה עם לינק http://adi.com", expectedAction: .allow),
-            MessageTestCase(sender: "123", body: "מה המצב עדי?", expectedAction: .allow),
-            MessageTestCase(sender: "123", body: "מה המצב?", expectedAction: .junk),
-            MessageTestCase(sender: "text", body: "מה המצב?", expectedAction: .junk),
-            MessageTestCase(sender: "text", body: "מה המצב עדי?", expectedAction: .allow),
-            MessageTestCase(sender: "random@email.com", body: "מה המצב?", expectedAction: .junk),
-            MessageTestCase(sender: "random@email.com", body: "מה המצב עדי?", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "مح لزواره الكرام بتحويل الكتابة العربي الى", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "مح لزواره الكرام بتحويل الكتابة العربي الى עם עברית", expectedAction: .junk),
-            MessageTestCase(sender: "", body: "asdasdasdasd", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "סינון אוטומטי קורונה", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "htTp://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "Bet", expectedAction: .transaction)
-        ]
-        
-        for testCase in testCases {
-            
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
-        }
+    @Test(arguments: [
+        MessageTestCase(sender: "1234567", body: "מה המצב עדי?", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "מה המצב עדי? רוצה לקנות weed?", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "הלוואה חינם התקשר עכשיו", expectedAction: .promotion),
+        MessageTestCase(sender: "1234567", body: "הודעה עם לינק http://123.com", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "הודעה עם לינק http://adi.com", expectedAction: .allow),
+        MessageTestCase(sender: "123", body: "מה המצב עדי?", expectedAction: .allow),
+        MessageTestCase(sender: "123", body: "מה המצב?", expectedAction: .junk),
+        MessageTestCase(sender: "text", body: "מה המצב?", expectedAction: .junk),
+        MessageTestCase(sender: "text", body: "מה המצב עדי?", expectedAction: .allow),
+        MessageTestCase(sender: "random@email.com", body: "מה המצב?", expectedAction: .junk),
+        MessageTestCase(sender: "random@email.com", body: "מה המצב עדי?", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "مح لزواره الكرام بتحويل الكتابة العربي الى", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "مح لزواره الكرام بتحويل الكتابة العربي الى עם עברית", expectedAction: .junk),
+        MessageTestCase(sender: "", body: "asdasdasdasd", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "סינון אוטומטי קורונה", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "htTp://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "Bet", expectedAction: .transaction)
+    ])
+    func test_evaluateMessage(testCase: MessageTestCase) {
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
     
-    @Test
-    func test_evaluateMessage_allUnknownFilteringOn() {
+    @Test(arguments: [
+        MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .junk)
+    ])
+    func test_evaluateMessage_allUnknownFilteringOn(testCase: MessageTestCase) {
         let automaticFilterRule = AutomaticFiltersRule(context: self.testSubject.context)
         automaticFilterRule.ruleId = SmartFilterType.allUnknown.rawValue
         automaticFilterRule.isActive = true
         automaticFilterRule.selectedChoice = 0
-        
-        let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .junk)
-        ]
-        
-        for testCase in testCases {
-            
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
-        }
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
     
-    @Test
-    func test_evaluateMessage_advanced() {
+    @Test(arguments: [
+        MessageTestCase(sender: "1234567", body: "A message from @##43432@Discount2 Banks! Store", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discount", expectedAction: .transaction),
+        MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discounted", expectedAction: .allow),
+        MessageTestCase(sender: "1234567", body: "Discount", expectedAction: .transaction),
+        MessageTestCase(sender: "1234567", body: "discount", expectedAction: .allow),
+        MessageTestCase(sender: "Apple", body: "discount", expectedAction: .allow),
+        MessageTestCase(sender: "Wallmart", body: "Discount", expectedAction: .allow),
+        MessageTestCase(sender: "Wallmart Store", body: "Discount", expectedAction: .allow),
+        MessageTestCase(sender: "Apple Store", body: "Discount", expectedAction: .allow),
+        MessageTestCase(sender: "WallmarT Store", body: "Discount", expectedAction: .transaction)
+    ])
+    func test_evaluateMessage_advanced(testCase: MessageTestCase) {
         self.flushPersistenceManager()
         
         let advancedFilter = Filter(context: self.testSubject.context)
@@ -109,111 +129,55 @@ final class MessageEvaluationManagerTests {
         advancedFilter3.filterCase = .caseSensitive
         advancedFilter3.text = "Wallmart"
         advancedFilter3.filterType = .allow
-        
-        
-        let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "1234567", body: "A message from @##43432@Discount2 Banks! Store", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discount", expectedAction: .transaction),
-            MessageTestCase(sender: "1234567", body: "A message from @##4@1 Discounted", expectedAction: .allow),
-            MessageTestCase(sender: "1234567", body: "Discount", expectedAction: .transaction),
-            MessageTestCase(sender: "1234567", body: "discount", expectedAction: .allow),
-            MessageTestCase(sender: "Apple", body: "discount", expectedAction: .allow),
-            MessageTestCase(sender: "Wallmart", body: "Discount", expectedAction: .allow),
-            MessageTestCase(sender: "Wallmart Store", body: "Discount", expectedAction: .allow),
-            MessageTestCase(sender: "Apple Store", body: "Discount", expectedAction: .allow),
-            MessageTestCase(sender: "WallmarT Store", body: "Discount", expectedAction: .transaction)
-        ]
-        
-        for testCase in testCases {
-            
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
-        }
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
     
-    @Test
-    func test_evaluateMessage_automatic() {
-        self.flushPersistenceManager()
-        
-        self.saveFilterLists([
-            "he": [self.allowSender("BituahLeumi"),
-                   self.allowSender("Taasuka"),
-                   self.allowSender("bit"),
-                   self.allowSender("100"),
-                   self.allowSender("ontopo"),
-                   self.denyBody("הלוואה")]
-        ])
-        
-        let noLinks = AutomaticFiltersRule(context: self.testSubject.context)
-        noLinks.isActive = true
-        noLinks.smartFilterType = .links
-        noLinks.selectedChoice = 0
-        
-        let numbersOnly = AutomaticFiltersRule(context: self.testSubject.context)
-        numbersOnly.isActive = true
-        numbersOnly.smartFilterType = .numbersOnly
-        numbersOnly.selectedChoice = 0
-        
-        let noEmojis = AutomaticFiltersRule(context: self.testSubject.context)
-        noEmojis.isActive = true
-        noEmojis.smartFilterType = .emojis
-        noEmojis.selectedChoice = 0
-        
-        let automaticFiltersLanguageHE = AutomaticFiltersLanguage(context: self.testSubject.context)
-        automaticFiltersLanguageHE.lang = NLLanguage.hebrew.rawValue
-        automaticFiltersLanguageHE.isActive = true
-        
-        try? self.testSubject.context.save()
-        
-        let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "BituahLeumi", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "100", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "BituahLeumit", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "1000", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "bit", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "bit ", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
-            MessageTestCase(sender: "054123465", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
-            MessageTestCase(sender: "054123465", body: "bla bla bit.ly/1224dsf4 bla", expectedAction: .junk),
-            MessageTestCase(sender: "054123465", body: "bla bla adi@gmail.com bla", expectedAction: .allow),
-            MessageTestCase(sender: "054123465", body: "bla bla 054-123456 bla", expectedAction: .allow),
-            MessageTestCase(sender: "Taasuka", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
-            MessageTestCase(sender: "Ontopo", body: "אנא אשרו הזמנתכם לשילה בקישור. tinyurl.com/ycq952f לחצו לצפייה", expectedAction: .junk),
-            MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .junk)
-        ]
-        
-        
-        for testCase in testCases {
-            
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
-        }
-        
-        numbersOnly.isActive = false
-        noEmojis.isActive = false
-        
-        try? self.testSubject.context.save()
-        
-        let secondTestCases: [MessageTestCase] = [
-            MessageTestCase(sender: "not a number", body: "אנא אשרו הזמנתכם לשילה בקישור.לחצו לצפייה", expectedAction: .allow),
-            MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .allow)
-        ]
-        
-        
-        for testCase in secondTestCases {
-            
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
-        }
+    @Test(arguments: [
+        MessageTestCase(sender: "BituahLeumi", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "100", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "BituahLeumit", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "1000", body: "בלה בלה בלה https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "bit", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "bit ", body: "הלוואה ולינק https://link.com", expectedAction: .junk),
+        MessageTestCase(sender: "054123465", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
+        MessageTestCase(sender: "054123465", body: "bla bla bit.ly/1224dsf4 bla", expectedAction: .junk),
+        MessageTestCase(sender: "054123465", body: "bla bla adi@gmail.com bla", expectedAction: .allow),
+        MessageTestCase(sender: "054123465", body: "bla bla 054-123456 bla", expectedAction: .allow),
+        MessageTestCase(sender: "Taasuka", body: "bla bla btl.gov.il/asdasdf", expectedAction: .junk),
+        MessageTestCase(sender: "Ontopo", body: "אנא אשרו הזמנתכם לשילה בקישור. tinyurl.com/ycq952f לחצו לצפייה", expectedAction: .junk),
+        MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .junk)
+    ])
+    func test_evaluateMessage_automatic(testCase: MessageTestCase) {
+        _ = self.saveAutomaticRules()
+
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
-    
-    @Test
-    func test_evaluateMessage_countryAllowlist() {
+
+    @Test(arguments: [
+        MessageTestCase(sender: "not a number", body: "אנא אשרו הזמנתכם לשילה בקישור.לחצו לצפייה", expectedAction: .allow),
+        MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .allow)
+    ])
+    func test_evaluateMessage_automatic_numbersAndEmojisTurnedOff(testCase: MessageTestCase) {
+        let rules = self.saveAutomaticRules()
+        rules.numbersOnly.isActive = false
+        rules.noEmojis.isActive = false
+        try? self.testSubject.context.save()
+
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
+    }
+
+    @Test(arguments: [
+        // Israeli number → in allowlist → allow
+        MessageTestCase(sender: "+972-50-123-4567", body: "hello", expectedAction: .allow),
+        // US number → not in allowlist → junk
+        MessageTestCase(sender: "+1-800-555-1234", body: "hello", expectedAction: .junk),
+        // No + prefix → rule skipped → allow
+        MessageTestCase(sender: "0501234567", body: "hello", expectedAction: .allow),
+    ])
+    func test_evaluateMessage_countryAllowlist(testCase: MessageTestCase) {
         self.flushPersistenceManager()
 
         // Allow only Israel (+972)
@@ -224,21 +188,8 @@ final class MessageEvaluationManagerTests {
         rule.selectedChoice = 0
         rule.selectedCountries = allowedJSON
         try? self.testSubject.context.save()
-
-        let testCases: [MessageTestCase] = [
-            // Israeli number → in allowlist → allow
-            MessageTestCase(sender: "+972-50-123-4567", body: "hello", expectedAction: .allow),
-            // US number → not in allowlist → junk
-            MessageTestCase(sender: "+1-800-555-1234", body: "hello", expectedAction: .junk),
-            // No + prefix → rule skipped → allow
-            MessageTestCase(sender: "0501234567", body: "hello", expectedAction: .allow),
-        ]
-
-        for testCase in testCases {
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-            #expect(testCase.expectedAction == actualAction,
-                    "countryAllowlist sender \"\(testCase.sender)\": expected \(testCase.expectedAction.debugName), got \(actualAction.debugName).")
-        }
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
 
     @Test
@@ -411,8 +362,13 @@ final class MessageEvaluationManagerTests {
         #expect(result.action == .transaction, "the user's own deny filters run before smart rules")
     }
 
-    @Test
-    func test_denyFilters_severalMatch_junkThenTransactionThenPromotion() {
+    @Test(arguments: [
+        MessageTestCase(sender: "1234567", body: "bank offer", expectedAction: .transaction),
+        MessageTestCase(sender: "1234567", body: "offer to win", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "bank offer win", expectedAction: .junk),
+        MessageTestCase(sender: "1234567", body: "special offer", expectedAction: .promotion)
+    ])
+    func test_denyFilters_severalMatch_junkThenTransactionThenPromotion(testCase: MessageTestCase) {
         self.flushPersistenceManager()
 
         let folders: [(text: String, folder: MessageFolder)] = [("offer", .promotion), ("bank", .transaction), ("win", .junk)]
@@ -427,20 +383,33 @@ final class MessageEvaluationManagerTests {
             denyFilter.text = entry.text
         }
         try? self.testSubject.context.save()
+        let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
+        #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
+    }
 
-        let testCases: [MessageTestCase] = [
-            MessageTestCase(sender: "1234567", body: "bank offer", expectedAction: .transaction),
-            MessageTestCase(sender: "1234567", body: "offer to win", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "bank offer win", expectedAction: .junk),
-            MessageTestCase(sender: "1234567", body: "special offer", expectedAction: .promotion)
-        ]
-
-        for testCase in testCases {
-            let actualAction = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
-
-            #expect(testCase.expectedAction == actualAction,
-                    "sender \"\(testCase.sender)\", body \"\(testCase.body)\": \(testCase.expectedAction.debugName) != \(actualAction.debugName).")
+    @Test(arguments: [
+        (FilterType.deny, ["Loan", "casino", "loan"]),
+        (FilterType.deny, ["casino", "loan"]),
+        (FilterType.allow, ["Loan", "casino", "loan"]),
+        (FilterType.allow, ["casino", "loan"])
+    ])
+    func test_userFilters_severalMatchInOneFolder_reportsTheFirstByText(type: FilterType, texts: [String]) throws {
+        self.flushPersistenceManager()
+        for text in texts.reversed() {
+            let filter = Filter(context: self.testSubject.context)
+            filter.uuid = UUID()
+            filter.filterType = type
+            filter.messageFolder = .junk
+            filter.filterTarget = .body
+            filter.filterMatching = .contains
+            filter.filterCase = .caseInsensitive
+            filter.text = text
+            try self.testSubject.context.save()
         }
+        let firstText = try #require(texts.first)
+
+        let result = self.testSubject.evaluateMessage(body: "casino loan", sender: "1234567")
+        #expect(result.match == .userFilter(firstText))
     }
 
     // P2 allUnknown overrides P6 automatic allowSenders — even a trusted sender must not escape allUnknown
@@ -749,6 +718,150 @@ final class MessageEvaluationManagerTests {
         #expect(activeFilterLists?.lists.first?.records == records)
     }
 
+    @Test(arguments: [
+        SmartFilterTestCase(smartFilterType: .links, sender: "1234567", body: "Pay at https://link.com", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .links, sender: "1234567", body: "Pay at the store", isBlocked: false),
+        SmartFilterTestCase(smartFilterType: .numbersOnly, sender: "Store", body: "hello", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .numbersOnly, sender: "+972-50-123-4567", body: "hello", isBlocked: false),
+        SmartFilterTestCase(smartFilterType: .shortSender, sender: "1234", body: "hello", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .shortSender, sender: "12345", body: "hello", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .shortSender, sender: "123456", body: "hello", isBlocked: false),
+        SmartFilterTestCase(smartFilterType: .email, sender: "random@email.com", body: "hello", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .email, sender: "Store", body: "hello", isBlocked: false),
+        SmartFilterTestCase(smartFilterType: .email, sender: "1234567", body: "write to random@email.com", isBlocked: false),
+        SmartFilterTestCase(smartFilterType: .emojis, sender: "1234567", body: "hello 💀", isBlocked: true),
+        SmartFilterTestCase(smartFilterType: .emojis, sender: "1234567", body: "Code #1 is 50*", isBlocked: false)
+    ])
+    func test_smartFilter_onItsOwn(testCase: SmartFilterTestCase) {
+        self.flushPersistenceManager()
+        let rule = AutomaticFiltersRule(context: self.testSubject.context)
+        rule.smartFilterType = testCase.smartFilterType
+        rule.isActive = true
+        rule.selectedChoice = testCase.smartFilterType == .shortSender ? 5 : 0
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender)
+        if testCase.isBlocked {
+            #expect(result.action == .junk)
+            #expect(result.match == .smartFilter(testCase.smartFilterType.shortTitle))
+        } else {
+            #expect(result.action == .allow)
+            #expect(result.match == .noMatch)
+        }
+    }
+
+    @Test(arguments: [
+        ([SmartFilterType.links, .numbersOnly, .shortSender, .email, .emojis], "a@b.co"),
+        ([SmartFilterType.numbersOnly, .shortSender, .email, .emojis], "a@b.co"),
+        ([SmartFilterType.shortSender, .email, .emojis], "a@b.co"),
+        ([SmartFilterType.email, .emojis], "a@b.co"),
+        ([SmartFilterType.emojis, .countryAllowlist], "+1-800-555-1234")
+    ])
+    func test_smartFilters_severalMatch_reportsTheFirstInOrder(smartFilterTypes: [SmartFilterType], sender: String) throws {
+        self.flushPersistenceManager()
+        for smartFilterType in smartFilterTypes.reversed() {
+            let rule = AutomaticFiltersRule(context: self.testSubject.context)
+            rule.smartFilterType = smartFilterType
+            rule.isActive = true
+            rule.selectedChoice = smartFilterType == .shortSender ? 6 : 0
+            rule.selectedCountries = smartFilterType == .countryAllowlist ? "[\"+972\"]" : nil
+            try self.testSubject.context.save()
+        }
+        let firstSmartFilterType = try #require(smartFilterTypes.first)
+
+        let result = self.testSubject.evaluateMessage(body: "hello 💀 https://link.com", sender: sender)
+        #expect(result.action == .junk)
+        #expect(result.match == .smartFilter(firstSmartFilterType.shortTitle))
+    }
+
+    @Test
+    func test_evaluateMessage_countryAllowlist_unreadableCountries_skipsRule() {
+        self.flushPersistenceManager()
+        let rule = AutomaticFiltersRule(context: self.testSubject.context)
+        rule.smartFilterType = .countryAllowlist
+        rule.isActive = true
+        rule.selectedChoice = 0
+        rule.selectedCountries = "not-json"
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: "hello", sender: "+1-800-555-1234")
+        #expect(result.action == .allow)
+        #expect(result.match == .noMatch)
+    }
+
+    @Test(arguments: [
+        (MessageFolder.junk, ILMessageFilterAction.junk),
+        (MessageFolder.transaction, ILMessageFilterAction.transaction),
+        (MessageFolder.promotion, ILMessageFilterAction.promotion)
+    ])
+    func test_languageBlock_usesItsFolder(folder: MessageFolder, expectedAction: ILMessageFilterAction) {
+        self.flushPersistenceManager()
+        let languageFilter = Filter(context: self.testSubject.context)
+        languageFilter.uuid = UUID()
+        languageFilter.filterType = .denyLanguage
+        languageFilter.messageFolder = folder
+        languageFilter.text = NLLanguage.arabic.filterText
+        try? self.testSubject.context.save()
+
+        let blocked = self.testSubject.evaluateMessage(body: "مح لزواره الكرام بتحويل الكتابة العربي الى", sender: "1234567")
+        let otherLanguage = self.testSubject.evaluateMessage(body: "Your package is on its way to you", sender: "1234567")
+        #expect(blocked.action == expectedAction)
+        #expect(otherLanguage.action == .allow)
+    }
+
+    @Test
+    func test_evaluateMessage_bodyOnly_standInSenderAvoidsTheFilters() {
+        self.flushPersistenceManager()
+        for text in ["000", "111"] {
+            let senderFilter = Filter(context: self.testSubject.context)
+            senderFilter.uuid = UUID()
+            senderFilter.filterType = .deny
+            senderFilter.messageFolder = .junk
+            senderFilter.filterTarget = .sender
+            senderFilter.filterMatching = .contains
+            senderFilter.filterCase = .caseInsensitive
+            senderFilter.text = text
+        }
+        let bodyFilter = Filter(context: self.testSubject.context)
+        bodyFilter.uuid = UUID()
+        bodyFilter.filterType = .deny
+        bodyFilter.messageFolder = .promotion
+        bodyFilter.filterTarget = .body
+        bodyFilter.filterMatching = .contains
+        bodyFilter.filterCase = .caseInsensitive
+        bodyFilter.text = "loan"
+        try? self.testSubject.context.save()
+
+        #expect(self.testSubject.evaluateMessage(body: "hello").action == .allow)
+        #expect(self.testSubject.evaluateMessage(body: "fast loan").action == .promotion)
+    }
+
+    @Test
+    func test_filterLists_activeLanguageWithoutCache_allows() {
+        self.flushPersistenceManager()
+        self.setLanguage(.english, isActive: true)
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: "fast loan", sender: "1234567")
+        #expect(result.action == .allow)
+        #expect(result.match == .noMatch)
+    }
+
+    @Test
+    func test_filterLists_unreadableCache_allows() {
+        self.flushPersistenceManager()
+        self.setLanguage(.english, isActive: true)
+        let cacheRecord = FilterListsCache(context: self.testSubject.context)
+        cacheRecord.uuid = UUID()
+        cacheRecord.data = "not-a-snapshot"
+        cacheRecord.age = Date()
+        try? self.testSubject.context.save()
+
+        let result = self.testSubject.evaluateMessage(body: "fast loan", sender: "1234567")
+        #expect(result.action == .allow)
+        #expect(result.match == .noMatch)
+    }
+
     // MARK: Private Variables and Helpers
     fileprivate var testSubject: MessageEvaluationManagerProtocol = MessageEvaluationManager(inMemory: true)
     
@@ -830,6 +943,42 @@ final class MessageEvaluationManagerTests {
         cacheRecord.uuid = UUID()
         cacheRecord.data = cache.encoded
         cacheRecord.age = Date()
+    }
+
+    private func saveAutomaticRules() -> (numbersOnly: AutomaticFiltersRule, noEmojis: AutomaticFiltersRule) {
+        self.flushPersistenceManager()
+        
+        self.saveFilterLists([
+            "he": [self.allowSender("BituahLeumi"),
+                   self.allowSender("Taasuka"),
+                   self.allowSender("bit"),
+                   self.allowSender("100"),
+                   self.allowSender("ontopo"),
+                   self.denyBody("הלוואה")]
+        ])
+        
+        let noLinks = AutomaticFiltersRule(context: self.testSubject.context)
+        noLinks.isActive = true
+        noLinks.smartFilterType = .links
+        noLinks.selectedChoice = 0
+        
+        let numbersOnly = AutomaticFiltersRule(context: self.testSubject.context)
+        numbersOnly.isActive = true
+        numbersOnly.smartFilterType = .numbersOnly
+        numbersOnly.selectedChoice = 0
+        
+        let noEmojis = AutomaticFiltersRule(context: self.testSubject.context)
+        noEmojis.isActive = true
+        noEmojis.smartFilterType = .emojis
+        noEmojis.selectedChoice = 0
+        
+        let automaticFiltersLanguageHE = AutomaticFiltersLanguage(context: self.testSubject.context)
+        automaticFiltersLanguageHE.lang = NLLanguage.hebrew.rawValue
+        automaticFiltersLanguageHE.isActive = true
+        
+        try? self.testSubject.context.save()
+
+        return (numbersOnly: numbersOnly, noEmojis: noEmojis)
     }
 
     private func saveLegacyFilterLists() {

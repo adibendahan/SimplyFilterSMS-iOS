@@ -24,28 +24,32 @@ struct RemoveFilterIntent: AppIntent {
     //MARK: - Public API -
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let persistenceManager = SimplyFilterSMSShortcuts.appManager.persistenceManager
         let confirmation = String(format: "siri_removeFilter_confirm"~, self.filter.name, self.filter.listName)
         let isConfirmed = try await self.$filter.requestConfirmation(for: self.filter,
                                                                      dialog: IntentDialog(stringLiteral: confirmation))
+        let reply = Self.remove(self.filter, isConfirmed: isConfirmed)
+        return .result(dialog: IntentDialog(stringLiteral: reply))
+    }
 
+    @MainActor
+    static func remove(_ filter: FilterEntity, isConfirmed: Bool) -> String {
+        let persistenceManager = SimplyFilterSMSShortcuts.appManager.persistenceManager
         let records = persistenceManager.fetchFilterRecords()
-        let message: String
+        let reply: String
         if !isConfirmed {
-            Log.debug("siri remove filter, uuid: \(self.filter.id) → not confirmed")
-            message = "siri_removeFilter_cancelled"~
+            Log.debug("siri remove filter, uuid: \(filter.id) → not confirmed")
+            reply = "siri_removeFilter_cancelled"~
         }
-        else if let record = records.first(where: { $0.uuid == self.filter.id }) {
+        else if let record = records.first(where: { $0.uuid == filter.id }) {
             Log.debug("siri remove filter, type: \(record.filterType), text: \(record.text) → removed")
             persistenceManager.deleteFilters([record])
-            message = String(format: "siri_removeFilter_removed"~, self.filter.name)
+            reply = String(format: "siri_removeFilter_removed"~, filter.name)
         }
         else {
-            Log.debug("siri remove filter, uuid: \(self.filter.id) → not found")
-            message = "siri_removeFilter_notFound"~
+            Log.debug("siri remove filter, uuid: \(filter.id) → not found")
+            reply = "siri_removeFilter_notFound"~
         }
-
-        return .result(dialog: IntentDialog(stringLiteral: message))
+        return reply
     }
 }
 

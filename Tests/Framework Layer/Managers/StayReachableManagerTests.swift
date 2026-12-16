@@ -91,6 +91,7 @@ final class StayReachableManagerTests {
             #expect(matching == .exact)
             #expect(filterCase == .caseInsensitive)
             addedTexts.append(text)
+            return nil
         }
 
         // Act
@@ -194,7 +195,38 @@ final class StayReachableManagerTests {
                                                                "street": savedFilters[0].uuid!.uuidString]])
     }
 
+    @Test(arguments: [
+        (before: ["Adi", "", ""], after: ["", "Adi", ""]),
+        (before: ["", "Adi", ""], after: ["Adi", "", ""]),
+        (before: ["", "Levi", ""], after: ["Levi", "Cohen", ""]),
+        (before: ["Adi", "Levi", ""], after: ["Levi", "Cohen", ""]),
+        (before: ["Adi", "Levi", ""], after: ["Levi", "Adi", ""])
+    ])
+    func test_save_textMovedToAnotherField_staysAllowed(before: [String], after: [String]) {
+        // Prepare
+        let persistenceManager = PersistenceManager(inMemory: true)
+        let testSubject = StayReachableManager(persistenceManager: persistenceManager, defaultsManager: self.defaultsManager)
+        testSubject.save([self.fill(StayReachableSection(language: .english), with: before)])
+        let rememberedSections = testSubject.rememberedSections(in: persistenceManager.fetchFilterRecords(for: .allow))
+
+        // Act
+        testSubject.save(rememberedSections.map { self.fill($0, with: after) })
+
+        // Verify
+        let allowFilters = persistenceManager.fetchFilterRecords(for: .allow)
+        #expect(Set(allowFilters.compactMap(\.text)) == Set(after.filter { !$0.isEmpty }))
+        #expect(testSubject.rememberedSections(in: allowFilters).map(\.texts) == [after])
+    }
+
     //MARK: Private
+    private func fill(_ section: StayReachableSection, with texts: [String]) -> StayReachableSection {
+        var filledSection = section
+        for (field, text) in zip(StayReachableField.allCases, texts) {
+            filledSection[keyPath: field.keyPath] = text
+        }
+        return filledSection
+    }
+
     private func allowFilters(_ texts: [String]) -> [Filter] {
         var filters: [Filter] = []
         for text in texts {

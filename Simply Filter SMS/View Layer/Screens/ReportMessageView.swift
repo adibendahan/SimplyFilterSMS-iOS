@@ -198,6 +198,14 @@ extension ReportMessageView {
         @Published var state: ViewState = .userInput
         @Published var selectedReport = ReportType.junk
 
+        private let minimumLoadingTime: Duration
+
+        init(minimumLoadingTime: Duration = .milliseconds(1500),
+             appManager: AppManagerProtocol = AppManager.shared) {
+            self.minimumLoadingTime = minimumLoadingTime
+            super.init(appManager: appManager)
+        }
+
         func reportMessage() {
             self.state = .loading
 
@@ -206,7 +214,7 @@ extension ReportMessageView {
                                                            body: self.text,
                                                            type: self.selectedReport.type)
                 async let apiCall = self.appManager.reportMessageService.reportMessage(reportMessageRequestBody: requestBody)
-                async let minDelay: Void = Task.sleep(nanoseconds: 1_500_000_000)
+                async let minDelay: Void = Task.sleep(for: self.minimumLoadingTime)
                 let didSend = await apiCall
                 try? await minDelay
                 Log.debug("report finished, sent: \(didSend) → thank you shown")

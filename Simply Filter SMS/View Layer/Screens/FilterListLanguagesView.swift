@@ -233,15 +233,16 @@ extension FilterListLanguagesView {
                 NotificationCenter.default.addObserver(forName: .networkStatusChange, object: nil, queue: .main) { [weak self] notification in
                     guard let networkStatus = notification.object as? NetworkStatus else { return }
 
-                    if networkStatus == .online {
+                    let isOnline = networkStatus == .online
+                    self?.isOnline = isOnline
+                    self?.isLoading = isOnline
+                    if isOnline {
                         Log.debug("back online → refreshing")
-                        Task(priority: .background) {
+                        Task { @MainActor in
                             await self?.appManager.filterListManager.refreshFilterLists()
+                            self?.refresh()
+                            self?.isLoading = false
                         }
-                        self?.isLoading = true
-                    }
-                    else {
-                        self?.isLoading = false
                     }
                 }
             }

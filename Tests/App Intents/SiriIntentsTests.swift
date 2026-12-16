@@ -8,6 +8,7 @@
 import Foundation
 import Testing
 import NaturalLanguage
+import IdentityLookup
 @testable import Simply_Filter_SMS
 
 @MainActor
@@ -33,6 +34,87 @@ final class SiriIntentsTests {
         let expectedVerdict = String(format: "siri_checkMessage_folder"~, "addFilter_folder_junk"~)
         #expect(reply.hasPrefix(expectedVerdict))
         #expect(reply.contains("casino"))
+    }
+
+    @Test(arguments: [
+        (ILMessageFilterAction.promotion, "addFilter_folder_promotions"),
+        (.transaction, "addFilter_folder_transactions"),
+        (.junk, "addFilter_folder_junk")
+    ])
+    func test_checkMessage_reply_namesEachFolder(action: ILMessageFilterAction, folderKey: String) {
+        let reply = CheckMessageIntent.reply(for: MessageEvaluationResult(action: action))
+        #expect(reply == String(format: "siri_checkMessage_folder"~, folderKey~))
+    }
+
+    @Test(arguments: [nil, "  ", " 12345 "])
+    func test_checkMessage_passesTheSenderOnlyWhenGiven(sender: String?) async throws {
+        let evaluator = mock_MessageEvaluationManager()
+        var checkedSenders: [String] = []
+        evaluator.evaluateMessageClosure = { _, sender in
+            checkedSenders.append(sender)
+            return MessageEvaluationResult(action: .allow, match: .noMatch)
+        }
+        (SimplyFilterSMSShortcuts.appManager as? mock_AppManager)?.messageEvaluationManager = evaluator
+        let intent = CheckMessageIntent()
+        intent.message = "hello"
+        intent.sender = sender
+
+        _ = try await intent.perform()
+
+        let expectedSenders = sender?.contains("12345") == true ? ["12345"] : []
+        #expect(checkedSenders == expectedSenders)
+    }
+
+    @Test
+    func test_removeFilter_confirmed_removesOnlyThatFilter() throws {
+        let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
+        _ = self.persistenceManager.addFilter(text: "loan", type: .deny)
+        let entity = try #require(FilterEntity(filter: casino))
+
+        let reply = RemoveFilterIntent.remove(entity, isConfirmed: true)
+
+        #expect(reply == String(format: "siri_removeFilter_removed"~, "casino"))
+        #expect(self.persistenceManager.fetchFilterRecords().map(\.text) == ["loan"])
+    }
+
+    @Test
+    func test_removeFilter_notConfirmed_keepsTheFilter() throws {
+        let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
+        let entity = try #require(FilterEntity(filter: casino))
+
+        let reply = RemoveFilterIntent.remove(entity, isConfirmed: false)
+
+        #expect(reply == "siri_removeFilter_cancelled"~)
+        #expect(self.persistenceManager.fetchFilterRecords().map(\.text) == ["casino"])
+    }
+
+    @Test
+    func test_removeFilter_alreadyDeleted_saysNotFound() throws {
+        let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
+        let entity = try #require(FilterEntity(filter: casino))
+        self.persistenceManager.deleteFilters([casino])
+
+        let reply = RemoveFilterIntent.remove(entity, isConfirmed: true)
+
+        #expect(reply == "siri_removeFilter_notFound"~)
+    }
+
+    @Test
+    func test_filterQuery_findsFiltersByID() async throws {
+        let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
+        _ = self.persistenceManager.addFilter(text: "loan", type: .deny)
+        let identifier = try #require(casino.uuid)
+
+        let entities = try await FilterEntityQuery().entities(for: [identifier, UUID()])
+
+        #expect(entities.map(\.name) == ["casino"])
+    }
+
+    @Test
+    func test_languageQuery_dropsUnknownLanguages() async throws {
+        let entities = try await LanguageEntityQuery().entities(for: [NLLanguage.german.rawValue, "xx"])
+
+        #expect(entities.map(\.id) == [NLLanguage.german.rawValue])
     }
 
     @Test

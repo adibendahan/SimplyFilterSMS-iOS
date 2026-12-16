@@ -67,7 +67,7 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
     var lastOfflineToastDismiss: Date? {
         get {
             self.lastOfflineToastDismissGetCounter += 1
-            return self.lastOfflineToastDismissClosure?() ?? Date()
+            return self.lastOfflineToastDismissClosure?()
         }
         set {
             self.lastOfflineToastDismissSetCounter += 1
@@ -77,7 +77,7 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
     var sessionStartDate: Date? {
         get {
             self.sessionStartDateGetCounter += 1
-            return self.sessionStartDateClosure?() ?? Date()
+            return self.sessionStartDateClosure?()
         }
         set {
             self.sessionStartDateSetCounter += 1

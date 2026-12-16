@@ -246,12 +246,168 @@ final class FilterListManagerTests {
     
     @Test
     func test_setFilterListActive() {
+        // Prepare
+        let automaticFiltersLanguage = AutomaticFiltersLanguage(context: self.persistenceManager.context)
+        var requestedLanguages: [NLLanguage] = []
+        self.persistenceManager.ensuredAutomaticFiltersLanguageRecordClosure = { language in
+            requestedLanguages.append(language)
+            return automaticFiltersLanguage
+        }
+
         // Act
         self.testSubject.setFilterListActive(for: .english, value: true)
-        
+        let isActiveAfterTurningOn = automaticFiltersLanguage.isActive
+        self.testSubject.setFilterListActive(for: .english, value: false)
+
         // Verify
-        #expect(self.persistenceManager.ensuredAutomaticFiltersLanguageRecordCounter == 1)
-        #expect(self.persistenceManager.commitContextCounter == 1)
+        #expect(isActiveAfterTurningOn)
+        #expect(!automaticFiltersLanguage.isActive)
+        #expect(requestedLanguages == [.english, .english])
+        #expect(self.persistenceManager.commitContextCounter == 2)
+    }
+
+    @Test
+    func test_activeFilterListsTitle_duplicateRecords_namesTheLanguageOnce() {
+        // Prepare
+        self.persistenceManager.cachedFilterListCatalogClosure = { self.catalog(["he"]) }
+        self.persistenceManager.fetchAutomaticFiltersLanguageRecordsClosure = {
+            var automaticFiltersLanguages: [AutomaticFiltersLanguage] = []
+            for _ in 0..<2 {
+                let automaticFiltersLanguage = AutomaticFiltersLanguage(context: self.persistenceManager.context)
+                automaticFiltersLanguage.lang = NLLanguage.hebrew.rawValue
+                automaticFiltersLanguage.isActive = true
+                automaticFiltersLanguages.append(automaticFiltersLanguage)
+            }
+            return automaticFiltersLanguages
+        }
+
+        // Act + Verify
+        #expect(self.testSubject.activeFilterListsTitle == NLLanguage.hebrew.localizedName)
+    }
+
+    @Test
+    func test_filterListLanguages_sortedWithoutRepeatsOrCommunityLists() {
+        // Prepare
+        let communityEntry = FilterListCatalogEntry(id: "community",
+                                                    name: "Community",
+                                                    url: "community.sfsfilters",
+                                                    language: "fr",
+                                                    type: "curated-community-list",
+                                                    locale: "fr-FR")
+        let entries = self.catalog(["de", "he", "en", "he"]).lists + [communityEntry]
+        self.persistenceManager.cachedFilterListCatalogClosure = {
+            FilterListCatalogResponse(format: FilterListCatalogResponse.formatIdentifier,
+                                      version: FilterListCatalogResponse.currentVersion,
+                                      lists: entries)
+        }
+        let expectedLanguages: [NLLanguage] = [.german, .hebrew, .english]
+
+        // Act + Verify
+        #expect(self.testSubject.filterListLanguages == expectedLanguages.sorted(by: NLLanguage.displayOrder))
+    }
+
+    @Test
+    func test_update_saveFails_announcesNothing() async {
+        // Prepare
+        self.persistenceManager.saveCacheResult = false
+        self.filterListService.fetchFilterListCatalogClosure = { _ in .modified(self.catalog(["he"]), etag: "catalog-1") }
+        self.filterListService.fetchFilterListClosure = { _, _ in .modified(self.payload(text: "he"), etag: "he-1") }
+
+        // Act
+        await self.testSubject.refreshFilterLists()
+
+        // Verify
+        #expect(self.persistenceManager.saveCacheCounter == 1)
+        #expect(self.filterListsUpdatedCount == 0)
+    }
+
+    @Test
+    func test_update_catalogNotModifiedWithoutCache_changesNothing() async {
+        // Prepare
+        self.filterListService.fetchFilterListCatalogClosure = { _ in .notModified }
+
+        // Act
+        await self.testSubject.refreshFilterLists()
+
+        // Verify
+        #expect(self.filterListService.fetchFilterListCounter == 0)
+        #expect(self.persistenceManager.saveCacheCounter == 0)
+        #expect(self.persistenceManager.touchCacheCounter == 0)
+    }
+
+    @Test
+    func test_update_repeatedAndInvalidURLs_areSkipped() async {
+        // Prepare
+        let invalidEntry = FilterListCatalogEntry(id: "invalid", name: "Invalid", url: "http://[", language: "fr")
+        let entries = self.catalog(["he", "he"]).lists + [invalidEntry]
+        let catalog = FilterListCatalogResponse(format: FilterListCatalogResponse.formatIdentifier,
+                                                version: FilterListCatalogResponse.currentVersion,
+                                                lists: entries)
+        var requestedFiles: [String] = []
+        self.filterListService.fetchFilterListCatalogClosure = { _ in .modified(catalog, etag: "catalog-1") }
+        self.filterListService.fetchFilterListClosure = { url, _ in
+            requestedFiles.append(url.lastPathComponent)
+            return .modified(self.payload(text: "he"), etag: "he-1")
+        }
+
+        // Act
+        await self.testSubject.refreshFilterLists()
+
+        // Verify
+        #expect(invalidEntry.resolvedURL == nil)
+        #expect(requestedFiles == ["he.sfsfilters"])
+        #expect(self.persistenceManager.saveCacheCounter == 1)
+    }
+
+    @Test
+    func test_subscribe_listWithoutAFile_fails() async {
+        // Prepare
+        let communityList = CommunityListItem(url: "https://example.com/list.sfsfilters",
+                                              catalogEntry: nil,
+                                              cacheSection: nil,
+                                              isActive: false)
+
+        // Act
+        let isSubscribed = await self.testSubject.subscribeCommunityList(communityList)
+
+        // Verify
+        #expect(!isSubscribed)
+        #expect(self.persistenceManager.saveCachedListCounter == 0)
+        #expect(self.persistenceManager.ensuredCommunityListRecordCounter == 0)
+    }
+
+    @Test
+    func test_subscribe_duringARefresh_waitsForIt() async {
+        // Prepare
+        let catalogRequestStarted = TestExpectation("catalog request started")
+        var releaseCatalogRequest: CheckedContinuation<Void, Never>?
+        var events: [String] = []
+        self.filterListService.fetchFilterListCatalogClosure = { _ in
+            await withCheckedContinuation { continuation in
+                releaseCatalogRequest = continuation
+                catalogRequestStarted.fulfill()
+            }
+            return .modified(self.catalog(["he"]), etag: "catalog-1")
+        }
+        self.filterListService.fetchFilterListClosure = { _, _ in .modified(self.payload(text: "he"), etag: "he-1") }
+        self.persistenceManager.saveCacheClosure = { _ in events.append("refreshed") }
+        self.persistenceManager.saveCachedListClosure = { _ in
+            events.append("subscribed")
+            return true
+        }
+        let cacheSection = FilterListsCacheSection(url: "https://example.com/list.sfsfilters", etag: nil, payload: self.payload(text: "spam"))
+        let communityList = CommunityListItem(url: cacheSection.url, catalogEntry: nil, cacheSection: cacheSection, isActive: false)
+
+        // Act
+        let refresh = Task { await self.testSubject.refreshFilterLists() }
+        #expect(await catalogRequestStarted.wait(timeout: 1))
+        Task { releaseCatalogRequest?.resume() }
+        let isSubscribed = await self.testSubject.subscribeCommunityList(communityList)
+        await refresh.value
+
+        // Verify
+        #expect(isSubscribed)
+        #expect(events == ["refreshed", "subscribed"])
     }
     
     @Test

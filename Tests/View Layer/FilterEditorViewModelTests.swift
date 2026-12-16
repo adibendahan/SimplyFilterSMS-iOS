@@ -57,85 +57,82 @@ final class FilterEditorViewModelTests {
         #expect(vm.siriTipIntent == nil)
     }
 
-    // MARK: isInvalidRegex tests
+    // MARK: Regex tests
 
-    @Test
-    func test_isInvalidRegex_falseWhenNotRegexMatching() {
+    @Test(arguments: [
+        (FilterMatching.contains, "[unclosed", false),
+        (.regex, "", false),
+        (.regex, "[unclosed", true),
+        (.regex, #"\d{5}"#, false)
+    ])
+    func test_isInvalidRegex(matching: FilterMatching, text: String, expectedResult: Bool) {
         let vm = makeViewModel()
-        vm.selectedFilterMatching = .contains
-        vm.filterText = "[unclosed"
-        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false when matching is not .regex")
+        vm.selectedFilterMatching = matching
+        vm.filterText = text
+        #expect(vm.isInvalidRegex == expectedResult)
     }
 
-    @Test
-    func test_isInvalidRegex_falseWhenEmpty() {
+    @Test(arguments: [
+        (FilterMatching.contains, #"\d+"#, "123", FilterEditorView.RegexTestResult.empty),
+        (.regex, #"\d+"#, "", .empty),
+        (.regex, "[unclosed", "hello", .invalidPattern),
+        (.regex, #"\d{5}"#, "code 12345", .match),
+        (.regex, #"\d{5}"#, "hello world", .noMatch)
+    ])
+    func test_regexTestResult(matching: FilterMatching, text: String, testText: String, expectedResult: FilterEditorView.RegexTestResult) {
         let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = ""
-        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false when filterText is empty")
+        vm.selectedFilterMatching = matching
+        vm.filterText = text
+        vm.regexTestText = testText
+        #expect(vm.regexTestResult == expectedResult)
     }
 
-    @Test
-    func test_isInvalidRegex_trueForInvalidPattern() {
-        let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = "[unclosed"
-        #expect(vm.isInvalidRegex, "isInvalidRegex should be true for invalid regex pattern")
-    }
+    // MARK: Add mode tests
 
     @Test
-    func test_isInvalidRegex_falseForValidPattern() {
+    func test_add_canConfirmOnlyAValidText() {
         let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = #"\d{5}"#
-        #expect(!vm.isInvalidRegex, "isInvalidRegex should be false for valid regex pattern")
-    }
-
-    // MARK: regexTestResult tests
-
-    @Test
-    func test_regexTestResult_emptyWhenNotRegex() {
-        let vm = makeViewModel()
-        vm.selectedFilterMatching = .contains
-        vm.filterText = #"\d+"#
-        vm.regexTestText = "123"
-        #expect(vm.regexTestResult == .empty, "regexTestResult should be .empty when matching is not .regex")
-    }
-
-    @Test
-    func test_regexTestResult_emptyWhenTestTextEmpty() {
-        let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = #"\d+"#
-        vm.regexTestText = ""
-        #expect(vm.regexTestResult == .empty, "regexTestResult should be .empty when regexTestText is empty")
-    }
-
-    @Test
-    func test_regexTestResult_invalidPatternForBadRegex() {
-        let vm = makeViewModel()
+        let canConfirmEmpty = vm.canConfirm
+        vm.filterText = "loan"
+        let canConfirmText = vm.canConfirm
         vm.selectedFilterMatching = .regex
         vm.filterText = "[unclosed"
-        vm.regexTestText = "hello"
-        #expect(vm.regexTestResult == .invalidPattern, "regexTestResult should be .invalidPattern for bad regex")
+        #expect(!canConfirmEmpty)
+        #expect(canConfirmText)
+        #expect(!vm.canConfirm)
     }
 
     @Test
-    func test_regexTestResult_matchWhenPatternMatches() {
-        let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = #"\d{5}"#
-        vm.regexTestText = "code 12345"
-        #expect(vm.regexTestResult == .match, "regexTestResult should be .match when pattern matches test text")
-    }
+    func test_add_confirmSavesTheChosenOptionsAndCallsBack() {
+        // Prepare
+        let filter = self.makeFilter()
+        let flowManager = self.appManager.flowManager as! mock_FlowManager
+        var saved: (String, FilterType, MessageFolder, FilterTarget, FilterMatching, FilterCase)?
+        self.persistenceManager.addFilterClosure = { text, type, folder, target, matching, filterCase in
+            saved = (text, type, folder, target, matching, filterCase)
+            return filter
+        }
+        var savedFilter: Filter?
+        let vm = FilterEditorView.ViewModel(mode: .add(.deny), onSaved: { savedFilter = $0 }, appManager: self.appManager)
+        vm.filterText = "Sale"
+        vm.selectedMessageFolder = .promotion
+        vm.selectedFilterTarget = .body
+        vm.selectedFilterMatching = .exact
+        vm.selectedFilterCase = .caseSensitive
 
-    @Test
-    func test_regexTestResult_noMatchWhenPatternDoesNotMatch() {
-        let vm = makeViewModel()
-        vm.selectedFilterMatching = .regex
-        vm.filterText = #"\d{5}"#
-        vm.regexTestText = "hello world"
-        #expect(vm.regexTestResult == .noMatch, "regexTestResult should be .noMatch when pattern does not match test text")
+        // Act
+        let shouldClose = vm.confirm()
+
+        // Verify
+        #expect(shouldClose)
+        #expect(saved?.0 == "Sale")
+        #expect(saved?.1 == .deny)
+        #expect(saved?.2 == .promotion)
+        #expect(saved?.3 == .body)
+        #expect(saved?.4 == .exact)
+        #expect(saved?.5 == .caseSensitive)
+        #expect(savedFilter == filter)
+        #expect(flowManager.offerStayReachableCounter == 1)
     }
 
     // MARK: Edit mode tests

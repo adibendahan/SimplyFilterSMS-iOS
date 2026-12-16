@@ -1,0 +1,129 @@
+//
+//  HomeSearchViewModelTests.swift
+//  Tests
+//
+//  Created by Adi Ben-Dahan on 16/12/2026.
+//
+
+import Foundation
+import Testing
+@testable import Simply_Filter_SMS
+
+@MainActor
+final class HomeSearchViewModelTests {
+
+    private let appManager = mock_AppManager()
+    private let searchManager = mock_SearchManager()
+    private var openedIDs: [String] = []
+
+    //MARK: Test Lifecycle
+    init() {
+        self.appManager.searchManager = self.searchManager
+    }
+
+
+    //MARK: Tests
+    @Test
+    func test_typing_completesFromHistoryAndSelectsTheRest() {
+        // Prepare
+        self.searchManager.recentQueries = ["Pharmacy"]
+        let testSubject = self.makeViewModel()
+
+        // Act
+        testSubject.query = "ph"
+
+        // Verify
+        #expect(testSubject.query == "pharmacy")
+        #expect(testSubject.selectionRequest.start == 2)
+    }
+
+    @Test
+    func test_deleting_doesNotCompleteAgain() {
+        // Prepare
+        self.searchManager.recentQueries = ["pharmacy"]
+        let testSubject = self.makeViewModel()
+        testSubject.query = "pha"
+
+        // Act
+        testSubject.query = "ph"
+
+        // Verify
+        #expect(testSubject.query == "ph")
+    }
+
+    @Test
+    func test_typing_updatesTheResults() async {
+        // Prepare
+        let testSubject = self.makeViewModel()
+
+        // Act
+        testSubject.query = "loan"
+        let didUpdate = await waitUntil { testSubject.results.query == "loan" }
+
+        // Verify
+        #expect(didUpdate)
+        #expect(testSubject.isShowingResults)
+    }
+
+    @Test
+    func test_opening_restoresTheLastSearch() async {
+        // Prepare
+        self.searchManager.lastQuery = "loan"
+        let testSubject = self.makeViewModel()
+
+        // Act
+        testSubject.isPresented = true
+        let didRestore = await waitUntil { testSubject.query == "loan" }
+
+        // Verify
+        #expect(didRestore)
+        #expect(testSubject.selectionRequest.start == 0)
+        #expect(testSubject.results.query == "loan")
+    }
+
+    @Test
+    func test_clearing_forgetsTheLastSearch() async {
+        // Prepare
+        let testSubject = self.makeViewModel()
+        testSubject.isPresented = true
+        testSubject.query = "loan"
+
+        // Act
+        testSubject.query = ""
+        let didForget = await waitUntil { self.searchManager.forgetLastQueryCounter == 1 }
+
+        // Verify
+        #expect(didForget)
+    }
+
+    @Test
+    func test_pickingAResult_recordsTheSearchOpensItAndCloses() async throws {
+        // Prepare
+        self.searchManager.sectionsClosure = { _ in return [SearchResultSection(kind: .list, results: [.list(.deny)])] }
+        let testSubject = self.makeViewModel()
+        testSubject.isPresented = true
+        testSubject.query = "block"
+        _ = await waitUntil { !testSubject.results.sections.isEmpty }
+        let row = try #require(testSubject.results.sections.first?.rows.first)
+
+        // Act
+        testSubject.results.select(row)
+        let didClose = await waitUntil { !testSubject.isPresented }
+
+        // Verify
+        #expect(self.openedIDs == [SearchResult.list(.deny).id])
+        #expect(self.searchManager.recordSearchCounter == 1)
+        #expect(didClose)
+        #expect(testSubject.query == "")
+        #expect(!testSubject.isShowingResults)
+    }
+
+
+    //MARK: Private Variables and Helpers
+    private func makeViewModel() -> HomeSearchModifier.ViewModel {
+        return HomeSearchModifier.ViewModel(appManager: self.appManager,
+                                            onOpen: { [weak self] result in
+                                                self?.openedIDs.append(result.id)
+                                            })
+    }
+}

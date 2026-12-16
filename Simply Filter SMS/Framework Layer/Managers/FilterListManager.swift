@@ -62,7 +62,8 @@ class FilterListManager: FilterListManagerProtocol {
                 let lang = NLLanguage(rawValue: langRawValue)
                 
                 if supportedLanguages.contains(lang),
-                   let localizedName = lang.localizedName {
+                   let localizedName = lang.localizedName,
+                   !activeFilterListNames.contains(localizedName) {
                     
                     activeFilterListNames.append(localizedName)
                 }

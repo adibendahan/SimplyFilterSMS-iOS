@@ -406,12 +406,12 @@ extension FiltersView {
             if self.filterType == .denyLanguage {
                 let vm = BlockLanguageView.ViewModel(onAdded: { [weak self] filter in
                     self?.filterWasAdded(filter)
-                })
+                }, appManager: self.appManager)
                 self.addLanguageViewModel = vm
             } else {
                 let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
                     self?.filterWasAdded(filter)
-                })
+                }, appManager: self.appManager)
                 self.addFilterViewModel = vm
             }
         }
@@ -419,7 +419,7 @@ extension FiltersView {
         func showFilterEditor(for rowModel: FilterRowView.ViewModel) {
             let vm = FilterEditorView.ViewModel(mode: .edit(rowModel.filter), onSaved: { [weak self] _ in
                 self?.refresh()
-            })
+            }, appManager: self.appManager)
             self.filterEditorViewModel = vm
         }
 
