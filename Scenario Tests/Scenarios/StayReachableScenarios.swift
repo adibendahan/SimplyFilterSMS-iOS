@@ -5,43 +5,46 @@
 //  Created by Adi Ben-Dahan on 19/11/2026.
 //
 
-import XCTest
+import Testing
 
-final class StayReachableScenarios: ScenarioTestCase {
+@Suite(.pauseBeforeTest)
+@MainActor
+struct StayReachableScenarios {
 
-    func testStayReachableAllowsNameAndStreetInEveryLanguageSkipsWhatsAlreadyAllowedAndRemembersThem() {
-        let app = self.launchApp(phoneLanguages: [.english, .hebrew])
+    @Test
+    func `Stay Reachable allows name and street in every language, skips what's already allowed and remembers them`() throws {
+        let app = try SimplyFilterApp(phoneLanguages: [.english, .hebrew])
         let hebrewName = Message(from: "+15551234567", "דנה, החבילה שלך הגיעה")
         let surname = Message(from: "Courier", "Delivery for Levi")
         let street = Message(from: "+15551234567", "Package left on Herzl Street")
         let longerWord = Message(from: "+15551234567", "Danaher sale ends tonight")
         let noName = Message(from: "+15551234567", "Your parcel is at the door")
 
-        app.allowList.add("Dana", matching: .exact)
+        try app.allowList.add("Dana", matching: .exact)
 
-        let sheet = app.stayReachable.openFromToast()
-        sheet.expect(.hebrew, header: "עברית", firstNameLabel: "שם פרטי")
-        sheet.fill(.english, firstName: "dana", surname: "Levi", street: "Herzl")
-        sheet.expectSkipped("dana", because: "is already allowed")
-        sheet.fill(.hebrew, firstName: "דנה", surname: "לוי", street: "herzl")
-        sheet.expectSkipped("herzl", because: "הוזן פעמיים")
-        sheet.expectAddButton("Add 4 Allowed Texts")
-        sheet.add()
+        let sheet = try app.stayReachable.openFromToast()
+        try sheet.expect(.hebrew, header: "עברית", firstNameLabel: "שם פרטי")
+        try sheet.fill(.english, firstName: "dana", surname: "Levi", street: "Herzl")
+        try sheet.expectSkipped("dana", because: "is already allowed")
+        try sheet.fill(.hebrew, firstName: "דנה", surname: "לוי", street: "herzl")
+        try sheet.expectSkipped("herzl", because: "הוזן פעמיים")
+        try sheet.expectAddButton("Add 4 Allowed Texts")
+        try sheet.add()
 
-        app.home.turnOn(.allUnknownSenders)
-        app.testYourFilters { tester in
-            tester.expect(hebrewName, toBe: .allowed)
-            tester.expect(surname, toBe: .allowed)
-            tester.expect(street, toBe: .allowed)
-            tester.expect(longerWord, toBe: .junk)
-            tester.expect(noName, toBe: .junk)
+        try app.home.turnOn(.allUnknownSenders)
+        try app.testYourFilters { tester in
+            try tester.expect(hebrewName, toBe: .allowed)
+            try tester.expect(surname, toBe: .allowed)
+            try tester.expect(street, toBe: .allowed)
+            try tester.expect(longerWord, toBe: .junk)
+            try tester.expect(noName, toBe: .junk)
         }
 
-        let reopenedSheet = app.stayReachable.openFromMenu()
-        reopenedSheet.expectFilled(.english, firstName: "Dana", surname: "Levi", street: "Herzl")
-        reopenedSheet.expectFilled(.hebrew, firstName: "דנה", surname: "לוי", street: "Herzl")
-        reopenedSheet.expectNoSkippedNotes()
-        reopenedSheet.expectNothingToAdd()
-        reopenedSheet.close()
+        let reopenedSheet = try app.stayReachable.openFromMenu()
+        try reopenedSheet.expectFilled(.english, firstName: "Dana", surname: "Levi", street: "Herzl")
+        try reopenedSheet.expectFilled(.hebrew, firstName: "דנה", surname: "לוי", street: "Herzl")
+        try reopenedSheet.expectNoSkippedNotes()
+        try reopenedSheet.expectNothingToAdd()
+        try reopenedSheet.close()
     }
 }

@@ -18,11 +18,11 @@ final class ScreenshotStudio {
     let countries: CountriesScreen
     let communityLists: CommunityListsScreen
 
-    init() {
+    init() throws {
         let filterListsKey = "SCREENSHOT_FILTER_LISTS"
         let filterListsFolder = ProcessInfo.processInfo.environment[filterListsKey]
         let environment = filterListsFolder.map { [filterListsKey: $0] } ?? [:]
-        let app = XCUIApplication.launchSimplyFilter(arguments: ["-ScreenshotData"], environment: environment)
+        let app = try XCUIApplication.launchSimplyFilter(arguments: ["-ScreenshotData"], environment: environment)
         self.device = ShotDevice(app: app)
         self.aiFiltering = AIFilteringScreen(app: app)
         self.blockedTexts = FilterListScreen(app: app, link: .denyFiltersLink)
@@ -33,8 +33,8 @@ final class ScreenshotStudio {
         self.communityLists = CommunityListsScreen(app: app)
     }
 
-    func fillDetailPane() {
+    func fillDetailPane() throws {
         guard self.device.usesSplitLayout else { return }
-        self.aiFiltering.show(activeLanguage: .current)
+        try self.aiFiltering.show(activeLanguage: .current)
     }
 }

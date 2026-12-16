@@ -5,16 +5,17 @@
 //  Created by Adi Ben-Dahan on 16/11/2026.
 //
 
-import XCTest
+import Testing
+import XCUIAutomation
 
 extension XCUIApplication {
     @MainActor
-    static func launchSimplyFilter(arguments: [String], environment: [String: String] = [:]) -> XCUIApplication {
+    static func launchSimplyFilter(arguments: [String], environment: [String: String] = [:]) throws -> XCUIApplication {
         let app = XCUIApplication(bundleIdentifier: "com.grizz.apps.dev.Simply-Filter-SMS")
         app.launchArguments = ["-Testing"] + arguments
         app.launchEnvironment = environment
         app.launch()
-        app.dismissLaunchScreens()
+        try app.dismissLaunchScreens()
         return app
     }
 
@@ -25,8 +26,8 @@ extension XCUIApplication {
 
     //MARK: - Private -
     @MainActor
-    private func dismissLaunchScreens() {
-        XCTAssertTrue(self.buttons[.appMenuButton].waitForExistence(timeout: 15), "Home did not appear")
+    private func dismissLaunchScreens() throws {
+        try #require(self.buttons[.appMenuButton].waitForExistence(timeout: 15), "Home did not appear")
         let callToAction = self.buttons[.callToActionButton]
         while callToAction.exists {
             let cancel = self.buttons[.cancelButton]

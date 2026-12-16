@@ -11,16 +11,16 @@ struct FilterListScreen: Screen {
     let app: XCUIApplication
     let link: TestIdentifier
 
-    func show() {
+    func show() throws {
         let link = self.app.buttons[self.link]
-        self.reveal(link)
+        try self.reveal(link)
         link.tap()
         XCTAssertTrue(self.app.buttons[.addFilterButton].waitForExistence(timeout: 5), "\(self.link.rawValue) did not open")
-        self.revealTopOfHome()
+        try self.revealTopOfHome()
     }
 
-    func showAddFilter(_ text: String, folder: Folder, target: Target, matching: Matching, letterCase: LetterCase) {
-        self.show()
+    func showAddFilter(_ text: String, folder: Folder, target: Target, matching: Matching, letterCase: LetterCase) throws {
+        try self.show()
         self.app.buttons[.addFilterButton].tap()
         self.showAllOptions(probe: target.element)
         self.select(folder.element)
@@ -28,7 +28,7 @@ struct FilterListScreen: Screen {
         self.select(matching.element)
         self.select(letterCase.element)
         let field = self.app.textFields[.filterText]
-        self.type(text, into: field)
+        try self.type(text, into: field)
         self.hideKeyboard(from: field)
     }
 
@@ -49,11 +49,11 @@ struct FilterListScreen: Screen {
 struct BlockedLanguagesScreen: Screen {
     let app: XCUIApplication
 
-    func show() {
+    func show() throws {
         let link = self.app.buttons[.denyLanguageLink]
-        self.reveal(link)
+        try self.reveal(link)
         link.tap()
-        self.revealTopOfHome()
+        try self.revealTopOfHome()
         self.app.buttons[.addFilterButton].tap()
         XCTAssertTrue(self.app.buttons[.closeButton].waitForExistence(timeout: 5), "The language picker did not open")
     }
@@ -71,12 +71,12 @@ struct CountriesScreen: Screen {
 struct FilterTesterScreen: Screen {
     let app: XCUIApplication
 
-    func show(_ message: Message) {
-        self.openFilterTool(.testYourFilters)
-        self.type(message.body, into: self.app.textViews[.testBodyInput])
+    func show(_ message: Message) throws {
+        try self.openFilterTool(.testYourFilters)
+        try self.type(message.body, into: self.app.textViews[.testBodyInput])
         self.waitForVerdict(on: message)
         let senderField = self.app.textFields[.testSenderInput]
-        self.type(message.sender, into: senderField)
+        try self.type(message.sender, into: senderField)
         self.waitForVerdict(on: message)
         self.hideKeyboard(from: senderField)
     }

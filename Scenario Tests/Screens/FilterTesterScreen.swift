@@ -5,7 +5,9 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 
 struct FilterTesterScreen: Screen {
     let app: XCUIApplication
@@ -26,33 +28,33 @@ struct FilterTesterScreen: Screen {
         return self.app.descendants(matching: .any).matching(predicate).firstMatch
     }
 
-    func open() {
-        self.step("Open Test Your Filters") {
-            self.openFilterTool(.testYourFilters)
-            XCTAssertTrue(self.bodyInput.waitForExistence(timeout: 5), "Test Your Filters did not open")
+    func open() throws {
+        try self.step("Open Test Your Filters") {
+            try self.openFilterTool(.testYourFilters)
+            try #require(self.bodyInput.waitForExistence(timeout: 5), "Test Your Filters did not open")
         }
     }
 
-    func expect(_ message: Message, toBe verdict: Verdict, file: StaticString = #filePath, line: UInt = #line) {
-        self.step("\(message) is \(verdict.rawValue)") {
-            self.clear(self.bodyInput)
-            self.clear(self.senderInput)
-            XCTAssertTrue(self.shownResult.waitForNonExistence(timeout: 5), "The previous result stayed after clearing", file: file, line: line)
+    func expect(_ message: Message, toBe verdict: Verdict) throws {
+        try self.step("\(message) is \(verdict.rawValue)") {
+            try self.clear(self.bodyInput)
+            try self.clear(self.senderInput)
+            try #require(self.shownResult.waitForNonExistence(timeout: 5), "The previous result stayed after clearing")
 
-            self.type(message.body, into: self.bodyInput)
-            self.type(message.sender + "\n", into: self.senderInput)
+            try self.type(message.body, into: self.bodyInput)
+            try self.type(message.sender + "\n", into: self.senderInput)
 
             let result = self.app.descendants(matching: .any)[verdict.element]
-            XCTAssertTrue(result.waitForExistence(timeout: 5), "\(message) is not \(verdict.rawValue)", file: file, line: line)
-            XCTAssertFalse(result.waitForNonExistence(timeout: self.debounce), "\(message) changed from \(verdict.rawValue) once fully typed", file: file, line: line)
+            try #require(result.waitForExistence(timeout: 5), "\(message) is not \(verdict.rawValue)")
+            try #require(!result.waitForNonExistence(timeout: self.debounce), "\(message) changed from \(verdict.rawValue) once fully typed")
         }
     }
 
-    func close() {
-        self.step("Close Test Your Filters") {
-            self.dismissKeyboard()
+    func close() throws {
+        try self.step("Close Test Your Filters") {
+            try self.dismissKeyboard()
             self.app.buttons[.closeButton].tap()
-            XCTAssertTrue(self.bodyInput.waitForNonExistence(timeout: 5), "Test Your Filters did not close")
+            try #require(self.bodyInput.waitForNonExistence(timeout: 5), "Test Your Filters did not close")
         }
     }
 }

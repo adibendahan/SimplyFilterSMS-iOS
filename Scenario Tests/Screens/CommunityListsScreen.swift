@@ -5,48 +5,50 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 
 struct CommunityListsScreen: Screen {
     let app: XCUIApplication
 
     private let downloadTimeout: TimeInterval = 20
 
-    func turnOn(_ name: String) {
-        self.step("Turn on Community List \(name)") {
-            self.open(.communityListsLink)
-            self.setSwitch(self.app.switches[name].firstMatch, isOn: true, timeout: self.downloadTimeout)
+    func turnOn(_ name: String) throws {
+        try self.step("Turn on Community List \(name)") {
+            try self.open(.communityListsLink)
+            try self.setSwitch(self.app.switches[name].firstMatch, isOn: true, timeout: self.downloadTimeout)
             self.backToHome()
         }
     }
 
-    func subscribe(to url: String, expecting name: String) {
-        self.step("Subscribe to \(name)") {
-            let sheet = self.openSubscribeFromURL()
-            sheet.enterLink(url)
-            sheet.expectAccepted()
-            sheet.subscribe()
+    func subscribe(to url: String, expecting name: String) throws {
+        try self.step("Subscribe to \(name)") {
+            let sheet = try self.openSubscribeFromURL()
+            try sheet.enterLink(url)
+            try sheet.expectAccepted()
+            try sheet.subscribe()
 
             let toggle = self.app.switches[name].firstMatch
-            XCTAssertTrue(toggle.waitForExistence(timeout: 5), "\(name) is not in Community Lists")
-            XCTAssertTrue(toggle.waitForValue("1"), "\(name) is not on after subscribing")
+            try #require(toggle.waitForExistence(timeout: 5), "\(name) is not in Community Lists")
+            try #require(toggle.waitForValue("1"), "\(name) is not on after subscribing")
             self.backToHome()
         }
     }
 
-    func remove(_ name: String) {
-        self.step("Remove Community List \(name)") {
-            self.open(.communityListsLink)
+    func remove(_ name: String) throws {
+        try self.step("Remove Community List \(name)") {
+            try self.open(.communityListsLink)
             let cell = self.app.collectionViews.cells.containing(.switch, identifier: name).firstMatch
-            XCTAssertTrue(cell.waitForExistence(timeout: 5), "\(name) is not in Community Lists")
+            try #require(cell.waitForExistence(timeout: 5), "\(name) is not in Community Lists")
             self.swipeToDelete(cell)
-            XCTAssertTrue(self.app.switches[name].firstMatch.waitForNonExistence(timeout: 5), "\(name) is still in Community Lists")
+            try #require(self.app.switches[name].firstMatch.waitForNonExistence(timeout: 5), "\(name) is still in Community Lists")
             self.backToHome()
         }
     }
 
-    func openSubscribeFromURL() -> SubscribeSheet {
-        self.open(.communityListsLink)
+    func openSubscribeFromURL() throws -> SubscribeSheet {
+        try self.open(.communityListsLink)
         self.app.buttons[.addCommunityListButton].tap()
         return SubscribeSheet(app: self.app)
     }
@@ -69,8 +71,8 @@ struct SubscribeSheet: Screen {
         return self.app.descendants(matching: .any)[.communityListError]
     }
 
-    func enterLink(_ url: String) {
-        self.type(url, into: self.urlField)
+    func enterLink(_ url: String) throws {
+        try self.type(url, into: self.urlField)
     }
 
     func replaceLink(with url: String) {
@@ -79,18 +81,18 @@ struct SubscribeSheet: Screen {
         self.urlField.typeText(deletes + url)
     }
 
-    func expectRefused(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(self.error.waitForExistence(timeout: self.downloadTimeout), "No error for a file that isn't a filter list", file: file, line: line)
-        XCTAssertFalse(self.subscribeButton.isEnabled, "Subscribe is enabled for a file that isn't a filter list", file: file, line: line)
+    func expectRefused() throws {
+        try #require(self.error.waitForExistence(timeout: self.downloadTimeout), "No error for a file that isn't a filter list")
+        try #require(!self.subscribeButton.isEnabled, "Subscribe is enabled for a file that isn't a filter list")
     }
 
-    func expectAccepted(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(self.subscribeButton.waitUntil(\.isEnabled, timeout: self.downloadTimeout), "Subscribe stayed disabled for a valid list", file: file, line: line)
-        XCTAssertFalse(self.error.exists, "An error is showing for a valid list", file: file, line: line)
+    func expectAccepted() throws {
+        try #require(self.subscribeButton.waitUntil(\.isEnabled, timeout: self.downloadTimeout), "Subscribe stayed disabled for a valid list")
+        try #require(!self.error.exists, "An error is showing for a valid list")
     }
 
-    func subscribe() {
+    func subscribe() throws {
         self.subscribeButton.tap()
-        XCTAssertTrue(self.subscribeButton.waitForNonExistence(timeout: 10), "Subscribe from URL did not close")
+        try #require(self.subscribeButton.waitForNonExistence(timeout: 10), "Subscribe from URL did not close")
     }
 }

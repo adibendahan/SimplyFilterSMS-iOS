@@ -19,12 +19,12 @@ class ScreenshotTestCase: XCTestCase {
         try await super.tearDown()
     }
 
-    func launchStudio() -> ScreenshotStudio {
+    func launchStudio() throws -> ScreenshotStudio {
         if UIDevice.current.userInterfaceIdiom == .pad {
             XCUIDevice.shared.orientation = .landscapeRight
         }
         self.foldDuo()
-        let studio = ScreenshotStudio()
+        let studio = try ScreenshotStudio()
         self.studio = studio
         return studio
     }

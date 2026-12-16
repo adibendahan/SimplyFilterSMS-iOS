@@ -5,6 +5,7 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
+import Testing
 import XCTest
 
 enum HomeSwipe {
@@ -22,29 +23,29 @@ extension Screen {
         return self.app.hasWideWindow
     }
 
-    func step(_ name: String, _ actions: () -> Void) {
-        XCTContext.runActivity(named: name) { _ in
-            actions()
+    func step(_ name: String, _ actions: () throws -> Void) rethrows {
+        try XCTContext.runActivity(named: name) { _ in
+            try actions()
         }
     }
 
-    func open(_ link: TestIdentifier) {
+    func open(_ link: TestIdentifier) throws {
         let element = self.app.buttons[link]
-        self.reveal(element)
+        try self.reveal(element)
         element.tap()
     }
 
-    func reveal(_ element: XCUIElement) {
-        self.swipeHome(.up, until: element)
+    func reveal(_ element: XCUIElement) throws {
+        try self.swipeHome(.up, until: element)
     }
 
-    func revealTopOfHome() {
+    func revealTopOfHome() throws {
         guard self.usesSplitLayout else { return }
-        self.swipeHome(.down, until: self.app.buttons[.filterListsLink])
+        try self.swipeHome(.down, until: self.app.buttons[.filterListsLink])
     }
 
-    func swipe(_ list: XCUIElement, _ direction: HomeSwipe, until element: XCUIElement) {
-        self.repeatSwipes(until: element) {
+    func swipe(_ list: XCUIElement, _ direction: HomeSwipe, until element: XCUIElement) throws {
+        try self.repeatSwipes(until: element) {
             switch direction {
             case .up:
                 list.swipeUp(velocity: .slow)
@@ -59,44 +60,44 @@ extension Screen {
         self.app.buttons["BackButton"].firstMatch.tap()
     }
 
-    func openFilterTool(_ tool: FilterTool) {
+    func openFilterTool(_ tool: FilterTool) throws {
         let item = self.app.images[tool.symbol].firstMatch
-        self.openFilterToolsMenu()
+        try self.openFilterToolsMenu()
         if !item.waitForExistence(timeout: 5) {
-            self.openFilterToolsMenu()
+            try self.openFilterToolsMenu()
         }
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(tool) is not in the Filter Tools menu")
+        try #require(item.waitForExistence(timeout: 5), "\(tool) is not in the Filter Tools menu")
         item.tap()
     }
 
-    func setSwitch(_ toggle: XCUIElement, isOn: Bool, timeout: TimeInterval = 8) {
+    func setSwitch(_ toggle: XCUIElement, isOn: Bool, timeout: TimeInterval = 8) throws {
         let expectedValue = isOn ? "1" : "0"
-        XCTAssertTrue(toggle.waitForExistence(timeout: timeout), "Missing switch \(toggle)")
+        try #require(toggle.waitForExistence(timeout: timeout), "Missing switch \(toggle)")
         if toggle.value as? String != expectedValue {
             toggle.switches.firstMatch.tap()
         }
-        XCTAssertTrue(toggle.waitForValue(expectedValue), "\(toggle) did not switch to \(expectedValue)")
+        try #require(toggle.waitForValue(expectedValue), "\(toggle) did not switch to \(expectedValue)")
     }
 
-    func type(_ text: String, into field: XCUIElement) {
-        self.focus(field) {
+    func type(_ text: String, into field: XCUIElement) throws {
+        try self.focus(field) {
             field.tap()
         }
         field.typeText(text)
     }
 
-    func clear(_ field: XCUIElement) {
+    func clear(_ field: XCUIElement) throws {
         for edge in [CGFloat(0.99), CGFloat(0.01)] {
             let text = field.value as? String ?? ""
             guard !text.isEmpty else { break }
-            self.focus(field) {
+            try self.focus(field) {
                 field.coordinate(withNormalizedOffset: CGVector(dx: edge, dy: 0.9)).tap()
             }
             let deletes = String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count)
             field.typeText(deletes)
         }
         let remaining = field.value as? String ?? ""
-        XCTAssertTrue(remaining.isEmpty, "\(field) still reads \"\(remaining)\" after clearing")
+        try #require(remaining.isEmpty, "\(field) still reads \"\(remaining)\" after clearing")
     }
 
 
@@ -114,19 +115,19 @@ extension Screen {
         return self.app.collectionViews.containing(isHomeRow).firstMatch
     }
 
-    private func swipeHome(_ direction: HomeSwipe, until element: XCUIElement) {
-        self.repeatSwipes(until: element) {
+    private func swipeHome(_ direction: HomeSwipe, until element: XCUIElement) throws {
+        try self.repeatSwipes(until: element) {
             self.swipeAlongMargin(of: self.homeList, direction)
         }
     }
 
-    private func repeatSwipes(until element: XCUIElement, _ swipe: () -> Void) {
+    private func repeatSwipes(until element: XCUIElement, _ swipe: () -> Void) throws {
         var swipes = 0
         while !self.isReachable(element) && swipes < self.maxRevealSwipes {
             swipe()
             swipes += 1
         }
-        XCTAssertTrue(self.isReachable(element), "\(element) is not reachable")
+        try #require(self.isReachable(element), "\(element) is not reachable")
     }
 
     private func isReachable(_ element: XCUIElement) -> Bool {
@@ -159,21 +160,21 @@ extension Screen {
         }
     }
 
-    private func openFilterToolsMenu() {
+    private func openFilterToolsMenu() throws {
         let filterTools = self.app.buttons[.filterToolsMenuButton]
         if !filterTools.exists {
             self.app.buttons[.appMenuButton].tap()
         }
-        XCTAssertTrue(filterTools.waitForExistence(timeout: 5), "The app menu did not open")
+        try #require(filterTools.waitForExistence(timeout: 5), "The app menu did not open")
         filterTools.tap()
     }
 
-    private func focus(_ field: XCUIElement, by tap: () -> Void) {
+    private func focus(_ field: XCUIElement, by tap: () -> Void) throws {
         tap()
         if !self.waitForKeyboardFocus(on: field) {
             tap()
         }
-        XCTAssertTrue(self.waitForKeyboardFocus(on: field), "\(field) did not take the keyboard")
+        try #require(self.waitForKeyboardFocus(on: field), "\(field) did not take the keyboard")
     }
 
     private func waitForKeyboardFocus(on field: XCUIElement) -> Bool {

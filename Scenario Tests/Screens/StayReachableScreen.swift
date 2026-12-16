@@ -5,7 +5,9 @@
 //  Created by Adi Ben-Dahan on 19/11/2026.
 //
 
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 
 struct StayReachableScreen: Screen {
     let app: XCUIApplication
@@ -14,40 +16,40 @@ struct StayReachableScreen: Screen {
     private let toastTitle = "Never miss a delivery!"
     private let menuSymbol = "person.badge.shield.checkmark"
 
-    func openFromToast() -> StayReachableSheet {
+    func openFromToast() throws -> StayReachableSheet {
         let toast = self.app.descendants(matching: .any)[.toast]
-        self.step("Open Stay Reachable from its toast") {
-            XCTAssertTrue(toast.waitForExistence(timeout: 5), "No toast showed")
-            XCTAssertTrue(toast.label.contains(self.toastTitle), "The toast showing is not Stay Reachable's: \(toast.label)")
+        try self.step("Open Stay Reachable from its toast") {
+            try #require(toast.waitForExistence(timeout: 5), "No toast showed")
+            try #require(toast.label.contains(self.toastTitle), "The toast showing is not Stay Reachable's: \(toast.label)")
             toast.tap()
         }
-        return self.sheet()
+        return try self.sheet()
     }
 
-    func openFromMenu() -> StayReachableSheet {
+    func openFromMenu() throws -> StayReachableSheet {
         let item = self.app.images[self.menuSymbol].firstMatch
-        self.step("Open Stay Reachable from the Add Filter menu") {
-            self.openAddFilterMenu()
+        try self.step("Open Stay Reachable from the Add Filter menu") {
+            try self.openAddFilterMenu()
             if !item.waitForExistence(timeout: 5) {
-                self.openAddFilterMenu()
+                try self.openAddFilterMenu()
             }
-            XCTAssertTrue(item.waitForExistence(timeout: 5), "Stay Reachable is not in the Add Filter menu")
+            try #require(item.waitForExistence(timeout: 5), "Stay Reachable is not in the Add Filter menu")
             item.tap()
         }
-        return self.sheet()
+        return try self.sheet()
     }
 
 
     //MARK: - Private -
-    private func sheet() -> StayReachableSheet {
+    private func sheet() throws -> StayReachableSheet {
         let sheet = StayReachableSheet(app: self.app, phoneLanguages: self.phoneLanguages)
-        sheet.expectOpen()
+        try sheet.expectOpen()
         return sheet
     }
 
-    private func openAddFilterMenu() {
+    private func openAddFilterMenu() throws {
         let addFilter = self.app.buttons[.addFilterMenuButton]
-        XCTAssertTrue(addFilter.waitForExistence(timeout: 5), "The add filter button is missing")
+        try #require(addFilter.waitForExistence(timeout: 5), "The add filter button is missing")
         addFilter.tap()
     }
 }
@@ -91,87 +93,87 @@ struct StayReachableSheet: Screen {
         return sections
     }
 
-    func expectOpen(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(self.addButton.waitForExistence(timeout: 5), "Stay Reachable did not open", file: file, line: line)
+    func expectOpen() throws {
+        try #require(self.addButton.waitForExistence(timeout: 5), "Stay Reachable did not open")
     }
 
-    func expect(_ language: Language, header: String, firstNameLabel: String, file: StaticString = #filePath, line: UInt = #line) {
-        self.step("The \(language.rawValue) section reads \"\(header)\" and \"\(firstNameLabel)\"") {
-            self.reveal(self.field(.firstName, in: language))
+    func expect(_ language: Language, header: String, firstNameLabel: String) throws {
+        try self.step("The \(language.rawValue) section reads \"\(header)\" and \"\(firstNameLabel)\"") {
+            try self.reveal(self.field(.firstName, in: language))
             let fieldLabel = self.app.staticTexts[firstNameLabel].firstMatch
-            XCTAssertTrue(fieldLabel.exists, "The \(language.rawValue) section's first name is not labeled in its language", file: file, line: line)
+            try #require(fieldLabel.exists, "The \(language.rawValue) section's first name is not labeled in its language")
 
             let headerPredicate = NSPredicate(format: "label CONTAINS %@", header)
             let headerElement = self.app.buttons.matching(headerPredicate).firstMatch
-            XCTAssertTrue(headerElement.exists, "No \"\(header)\" section header", file: file, line: line)
+            try #require(headerElement.exists, "No \"\(header)\" section header")
         }
     }
 
-    func fill(_ language: Language, firstName: String = "", surname: String = "", street: String = "", file: StaticString = #filePath, line: UInt = #line) {
+    func fill(_ language: Language, firstName: String = "", surname: String = "", street: String = "") throws {
         let texts: [(Field, String)] = [(.firstName, firstName), (.surname, surname), (.street, street)]
-        self.step("Fill the \(language.rawValue) section: \(firstName) \(surname), \(street)") {
+        try self.step("Fill the \(language.rawValue) section: \(firstName) \(surname), \(street)") {
             for (field, text) in texts {
                 guard !text.isEmpty else { continue }
                 let element = self.field(field, in: language)
-                self.reveal(element)
-                self.type(text + "\n", into: element)
-                XCTAssertEqual(element.value as? String, text, "The \(language.rawValue) \(field.rawValue) did not take \"\(text)\"", file: file, line: line)
+                try self.reveal(element)
+                try self.type(text + "\n", into: element)
+                try #require(element.value as? String == text, "The \(language.rawValue) \(field.rawValue) did not take \"\(text)\"")
             }
         }
     }
 
-    func expectFilled(_ language: Language, firstName: String, surname: String, street: String, file: StaticString = #filePath, line: UInt = #line) {
+    func expectFilled(_ language: Language, firstName: String, surname: String, street: String) throws {
         let texts: [(Field, String)] = [(.firstName, firstName), (.surname, surname), (.street, street)]
-        self.step("The \(language.rawValue) section is filled in: \(firstName) \(surname), \(street)") {
+        try self.step("The \(language.rawValue) section is filled in: \(firstName) \(surname), \(street)") {
             for (field, text) in texts {
                 let element = self.field(field, in: language)
-                self.reveal(element)
-                XCTAssertEqual(element.value as? String, text, "The \(language.rawValue) \(field.rawValue) is not \"\(text)\"", file: file, line: line)
+                try self.reveal(element)
+                try #require(element.value as? String == text, "The \(language.rawValue) \(field.rawValue) is not \"\(text)\"")
             }
         }
     }
 
-    func expectSkipped(_ text: String, because reason: String, file: StaticString = #filePath, line: UInt = #line) {
-        self.step("\"\(text)\" is skipped: \(reason)") {
+    func expectSkipped(_ text: String, because reason: String) throws {
+        try self.step("\"\(text)\" is skipped: \(reason)") {
             let predicate = NSPredicate(format: "identifier == %@ AND label CONTAINS %@ AND label CONTAINS %@",
                                         TestIdentifier.stayReachableSkippedNote.rawValue, text, reason)
             let note = self.app.staticTexts.matching(predicate).firstMatch
-            XCTAssertTrue(note.waitForExistence(timeout: 5), "No note says \"\(text)\" \(reason)", file: file, line: line)
+            try #require(note.waitForExistence(timeout: 5), "No note says \"\(text)\" \(reason)")
         }
     }
 
-    func expectNoSkippedNotes(file: StaticString = #filePath, line: UInt = #line) {
-        self.step("No text is marked as skipped") {
+    func expectNoSkippedNotes() throws {
+        try self.step("No text is marked as skipped") {
             let notes = self.app.staticTexts.matching(identifier: TestIdentifier.stayReachableSkippedNote.rawValue)
-            XCTAssertEqual(notes.count, 0, "A skipped note shows: \(notes.firstMatch.label)", file: file, line: line)
+            try #require(notes.count == 0, "A skipped note shows: \(notes.firstMatch.label)")
         }
     }
 
-    func expectAddButton(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
-        self.step("The add button reads \"\(title)\"") {
-            XCTAssertTrue(self.addButton.wait(for: \.label, toEqual: title, timeout: 5), "The add button reads \"\(self.addButton.label)\"", file: file, line: line)
-            XCTAssertTrue(self.addButton.isEnabled, "The add button is disabled", file: file, line: line)
+    func expectAddButton(_ title: String) throws {
+        try self.step("The add button reads \"\(title)\"") {
+            try #require(self.addButton.wait(for: \.label, toEqual: title, timeout: 5), "The add button reads \"\(self.addButton.label)\"")
+            try #require(self.addButton.isEnabled, "The add button is disabled")
         }
     }
 
-    func expectNothingToAdd(file: StaticString = #filePath, line: UInt = #line) {
-        self.step("Nothing is left to add") {
-            XCTAssertTrue(self.addButton.waitForExistence(timeout: 5), "The add button is missing", file: file, line: line)
-            XCTAssertTrue(self.addButton.wait(for: \.isEnabled, toEqual: false, timeout: 5), "The add button is enabled with nothing new to add", file: file, line: line)
+    func expectNothingToAdd() throws {
+        try self.step("Nothing is left to add") {
+            try #require(self.addButton.waitForExistence(timeout: 5), "The add button is missing")
+            try #require(self.addButton.wait(for: \.isEnabled, toEqual: false, timeout: 5), "The add button is enabled with nothing new to add")
         }
     }
 
-    func add() {
-        self.step("Add the allowed texts") {
+    func add() throws {
+        try self.step("Add the allowed texts") {
             self.addButton.tap()
-            XCTAssertTrue(self.addButton.waitForNonExistence(timeout: 5), "Stay Reachable did not close")
+            try #require(self.addButton.waitForNonExistence(timeout: 5), "Stay Reachable did not close")
         }
     }
 
-    func close() {
-        self.step("Close Stay Reachable") {
+    func close() throws {
+        try self.step("Close Stay Reachable") {
             self.app.buttons[.closeButton].tap()
-            XCTAssertTrue(self.addButton.waitForNonExistence(timeout: 5), "Stay Reachable did not close")
+            try #require(self.addButton.waitForNonExistence(timeout: 5), "Stay Reachable did not close")
         }
     }
 
@@ -183,13 +185,13 @@ struct StayReachableSheet: Screen {
         return fields.element(boundBy: index)
     }
 
-    private func reveal(_ element: XCUIElement) {
+    private func reveal(_ element: XCUIElement) throws {
         let list = self.app.collectionViews.firstMatch
         var swipes = 0
         while !(element.exists && element.isHittable) && swipes < self.maxRevealSwipes {
             list.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "\(element) is not on screen")
+        try #require(element.isHittable, "\(element) is not on screen")
     }
 }

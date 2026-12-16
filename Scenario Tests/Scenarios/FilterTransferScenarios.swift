@@ -5,28 +5,32 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
-import XCTest
+import Foundation
+import Testing
 
-final class FilterTransferScenarios: ScenarioTestCase {
+@Suite(.pauseBeforeTest)
+@MainActor
+struct FilterTransferScenarios {
 
-    func testExportedFiltersComeBackWithTheirOptionsAfterImport() {
+    @Test
+    func `Exported filters come back with their options after import`() throws {
         let fileName = "ui-test-\(UUID().uuidString.prefix(8))"
         let bitcoinOffer = Message(from: "Store", "Buy Bitcoin today")
         let fromApple = Message(from: "Apple", "Buy Bitcoin today")
         let fromLowercaseApple = Message(from: "apple", "Buy Bitcoin today")
 
-        let appWithFilters = self.launchApp(startingData: .debug)
-        appWithFilters.filterTransfer.exportToFiles(named: fileName)
+        let appWithFilters = try SimplyFilterApp(startingData: .debug)
+        try appWithFilters.filterTransfer.exportToFiles(named: fileName)
 
-        let app = self.launchApp()
-        app.expect(bitcoinOffer, toBe: .allowed)
+        let app = try SimplyFilterApp()
+        try app.expect(bitcoinOffer, toBe: .allowed)
 
-        app.filterTransfer.importFromFiles(named: fileName)
+        try app.filterTransfer.importFromFiles(named: fileName)
 
-        app.testYourFilters { tester in
-            tester.expect(bitcoinOffer, toBe: .transaction)
-            tester.expect(fromApple, toBe: .allowed)
-            tester.expect(fromLowercaseApple, toBe: .transaction)
+        try app.testYourFilters { tester in
+            try tester.expect(bitcoinOffer, toBe: .transaction)
+            try tester.expect(fromApple, toBe: .allowed)
+            try tester.expect(fromLowercaseApple, toBe: .transaction)
         }
     }
 }
