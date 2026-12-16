@@ -32,7 +32,7 @@ final class OverlayWindowViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_requestToast_presentsIt() {
+    func `A requested toast is presented`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
 
@@ -44,7 +44,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_init_presentsToastRequestedBefore() {
+    func `A toast requested earlier is presented at start`() {
         // Prepare
         self.appManager.flowManager.requestToast(.filterExportFailed)
 
@@ -56,7 +56,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_hide_hidesToast() {
+    func `Hiding removes the toast`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
@@ -70,7 +70,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_tipPromotionTap_requestsTipJar() {
+    func `Tapping the tip toast opens the Tip Jar`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.tipPromotion)
@@ -83,7 +83,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_reportingExtensionTap_dismissesNudgeAndRequestsSheet() {
+    func `Tapping the reporting toast dismisses it for good and opens its screen`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.enableReportingExtension)
@@ -97,7 +97,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_offlineCancelled_hidesToast() {
+    func `Going back online hides the offline toast`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
         self.defaultsManager.lastOfflineToastDismissClosure = { Date.distantPast }
@@ -114,7 +114,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_offlineHideButton_recordsDismiss() {
+    func `Hiding the offline toast is remembered`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
@@ -128,7 +128,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_offlineHideButton_repeatedCalls_recordDismissOnce() {
+    func `Tapping hide several times counts once`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
@@ -145,7 +145,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_requestToast_showsAfterItsDelay() async {
+    func `A toast with a delay shows only after it`() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
@@ -162,7 +162,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_requestToast_noDelay_showsBeforeDelayedOnesWould() async {
+    func `A toast without a delay shows right away`() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
@@ -176,7 +176,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_tipSuccessful_playsConfettiForItsTier() {
+    func `A tip plays the confetti of its size`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
 
@@ -188,7 +188,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_tipSuccessfulHidden_stopsConfetti() {
+    func `Confetti stops when the thank you toast hides`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.tipSuccessful(.small))
@@ -201,7 +201,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_otherToast_noConfetti() {
+    func `Other toasts play no confetti`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
 
@@ -213,7 +213,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_replacingShownToast_slidesOldOutThenNewIn() async {
+    func `A replaced toast slides out before the new one shows`() async {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
@@ -233,7 +233,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_replacingShownToast_oldExitDoesNotFinishNew() {
+    func `A replaced toast sliding out does not end the new one`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
@@ -249,7 +249,7 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_replacingShownToast_usesNewTimeout() async throws {
+    func `A new toast stays for its own time after replacing another`() async throws {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)

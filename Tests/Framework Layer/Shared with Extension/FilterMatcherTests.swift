@@ -35,7 +35,7 @@ struct FilterMatcherTests {
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "Carefree day", expectedMatch: false),
         WholeWordTestCase(text: "Free", filterCase: .caseSensitive, body: "Get free cash", expectedMatch: false)
     ])
-    func test_isMatching_wholeWord(testCase: WholeWordTestCase) {
+    func `A whole word matches only on its own`(testCase: WholeWordTestCase) {
         #expect(self.isMatchingWholeWord(testCase) == testCase.expectedMatch)
     }
 
@@ -49,7 +49,7 @@ struct FilterMatcherTests {
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "🎁 Get freedom", expectedMatch: false),
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "👨‍👩‍👧 freely, ok", expectedMatch: false)
     ])
-    func test_isMatching_wholeWord_afterMultiUnitCharacters(testCase: WholeWordTestCase) {
+    func `A whole word matches after emojis and combined letters`(testCase: WholeWordTestCase) {
         #expect(self.isMatchingWholeWord(testCase) == testCase.expectedMatch)
     }
 
@@ -59,7 +59,7 @@ struct FilterMatcherTests {
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "freedom, carefree, freely", expectedMatch: false),
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "🎁 freedom 🎁 free", expectedMatch: true)
     ])
-    func test_isMatching_wholeWord_laterOccurrence(testCase: WholeWordTestCase) {
+    func `A whole word matches when it appears later in the message`(testCase: WholeWordTestCase) {
         #expect(self.isMatchingWholeWord(testCase) == testCase.expectedMatch)
     }
 
@@ -71,7 +71,7 @@ struct FilterMatcherTests {
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "free2win", expectedMatch: false),
         WholeWordTestCase(text: "free", filterCase: .caseInsensitive, body: "Get free 2day", expectedMatch: true)
     ])
-    func test_isMatching_wholeWord_digitsArePartOfTheWord(testCase: WholeWordTestCase) {
+    func `Digits count as part of a word`(testCase: WholeWordTestCase) {
         #expect(self.isMatchingWholeWord(testCase) == testCase.expectedMatch)
     }
 
@@ -82,12 +82,12 @@ struct FilterMatcherTests {
         WholeWordTestCase(text: Self.letterAndMark, filterCase: .caseSensitive, body: "Le \(Self.singleCharacter) ok", expectedMatch: true),
         WholeWordTestCase(text: "cafe", filterCase: .caseInsensitive, body: "Le \(Self.letterAndMark) ok", expectedMatch: false)
     ])
-    func test_isMatching_wholeWord_accentStoredEitherWay(testCase: WholeWordTestCase) {
+    func `An accented word matches however its accent is stored`(testCase: WholeWordTestCase) {
         #expect(self.isMatchingWholeWord(testCase) == testCase.expectedMatch)
     }
 
     @Test
-    func test_isMatching_targetAll_checksBodyAndSenderApart() {
+    func `A text must match inside the message or the sender, not across both`() {
         let crossesTheJoin = FilterMatcher.isMatching(text: "cash 555", target: .all, matching: .contains, filterCase: .caseInsensitive, body: "get cash", sender: "555123")
         #expect(!crossesTheJoin)
 
@@ -108,7 +108,7 @@ struct FilterMatcherTests {
     }
 
     @Test
-    func test_isMatching_targetAllRegex_matchesBodyAndSenderTogether() {
+    func `A regex can match the message and sender together`() {
         let pattern = "(?i)tracking.*\\bUSPS$"
 
         let bothHalves = FilterMatcher.isMatching(text: pattern, target: .all, matching: .regex, filterCase: .caseInsensitive, body: "Your tracking number is 9400", sender: "USPS")

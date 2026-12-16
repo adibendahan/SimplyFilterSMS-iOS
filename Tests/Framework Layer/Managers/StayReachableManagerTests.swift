@@ -26,7 +26,7 @@ final class StayReachableManagerTests {
 
     //MARK: Tests
     @Test
-    func test_rememberedSections_restoresEachFiltersCurrentText() {
+    func `Remembered fields show the current text of their filters`() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
         self.defaultsManager.stayReachableFilterIDs = [["language": "en",
@@ -46,7 +46,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_rememberedSections_deletedFilters_dropsTheirFieldsAndBlankSections() {
+    func `Fields of deleted filters and empty languages are dropped`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         self.defaultsManager.stayReachableFilterIDs = [["language": "en",
@@ -65,7 +65,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_isAlreadyAllowed_skipsTheFieldsOwnFilter() {
+    func `A field's own filter does not count as already allowed`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
 
@@ -79,7 +79,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_addsExactCaseInsensitiveAllowFilters() {
+    func `Saving adds whole-word allow filters that ignore letter case`() {
         // Prepare
         var english = StayReachableSection(language: .english)
         english.firstName = "Adi"
@@ -103,7 +103,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_editedRestoredField_updatesItsFilter() {
+    func `Saving an edited field updates its filter`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         var english = StayReachableSection(language: .english)
@@ -126,7 +126,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_unchangedRestoredField_leavesItsFilter() {
+    func `Saving an unchanged field leaves its filter alone`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         var english = StayReachableSection(language: .english)
@@ -142,7 +142,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_clearedRestoredField_deletesItsFilter() {
+    func `Saving a cleared field deletes its filter`() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
         var english = StayReachableSection(language: .english)
@@ -162,7 +162,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_nothingCleared_deletesNothing() {
+    func `Saving without cleared fields deletes nothing`() {
         // Prepare
         var english = StayReachableSection(language: .english)
         english.firstName = "Adi"
@@ -175,7 +175,7 @@ final class StayReachableManagerTests {
     }
 
     @Test
-    func test_save_remembersEachFieldsFilterID() {
+    func `Saving remembers which filter belongs to each field`() {
         // Prepare
         let restoredFilters = self.allowFilters(["Adi"])
         let savedFilters = self.allowFilters(["Herzl"])
@@ -202,7 +202,7 @@ final class StayReachableManagerTests {
         (before: ["Adi", "Levi", ""], after: ["Levi", "Cohen", ""]),
         (before: ["Adi", "Levi", ""], after: ["Levi", "Adi", ""])
     ])
-    func test_save_textMovedToAnotherField_staysAllowed(before: [String], after: [String]) {
+    func `A text moved to another field stays allowed`(before: [String], after: [String]) {
         // Prepare
         let persistenceManager = PersistenceManager(inMemory: true)
         let testSubject = StayReachableManager(persistenceManager: persistenceManager, defaultsManager: self.defaultsManager)

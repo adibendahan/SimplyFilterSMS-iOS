@@ -48,7 +48,7 @@ final class SchedulingManagerTests {
 
     //MARK: - Asking -
     @Test
-    func test_neverAsksInTheFirstSession() async {
+    func `The reminder is never offered in the first session`() async {
         self.sessionCounter = 1
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
@@ -57,14 +57,14 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_asksWhenFilteringIsOnAndAlertsAreNotAllowed() async {
+    func `The reminder is offered when AI Filtering is on and alerts are not allowed`() async {
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
 
         #expect(shouldShow)
     }
 
     @Test
-    func test_doesNotAskWhenFilterListsAreOff() async {
+    func `The reminder is not offered while AI Filtering is off`() async {
         self.hasActiveFilterLists = false
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
@@ -73,7 +73,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_doesNotAskWhenAlertsAreAlreadyAllowed() async {
+    func `The reminder is not offered when alerts are already allowed`() async {
         self.authorizationStatus = .authorized
 
         let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
@@ -82,7 +82,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_askingChangesNothing() async {
+    func `Checking whether to offer the reminder changes nothing`() async {
         _ = await self.testSubject.shouldShowInactivityNotificationAlert()
 
         #expect(self.defaultsManager.inactivityNotificationDeclineCount == 0)
@@ -92,7 +92,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_aDeclineWaitsOutTheSessionGap() async {
+    func `After a decline, the reminder is offered again only some sessions later`() async {
         self.testSubject.recordInactivityNotificationDecline()
 
         var shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
@@ -108,7 +108,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_theThirdDeclineEndsTheAsking() async {
+    func `The reminder is not offered again after the last decline`() async {
         for ask in 1...kInactivityNotificationMaxAsks {
             let shouldShow = await self.testSubject.shouldShowInactivityNotificationAlert()
             #expect(shouldShow, "expected ask #\(ask) to be offered")
@@ -122,7 +122,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_onlyTheLastAskIsFinal() {
+    func `Only the last offer is marked as final`() {
         #expect(!self.testSubject.isFinalInactivityNotificationAsk)
 
         self.defaultsManager.inactivityNotificationDeclineCount = kInactivityNotificationMaxAsks - 1
@@ -132,7 +132,7 @@ final class SchedulingManagerTests {
 
     //MARK: - Permission -
     @Test
-    func test_continueArmsTheReminderWhenAlertsAreGranted() async {
+    func `Allowing alerts schedules the reminder`() async {
         self.userNotificationCenterService.requestAlertAuthorizationClosure = { [weak self] in
             self?.authorizationStatus = .authorized
             return true
@@ -147,7 +147,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_continueCountsAsADeclineWhenAlertsAreDenied() async {
+    func `Denying alerts counts as a decline`() async {
         self.userNotificationCenterService.requestAlertAuthorizationClosure = { return false }
         self.sessionCounter = 7
 
@@ -159,7 +159,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_revokingAlertsInSettingsStartsTheConversationOver() async {
+    func `Turning alerts off in Settings starts the offers over`() async {
         self.defaultsManager.inactivityNotificationWasGranted = true
         self.defaultsManager.inactivityNotificationDeclineCount = kInactivityNotificationMaxAsks
         self.defaultsManager.inactivityNotificationLastDeclineSession = 4
@@ -178,7 +178,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_aDeclinerWhoNeverGrantedKeepsTheirHistory() async {
+    func `Declines are kept for someone who never allowed alerts`() async {
         self.testSubject.recordInactivityNotificationDecline()
         self.authorizationStatus = .denied
         let settled = self.expectReminderScheduled()
@@ -192,7 +192,7 @@ final class SchedulingManagerTests {
 
     //MARK: - Reminder -
     @Test
-    func test_refreshSchedulesOneMonthOutWhenAlertsAreAllowed() async {
+    func `The reminder is scheduled about a month ahead`() async {
         self.authorizationStatus = .authorized
         let scheduled = self.expectReminderScheduled()
 
@@ -215,7 +215,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_refreshOnlyCancelsWhenAlertsAreNotAllowed() async {
+    func `Refreshing only cancels the reminder when alerts are not allowed`() async {
         let settled = self.expectReminderScheduled()
 
         self.testSubject.refreshInactivityReminder()
@@ -225,7 +225,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_refreshOnlyCancelsWhenFilterListsAreOff() async {
+    func `Refreshing only cancels the reminder when AI Filtering is off`() async {
         self.authorizationStatus = .authorized
         self.hasActiveFilterLists = false
         let settled = self.expectReminderScheduled()
@@ -237,7 +237,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_turningFilterListsOffCancelsTheReminder() async {
+    func `Turning AI Filtering off cancels the reminder`() async {
         self.hasActiveFilterLists = false
         let cancelled = TestExpectation("reminder cancelled")
         self.userNotificationCenterService.cancelPendingNotificationClosure = { _ in cancelled.fulfill() }
@@ -248,7 +248,7 @@ final class SchedulingManagerTests {
     }
 
     @Test
-    func test_editingFiltersWhileFilteringIsOnLeavesTheReminderAlone() async {
+    func `Editing filters leaves the reminder alone while AI Filtering is on`() async {
         let cancelled = TestExpectation("reminder cancelled")
         self.userNotificationCenterService.cancelPendingNotificationClosure = { _ in cancelled.fulfill() }
 

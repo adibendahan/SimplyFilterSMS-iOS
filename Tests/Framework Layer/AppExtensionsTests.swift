@@ -18,7 +18,7 @@ struct AppExtensionsTests {
         ("http://example.com/lists", "example.com/lists"),
         ("https://lists.example.com/www.html", "lists.example.com/www.html")
     ])
-    func test_displayLink_dropsTheSchemeAndTrailingSlash(link: String, expectedLink: String) throws {
+    func `A shown link drops its scheme and trailing slash`(link: String, expectedLink: String) throws {
         let url = try #require(URL(string: link))
         #expect(url.displayLink == expectedLink)
     }
@@ -30,7 +30,7 @@ struct AppExtensionsTests {
         ("https://notgithub.com", false),
         ("https://github.com.example.com", false)
     ])
-    func test_isGitHubLink(link: String, isGitHubLink: Bool) throws {
+    func `GitHub links are recognized`(link: String, isGitHubLink: Bool) throws {
         let url = try #require(URL(string: link))
         #expect(url.isGitHubLink == isGitHubLink)
     }
@@ -42,13 +42,13 @@ struct AppExtensionsTests {
         ("mailto:someone@example.com", false),
         ("sfs://filters", false)
     ])
-    func test_opensInAppBrowser_onlyWebLinksOutsideTheAppStore(link: String, opensInAppBrowser: Bool) throws {
+    func `Only web links outside the App Store open in the in-app browser`(link: String, opensInAppBrowser: Bool) throws {
         let url = try #require(URL(string: link))
         #expect(url.opensInAppBrowser == opensInAppBrowser)
     }
 
     @Test(arguments: ["https://example.com/a(b)?", "^\\d{5}$", "[unclosed", "הלוואה|מבצע", ""])
-    func test_highlightedAsRegex_keepsTheText(text: String) {
+    func `Highlighting a regex keeps its text`(text: String) {
         #expect(String(text.highlightedAsRegex.characters) == text)
     }
 }

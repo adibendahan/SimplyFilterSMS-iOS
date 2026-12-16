@@ -52,7 +52,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_winsOverFileAndWhatsNew() {
+    func `The first run screen comes before a file and What's New`() {
         self.isFirstRun = true
         #expect(self.testSubject.recordLaunch(.filterImport))
         self.testSubject.enableWhatsNew()
@@ -62,7 +62,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_importWaitsUntilFirstRunCompletes() {
+    func `An import waits until the first run screen closes`() {
         self.isFirstRun = true
         #expect(self.testSubject.recordLaunch(.filterImport))
 
@@ -76,7 +76,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_afterFirstRun_fileBeatsWhatsNew() {
+    func `After the first run, a file comes before What's New`() {
         #expect(self.testSubject.recordLaunch(.filterImport))
         self.testSubject.enableWhatsNew()
 
@@ -84,14 +84,14 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_whatsNew_waitsUntilEnabled() {
+    func `What's New waits until it is enabled`() {
         #expect(self.testSubject.nextScreen() == nil)
         self.testSubject.enableWhatsNew()
         #expect(self.testSubject.nextScreen() == .whatsNew)
     }
 
     @Test
-    func test_whatsNew_skippedWhenLaunchClaimedSession() {
+    func `What's New is skipped when a file opened the app`() {
         #expect(self.testSubject.recordLaunch(.filterImport))
         self.testSubject.completeScreen(.filterImport)
         self.testSubject.enableWhatsNew()
@@ -100,7 +100,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_lastLaunchURLWins() {
+    func `The last link that opened the app wins`() {
         #expect(self.testSubject.recordLaunch(.filterImport))
         #expect(self.testSubject.recordLaunch(.tipJar))
 
@@ -108,7 +108,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_userRequest_doesNotBeatFirstRun() {
+    func `The first run screen comes before a screen the user asked for`() {
         self.isFirstRun = true
         self.testSubject.requestScreen(.about)
 
@@ -116,7 +116,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_userRequest_afterFirstRun() {
+    func `After the first run, a requested screen opens`() {
         self.lastSeenWhatsNewVersion = currentWhatsNewVersion
         self.testSubject.requestScreen(.about)
 
@@ -124,7 +124,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_userRequest_whatsNew_afterLaunchClaimedSession() {
+    func `What's New opens on request even when a file opened the app`() {
         #expect(self.testSubject.recordLaunch(.filterImport))
         self.testSubject.completeScreen(.filterImport)
         self.testSubject.requestScreen(.whatsNew)
@@ -133,7 +133,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_enableExtensionDeepLink_ignoredDuringFirstRun() {
+    func `A link to Enable Extension is ignored during the first run`() {
         self.isFirstRun = true
         #expect(!self.testSubject.recordLaunch(.enableExtension))
         #expect(self.testSubject.nextScreen() == .enableExtension)
@@ -144,12 +144,12 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_recordLaunch_returnsTrueWhenQueued() {
+    func `A link that opens the app is accepted`() {
         #expect(self.testSubject.recordLaunch(.tipJar))
     }
 
     @Test
-    func test_toast_lowerPriorityWhilePending_keepsHigher() {
+    func `A less urgent toast does not replace a waiting one`() {
         self.testSubject.requestToast(.cloudSyncOperationComplete)
         self.testSubject.requestToast(.filterListsUpdated(.aiFilteringLanguage))
 
@@ -158,7 +158,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_higherPriorityWhilePending_replaces() {
+    func `A more urgent toast replaces a waiting one`() {
         self.testSubject.requestToast(.filterListsUpdated(.aiFilteringLanguage))
         self.testSubject.requestToast(.filtersImported(added: 1, skipped: 0))
 
@@ -166,7 +166,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_samePriority_newerReplaces() {
+    func `Between equally urgent toasts, the newer one wins`() {
         self.testSubject.requestToast(.filtersImported(added: 1, skipped: 0))
         self.testSubject.requestToast(.filtersImported(added: 2, skipped: 0))
 
@@ -174,7 +174,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_lowerPriorityWhileShown_dropped() {
+    func `A less urgent toast is dropped while another is showing`() {
         self.testSubject.requestToast(.offline)
         _ = self.testSubject.nextToast()
         self.testSubject.requestToast(.tipPromotion)
@@ -183,7 +183,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_failureWhileImportResultShown_replaces() {
+    func `A failed save replaces the import result`() {
         self.testSubject.requestToast(.filtersImported(added: 1, skipped: 0))
         _ = self.testSubject.nextToast()
         self.testSubject.requestToast(.saveFailed)
@@ -192,7 +192,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_completed_freesSlot() {
+    func `A finished toast makes room for the next`() {
         self.testSubject.requestToast(.offline)
         _ = self.testSubject.nextToast()
         self.testSubject.completeToast(.offline)
@@ -202,7 +202,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_backOnline_offlineShown_freesSlot() {
+    func `Going back online ends the offline toast`() {
         self.testSubject.startAppEventToasts()
         self.postNetworkStatus(.offline)
         _ = self.testSubject.nextToast()
@@ -215,7 +215,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_backOnline_offlinePending_dropsIt() {
+    func `Going back online drops a waiting offline toast`() {
         self.testSubject.startAppEventToasts()
         self.postNetworkStatus(.offline)
 
@@ -225,7 +225,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_backOnline_otherShown_keepsIt() {
+    func `Going back online keeps any other toast`() {
         self.testSubject.startAppEventToasts()
         self.testSubject.requestToast(.filtersImported(added: 1, skipped: 0))
         _ = self.testSubject.nextToast()
@@ -236,7 +236,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offline_snoozed_notShown() {
+    func `The offline toast stays away after it was just dismissed`() {
         self.defaultsManager.lastOfflineToastDismissClosure = { Date() }
         self.testSubject.startAppEventToasts()
 
@@ -246,7 +246,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_startAppEventToasts_alreadyOffline_showsOffline() {
+    func `Starting offline shows the offline toast`() {
         self.networkStatus = .offline
 
         self.testSubject.startAppEventToasts()
@@ -255,7 +255,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toast_staleCompletion_keepsNewerToast() {
+    func `A replaced toast that finishes late does not end the newer one`() {
         self.testSubject.requestToast(.cloudSyncOperationComplete)
         _ = self.testSubject.nextToast()
         self.testSubject.requestToast(.saveFailed)
@@ -268,7 +268,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_higherPriorityToastCompletes_stillOffline_showsOfflineAgain() {
+    func `The offline toast returns after a more urgent one if still offline`() {
         self.networkStatus = .offline
         self.testSubject.requestToast(.saveFailed)
         _ = self.testSubject.nextToast()
@@ -280,7 +280,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_toastCompletes_online_showsNothing() {
+    func `Nothing follows a finished toast while online`() {
         self.testSubject.requestToast(.saveFailed)
         _ = self.testSubject.nextToast()
 
@@ -290,7 +290,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_appEvents_becomeToasts() {
+    func `List updates, syncs and failed saves show a toast`() {
         self.testSubject.startAppEventToasts()
 
         NotificationCenter.default.post(name: .filterListsUpdated, object: FilterListCatalogEntryType.aiFilteringLanguage)
@@ -306,7 +306,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_filterListsUpdated_noActiveListUpdated_noToast() {
+    func `An update to lists that are off shows no toast`() {
         self.testSubject.startAppEventToasts()
 
         NotificationCenter.default.post(name: .filterListsUpdated, object: nil)
@@ -315,7 +315,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_filterListsUpdated_communityList_namesCommunityLists() {
+    func `A Community List update shows a Community Lists toast`() {
         self.testSubject.startAppEventToasts()
 
         NotificationCenter.default.post(name: .filterListsUpdated, object: FilterListCatalogEntryType.curatedCommunityList)
@@ -325,7 +325,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_nudge_homeBusy_waitsUntilIdle() {
+    func `A nudge waits until Home is idle`() {
         var isHomeIdle = false
         self.testSubject.setHomeIdleCheck { isHomeIdle }
 
@@ -338,7 +338,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_result_homeBusy_showsImmediately() {
+    func `A result shows at once even when Home is busy`() {
         self.testSubject.setHomeIdleCheck { false }
 
         self.testSubject.requestToast(.filtersImported(added: 1, skipped: 0))
@@ -347,7 +347,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tapTipPromotion_requestsTipJar() {
+    func `Tapping the tip nudge opens the Tip Jar`() {
         self.lastSeenWhatsNewVersion = currentWhatsNewVersion
         var presentNextScreenCount = 0
         self.testSubject.setScreenPresenter { presentNextScreenCount += 1 }
@@ -359,7 +359,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tapReportingNudge_dismissesItAndRequestsSheet() {
+    func `Tapping the reporting nudge dismisses it for good and opens its screen`() {
         self.lastSeenWhatsNewVersion = currentWhatsNewVersion
 
         self.testSubject.didTapToast(.enableReportingExtension)
@@ -369,7 +369,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_firstRun_showsNothing() {
+    func `Stay Reachable is not offered during the first run`() {
         self.isFirstRun = true
         self.testSubject.offerStayReachable()
 
@@ -377,7 +377,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_due_showsToastAndRecordsSession() {
+    func `Offering Stay Reachable shows its toast and records the session`() {
         self.defaultsManager.sessionCounterClosure = { 4 }
 
         self.testSubject.offerStayReachable()
@@ -387,7 +387,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_homeBusy_showsImmediately() {
+    func `Stay Reachable is offered at once even when Home is busy`() {
         self.testSubject.setHomeIdleCheck { false }
 
         self.testSubject.offerStayReachable()
@@ -396,7 +396,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_shownThisSession_showsNothing() {
+    func `Stay Reachable is offered once per session`() {
         self.defaultsManager.sessionCounterClosure = { 4 }
         self.defaultsManager.stayReachableToastSessions = [4]
 
@@ -406,7 +406,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_shownInEarlierSession_showsAgain() {
+    func `Stay Reachable is offered again in a later session`() {
         self.defaultsManager.sessionCounterClosure = { 6 }
         self.defaultsManager.stayReachableToastSessions = [4]
 
@@ -417,7 +417,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_shownMaxTimes_showsNothing() {
+    func `Stay Reachable is not offered after two sessions`() {
         self.defaultsManager.sessionCounterClosure = { 9 }
         self.defaultsManager.stayReachableToastSessions = [4, 6]
 
@@ -427,7 +427,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_offerStayReachable_sheetOpened_showsNothing() {
+    func `Stay Reachable is not offered once it was opened`() {
         self.defaultsManager.didOpenStayReachable = true
 
         self.testSubject.offerStayReachable()
@@ -436,7 +436,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tapStayReachable_marksOpenedAndRequestsSheet() {
+    func `Tapping the Stay Reachable toast opens it and marks it opened`() {
         self.lastSeenWhatsNewVersion = currentWhatsNewVersion
 
         self.testSubject.didTapToast(.stayReachable)
@@ -446,21 +446,21 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_requestStayReachableFromMenu_marksOpened() {
+    func `Opening Stay Reachable from the menu marks it opened`() {
         self.testSubject.requestScreen(.stayReachable)
 
         #expect(self.defaultsManager.didOpenStayReachable)
     }
 
     @Test
-    func test_dismissOffline_recordsSnooze() {
+    func `Dismissing the offline toast is remembered`() {
         self.testSubject.didDismissToast(.offline)
 
         #expect(self.defaultsManager.lastOfflineToastDismissSetCounter == 1)
     }
 
     @Test
-    func test_showSessionNudges_tipDue_showsTip() {
+    func `The tip nudge shows when it is due`() {
         self.defaultsManager.sessionCounterClosure = { 5 }
         self.defaultsManager.didTipClosure = { false }
 
@@ -470,7 +470,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_showSessionNudges_offlineShowing_keepsOffline() {
+    func `A nudge does not replace the offline toast`() {
         self.defaultsManager.sessionCounterClosure = { 5 }
         self.defaultsManager.didTipClosure = { false }
         self.testSubject.requestToast(.offline)
@@ -482,7 +482,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_sessionNudge_shown_recordsSession() {
+    func `Showing a nudge records the session`() {
         self.defaultsManager.sessionCounterClosure = { 7 }
         self.defaultsManager.didTipClosure = { false }
         self.testSubject.showSessionNudges()
@@ -493,7 +493,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_sessionNudge_requestedButNotShown_recordsNothing() {
+    func `A nudge that was not shown records nothing`() {
         self.defaultsManager.sessionCounterClosure = { 7 }
         self.defaultsManager.didTipClosure = { false }
 
@@ -503,7 +503,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tipPromotion_dueCountsFromLastShown() {
+    func `The tip nudge is due again five sessions after it last showed`() {
         self.defaultsManager.didTipClosure = { false }
         self.defaultsManager.sessionNudgeLastShownSessions["tipPromotion"] = 7
         self.defaultsManager.sessionCounterClosure = { 11 }
@@ -518,7 +518,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tipPromotion_tipped_neverDue() {
+    func `The tip nudge never shows after a tip`() {
         self.defaultsManager.didTipClosure = { true }
         self.defaultsManager.sessionCounterClosure = { 50 }
 
@@ -528,7 +528,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_skippedNudge_dueNextSession() {
+    func `A skipped nudge shows in the next session`() {
         self.defaultsManager.didTipClosure = { false }
         self.defaultsManager.sessionCounterClosure = { 5 }
         self.testSubject.requestToast(.filterListsUpdated(.aiFilteringLanguage))
@@ -545,7 +545,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_bothNudgesDue_tipFirstReportingNextSession() {
+    func `When both nudges are due, the tip shows first and reporting waits a session`() {
         self.filterListManager.hasActiveFilterListsClosure = { true }
         self.defaultsManager.didTipClosure = { false }
         self.defaultsManager.sessionCounterClosure = { 6 }
@@ -562,7 +562,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_reportingNudge_noActiveFilterLists_neverDue() {
+    func `The reporting nudge never shows while AI Filtering is off`() {
         self.filterListManager.hasActiveFilterListsClosure = { false }
         self.defaultsManager.didTipClosure = { true }
         self.defaultsManager.sessionCounterClosure = { 9 }
@@ -573,7 +573,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_sessionNudge_filterListsUpdateInProgress_waitsForIt() {
+    func `A nudge waits for a running lists update`() {
         self.defaultsManager.didTipClosure = { false }
         self.defaultsManager.sessionCounterClosure = { 5 }
         var finishFilterListsUpdate: (() -> Void)?
@@ -588,7 +588,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_sessionNudge_filterListsUpdateShowedToast_skipsNudge() {
+    func `A nudge is skipped when the lists update showed a toast`() {
         self.filterListManager.hasActiveFilterListsClosure = { true }
         self.defaultsManager.didTipClosure = { false }
         self.defaultsManager.sessionCounterClosure = { 5 }
@@ -607,7 +607,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_waitingNudge_otherToastShowedMeanwhile_skipped() {
+    func `A waiting nudge is skipped when another toast showed meanwhile`() {
         var isHomeIdle = false
         self.testSubject.setHomeIdleCheck { isHomeIdle }
         self.testSubject.requestToast(.tipPromotion)
@@ -622,7 +622,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_toastWaitsUntilFirstRunFinishes() {
+    func `A toast waits until the first run finishes`() {
         self.isFirstRun = true
 
         self.testSubject.requestToast(.cloudSyncOperationComplete)
@@ -639,7 +639,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_openedSettings_waitsUntilAppIsActive() {
+    func `After the first run opens Settings, a waiting toast shows on return`() {
         self.isFirstRun = true
         self.testSubject.requestToast(.cloudSyncOperationComplete)
 
@@ -653,7 +653,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_openedSettings_toastWhileAway_waitsUntilAppIsActive() {
+    func `A toast requested while in Settings shows on return`() {
         self.isFirstRun = true
         self.testSubject.finishFirstRun(openedSettings: true)
         self.isFirstRun = false
@@ -666,7 +666,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_appBecameActive_notBackFromSettings_nudgeKeepsWaiting() {
+    func `Returning to the app does not show a nudge while Home is busy`() {
         self.testSubject.setHomeIdleCheck { false }
         self.testSubject.requestToast(.tipPromotion)
 
@@ -676,7 +676,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_waitingToast_shownEvenAfterAnotherToast() {
+    func `A toast held by the first run shows even after another toast`() {
         self.testSubject.requestToast(.onClipboardSet("Email"))
         _ = self.testSubject.nextToast()
         self.testSubject.completeToast(.onClipboardSet("Email"))
@@ -690,7 +690,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_firstRun_offlineWaiting_backOnline_dropsIt() {
+    func `An offline toast held by the first run is dropped once back online`() {
         self.isFirstRun = true
         self.testSubject.startAppEventToasts()
         self.postNetworkStatus(.offline)
@@ -703,7 +703,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_tipShown_reportingNudgeCannotReplaceIt() {
+    func `The reporting nudge cannot replace the tip nudge`() {
         self.testSubject.requestToast(.tipPromotion)
         _ = self.testSubject.nextToast()
 
@@ -713,14 +713,14 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_dismissOtherToast_recordsNothing() {
+    func `Dismissing any other toast does not silence the offline one`() {
         self.testSubject.didDismissToast(.saveFailed)
 
         #expect(self.defaultsManager.lastOfflineToastDismissSetCounter == 0)
     }
 
     @Test
-    func test_resetSession_clearsToasts() {
+    func `A new session clears shown and waiting toasts`() {
         self.testSubject.requestToast(.offline)
         _ = self.testSubject.nextToast()
         self.testSubject.requestToast(.saveFailed)
@@ -732,7 +732,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_requestToast_accepted_showsNextToast() {
+    func `An accepted toast is presented`() {
         var showNextToastCount = 0
         self.testSubject.setToastPresenter { showNextToastCount += 1 }
 
@@ -742,7 +742,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_requestToast_dropped_doesNotShowNextToast() {
+    func `A dropped toast is not presented`() {
         self.testSubject.requestToast(.saveFailed)
         var showNextToastCount = 0
         self.testSubject.setToastPresenter { showNextToastCount += 1 }
@@ -753,7 +753,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_didShowToastThisSession_requestedAndDropped_false() {
+    func `A toast that never showed does not count for the session`() {
         self.testSubject.requestToast(.saveFailed)
 
         self.testSubject.requestToast(.filterListsUpdated(.aiFilteringLanguage))
@@ -762,7 +762,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_didShowToastThisSession_shown_true() {
+    func `A shown toast counts for the session`() {
         self.testSubject.requestToast(.onClipboardSet("Email"))
 
         _ = self.testSubject.nextToast()
@@ -771,7 +771,7 @@ final class FlowManagerTests {
     }
 
     @Test
-    func test_resetSession_clearsDidShowToast() {
+    func `A new session forgets that a toast showed`() {
         self.testSubject.requestToast(.onClipboardSet("Email"))
         _ = self.testSubject.nextToast()
 

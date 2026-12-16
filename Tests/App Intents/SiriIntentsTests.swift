@@ -28,7 +28,7 @@ final class SiriIntentsTests {
 
     //MARK: Tests
     @Test
-    func test_checkMessage_reply_namesFolderAndFilter() {
+    func `Check Message names the folder and the matching filter`() {
         let result = MessageEvaluationResult(action: .junk, match: .userFilter("casino"))
         let reply = CheckMessageIntent.reply(for: result)
         let expectedVerdict = String(format: "siri_checkMessage_folder"~, "addFilter_folder_junk"~)
@@ -41,13 +41,13 @@ final class SiriIntentsTests {
         (.transaction, "addFilter_folder_transactions"),
         (.junk, "addFilter_folder_junk")
     ])
-    func test_checkMessage_reply_namesEachFolder(action: ILMessageFilterAction, folderKey: String) {
+    func `Check Message names each folder`(action: ILMessageFilterAction, folderKey: String) {
         let reply = CheckMessageIntent.reply(for: MessageEvaluationResult(action: action))
         #expect(reply == String(format: "siri_checkMessage_folder"~, folderKey~))
     }
 
     @Test(arguments: [nil, "  ", " 12345 "])
-    func test_checkMessage_passesTheSenderOnlyWhenGiven(sender: String?) async throws {
+    func `Check Message uses the sender only when one is given`(sender: String?) async throws {
         let evaluator = mock_MessageEvaluationManager()
         var checkedSenders: [String] = []
         evaluator.evaluateMessageClosure = { _, sender in
@@ -66,7 +66,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_removeFilter_confirmed_removesOnlyThatFilter() throws {
+    func `Confirming Remove Filter removes only that filter`() throws {
         let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
         _ = self.persistenceManager.addFilter(text: "loan", type: .deny)
         let entity = try #require(FilterEntity(filter: casino))
@@ -78,7 +78,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_removeFilter_notConfirmed_keepsTheFilter() throws {
+    func `Cancelling Remove Filter keeps the filter`() throws {
         let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
         let entity = try #require(FilterEntity(filter: casino))
 
@@ -89,7 +89,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_removeFilter_alreadyDeleted_saysNotFound() throws {
+    func `Removing an already deleted filter says it was not found`() throws {
         let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
         let entity = try #require(FilterEntity(filter: casino))
         self.persistenceManager.deleteFilters([casino])
@@ -100,7 +100,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_filterQuery_findsFiltersByID() async throws {
+    func `Filters are found by their ID`() async throws {
         let casino = try #require(self.persistenceManager.addFilter(text: "casino", type: .deny))
         _ = self.persistenceManager.addFilter(text: "loan", type: .deny)
         let identifier = try #require(casino.uuid)
@@ -111,20 +111,20 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_languageQuery_dropsUnknownLanguages() async throws {
+    func `Unknown languages are left out`() async throws {
         let entities = try await LanguageEntityQuery().entities(for: [NLLanguage.german.rawValue, "xx"])
 
         #expect(entities.map(\.id) == [NLLanguage.german.rawValue])
     }
 
     @Test
-    func test_checkMessage_reply_noMatchSaysInboxOnly() {
+    func `Check Message says only Inbox when nothing matches`() {
         let result = MessageEvaluationResult(action: .allow, match: .noMatch)
         #expect(CheckMessageIntent.reply(for: result) == "siri_checkMessage_inbox"~)
     }
 
     @Test
-    func test_evaluateMessageBody_usesUserFilters() {
+    func `Messages are checked against the user's filters`() {
         _ = self.persistenceManager.addFilter(text: "casino", type: .deny, denyFolder: .junk,
                                               filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         let evaluator = SimplyFilterSMSShortcuts.appManager.messageEvaluationManager
@@ -134,7 +134,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_filterQuery_matchesSpokenText() async throws {
+    func `Filters are found by spoken text`() async throws {
         _ = self.persistenceManager.addFilter(text: "Casino", type: .deny, denyFolder: .junk,
                                               filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         _ = self.persistenceManager.addFilter(text: "bank", type: .allow, denyFolder: .junk,
@@ -147,7 +147,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_filterEntity_languageFilterUsesLanguageName() async throws {
+    func `A language filter is shown by its language name`() async throws {
         _ = self.persistenceManager.addFilter(text: NLLanguage.german.filterText, type: .denyLanguage, denyFolder: .junk,
                                               filterTarget: .body, filterMatching: .contains, filterCase: .caseInsensitive)
 
@@ -157,7 +157,7 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_blockLanguage_addsLanguageFilterOnce() async throws {
+    func `Blocking a language twice adds one filter`() async throws {
         let intent = BlockLanguageIntent()
         intent.language = LanguageEntity(id: NLLanguage.german.rawValue)
 
@@ -169,13 +169,13 @@ final class SiriIntentsTests {
     }
 
     @Test
-    func test_languageQuery_listsEverySupportedLanguage() async throws {
+    func `Every supported language is listed`() async throws {
         let entities = try await LanguageEntityQuery().allEntities()
         #expect(Set(entities.map(\.id)) == Set(NLLanguage.allSupportedCases.map(\.rawValue)))
     }
 
     @Test
-    func test_updateLists_refreshes() async throws {
+    func `Update Lists refreshes the lists once`() async throws {
         var lastUpdated: Date? = nil
         self.filterListManager.filterListsLastUpdatedClosure = { lastUpdated }
         self.filterListManager.refreshFilterListsClosure = { lastUpdated = Date() }

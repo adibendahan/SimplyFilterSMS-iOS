@@ -35,13 +35,13 @@ final class DefaultsManagerTests {
     }
 
     @Test
-    func test_accentColorRGB_defaultMeansNoColor() {
+    func `No accent color is set by default`() {
         #expect(self.testSubject.accentColorRGB == kNoColorDict)
         #expect(Color(accentRGB: self.testSubject.accentColorRGB) == nil)
     }
 
     @Test
-    func test_accentColorRGB_roundTrip() {
+    func `A saved accent color is read back`() {
         let rgb = ["red": 1.0, "green": 0.0, "blue": 0.0]
         self.testSubject.accentColorRGB = rgb
 
@@ -52,7 +52,7 @@ final class DefaultsManagerTests {
     }
 
     @Test
-    func test_accentColorRGB_readsNumberDictionaryWithoutWiping() {
+    func `Reading an accent color stored as numbers keeps it saved`() {
         UserDefaults.standard.set(
             ["red": NSNumber(value: 0.2), "green": NSNumber(value: 0.4), "blue": NSNumber(value: 0.6)],
             forKey: "accentColorRGB"
@@ -66,7 +66,7 @@ final class DefaultsManagerTests {
     }
 
     @Test
-    func test_init_migratesRenamedKeys() {
+    func `Values saved under old keys move to the new ones`() {
         let installDate = Date(timeIntervalSince1970: 1_600_000_000)
         UserDefaults.standard.set(installDate, forKey: "appAge")
         UserDefaults.standard.removeObject(forKey: "installDate")
@@ -82,7 +82,7 @@ final class DefaultsManagerTests {
     }
 
     @Test
-    func test_init_keepsExistingValueOverRenamedKey() {
+    func `A value under the new key beats the one under the old key`() {
         let installDate = Date(timeIntervalSince1970: 1_700_000_000)
         UserDefaults.standard.set(installDate, forKey: "installDate")
         UserDefaults.standard.set(Date(timeIntervalSince1970: 1_600_000_000), forKey: "appAge")
@@ -94,7 +94,7 @@ final class DefaultsManagerTests {
     }
 
     @Test
-    func test_accentColorRGB_resetClearsStorage() {
+    func `Resetting the accent color clears it`() {
         self.testSubject.accentColorRGB = ["red": 0, "green": 1, "blue": 0]
         self.testSubject.accentColorRGB = kNoColorDict
 

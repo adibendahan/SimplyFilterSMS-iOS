@@ -26,7 +26,7 @@ final class ReportMessageServiceTests {
 
     //MARK: Tests
     @Test(arguments: [(200, true), (500, false), (nil, false)])
-    func test_reportMessage_isSentOnlyWhenTheServerAccepts(statusCode: Int?, expectedResult: Bool) async {
+    func `A report counts as sent only when the server accepts it`(statusCode: Int?, expectedResult: Bool) async {
         // Prepare
         var requestedURL: URL?
         self.httpService.executeClosure = { request in
@@ -44,7 +44,7 @@ final class ReportMessageServiceTests {
     }
 
     @Test
-    func test_reportMessage_requestFails_isNotSent() async {
+    func `A failed request does not count as sent`() async {
         // Prepare
         self.httpService.executeClosure = { _ in throw RequestError.noData }
 
@@ -56,7 +56,7 @@ final class ReportMessageServiceTests {
     }
 
     @Test(arguments: [NetworkStatus.offline, .unknown])
-    func test_reportMessage_notOnline_sendsNothing(networkStatus: NetworkStatus) async {
+    func `No report is sent unless online`(networkStatus: NetworkStatus) async {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { networkStatus }
 

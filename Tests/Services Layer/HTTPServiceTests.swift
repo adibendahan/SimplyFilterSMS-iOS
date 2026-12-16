@@ -25,7 +25,7 @@ final class HTTPServiceTests {
 
     //MARK: Tests
     @Test
-    func test_fetchIfModified_modified() async throws {
+    func `A changed file returns its data and new version tag`() async throws {
         // Prepare
         let data = Data("list".utf8)
         StubURLProtocol.respond(statusCode: 200, headers: ["ETag": "\"he-2\""], data: data)
@@ -41,7 +41,7 @@ final class HTTPServiceTests {
     }
 
     @Test
-    func test_fetchIfModified_notModified() async throws {
+    func `An unchanged file returns no data`() async throws {
         // Prepare
         StubURLProtocol.respond(statusCode: 304, headers: [:], data: Data())
         let request = FilterListRequest(url: self.listURL, etag: "\"he-1\"")
@@ -54,7 +54,7 @@ final class HTTPServiceTests {
     }
 
     @Test
-    func test_fetchIfModified_noETag() async throws {
+    func `A file without a version tag still downloads`() async throws {
         // Prepare
         let data = Data("list".utf8)
         StubURLProtocol.respond(statusCode: 200, headers: [:], data: data)
@@ -69,7 +69,7 @@ final class HTTPServiceTests {
     }
 
     @Test
-    func test_fetchIfModified_serverError() async {
+    func `A server error is reported with its status code`() async {
         // Prepare
         StubURLProtocol.respond(statusCode: 500, headers: [:], data: Data())
         let request = FilterListRequest(url: self.listURL, etag: nil)
@@ -89,7 +89,7 @@ final class HTTPServiceTests {
 
 
     @Test
-    func test_execute_decodesTheResponse() async throws {
+    func `A response is decoded`() async throws {
         // Prepare
         StubURLProtocol.respond(statusCode: 200, headers: [:], data: Data(#"{"statusCode": 200, "message": "ok"}"#.utf8))
 
@@ -103,7 +103,7 @@ final class HTTPServiceTests {
     }
 
     @Test
-    func test_execute_unreadableResponse_throws() async {
+    func `A response that cannot be read fails`() async {
         // Prepare
         StubURLProtocol.respond(statusCode: 502, headers: [:], data: Data("<html>Bad Gateway</html>".utf8))
 

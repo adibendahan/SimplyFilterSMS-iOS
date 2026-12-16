@@ -23,7 +23,7 @@ final class CommunityListsViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_lists_comeFromTheManager() {
+    func `Every list is shown with its state`() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
@@ -33,7 +33,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_lists_splitIntoFeaturedAndAddedByYou() {
+    func `Lists are split into curated ones and the user's own`() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
@@ -43,7 +43,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_headline_countsActiveLists() {
+    func `The headline counts the active lists`() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
@@ -53,7 +53,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_badgeTitle_splitsAroundTheNumber() {
+    func `The badge shows the number of active lists`() {
         // Act
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
@@ -64,7 +64,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_badgeTitle_noActiveLists_isTheOffTitle() {
+    func `The badge shows the off title when no list is on`() {
         // Prepare
         self.filterListManager.communityListsClosure = { [self.curatedList] }
 
@@ -77,7 +77,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addedByYouFooter_withLastUpdated_startsWithIt() {
+    func `The footer starts with the last update`() {
         // Prepare
         self.filterListManager.filterListsLastUpdatedClosure = { Date() }
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
@@ -92,7 +92,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_toggle_setsTheListActive() {
+    func `Turning on a list is saved`() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
         var changes: [(String, Bool)] = []
@@ -109,7 +109,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_refresh_keepsRowViewModelsByID() {
+    func `A refresh keeps the rows of existing lists`() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
         let curatedRow = viewModel.rowViewModels[0]
@@ -127,7 +127,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_remove_removesTheSwipedUserList() {
+    func `Swiping to delete removes that list`() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
         var removedURLs: [String] = []
@@ -141,7 +141,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addList_presentsAFreshSheet() {
+    func `Adding a list opens an empty sheet`() {
         // Prepare
         let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
 
@@ -154,7 +154,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addListPreview_loadsTheList() async {
+    func `Entering an address previews its list`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         self.filterListManager.previewCommunityListClosure = { _ in .success(self.previewedList) }
@@ -169,7 +169,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addListPreview_groupsTheFiltersByType() async {
+    func `The preview groups the filters by type`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         let denyLoan = FilterExportRecord(text: "loan", type: "deny", folder: "junk", target: "body", matching: "contains", caseSensitivity: "insensitive")
@@ -211,7 +211,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addListPreview_showsTheError() async {
+    func `The preview shows why a list was refused`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         self.filterListManager.previewCommunityListClosure = { _ in .failure(.invalidLocale) }
@@ -226,7 +226,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_addListPreview_emptyTextClearsIt() async {
+    func `Clearing the address clears the preview`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         self.filterListManager.previewCommunityListClosure = { _ in .success(self.previewedList) }
@@ -242,7 +242,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_subscribe_passesThePreviewedList() async {
+    func `Subscribing uses the previewed list`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         var subscribedURLs: [String] = []
@@ -264,7 +264,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_subscribe_failureIsShown() async {
+    func `A failed subscription is shown`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
         self.filterListManager.previewCommunityListClosure = { _ in .success(self.previewedList) }
@@ -281,7 +281,7 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
-    func test_subscribe_withoutAPreview_doesNothing() async {
+    func `Subscribing without a preview does nothing`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()
 
@@ -295,7 +295,7 @@ final class CommunityListsViewModelTests {
 
 
     @Test
-    func test_localeLabel_showsTheFlagOnlyWithARegion() {
+    func `A list shows a flag only when it has a region`() {
         // Prepare
         let withRegion = self.curatedList
         let withoutRegion = CommunityListItem(url: self.userURL, name: "Mine", description: nil, author: nil, homepage: nil,

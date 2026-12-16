@@ -14,7 +14,7 @@ final class FilterTesterViewModelTests {
 
     //MARK: Tests
     @Test(arguments: ["", "BANK"])
-    func test_typing_checksTheMessageAndClearingRemovesTheResult(sender: String) async {
+    func `Typing shows a result and clearing removes it`(sender: String) async {
         // Prepare
         let appManager = mock_AppManager()
         let evaluator = mock_MessageEvaluationManager()

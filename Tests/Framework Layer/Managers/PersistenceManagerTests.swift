@@ -33,7 +33,7 @@ final class PersistenceManagerTests {
     //MARK: Tests
     
     @Test
-    func test_fetchFilterRecords() {
+    func `All saved filters are fetched`() {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         self.testSubject.addFilter(text: "2", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
@@ -51,7 +51,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_fetchFilterRecordsForType() {
+    func `Filters are fetched by type`() {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         self.testSubject.addFilter(text: "2", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
@@ -75,7 +75,7 @@ final class PersistenceManagerTests {
     
     
     @Test
-    func test_fetchAutomaticFiltersLanguageRecords() {
+    func `AI Filtering languages are fetched in order`() {
         // Prepare
         let lang1 = AutomaticFiltersLanguage(context: self.testSubject.context)
         lang1.lang = NLLanguage.hebrew.rawValue
@@ -97,7 +97,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_fetchAutomaticFiltersRuleRecords() {
+    func `All saved smart filters are fetched`() {
         // Prepare
         let rule1 = AutomaticFiltersRule(context: self.testSubject.context)
         rule1.ruleId = SmartFilterType.links.rawValue
@@ -117,7 +117,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_fetchFilterListsCacheRecords() {
+    func `The saved lists are fetched with their date`() {
         // Prepare
         let cacheAge = Date()
         let data = self.filterListsCache(records: [self.record(text: "word")]).encoded
@@ -137,7 +137,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_fetchAutomaticFiltersLanguageRecord() {
+    func `Only a saved AI Filtering language is found`() {
         // Prepare
         let supported = AutomaticFiltersLanguage(context: self.testSubject.context)
         supported.lang = NLLanguage.hebrew.rawValue
@@ -155,7 +155,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_fetchAutomaticFiltersRuleRecord() {
+    func `Only a saved smart filter is found`() {
         // Prepare
         let supported = AutomaticFiltersRule(context: self.testSubject.context)
         supported.ruleId = SmartFilterType.links.rawValue
@@ -172,7 +172,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_isDuplicateFilter() {
+    func `A filter is a duplicate only once it is saved`() {
         // Prepare
         let filterName = "filterName"
         var isDuplicateFilter = true
@@ -194,7 +194,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_isDuplicateFilter_ignoresCaseWhenEitherFilterIsCaseInsensitive() {
+    func `Duplicates ignore letter case when either filter does`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
         _ = self.testSubject.addFilter(text: "Levi", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
@@ -210,7 +210,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_isDuplicateFilter_regexComparesTheExactPattern() {
+    func `A regex is a duplicate only of the exact same pattern`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "[A-Z]+", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .regex, filterCase: .caseInsensitive)
 
@@ -220,7 +220,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_isDuplicateFilter_excludingIgnoresOnlyThatFilter() {
+    func `A duplicate check can leave out one filter`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "adid", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
         _ = self.testSubject.addFilter(text: "Pharmacy", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
@@ -232,7 +232,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_updateFilter_caseAndCapitalizationChangesAreNotDuplicatesOfItself() {
+    func `Changing a filter's letter case is not a duplicate of itself`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "Dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseInsensitive)
         let filter = self.testSubject.fetchFilterRecords().first!
@@ -250,7 +250,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_updateFilter_changeThatDuplicatesAnotherFilterIsSkipped() {
+    func `An edit that duplicates another filter is not saved`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "Dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
         _ = self.testSubject.addFilter(text: "dana", type: .allow, denyFolder: .junk, filterTarget: .all, filterMatching: .exact, filterCase: .caseSensitive)
@@ -265,7 +265,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_addFilter_deny() async {
+    func `A new deny filter is saved`() async {
         // Prepare
         let filterName = "filterName"
         self.expectingSaveContext()
@@ -279,7 +279,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_addFilter_allow() async {
+    func `A new allow filter is saved`() async {
         // Prepare
         let filterName = "filterName"
         self.expectingSaveContext()
@@ -293,7 +293,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_deleteFiltersWithOffsets() async {
+    func `Deleting filters by position keeps the others`() async {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         self.testSubject.addFilter(text: "2", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
@@ -313,7 +313,7 @@ final class PersistenceManagerTests {
     }
     
     @Test
-    func test_deleteFiltersSet() async {
+    func `Deleting chosen filters keeps the others`() async {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         self.testSubject.addFilter(text: "2", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
@@ -334,7 +334,7 @@ final class PersistenceManagerTests {
 
     
     @Test
-    func test_updateFilter_savesEveryField() async {
+    func `Editing a filter saves every field`() async {
         // Prepare
         self.testSubject.addFilter(text: "1", type: .deny, denyFolder: .junk, filterTarget: .all, filterMatching: .contains, filterCase: .caseInsensitive)
         let filter = self.testSubject.fetchFilterRecords().first!
@@ -355,7 +355,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_saveCache_filterLists() async throws {
+    func `Saving new lists replaces the old copies but keeps the older app version's`() async throws {
         // Prepare
         let oldDate = Date(timeIntervalSince1970: 0)
         for _ in 0..<2 {
@@ -387,7 +387,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_saveCache_keepsRecordsAsDownloaded() {
+    func `Lists are saved exactly as downloaded`() {
         // Prepare
         let cache = self.filterListsCache(records: [self.record(text: "spam"),
                                                     self.record(text: "spam", folder: "inbox"),
@@ -401,12 +401,12 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_cachedFilterLists_noCache() {
+    func `There are no saved lists before the first download`() {
         #expect(self.testSubject.cachedFilterLists() == nil)
     }
 
     @Test
-    func test_cachedFilterLists_onlyLegacyCache_readsItConverted() {
+    func `Lists saved by the older app version can be read`() {
         // Prepare
         _ = self.insertLegacyCache(age: Date())
 
@@ -419,7 +419,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_cachedFilterLists_newCacheWinsOverLegacy() {
+    func `New lists are read before the older app version's`() {
         // Prepare
         _ = self.insertLegacyCache(age: Date())
         let cache = self.filterListsCache(records: [self.record(text: "spam")])
@@ -430,7 +430,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_cachedFilterListCatalog() {
+    func `The saved catalog is read back`() {
         // Prepare
         let cache = self.filterListsCache(records: [self.record(text: "spam")])
         _ = self.testSubject.saveCache(cache)
@@ -443,7 +443,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_cachedFilterListCatalog_onlyLegacyCache_readsItConverted() {
+    func `The catalog can be read from the older app version's lists`() {
         // Prepare
         _ = self.insertLegacyCache(age: Date())
 
@@ -455,7 +455,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_touchCache() async {
+    func `Marking the lists as checked changes only their date`() async {
         // Prepare
         let oldDate = Date(timeIntervalSince1970: 0)
         let cache = self.filterListsCache(records: [self.record(text: "spam")])
@@ -477,7 +477,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_blockableLanguages() {
+    func `A blocked language is no longer offered`() {
         // Act
         let allLanguages = self.testSubject.blockableLanguages()
 
@@ -504,7 +504,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_selectedCountries_roundTrip() async {
+    func `Selected countries are read back`() async {
         // Prepare + Act
         self.expectingSaveContext()
         self.testSubject.setSelectedCountries(["+972", "+1"], for: .countryAllowlist)
@@ -518,14 +518,14 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_selectedCountries_emptyWhenNoRule() {
+    func `No countries are selected before any are saved`() {
         // No rule record exists for countryAllowlist
         let result = self.testSubject.selectedCountries(for: .countryAllowlist)
         #expect(result.isEmpty)
     }
 
     @Test
-    func test_setSelectedCountries_overwritesPrevious() async {
+    func `Saving countries replaces the previous ones`() async {
         // Prepare
         self.testSubject.setSelectedCountries(["+972", "+1"], for: .countryAllowlist)
 
@@ -541,7 +541,7 @@ final class PersistenceManagerTests {
     }
 
     @Test(arguments: [true, false])
-    func test_ensuredRuleRecord_duplicates_mergesIntoTheActiveOne(isActiveSavedFirst: Bool) throws {
+    func `Duplicate smart filter records merge into the active one`(isActiveSavedFirst: Bool) throws {
         // Prepare
         for isActive in [isActiveSavedFirst, !isActiveSavedFirst] {
             let rule = AutomaticFiltersRule(context: self.testSubject.context)
@@ -564,7 +564,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_ensuredRuleRecord_duplicates_leavesOtherRulesAlone() throws {
+    func `Merging a smart filter's duplicates leaves other smart filters alone`() throws {
         // Prepare
         for smartFilterType in [SmartFilterType.links, .links, .email] {
             let rule = AutomaticFiltersRule(context: self.testSubject.context)
@@ -582,7 +582,7 @@ final class PersistenceManagerTests {
     }
 
     @Test(arguments: [true, false])
-    func test_ensuredLanguageRecord_duplicates_staysActive(isActiveSavedFirst: Bool) throws {
+    func `A duplicated language stays on after merging`(isActiveSavedFirst: Bool) throws {
         // Prepare
         for isActive in [isActiveSavedFirst, !isActiveSavedFirst] {
             let language = AutomaticFiltersLanguage(context: self.testSubject.context)
@@ -603,7 +603,7 @@ final class PersistenceManagerTests {
     }
 
     @Test(arguments: FingerprintChange.allCases)
-    func test_fingerprint_changesWithTheUsersData(change: FingerprintChange) throws {
+    func `The fingerprint changes with the user's data`(change: FingerprintChange) throws {
         // Prepare
         let filter = try #require(self.testSubject.addFilter(text: "loan", type: .deny))
         let rule = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .shortSender)
@@ -645,7 +645,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_fingerprint_ignoresTheListsCache() {
+    func `The fingerprint ignores downloaded lists`() {
         // Prepare
         let fingerprint = self.testSubject.fingerprint
 
@@ -657,7 +657,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_addFilter_duplicate_addsNothing() {
+    func `Adding a duplicate filter adds nothing`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "loan", type: .deny)
 
@@ -672,7 +672,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_updateFilterText_duplicateOfAnotherFilter_isSkipped() throws {
+    func `Renaming a filter to another filter's text is not saved`() throws {
         // Prepare
         _ = self.testSubject.addFilter(text: "loan", type: .deny)
         let filter = try #require(self.testSubject.addFilter(text: "casino", type: .deny))
@@ -685,7 +685,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_selectedCountries_unreadable_isEmpty() {
+    func `Countries that cannot be read count as none`() {
         // Prepare
         let rule = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .countryAllowlist)
         rule.selectedCountries = "+972"
@@ -695,7 +695,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_cachedFilterLists_unreadableCache_isNil() {
+    func `Saved lists that cannot be read count as none`() {
         // Prepare
         let cacheRecord = FilterListsCache(context: self.testSubject.context)
         cacheRecord.data = "not json"
@@ -707,7 +707,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_touchCache_noCache_createsNothing() {
+    func `Marking the lists as checked saves nothing when there are none`() {
         // Act
         self.testSubject.touchCache()
 
@@ -716,7 +716,7 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func test_reloadContainer_inMemory_keepsTheData() {
+    func `Reloading an in-memory store keeps its data`() {
         // Prepare
         _ = self.testSubject.addFilter(text: "loan", type: .deny)
 

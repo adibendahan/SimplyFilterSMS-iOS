@@ -20,6 +20,7 @@ How tests are written here and the traps around them. The test names say what ea
 ## Unit tests
 
 - **Swift Testing, one test at a time.** Suites share `UserDefaults.standard`, `NotificationCenter.default` and `SimplyFilterSMSShortcuts.appManager`, so every scheme that runs `Tests` keeps `parallelizable = "NO"`. Only performance tests stay XCTest: Swift Testing can't measure.
+- **Test names are plain sentences in backticks** saying what should happen, in the app's own words (`` `Allow filters beat Block All Unknown` ``), never the name of the method under test.
 - **One mock per protocol** in `Tests/Mocks/` (`mock_*`). Each method has a call counter and an optional closure for its result; `resetCounters()` clears them. Tests assert both the result and the call counts.
 - `mock_PersistenceManager` and `mock_MessageEvaluationManager` wrap a real in-memory store, so tests can create real Core Data objects through `context`.
 - **In-memory stores never sync** (`cloudKitContainerOptions = nil`). With CloudKit mirroring on, a save in an isolated test run throws `No eligible connection available`.

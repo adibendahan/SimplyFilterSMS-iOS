@@ -41,7 +41,7 @@ final class CommunityListsTests {
 
     //MARK: Tests
     @Test
-    func test_curatedEntry_startsOff() async {
+    func `A curated list starts off and filters once turned on`() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
         self.listsByURL[self.curatedURL] = self.payload(name: "Scam Guard", filters: [self.denyRecord("loan")])
@@ -67,7 +67,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_subscribe_downloadsAndAppliesLikeAILists() async {
+    func `A subscribed list filters messages until it is turned off`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         let allowSender = FilterExportRecord(text: "MyBank", type: "allow", folder: nil, target: "sender", matching: "exact", caseSensitivity: "insensitive")
@@ -89,7 +89,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_subscribe_savesThePreviewedFile_withoutRefreshing() async {
+    func `Subscribing saves the previewed file without downloading again`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         let lastUpdated = self.filterListManager.filterListsLastUpdated
@@ -108,7 +108,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_subscribe_withoutCache_failsAndStaysOff() async {
+    func `Subscribing fails before the first lists download`() async {
         // Prepare
         self.listsByURL[self.userURL] = self.payload(filters: [self.denyRecord("loan")])
         let preview = await self.filterListManager.previewCommunityList(at: URL(string: self.userURL)!)
@@ -127,7 +127,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_refresh_keepsSubscribedLists_dropsRemovedOnes() async {
+    func `A refresh updates subscribed lists and drops removed ones`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [self.denyRecord("loan")])
@@ -147,7 +147,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_refresh_activeListUpdated_namesCommunityLists() async {
+    func `An update to an active Community List is announced as Community Lists`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [self.denyRecord("loan")])
@@ -167,7 +167,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_removeCuratedList_onlyTurnsItOff() async {
+    func `Removing a curated list only turns it off`() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
         self.listsByURL[self.curatedURL] = self.payload(filters: [self.denyRecord("loan")])
@@ -182,7 +182,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_curatedListLeavesCatalog_removedEvenWhenOn() async {
+    func `A curated list that leaves the catalog is removed even when on`() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
         self.listsByURL[self.curatedURL] = self.payload(filters: [self.denyRecord("loan")])
@@ -200,7 +200,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_evaluation_communityAllowBeatsAIDeny() async {
+    func `A Community List allow beats an AI Filtering deny`() async {
         // Prepare
         self.catalogEntries = [FilterListCatalogEntry(id: "ai-en", name: "English", url: self.englishURL, language: "en")]
         self.listsByURL[self.englishURL] = self.payload(filters: [self.denyRecord("loan")])
@@ -217,7 +217,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_evaluation_userDenyBeatsCommunityAllow() async {
+    func `The user's deny filter beats a Community List allow`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [self.allowRecord("loan")])
@@ -237,7 +237,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_evaluation_aiListsMatchBeforeCommunityLists() async {
+    func `AI Filtering matches before Community Lists`() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry,
                                FilterListCatalogEntry(id: "ai-en", name: "English", url: self.englishURL, language: "en")]
@@ -254,7 +254,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_preview_refusesNamesAndAuthorsTooWideForTheRow() async {
+    func `A list name or author too wide for its row is refused`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         let url = URL(string: self.otherURL)!
@@ -283,7 +283,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_preview_refusesBadLinks() async {
+    func `A link is previewed only when its list is valid, new and reachable`() async {
         // Prepare
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [])
@@ -327,7 +327,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_curatedEntry_bareFile_usesTheCatalog() async {
+    func `A curated file without details uses the catalog's`() async {
         // Prepare
         self.catalogEntries = [self.curatedEntry]
         self.listsByURL[self.curatedURL] = self.payload(name: nil, description: nil, author: nil, homepage: nil, locale: nil, filters: [self.denyRecord("loan")])
@@ -345,7 +345,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_curatedEntry_overridesTheFile() async {
+    func `The catalog's details override the curated file's`() async {
         // Prepare
         self.catalogEntries = [FilterListCatalogEntry(id: "community-scam",
                                                       name: "Our Title",
@@ -372,7 +372,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_catalogEntry_ignoredWhenItsTypeIsUnknownOrIncomplete() async {
+    func `Catalog entries with an unknown type or missing details are ignored`() async {
         // Prepare
         let curatedType = FilterListCatalogEntryType.curatedCommunityList.rawValue
         self.catalogEntries = [FilterListCatalogEntry(id: "future", name: "Future", url: self.userURL, language: "en", type: "something-new"),
@@ -392,7 +392,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_catalogEntryType_untypedWithLanguageIsAIFiltering() {
+    func `A catalog entry with a language and no type is an AI Filtering list`() {
         let untyped = FilterListCatalogEntry(id: "ai-he", name: "Hebrew", url: "he.sfsfilters", language: "he")
         let typed = FilterListCatalogEntry(id: "ai-he", name: "Hebrew", url: "he.sfsfilters", language: "he", type: "ai-filtering-language")
 
@@ -402,7 +402,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_ensuredRecord_mergesDuplicates() {
+    func `Duplicate records of a Community List merge into one`() {
         // Prepare
         let earlierDate = Date(timeIntervalSince1970: 100)
         let first = CommunityList(context: self.persistenceManager.context)
@@ -424,7 +424,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_userLists_listedInSubscriptionOrder() {
+    func `Subscribed lists appear in the order they were added`() {
         // Prepare
         let firstURL = "https://lists.example.com/zeta.sfsfilters"
         let secondURL = "https://lists.example.com/alpha.sfsfilters"
@@ -442,14 +442,14 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_displayName_fallsBackToFileName() {
+    func `A list without a name shows its file name`() {
         #expect(FilterExportPayload.displayName(name: nil, url: "https://example.com/lists/simply.sfsfilters") == "simply")
         #expect(FilterExportPayload.displayName(name: "", url: "https://example.com/lists/simply.sfsfilters") == "simply")
         #expect(FilterExportPayload.displayName(name: "Named", url: self.userURL) == "Named")
     }
 
     @Test
-    func test_homepage_acceptsOnlyHTTPSLinks() {
+    func `Only HTTPS homepages are accepted`() {
         #expect(CommunityListItem.homepageURL(from: "https://example.com") == URL(string: "https://example.com"))
         #expect(CommunityListItem.homepageURL(from: "http://example.com") == nil)
         #expect(CommunityListItem.homepageURL(from: "javascript:alert(1)") == nil)
@@ -458,7 +458,7 @@ final class CommunityListsTests {
     }
 
     @Test
-    func test_listLocale_acceptsOnlyISOCodes() {
+    func `Only real language and region codes are accepted`() {
         #expect(Locale.listLocale(from: "en-US")?.identifier == "en-US")
         #expect(Locale.listLocale(from: "he")?.identifier == "he")
         #expect(Locale.listLocale(from: "zz-99") == nil)

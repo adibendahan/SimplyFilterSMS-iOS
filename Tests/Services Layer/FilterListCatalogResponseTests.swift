@@ -14,7 +14,7 @@ struct FilterListCatalogResponseTests {
 
     //MARK: Tests
     @Test
-    func test_initData_valid() throws {
+    func `A valid catalog is read`() throws {
         // Prepare
         let data = self.json()
 
@@ -30,7 +30,7 @@ struct FilterListCatalogResponseTests {
     }
 
     @Test
-    func test_initData_wrongFormat() {
+    func `A catalog of another format is refused`() {
         // Prepare
         let data = self.json(format: FilterExportPayload.formatIdentifier)
 
@@ -42,7 +42,7 @@ struct FilterListCatalogResponseTests {
     }
 
     @Test
-    func test_initData_unsupportedVersion() {
+    func `A catalog of an unsupported version is refused`() {
         // Prepare
         let newerData = self.json(version: FilterListCatalogResponse.currentVersion + 1)
         let zeroData = self.json(version: 0)
@@ -57,7 +57,7 @@ struct FilterListCatalogResponseTests {
     }
 
     @Test
-    func test_initData_garbage() {
+    func `A catalog that is not JSON is refused`() {
         // Prepare
         let data = Data("not json".utf8)
 

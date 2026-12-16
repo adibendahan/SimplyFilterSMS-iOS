@@ -27,7 +27,7 @@ final class AppManagerTests {
 
     //MARK: Tests
     @Test(arguments: [(nil, true), (0, false), (-1, true)])
-    func test_onAppBecameActive_startsASessionOnceADay(daysSinceLastSession: Int?, expectedResult: Bool) {
+    func `Opening the app starts a session once a day`(daysSinceLastSession: Int?, expectedResult: Bool) {
         // Prepare
         let lastSession = daysSinceLastSession.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: Date()) }
         self.defaultsManager.sessionStartDateClosure = { return lastSession }

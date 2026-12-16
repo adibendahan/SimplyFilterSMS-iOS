@@ -23,7 +23,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_roundTrip_denyAllowRegex_skipsLanguageBlocks() throws {
+    func `Exported filters import back the same, without language blocks`() throws {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -78,7 +78,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_export_skipsLanguageBlocks() throws {
+    func `Language blocks are not exported`() throws {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -101,7 +101,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_import_fileExportedBy3_2() throws {
+    func `A file from the older app version imports without its language blocks`() throws {
         let json = """
         {
           "format": "simply-filter-sms-filters",
@@ -129,7 +129,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_import_skipsDuplicatesAndDoesNotDeleteExisting() throws {
+    func `Importing skips duplicates and keeps existing filters`() throws {
         self.persistenceManager.addFilter(text: "keep-me",
                                           type: .allow,
                                           denyFolder: .junk,
@@ -159,7 +159,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_forceClearBeforeImport_clearsListedTypesThenAdds() throws {
+    func `A file can replace only the filter types it lists`() throws {
         self.persistenceManager.addFilter(text: "old-deny",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -189,7 +189,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_forceClearBeforeImport_ignoresLanguageBlocks() throws {
+    func `A file cannot clear language blocks`() throws {
         self.persistenceManager.addFilter(text: NLLanguage.english.filterText,
                                           type: .denyLanguage,
                                           denyFolder: .junk,
@@ -210,7 +210,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_preview_skipsIntraFileDuplicates() throws {
+    func `A filter repeated in the file is previewed once`() throws {
         let data = try self.payload(filters: [
             record(text: "same", type: "deny"),
             record(text: "same", type: "deny")
@@ -224,7 +224,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_preview_intraFileDuplicatesFollowTheCaseRule() throws {
+    func `Letter case decides whether filters in a file are duplicates`() throws {
         let data = try self.payload(filters: [
             record(text: "Dana", type: "allow", folder: nil, matching: "exact", filterCase: "sensitive"),
             record(text: "dana", type: "allow", folder: nil, matching: "exact", filterCase: "sensitive"),
@@ -240,14 +240,14 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_invalidJSON_throws() {
+    func `A file that is not JSON is refused`() {
         #expect(throws: FilterTransferError.invalidFile) {
             try self.testSubject.previewImport(data: Data("not-json".utf8))
         }
     }
 
     @Test
-    func test_wrongFormat_throws() throws {
+    func `A file of another format is refused`() throws {
         let data = try self.payload(format: "other", filters: [])
         #expect(throws: FilterTransferError.invalidFile) {
             try self.testSubject.previewImport(data: data)
@@ -255,7 +255,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_export_writesVersion2() throws {
+    func `Exports are written as version 2`() throws {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -269,14 +269,14 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_import_version1File() throws {
+    func `Version 1 files can be imported`() throws {
         let data = try self.payload(version: 1, filters: [record(text: "promo", type: "deny")])
         let preview = try self.testSubject.previewImport(data: data)
         #expect(preview.count == 1)
     }
 
     @Test
-    func test_unsupportedVersion_throws() throws {
+    func `A file of an unknown version is refused`() throws {
         let data = try self.payload(version: 99, filters: [record(text: "x", type: "deny")])
         #expect(throws: FilterTransferError.unsupportedVersion) {
             try self.testSubject.previewImport(data: data)
@@ -284,7 +284,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_skipsInvalidRegex_ignoresLanguageBlocks() throws {
+    func `An invalid regex counts as invalid but a language block does not`() throws {
         let data = try self.payload(filters: [
             record(text: "[unclosed", type: "deny", matching: "regex"),
             record(text: NLLanguage.english.filterText, type: "denyLanguage", target: "body"),
@@ -299,7 +299,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_import_regexIgnoresCase_othersRequireIt() throws {
+    func `Every filter needs a letter case except a regex`() throws {
         let data = try self.payload(filters: [
             record(text: #"\d{5}"#, type: "deny", matching: "regex", filterCase: nil),
             record(text: "(?i)^Apple$", type: "allow", matching: "regex", filterCase: "sensitive"),
@@ -314,7 +314,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_export_omitsCaseForRegexOnly() throws {
+    func `Only regex filters are exported without a letter case`() throws {
         self.persistenceManager.addFilter(text: #"\d{5}"#,
                                           type: .deny,
                                           denyFolder: .junk,
@@ -336,7 +336,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_import_allowIgnoresFolder_othersRequireIt() throws {
+    func `A deny filter needs a folder and an allow filter ignores it`() throws {
         let data = try self.payload(filters: [
             record(text: "Mom", type: "allow", folder: nil),
             record(text: "Dad", type: "allow", folder: "promotion"),
@@ -351,7 +351,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_export_omitsFolderForAllowOnly() throws {
+    func `Only allow filters are exported without a folder`() throws {
         self.persistenceManager.addFilter(text: "Mom",
                                           type: .allow,
                                           denyFolder: .junk,
@@ -373,7 +373,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_name_decodedWhenPresent_omittedFromExports() throws {
+    func `A file's name is read but never exported`() throws {
         let named = try FilterExportPayload(data: self.payload(name: "Community", filters: []))
         let unnamed = try FilterExportPayload(data: self.payload(filters: []))
         let exported = try JSONSerialization.jsonObject(with: self.testSubject.exportPayload()) as? [String: Any]
@@ -385,14 +385,14 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_revision_inOlderFiles_stillDecodes() throws {
+    func `Older files with a revision can still be read`() throws {
         let payload = try FilterExportPayload(data: self.payload(revision: 3, filters: [self.record(text: "spam", type: "deny")]))
 
         #expect(payload.filters.count == 1)
     }
 
     @Test
-    func test_descriptionAuthorHomepageAndLocale_decodedWhenPresent_omittedFromExports() throws {
+    func `A file's list details are read but never exported`() throws {
         let described = try FilterExportPayload(data: self.payload(description: "Scam senders", author: "Jane Doe", homepage: "https://example.com", locale: "en-US", filters: []))
         let plain = try FilterExportPayload(data: self.payload(filters: []))
         let exported = try JSONSerialization.jsonObject(with: self.testSubject.exportPayload()) as? [String: Any]
@@ -413,7 +413,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_importFilters_selectedSubsetOnly() throws {
+    func `Only the selected filters are imported`() throws {
         let data = try self.payload(filters: [
             record(text: "one", type: "deny"),
             record(text: "two", type: "deny")
@@ -430,7 +430,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_writeExportFile_createsSfsfilters() throws {
+    func `The export file has a dated name and can be read back`() throws {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -452,7 +452,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_queueExport_listsLocalFilters() {
+    func `The export preview lists the saved filters`() {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -474,7 +474,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_writeExportFile_onlySelectedCandidates() throws {
+    func `Only the selected filters are exported`() throws {
         self.persistenceManager.addFilter(text: "promo",
                                           type: .deny,
                                           denyFolder: .junk,
@@ -499,7 +499,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_deleteExportFile_ignoresNonExportAndNonTemp() throws {
+    func `Only temporary export files can be deleted`() throws {
         let jsonInTemp = FileManager.default.temporaryDirectory.appendingPathComponent("x.json")
         try Data("{}".utf8).write(to: jsonInTemp)
         self.testSubject.deleteExportFile(at: jsonInTemp)
@@ -515,14 +515,14 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_isExportFile_matchesExtension() {
+    func `Export files are recognized by their extension`() {
         #expect(self.testSubject.isExportFile(URL(fileURLWithPath: "/tmp/x.sfsfilters")))
         #expect(self.testSubject.isExportFile(URL(fileURLWithPath: "/tmp/x.SFSFILTERS")))
         #expect(!self.testSubject.isExportFile(URL(fileURLWithPath: "/tmp/x.json")))
     }
 
     @Test
-    func test_readFile_roundTrip() throws {
+    func `A written export file can be read`() throws {
         let url = try self.testSubject.writeExportFile(candidates: [])
         let data = try self.testSubject.readFile(at: url)
         let preview = try self.testSubject.previewImport(data: data)
@@ -531,7 +531,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_readFile_missingFile_throws() {
+    func `Reading a missing file fails`() {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("missing.sfsfilters")
 
         #expect(throws: FilterTransferError.invalidFile) {
@@ -540,7 +540,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_clearPendingExport_deletesTheFileAndThePreview() throws {
+    func `Closing an export deletes its file and preview`() throws {
         self.persistenceManager.addFilter(text: "promo", type: .deny)
         let preview = self.testSubject.queueExport()
         let url = try self.testSubject.writeExportFile(candidates: preview.candidates)
@@ -555,7 +555,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_clearPendingExport_keepsAPendingImport() throws {
+    func `Closing an export keeps a waiting import`() throws {
         let data = try self.payload(filters: [record(text: "promo", type: "deny")])
         _ = try self.testSubject.queueImport(data: data)
 
@@ -565,7 +565,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_queueImport_afterAnExport_deletesTheExportFile() throws {
+    func `Starting an import deletes the last export file`() throws {
         let url = try self.testSubject.writeExportFile(candidates: [])
         let data = try self.payload(filters: [record(text: "promo", type: "deny")])
 
@@ -576,7 +576,7 @@ final class FilterTransferManagerTests {
     }
 
     @Test
-    func test_clearPendingImport_returnsTheResultOnce() throws {
+    func `The import result is reported once`() throws {
         let data = try self.payload(filters: [
             record(text: "promo", type: "deny"),
             record(text: "promo", type: "deny"),

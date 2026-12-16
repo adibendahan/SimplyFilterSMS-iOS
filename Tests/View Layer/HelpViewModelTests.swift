@@ -26,7 +26,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_siriTips_startOnOneOfTheTips() {
+    func `The Siri tips start in the middle of their loop`() {
         let vm = makeViewModel()
         #expect(vm.showsSiriTips)
         let slot = try! #require(vm.siriTipSlot)
@@ -34,7 +34,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_recenterSiriTips_movesOuterCopyToSameTipInMiddle() {
+    func `Reaching the end of the Siri tips loops back to the same tip`() {
         let vm = makeViewModel()
         let tipCount = HelpSiriTip.allCases.count
         vm.siriTipSlot = tipCount * 2 + 1
@@ -47,7 +47,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_siriTipLanguage_isNotTheDeviceLanguage() {
+    func `The Siri tip about a language never suggests the phone's own`() {
         let deviceLanguage = Locale.preferredLanguages.first ?? ""
         for _ in 0..<20 {
             let language = makeViewModel().siriTipLanguage
@@ -57,7 +57,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_siriTips_dismissSavesAndHidesNextTime() {
+    func `Dismissed Siri tips stay hidden`() {
         let vm = makeViewModel()
         vm.showsSiriTips = false
         #expect(self.defaultsManager.didDismissHelpSiriTips)
@@ -65,7 +65,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_searchFocus_opensTheQuestion() {
+    func `A question found in search opens with its answer`() {
         let searchManager = mock_SearchManager()
         searchManager.pendingFocus = .help(.privacy)
         self.appManager.searchManager = searchManager
@@ -75,7 +75,7 @@ final class HelpViewModelTests {
     }
 
     @Test
-    func test_noSearchFocus_startsOnHelp() {
+    func `Help opens on its main page without a search`() {
         #expect(makeViewModel().path.isEmpty)
     }
 }
