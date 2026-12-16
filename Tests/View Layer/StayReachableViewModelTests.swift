@@ -31,7 +31,7 @@ final class StayReachableViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_init_inEnglish_startsWithEnglishThenTheFirstOtherPhoneLanguage() {
+    func `In English, it starts with English and the next phone language`() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
         let french = Locale.LanguageCode("fr")
@@ -51,7 +51,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_init_inEnglishWithNoOtherPhoneLanguage_startsWithEnglishOnly() {
+    func `In English with no other phone language, it starts with English only`() {
         // Act
         self.testSubject = StayReachableView.ViewModel(appManager: self.appManager,
                                                        appLanguage: .english,
@@ -63,7 +63,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_init_inAnotherAppLanguage_startsWithItThenEnglish() {
+    func `In another language, it starts with that language and English`() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
         let arabic = Locale.LanguageCode("ar")
@@ -83,7 +83,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_newFilterTexts_skipsBlankRepeatedAndAllowed() {
+    func `Empty, repeated and already allowed texts are not added`() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
         english.firstName = " Adi "
@@ -108,7 +108,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_isSkipped_marksOnlyTheLaterRepeat() {
+    func `Only the later of two repeated texts is skipped`() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
         english.firstName = "Adi"
@@ -129,7 +129,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_skippedNote_namesAllowedAndRepeatedTexts() {
+    func `The note names texts that are already allowed or repeated`() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
         english.firstName = "Adi"
@@ -150,7 +150,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_skippedNote_namesEachTextOnce() {
+    func `The note names each text once`() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
         english.firstName = "Aaa"
@@ -170,7 +170,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_sectionLabels_followTheSectionLanguage() {
+    func `Each section's labels use its own language`() {
         // Prepare
         let polish = StayReachableView.LanguageSection(language: Locale.LanguageCode("pl"))
         let persian = StayReachableView.LanguageSection(language: Locale.LanguageCode("fa"))
@@ -190,7 +190,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_init_loadsAllowedTextsOnce() {
+    func `Allowed texts are loaded once`() {
         // Prepare
         var english = StayReachableView.LanguageSection(language: .english)
         english.firstName = "Adi"
@@ -215,7 +215,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_isAlreadyAllowed_ignoresCase() {
+    func `Already allowed texts are found in any letter case`() {
         // Prepare
         let existingFilters = self.allowFilters(["dana", "LEVI"])
         self.persistenceManager.fetchFilterRecordsClosure = {
@@ -232,7 +232,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_isAlreadyAllowed_followsTheDuplicateRule() {
+    func `Only a whole-word allow filter counts as already allowed`() {
         // Prepare
         let caseSensitive = self.allowFilters(["Herzl"], filterCase: .caseSensitive)
         let containsMatching = self.allowFilters(["Cohen"], filterMatching: .contains)
@@ -249,7 +249,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_init_remembered_restoresTheFiltersCurrentText() {
+    func `Remembered fields come back with their filters' current text`() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Herzl"])
         self.persistenceManager.fetchFilterRecordsClosure = { filters }
@@ -272,7 +272,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_restoredFieldEdited_countsAsAnEditOfItsOwnFilter() {
+    func `Editing a remembered field counts as an edit, not a new text`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         self.persistenceManager.fetchFilterRecordsClosure = { filters }
@@ -295,7 +295,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_restoredFieldCleared_countsAsAChange() {
+    func `Clearing a remembered field counts as a change`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         self.persistenceManager.fetchFilterRecordsClosure = { filters }
@@ -315,7 +315,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_addButtonTitle_newTextsAlongsideEdits_countsOnlyTheNewOnes() {
+    func `The button counts only new texts, not edits`() {
         // Prepare
         let filters = self.allowFilters(["Adi"])
         self.persistenceManager.fetchFilterRecordsClosure = { filters }
@@ -335,7 +335,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_restoredFieldEditedToAnotherAllowedText_isSkipped() {
+    func `A remembered field changed to another allowed text is skipped`() {
         // Prepare
         let filters = self.allowFilters(["Adi", "Dana"])
         self.persistenceManager.fetchFilterRecordsClosure = { filters }
@@ -356,7 +356,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_addFilters_savesTheSections() {
+    func `Confirming saves the sections`() {
         // Prepare
         let stayReachableManager = mock_StayReachableManager()
         self.appManager.stayReachableManager = stayReachableManager
@@ -376,7 +376,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_init_rememberedOtherLanguageOnly_keepsTheAppLanguageFirst() {
+    func `The app's language stays first when only another was remembered`() {
         // Prepare
         let hebrew = Locale.LanguageCode("he")
         let filters = self.allowFilters(["עדי"])
@@ -395,7 +395,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_addAndRemoveSection_updatesUnusedLanguages() {
+    func `Removing a language makes it available again`() {
         // Prepare
         let french = Locale.LanguageCode("fr")
         self.testSubject.sections = [StayReachableView.LanguageSection(language: .english)]
@@ -412,7 +412,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_languageChoices_keepOwnLanguageAndSkipOthers() {
+    func `A section can keep its language but not take another section's`() {
         // Prepare
         let french = Locale.LanguageCode("fr")
         let german = Locale.LanguageCode("de")
@@ -428,7 +428,7 @@ final class StayReachableViewModelTests {
     }
 
     @Test
-    func test_setLanguage_changesOnlyThatSection() {
+    func `Changing a section's language leaves the others alone`() {
         // Prepare
         let french = Locale.LanguageCode("fr")
         let german = Locale.LanguageCode("de")

@@ -27,7 +27,7 @@ final class FilterListsFlowTests {
 
     //MARK: Tests
     @Test
-    func test_refreshThenEvaluate() async {
+    func `Downloaded lists filter messages only while their language is on`() async {
         // Prepare
         self.filterListService.fetchFilterListCatalogClosure = { _ in
             return .modified(self.catalog, etag: "catalog-1")

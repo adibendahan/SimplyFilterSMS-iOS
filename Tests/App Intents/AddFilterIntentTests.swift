@@ -23,7 +23,7 @@ final class AddFilterIntentTests {
 
     //MARK: Tests
     @Test
-    func test_perform_block_addsDeniedFilterWithAddFilterDefaults() async throws {
+    func `Blocking with Siri adds a deny filter with the default options`() async throws {
         // Act
         try await self.perform(list: .block, text: "  Free Prize. ")
 
@@ -40,7 +40,7 @@ final class AddFilterIntentTests {
     }
 
     @Test
-    func test_perform_allow_addsAllowedFilter() async throws {
+    func `Allowing with Siri adds an allow filter`() async throws {
         // Act
         try await self.perform(list: .allow, text: "Dana")
 
@@ -50,7 +50,7 @@ final class AddFilterIntentTests {
     }
 
     @Test
-    func test_perform_duplicate_doesNotAddSecondFilter() async throws {
+    func `Adding a text that already has a filter changes nothing`() async throws {
         // Prepare
         try await self.perform(list: .block, text: "prize")
 
@@ -64,7 +64,7 @@ final class AddFilterIntentTests {
     }
 
     @Test
-    func test_perform_onlyPunctuation_addsNothing() async throws {
+    func `Dictating only punctuation adds nothing`() async throws {
         // Act
         try await self.perform(list: .block, text: " . ")
 
@@ -73,7 +73,7 @@ final class AddFilterIntentTests {
     }
 
     @Test
-    func test_dictatedFilterText() {
+    func `Dictated text loses its surrounding spaces and punctuation`() {
         #expect("  win cash. ".dictatedFilterText == "win cash")
         #expect("win cash?!".dictatedFilterText == "win cash")
         #expect("הלוואה מהירה.".dictatedFilterText == "הלוואה מהירה")

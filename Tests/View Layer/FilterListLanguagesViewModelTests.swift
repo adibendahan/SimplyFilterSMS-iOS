@@ -26,7 +26,7 @@ final class FilterListLanguagesViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_headline_countsActiveLanguages() {
+    func `The headline counts the active languages`() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -36,7 +36,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_badgeTitle_splitsAroundTheNumber() {
+    func `The badge shows the number of active languages`() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -47,7 +47,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_badgeTitle_noLanguages_isOnePart() {
+    func `The badge shows no number when every language is off`() {
         // Prepare
         self.filterListManager.isFilterListActiveClosure = { _ in false }
 
@@ -61,7 +61,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_footer_sumsRulesOfActiveLanguages() {
+    func `The footer adds up the rules of the active languages`() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -70,7 +70,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_footer_noActiveLanguages_asksToTurnOneOn() {
+    func `The footer asks to turn on a language when none is on`() {
         // Prepare
         self.filterListManager.isFilterListActiveClosure = { _ in false }
 
@@ -83,7 +83,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_footer_endsWithLastUpdated() {
+    func `The footer ends with the last update`() {
         // Prepare
         let lastUpdated = Date(timeIntervalSince1970: 1_800_000_000)
         self.filterListManager.filterListsLastUpdatedClosure = { lastUpdated }
@@ -96,7 +96,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_toggle_updatesHeadlineAndFooter() {
+    func `Turning off a language updates the count and the footer`() {
         // Prepare
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -110,7 +110,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_ruleCountTexts_onlyForDownloadedLists() {
+    func `A rule count shows only for downloaded lists`() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -121,7 +121,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_nativeNames_hiddenWhenSameAsPhoneLanguage() {
+    func `A language's own name is hidden when it repeats the translated one`() {
         // Act
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
@@ -137,7 +137,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test(arguments: [true, false])
-    func test_backOnline_endsLoadingWhetherOrNotTheListsArrive(didArrive: Bool) async {
+    func `Loading ends once back online, whether or not the lists arrive`(didArrive: Bool) async {
         // Prepare
         let networkSyncManager = mock_NetworkSyncManager()
         networkSyncManager.networkStatusClosure = { .offline }
@@ -164,7 +164,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_searchFocus_revealsTheLanguage() {
+    func `A language found in search is revealed`() {
         // Prepare
         let searchManager = mock_SearchManager()
         searchManager.pendingFocus = .aiLanguage(.hebrew)
@@ -179,7 +179,7 @@ final class FilterListLanguagesViewModelTests {
     }
 
     @Test
-    func test_searchFocus_languageNotListed_revealsNothing() {
+    func `A language that is not listed is not revealed`() {
         // Prepare
         let searchManager = mock_SearchManager()
         searchManager.pendingFocus = .aiLanguage(.german)

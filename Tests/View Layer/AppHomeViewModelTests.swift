@@ -32,7 +32,7 @@ final class AppHomeViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_nudgeWhileSheetOpen_waitsUntilDismissed() {
+    func `A nudge waits until the open sheet closes`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
@@ -49,7 +49,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_smartFilterTurnedOn_offersStayReachable() {
+    func `Turning on a smart filter offers Stay Reachable`() {
         // Prepare
         let flowManager = mock_FlowManager()
         let smartFilterManager = mock_SmartFilterManager()
@@ -67,7 +67,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_smartFilterTurnedOff_doesNotOfferStayReachable() {
+    func `Turning off a smart filter does not offer Stay Reachable`() {
         // Prepare
         let flowManager = mock_FlowManager()
         let smartFilterManager = mock_SmartFilterManager()
@@ -85,7 +85,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_resultWhileSheetOpen_showsImmediately() {
+    func `A result shows at once over an open sheet`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
@@ -99,7 +99,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_screenRequest_presentsSheet() {
+    func `A requested screen opens as a sheet`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
@@ -112,7 +112,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_launch_offlineDismissedRecently_noOfflineToast() {
+    func `Opening offline shows no toast if it was dismissed within the hour`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
         self.defaultsManager.lastOfflineToastDismissClosure = { Date().addingTimeInterval(-10 * 60) }
@@ -127,7 +127,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_launch_offlineDismissedOverAnHourAgo_showsOffline() {
+    func `Opening offline shows the toast again an hour after it was dismissed`() {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
         self.defaultsManager.lastOfflineToastDismissClosure = { Date().addingTimeInterval(-61 * 60) }
@@ -147,7 +147,7 @@ final class AppHomeViewModelTests {
         ("simplyfiltersms://unknown", nil),
         ("https://tip-jar", nil)
     ])
-    func test_deepLink_opensOnlyKnownScreens(link: String, expectedScreen: Screen?) throws {
+    func `Links open only known screens`(link: String, expectedScreen: Screen?) throws {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
 
@@ -159,7 +159,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_deepLinkWhileSheetOpen_replacesIt() async throws {
+    func `A link replaces the open sheet`() async throws {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
         testSubject.requestSheet(.about)
@@ -177,7 +177,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_importedFile_opensThePreviewAndReportsTheResult() {
+    func `Opening a filters file shows its preview, then the result`() {
         // Prepare
         let filterTransferManager = self.useImportFile(candidates: [self.makeCandidate()])
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
@@ -195,7 +195,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_importedFile_withoutFilters_showsAnAlertInsteadOfThePreview() {
+    func `Opening a file without filters shows an alert`() {
         // Prepare
         _ = self.useImportFile(candidates: [])
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
@@ -209,7 +209,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_importedFile_unreadable_saysItFailed() {
+    func `Opening a file that cannot be read says the import failed`() {
         // Prepare
         let filterTransferManager = self.useImportFile(candidates: [])
         filterTransferManager.readFileClosure = { _ in throw CocoaError(.fileReadNoPermission) }
@@ -224,7 +224,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_filePicker_reportsFailuresButNotCancelling() {
+    func `Picking a file reports failures but not cancelling`() {
         // Prepare
         let flowManager = mock_FlowManager()
         self.appManager.flowManager = flowManager
@@ -242,7 +242,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_searchResults_openTheirListFocusedOnTheItem() {
+    func `A search result opens its screen at the item`() {
         // Prepare
         let searchManager = mock_SearchManager()
         var focuses: [SearchFocus] = []
@@ -269,7 +269,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_searchResult_smartFilter_isRevealedOnHome() {
+    func `A smart filter found in search is revealed on Home`() {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
 
@@ -286,7 +286,7 @@ final class AppHomeViewModelTests {
         (["+44"], CallingCodeEntry.byCallingCode["+44"]?.summaryName ?? ""),
         (["+44", "+972", "+1"], "\(CallingCodeEntry.byCallingCode["+1"]?.summaryName ?? "") + 2 \("general_more"~)")
     ])
-    func test_selectedCountriesSummary(codes: [String], expectedSummary: String) {
+    func `The countries summary names the selected countries`(codes: [String], expectedSummary: String) {
         // Prepare
         let smartFilterManager = mock_SmartFilterManager()
         smartFilterManager.selectedCountriesClosure = { _ in return codes }
@@ -300,7 +300,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_savedFilters_refreshTheCounts() async {
+    func `Saving a filter updates the counts`() async {
         // Prepare
         let persistenceManager = mock_PersistenceManager()
         self.appManager.persistenceManager = persistenceManager
@@ -321,7 +321,7 @@ final class AppHomeViewModelTests {
     }
 
     @Test
-    func test_returningHome_asksAboutTheReminder() async {
+    func `Returning Home offers the reminder`() async {
         // Prepare
         let schedulingManager = mock_SchedulingManager()
         schedulingManager.shouldShowInactivityNotificationAlertClosure = { return true }

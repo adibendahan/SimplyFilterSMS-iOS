@@ -25,7 +25,7 @@ final class FilterListServiceTests {
     
     //MARK: Tests
     @Test
-    func test_fetchFilterListCatalog() async {
+    func `The catalog is downloaded from its address`() async {
         // Prepare
         var requestedURL: URL?
         var sentETag: String?
@@ -45,7 +45,7 @@ final class FilterListServiceTests {
     }
 
     @Test
-    func test_fetchFilterList_notModified() async {
+    func `An unchanged list is reported as unchanged`() async {
         // Prepare
         let url = URL(string: "https://example.com/he.sfsfilters")!
         var requestedURL: URL?
@@ -63,7 +63,7 @@ final class FilterListServiceTests {
     }
 
     @Test
-    func test_fetchFilterList_invalidData() async {
+    func `A list that cannot be read returns nothing`() async {
         // Prepare
         self.httpService.fetchIfModifiedClosure = { _ in .modified(Data("not json".utf8), etag: "etag") }
 
@@ -75,7 +75,7 @@ final class FilterListServiceTests {
     }
 
     @Test
-    func test_fetchFilterList_requestFails() async {
+    func `A failed list download returns nothing`() async {
         // Prepare
         self.httpService.fetchIfModifiedClosure = { _ in throw RequestError.noData }
 
@@ -87,7 +87,7 @@ final class FilterListServiceTests {
     }
 
     @Test
-    func test_fetch_offline() async {
+    func `Nothing is requested while offline`() async {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .offline }
 

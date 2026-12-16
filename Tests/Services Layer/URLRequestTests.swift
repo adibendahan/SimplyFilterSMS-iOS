@@ -14,7 +14,7 @@ struct URLRequestTests {
 
     //MARK: Tests
     @Test
-    func test_reportMessageRequest() throws {
+    func `A report request carries the sender, message and type`() throws {
         // Prepare
         let body = ReportMessageRequestBody(sender: "BANK", body: "Hello", type: "junk")
 
@@ -34,7 +34,7 @@ struct URLRequestTests {
     }
 
     @Test
-    func test_filterListCatalogRequest() {
+    func `The catalog request sends its saved version tag`() {
         // Act
         let request = URLRequest(request: FilterListCatalogRequest(etag: "catalog-etag"))
 
@@ -45,7 +45,7 @@ struct URLRequestTests {
     }
 
     @Test
-    func test_filterListRequest() {
+    func `A list request sends its saved version tag`() {
         // Prepare
         let url = URL(string: "https://raw.githubusercontent.com/example/lists/main/list.sfsfilters")!
 
@@ -59,7 +59,7 @@ struct URLRequestTests {
     }
 
     @Test
-    func test_filterListRequest_withoutETag() {
+    func `A request without a saved version tag sends none`() {
         // Act
         let request = URLRequest(request: FilterListRequest(url: .filterListCatalogURL, etag: nil))
 

@@ -50,7 +50,7 @@ final class FilterListManagerTests {
     
     //MARK: Tests
     @Test
-    func test_hasActiveFilterLists_on() {
+    func `AI Filtering is on when a language is on`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
             return self.catalog(["he"])
@@ -73,7 +73,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_hasActiveFilterLists_off() {
+    func `AI Filtering is off when every language is off`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
             return self.catalog(["he"])
@@ -96,7 +96,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_activeFilterListsTitle_twoLanguages() {
+    func `The title names every language that is on`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
             return self.catalog(["he", "en"])
@@ -122,7 +122,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_activeFilterListsTitle_off() {
+    func `There is no title when every language is off`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
             return self.catalog(["he", "en"])
@@ -148,7 +148,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_filterListsLastUpdated() {
+    func `The last update is the date of the saved lists`() {
         // Prepare
         let expectedCacheAge = Date()
         
@@ -170,7 +170,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_filterListLanguages() {
+    func `The languages come from the saved catalog`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = {
             return self.catalog(["he", "en"])
@@ -185,7 +185,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_filterListRuleCounts() {
+    func `Rules are counted only for downloaded lists`() {
         // Prepare
         let englishSection = self.section("en", etag: "en-1", text: "en")
         let hebrewPayload = FilterExportPayload(format: FilterExportPayload.formatIdentifier,
@@ -216,7 +216,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_filterListRuleCounts_noCache() {
+    func `There are no rule counts before the first download`() {
         // Act
         let ruleCountsResult = self.testSubject.filterListRuleCounts
 
@@ -225,7 +225,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_isFilterListActive() {
+    func `Each language reports its own state`() {
         // Prepare
         self.persistenceManager.ensuredAutomaticFiltersLanguageRecordClosure = { language in
             let automaticFiltersLanguageRecord = AutomaticFiltersLanguage(context: self.persistenceManager.context)
@@ -245,7 +245,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_setFilterListActive() {
+    func `Turning a language on and off is saved`() {
         // Prepare
         let automaticFiltersLanguage = AutomaticFiltersLanguage(context: self.persistenceManager.context)
         var requestedLanguages: [NLLanguage] = []
@@ -267,7 +267,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_activeFilterListsTitle_duplicateRecords_namesTheLanguageOnce() {
+    func `A language saved twice is named once`() {
         // Prepare
         self.persistenceManager.cachedFilterListCatalogClosure = { self.catalog(["he"]) }
         self.persistenceManager.fetchAutomaticFiltersLanguageRecordsClosure = {
@@ -286,7 +286,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_filterListLanguages_sortedWithoutRepeatsOrCommunityLists() {
+    func `Languages are sorted, without repeats or Community Lists`() {
         // Prepare
         let communityEntry = FilterListCatalogEntry(id: "community",
                                                     name: "Community",
@@ -307,7 +307,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_saveFails_announcesNothing() async {
+    func `A refresh that fails to save announces nothing`() async {
         // Prepare
         self.persistenceManager.saveCacheResult = false
         self.filterListService.fetchFilterListCatalogClosure = { _ in .modified(self.catalog(["he"]), etag: "catalog-1") }
@@ -322,7 +322,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_catalogNotModifiedWithoutCache_changesNothing() async {
+    func `An unchanged catalog with nothing saved changes nothing`() async {
         // Prepare
         self.filterListService.fetchFilterListCatalogClosure = { _ in .notModified }
 
@@ -336,7 +336,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_repeatedAndInvalidURLs_areSkipped() async {
+    func `Repeated and invalid list addresses are skipped`() async {
         // Prepare
         let invalidEntry = FilterListCatalogEntry(id: "invalid", name: "Invalid", url: "http://[", language: "fr")
         let entries = self.catalog(["he", "he"]).lists + [invalidEntry]
@@ -360,7 +360,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_subscribe_listWithoutAFile_fails() async {
+    func `Subscribing to a list without a file fails`() async {
         // Prepare
         let communityList = CommunityListItem(url: "https://example.com/list.sfsfilters",
                                               catalogEntry: nil,
@@ -377,7 +377,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_subscribe_duringARefresh_waitsForIt() async {
+    func `Subscribing during a refresh waits for it to finish`() async {
         // Prepare
         let catalogRequestStarted = TestExpectation("catalog request started")
         var releaseCatalogRequest: CheckedContinuation<Void, Never>?
@@ -411,7 +411,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_update_noCache_downloadsEverything() async {
+    func `The first refresh downloads every list`() async {
         // Prepare
         var catalogETag: String? = "unset"
         var listETags: [String?] = []
@@ -440,7 +440,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_freshLegacyCache_downloadsEverything() async {
+    func `Saved lists that cannot be read are downloaded again`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -465,7 +465,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_freshCache_stillChecksWithETags() async {
+    func `A refresh checks for changes even when the lists are recent`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he"]) }
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
@@ -492,7 +492,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_nothingChanged_touchesCache() async {
+    func `A refresh without changes only updates the check date`() async {
         // Prepare
         let cache = self.cache(["he", "en"])
         self.persistenceManager.cachedFilterListsClosure = { cache }
@@ -519,7 +519,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_oneListChanged_replacesOnlyThatSection() async {
+    func `A refresh replaces only the list that changed`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
         self.filterListService.fetchFilterListCatalogClosure = { _ in .notModified }
@@ -541,7 +541,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_activeLanguageChanged_namesAIFiltering() async {
+    func `An update to a language that is on is announced as AI Filtering`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
         self.persistenceManager.fetchAutomaticFiltersLanguageRecordsClosure = {
@@ -565,7 +565,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_inactiveLanguageChanged_namesNothing() async {
+    func `An update to a language that is off names no list`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
         self.persistenceManager.fetchAutomaticFiltersLanguageRecordsClosure = {
@@ -589,7 +589,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_listFails_keepsSectionAndDoesNotTouch() async {
+    func `A failed list download keeps the saved lists and the check date`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
         self.filterListService.fetchFilterListCatalogClosure = { _ in .notModified }
@@ -608,7 +608,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_catalogFails_changesNothing() async {
+    func `A failed catalog download changes nothing`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he"]) }
         self.filterListService.fetchFilterListCatalogClosure = { _ in nil }
@@ -623,7 +623,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_dropsListsNotInCatalog() async {
+    func `A refresh drops lists that left the catalog`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = { self.cache(["he", "en"]) }
         self.filterListService.fetchFilterListCatalogClosure = { _ in .modified(self.catalog(["he"]), etag: "catalog-2") }
@@ -640,7 +640,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_filtersUnchanged_savesWithoutNotification() async {
+    func `A new file with the same filters is saved without an announcement`() async {
         // Prepare
         self.persistenceManager.cachedFilterListsClosure = {
             FilterListsSnapshot(catalogETag: "catalog-1",
@@ -659,7 +659,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_update_concurrentCallsShareOneRefresh() async {
+    func `Two refreshes at once share one download`() async {
         // Prepare
         let firstCatalogRequestStarted = TestExpectation("first catalog request started")
         var releaseFirstCatalogRequest: CheckedContinuation<Void, Never>?
@@ -692,7 +692,7 @@ final class FilterListManagerTests {
     }
     
     @Test
-    func test_updateWhenOnline_checkedToday_skips() {
+    func `The daily check is skipped when already done today`() {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -713,7 +713,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_updateWhenOnline_checkedTodayOlderCatalog_fetches() async {
+    func `The daily check runs again when the saved catalog is an older version`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -743,7 +743,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_updateWhenOnline_checkedTodayEmptyCatalog_fetches() async {
+    func `The daily check runs again when the saved catalog is empty`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -773,7 +773,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_updateWhenOnline_checkedTodayUnreadableCache_fetches() async {
+    func `The daily check runs again when the saved catalog cannot be read`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -799,7 +799,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_updateWhenOnline_notCheckedToday_fetches() async {
+    func `The daily check runs when not done today`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -824,7 +824,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_updateWhenOnline_offline_fetchesOnceBackOnline() async {
+    func `The daily check waits until the phone is back online`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
         self.networkSyncManager.networkStatusClosure = { .offline }
@@ -847,7 +847,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_filterListsUpdate_updatedToday_finishesImmediately() {
+    func `The update counts as finished at once when already done today`() {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = {
             let cacheRecord = FilterListsCache(context: self.persistenceManager.context)
@@ -868,7 +868,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_filterListsUpdate_online_finishesAfterRefresh() async {
+    func `The update finishes only after the refresh`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
         self.networkSyncManager.networkStatusClosure = { .online }
@@ -893,7 +893,7 @@ final class FilterListManagerTests {
     }
 
     @Test
-    func test_filterListsUpdate_offline_finishesImmediately() async {
+    func `The update finishes without a download when offline`() async {
         // Prepare
         self.persistenceManager.fetchFilterListsCacheRecordsClosure = { [] }
         self.networkSyncManager.networkStatusClosure = { .offline }

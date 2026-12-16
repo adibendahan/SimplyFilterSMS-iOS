@@ -41,7 +41,7 @@ final class FiltersViewModelTests {
     //MARK: Tests
     
     @Test
-    func test_refresh() {
+    func `Refreshing reloads the filters, Block All Unknown and the languages left`() {
         // Prepare
         self.defaultsManager.isAppFirstRunClosure = { return false }
         self.smartFilterManager.isSmartFilterActiveClosure = { smartFilterType in
@@ -69,7 +69,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_canAddFilter_textListsIgnoreBlockableLanguages() {
+    func `A text filter can be added even with no languages left`() {
         // Prepare
         self.persistenceManager.blockableLanguagesClosure = { return [] }
 
@@ -81,7 +81,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_canAddFilter_languageListNeedsABlockableLanguage() {
+    func `A language can be added only while some are left`() {
         // Prepare
         self.persistenceManager.blockableLanguagesClosure = { return [] }
         let testSubject = FiltersView.ViewModel(filterType: .denyLanguage, appManager: self.appManager)
@@ -96,7 +96,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_showFilterEditor_editsTheRowsFilter() {
+    func `Editing a row opens its own filter`() {
         // Prepare
         let filter = Filter(context: self.persistenceManager.context)
         filter.uuid = UUID()
@@ -113,7 +113,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_rowSummary_readsAsASentence() {
+    func `A row sums up its filter's options`() {
         // Prepare
         let filter = Filter(context: self.persistenceManager.context)
         filter.uuid = UUID()
@@ -146,7 +146,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_folderSections_groupBlockedRowsByFolder() {
+    func `Blocked texts are grouped by folder`() {
         // Prepare
         let folders: [(String, MessageFolder, FilterMatching)] = [("Bet", .promotion, .contains), ("Cash", .junk, .contains), ("^[0-9]+$", .transaction, .regex)]
         var filters: [Filter] = []
@@ -171,7 +171,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_languageRow_showsItsFolderIcon() {
+    func `A language row shows the icon of its folder`() {
         // Prepare
         let filter = self.makeFilter()
         filter.filterType = .denyLanguage
@@ -185,7 +185,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_moveFilter_toTheCurrentFolder_onlyClosesThePicker() {
+    func `Moving a filter to its own folder saves nothing`() {
         // Prepare
         let filter = self.makeFilter()
         filter.filterType = .denyLanguage
@@ -202,7 +202,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_moveFilter_savesTheNewFolderOnly() {
+    func `Moving a filter changes only its folder`() {
         // Prepare
         let filter = self.makeFilter()
         filter.filterType = .denyLanguage
@@ -229,7 +229,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_deleteFiltersOffsets() {
+    func `Swiping to delete removes the filter`() {
         // Prepare
         let filter = self.makeFilter()
         var stored = [filter]
@@ -250,7 +250,7 @@ final class FiltersViewModelTests {
     }
     
     @Test
-    func test_deleteFilters() {
+    func `Deleting selected filters removes them`() {
         // Prepare
         let filter = self.makeFilter()
         var stored = [filter]
@@ -269,7 +269,7 @@ final class FiltersViewModelTests {
     }
     
     @Test
-    func test_folderSections_keepRowFolderAfterContextReset() throws {
+    func `Rows keep their folder after the store reloads`() throws {
         // Prepare
         let filter = self.makeFilter()
         filter.messageFolder = .promotion
@@ -287,7 +287,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_rowText_followsRemoteRenameAfterContextReset() throws {
+    func `A filter renamed on another device updates its row`() throws {
         // Prepare
         let filter = self.makeFilter()
         try self.persistenceManager.context.save()
@@ -310,7 +310,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_addedFilter_isListedAndHighlighted() throws {
+    func `A new filter is listed and highlighted`() throws {
         // Prepare
         let filter = self.makeFilter()
         self.persistenceManager.addFilterClosure = { _, _, _, _, _, _ in return filter }
@@ -330,7 +330,7 @@ final class FiltersViewModelTests {
     }
 
     @Test
-    func test_searchFocus_revealsOnlyAListedFilter() {
+    func `Only a listed filter is revealed from search`() {
         // Prepare
         let searchManager = mock_SearchManager()
         self.appManager.searchManager = searchManager

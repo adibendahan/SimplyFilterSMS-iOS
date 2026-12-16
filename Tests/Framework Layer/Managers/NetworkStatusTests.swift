@@ -11,18 +11,18 @@ import Testing
 struct NetworkStatusTests {
 
     @Test
-    func test_comingBackFromOfflineIsAReconnection() {
+    func `Coming back from offline is a reconnection`() {
         #expect(NetworkStatus.online.isReconnection(from: .offline))
     }
 
     @Test
-    func test_theFirstReportIsNotAReconnection() {
+    func `The first report is not a reconnection`() {
         #expect(!NetworkStatus.online.isReconnection(from: .unknown))
         #expect(!NetworkStatus.offline.isReconnection(from: .unknown))
     }
 
     @Test
-    func test_nothingElseIsAReconnection() {
+    func `Nothing else is a reconnection`() {
         #expect(!NetworkStatus.online.isReconnection(from: .online))
         #expect(!NetworkStatus.offline.isReconnection(from: .online))
         #expect(!NetworkStatus.offline.isReconnection(from: .offline))

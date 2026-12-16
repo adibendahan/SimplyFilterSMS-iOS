@@ -30,14 +30,14 @@ final class FilterEditorViewModelTests {
     // MARK: Siri tip tests
 
     @Test
-    func test_showsSiriTip_trueWhenNotDismissed() {
+    func `The Siri tip shows until it is dismissed`() {
         let vm = makeViewModel()
         #expect(vm.showsSiriTip)
         #expect(vm.siriTipIntent?.list == .block)
     }
 
     @Test
-    func test_showsSiriTip_dismissSavesAndHidesNextSheet() {
+    func `A dismissed Siri tip stays hidden`() {
         let vm = makeViewModel()
         vm.showsSiriTip = false
         let defaultsManager = self.appManager.defaultsManager as! mock_DefaultsManager
@@ -46,13 +46,13 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_siriTipIntent_allowSheetUsesAllowedList() {
+    func `The Siri tip for an allow filter adds to the allow list`() {
         let vm = FilterEditorView.ViewModel(mode: .add(.allow), appManager: appManager)
         #expect(vm.siriTipIntent?.list == .allow)
     }
 
     @Test
-    func test_siriTipIntent_nilForLanguageSheet() {
+    func `There is no Siri tip for a language block`() {
         let vm = FilterEditorView.ViewModel(mode: .add(.denyLanguage), appManager: appManager)
         #expect(vm.siriTipIntent == nil)
     }
@@ -65,7 +65,7 @@ final class FilterEditorViewModelTests {
         (.regex, "[unclosed", true),
         (.regex, #"\d{5}"#, false)
     ])
-    func test_isInvalidRegex(matching: FilterMatching, text: String, expectedResult: Bool) {
+    func `An invalid regex is detected only when matching by regex`(matching: FilterMatching, text: String, expectedResult: Bool) {
         let vm = makeViewModel()
         vm.selectedFilterMatching = matching
         vm.filterText = text
@@ -79,7 +79,7 @@ final class FilterEditorViewModelTests {
         (.regex, #"\d{5}"#, "code 12345", .match),
         (.regex, #"\d{5}"#, "hello world", .noMatch)
     ])
-    func test_regexTestResult(matching: FilterMatching, text: String, testText: String, expectedResult: FilterEditorView.RegexTestResult) {
+    func `Testing a regex shows whether it matches`(matching: FilterMatching, text: String, testText: String, expectedResult: FilterEditorView.RegexTestResult) {
         let vm = makeViewModel()
         vm.selectedFilterMatching = matching
         vm.filterText = text
@@ -90,7 +90,7 @@ final class FilterEditorViewModelTests {
     // MARK: Add mode tests
 
     @Test
-    func test_add_canConfirmOnlyAValidText() {
+    func `A new filter needs valid text`() {
         let vm = makeViewModel()
         let canConfirmEmpty = vm.canConfirm
         vm.filterText = "loan"
@@ -103,7 +103,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_add_confirmSavesTheChosenOptionsAndCallsBack() {
+    func `Adding a filter saves the chosen options`() {
         // Prepare
         let filter = self.makeFilter()
         let flowManager = self.appManager.flowManager as! mock_FlowManager
@@ -138,7 +138,7 @@ final class FilterEditorViewModelTests {
     // MARK: Edit mode tests
 
     @Test
-    func test_edit_prefillsFromFilter() {
+    func `Editing starts with the filter's own values`() {
         // Prepare
         let filter = self.makeFilter()
 
@@ -159,7 +159,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_canConfirmOnlyAfterAChange() {
+    func `An edit can be saved only after a change`() {
         // Prepare
         let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
         #expect(!vm.canConfirm)
@@ -176,7 +176,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_duplicateCheckExcludesTheEditedFilter() {
+    func `An edited filter is not a duplicate of itself`() {
         // Prepare
         let filter = self.makeFilter()
         var excluded: Filter?
@@ -195,7 +195,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_duplicateOfAnotherFilterBlocksSave() {
+    func `An edit that duplicates another filter cannot be saved`() {
         // Prepare
         self.persistenceManager.isDuplicateFilterClosure = { _, _, _, _, _ in
             return true
@@ -211,7 +211,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_confirmSavesEveryFieldOnceAndCallsBack() {
+    func `Saving an edit saves every field once`() {
         // Prepare
         let filter = self.makeFilter()
         let flowManager = self.appManager.flowManager as! mock_FlowManager
@@ -245,7 +245,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_failedSaveStaysOpen() {
+    func `A failed save keeps the editor open`() {
         // Prepare
         self.persistenceManager.updateFilterClosure = { _, _, _, _, _, _ in
             return false
@@ -263,7 +263,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_matchingOptionsLeaveOutRegex() {
+    func `A text filter cannot be changed into a regex`() {
         // Act
         let vm = FilterEditorView.ViewModel(mode: .edit(self.makeFilter()), appManager: self.appManager)
 
@@ -273,7 +273,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_edit_regexFilterHidesMatchingPicker() {
+    func `A regex filter cannot change its matching`() {
         // Prepare
         let filter = self.makeFilter(text: "[0-9]+", matching: .regex)
 
@@ -285,7 +285,7 @@ final class FilterEditorViewModelTests {
     }
 
     @Test
-    func test_add_offersAllMatchingOptions() {
+    func `A new filter offers every kind of matching`() {
         // Act
         let vm = self.makeViewModel()
 

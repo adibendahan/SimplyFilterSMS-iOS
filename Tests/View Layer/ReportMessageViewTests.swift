@@ -30,7 +30,7 @@ final class ReportMessageViewTests {
     //MARK: Tests
 
     @Test
-    func test_initialState() {
+    func `The form starts empty with Junk selected`() {
         #expect(self.testSubject.state == .userInput)
         #expect(self.testSubject.text == "")
         #expect(self.testSubject.sender == "")
@@ -38,7 +38,7 @@ final class ReportMessageViewTests {
     }
 
     @Test(arguments: [true, false])
-    func test_reportMessage_showsLoadingThenThankYou(isSent: Bool) async {
+    func `Reporting shows loading, then a thank you`(isSent: Bool) async {
         // Prepare
         self.testSubject.sender = "12345"
         self.testSubject.text = "Buy cheap meds"
@@ -56,7 +56,7 @@ final class ReportMessageViewTests {
     }
 
     @Test(arguments: ReportType.allCases)
-    func test_reportMessage_sendsWhatTheUserChose(reportType: ReportType) async {
+    func `The report sends what the user entered`(reportType: ReportType) async {
         // Prepare
         self.testSubject.sender = "99887"
         self.testSubject.text = "Win a prize"
@@ -80,7 +80,7 @@ final class ReportMessageViewTests {
     }
 
     @Test
-    func test_reportMessage_keepsLoadingForTheMinimumTime() async {
+    func `Loading shows for at least its minimum time`() async {
         // Prepare
         let minimumLoadingTime = Duration.milliseconds(200)
         self.testSubject = ReportMessageView.ViewModel(minimumLoadingTime: minimumLoadingTime, appManager: self.mockAppManager)

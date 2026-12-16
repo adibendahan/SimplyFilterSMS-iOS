@@ -24,7 +24,7 @@ final class HomeSearchViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_typing_completesFromHistoryAndSelectsTheRest() {
+    func `Typing completes from recent searches and selects the added part`() {
         // Prepare
         self.searchManager.recentQueries = ["Pharmacy"]
         let testSubject = self.makeViewModel()
@@ -38,7 +38,7 @@ final class HomeSearchViewModelTests {
     }
 
     @Test
-    func test_deleting_doesNotCompleteAgain() {
+    func `Deleting does not complete the text again`() {
         // Prepare
         self.searchManager.recentQueries = ["pharmacy"]
         let testSubject = self.makeViewModel()
@@ -52,7 +52,7 @@ final class HomeSearchViewModelTests {
     }
 
     @Test
-    func test_typing_updatesTheResults() async {
+    func `Typing updates the results`() async {
         // Prepare
         let testSubject = self.makeViewModel()
 
@@ -66,7 +66,7 @@ final class HomeSearchViewModelTests {
     }
 
     @Test
-    func test_opening_restoresTheLastSearch() async {
+    func `Opening search restores the last one`() async {
         // Prepare
         self.searchManager.lastQuery = "loan"
         let testSubject = self.makeViewModel()
@@ -82,7 +82,7 @@ final class HomeSearchViewModelTests {
     }
 
     @Test
-    func test_clearing_forgetsTheLastSearch() async {
+    func `Clearing the search forgets it`() async {
         // Prepare
         let testSubject = self.makeViewModel()
         testSubject.isPresented = true
@@ -97,7 +97,7 @@ final class HomeSearchViewModelTests {
     }
 
     @Test
-    func test_pickingAResult_recordsTheSearchOpensItAndCloses() async throws {
+    func `Picking a result opens it, closes search and remembers the query`() async throws {
         // Prepare
         self.searchManager.sectionsClosure = { _ in return [SearchResultSection(kind: .list, results: [.list(.deny)])] }
         let testSubject = self.makeViewModel()

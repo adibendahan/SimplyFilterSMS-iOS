@@ -24,7 +24,7 @@ final class SmartFilterManagerTests {
 
     //MARK: Tests
     @Test
-    func test_isSmartFilterActive() {
+    func `Each smart filter reports its own state`() {
         // Prepare
         self.persistenceManager.fetchAutomaticFiltersRuleRecordClosure = { rule in
             let automaticFiltersRuleRecord = AutomaticFiltersRule(context: self.persistenceManager.context)
@@ -44,7 +44,7 @@ final class SmartFilterManagerTests {
     }
     
     @Test
-    func test_setSmartFilterActive() {
+    func `Turning a smart filter on and off is saved`() {
         // Prepare
         let rule = AutomaticFiltersRule(context: self.persistenceManager.context)
         rule.smartFilterType = .links
@@ -67,7 +67,7 @@ final class SmartFilterManagerTests {
     }
 
     @Test(arguments: [(0, 6), (2, 6), (3, 3), (6, 6), (7, 6)])
-    func test_setSmartFilterActive_shortSender_savesAValidLength(savedChoice: Int64, expectedChoice: Int64) {
+    func `Turning on Block Short Senders saves a valid length`(savedChoice: Int64, expectedChoice: Int64) {
         // Prepare
         let rule = AutomaticFiltersRule(context: self.persistenceManager.context)
         rule.smartFilterType = .shortSender
@@ -83,7 +83,7 @@ final class SmartFilterManagerTests {
     }
 
     @Test
-    func test_turningOffADuplicatedRule_stopsTheFiltering() throws {
+    func `Turning off a smart filter saved twice stops its filtering`() throws {
         // Prepare
         let persistenceManager = PersistenceManager(inMemory: true)
         let testSubject = SmartFilterManager(persistenceManager: persistenceManager)
@@ -107,7 +107,7 @@ final class SmartFilterManagerTests {
     }
 
     @Test
-    func test_setSelectedCountries_passesThemOn() {
+    func `Selected countries are passed on to be saved`() {
         // Prepare
         var savedCountries: [String] = []
         var savedRule: SmartFilterType?
@@ -125,7 +125,7 @@ final class SmartFilterManagerTests {
     }
     
     @Test
-    func test_selectedChoice() {
+    func `Each smart filter reports its own choice`() {
         // Prepare
         self.persistenceManager.fetchAutomaticFiltersRuleRecordClosure = { rule in
             let automaticFiltersRuleRecord = AutomaticFiltersRule(context: self.persistenceManager.context)
@@ -146,7 +146,7 @@ final class SmartFilterManagerTests {
     }
     
     @Test
-    func test_selectedChoice_shortSenderWithoutRecord_isTheDefault() {
+    func `The short sender length has a default`() {
         // Act
         let result = self.testSubject.selectedChoice(for: .shortSender)
 
@@ -155,7 +155,7 @@ final class SmartFilterManagerTests {
     }
 
     @Test
-    func test_selectedChoice_shortSenderOutOfRange_isTheDefault() {
+    func `A short sender length out of range falls back to the default`() {
         // Prepare
         self.persistenceManager.fetchAutomaticFiltersRuleRecordClosure = { rule in
             let automaticFiltersRuleRecord = AutomaticFiltersRule(context: self.persistenceManager.context)
@@ -172,7 +172,7 @@ final class SmartFilterManagerTests {
     }
 
     @Test
-    func test_setSelectedChoice() {
+    func `A smart filter's new choice is saved`() {
         // Prepare
         var numbersOnlyRule: AutomaticFiltersRule?
         

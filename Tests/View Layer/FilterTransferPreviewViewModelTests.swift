@@ -30,7 +30,7 @@ final class FilterTransferPreviewViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_selection_startsFullAndTogglesByGroup() {
+    func `Every filter starts selected and a group can be toggled together`() {
         // Prepare
         let testSubject = FilterTransferPreviewView.ViewModel(appManager: self.appManager)
         let denyCandidates = testSubject.candidates(for: .deny)
@@ -53,7 +53,7 @@ final class FilterTransferPreviewViewModelTests {
     }
 
     @Test
-    func test_confirmImport_importsOnlyTheSelectedFilters() {
+    func `Only the selected filters are imported`() {
         // Prepare
         var importedTexts: [String] = []
         self.filterTransferManager.importCandidatesClosure = { candidates in
@@ -72,7 +72,7 @@ final class FilterTransferPreviewViewModelTests {
     }
 
     @Test
-    func test_confirm_nothingSelected_doesNothing() {
+    func `Nothing is imported when nothing is selected`() {
         // Prepare
         let testSubject = FilterTransferPreviewView.ViewModel(appManager: self.appManager)
         testSubject.selectedIDs = []
@@ -86,7 +86,7 @@ final class FilterTransferPreviewViewModelTests {
     }
 
     @Test
-    func test_confirmExport_sharesTheFileAndStaysOpen() {
+    func `Exporting shares the file and stays open`() {
         // Prepare
         let fileURL = URL(fileURLWithPath: "/filters.sfsfilters")
         self.filterTransferManager.pendingKind = .exportFilters
@@ -103,7 +103,7 @@ final class FilterTransferPreviewViewModelTests {
     }
 
     @Test(arguments: [(FilterTransferKind.importFilters, true), (.exportFilters, false)])
-    func test_willForceClear_onlyWhenImporting(kind: FilterTransferKind, expectedResult: Bool) {
+    func `Existing filters are replaced only by an import`(kind: FilterTransferKind, expectedResult: Bool) {
         // Prepare
         self.filterTransferManager.pendingKind = kind
 

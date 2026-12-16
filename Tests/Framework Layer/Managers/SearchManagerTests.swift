@@ -34,7 +34,7 @@ final class SearchManagerTests {
 
     //MARK: Tests
     @Test
-    func test_sections_emptyQuery_searchesNothing() {
+    func `An empty search looks for nothing`() {
         // Act
         let sections = self.testSubject.sections(matching: "   ")
 
@@ -45,7 +45,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_sections_followHomeOrder() {
+    func `Results follow the order of Home`() {
         // Prepare
         let query = "zeta"
         let denyFilter = self.makeFilter(text: "zeta deal", type: .deny)
@@ -70,7 +70,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_filters_matchIgnoringCaseAndAccents() {
+    func `Filters are found regardless of letter case and accents`() {
         // Prepare
         let filter = self.makeFilter(text: "Café Promo", type: .deny)
         self.persistenceManager.fetchFilterRecordsForTypeClosure = { $0 == .deny ? [filter] : [] }
@@ -84,7 +84,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_languageFilter_matchesTheLanguageName() {
+    func `A blocked language is found by its name`() {
         // Prepare
         let filter = self.makeFilter(text: NLLanguage.russian.filterText, type: .denyLanguage)
         self.persistenceManager.fetchFilterRecordsForTypeClosure = { $0 == .denyLanguage ? [filter] : [] }
@@ -98,7 +98,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_smartFilters_matchTheirTitle() {
+    func `A smart filter is found by its title`() {
         // Prepare
         self.smartFilterManager.smartFilterTypesClosure = { SmartFilterType.allCases }
 
@@ -111,7 +111,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_lists_matchTheirTitle() {
+    func `A list screen is found by its title`() {
         // Act
         let sections = self.testSubject.sections(matching: SearchList.allow.title)
         let listSection = sections.first { $0.kind == .list }
@@ -121,7 +121,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_spotlightResult_mapsEveryIndexedScreen() {
+    func `Every screen indexed in Spotlight leads back to its result`() {
         // Prepare
         let listIDs = SearchList.allCases.map { SearchResult.list($0).id }
         let actionIDs = [SearchResult.action(.testFilters).id, SearchResult.action(.reportMessage).id]
@@ -135,7 +135,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_exportAction_onlyWithFilters() {
+    func `Export is found only when there are filters`() {
         // Prepare
         let query = SearchAction.exportFilters.title
 
@@ -151,7 +151,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_focus_isTakenOnceByItsOwnKind() {
+    func `The item to reveal is taken once, only by its own screen`() {
         // Prepare
         self.testSubject.setPendingFocus(.communityList("list-1"))
 
@@ -172,7 +172,7 @@ final class SearchManagerTests {
 
 
     @Test
-    func test_recordSearch_keepsNewestFirstWithoutDuplicates() {
+    func `Recent searches are newest first, without repeats`() {
         // Act
         self.testSubject.recordSearch("promo")
         self.testSubject.recordSearch("bank")
@@ -184,7 +184,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_recordSearch_keepsOnlyTheNewest() {
+    func `Recent searches keep only the newest`() {
         // Act
         for index in 0..<(kSearchHistoryMaxCount + 2) {
             self.testSubject.recordSearch("query \(index)")
@@ -196,7 +196,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_resetSession_forgetsTheLastSearch() {
+    func `A new session forgets the last search`() {
         // Prepare
         self.testSubject.recordSearch("promo")
 
@@ -209,7 +209,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_clearRecentQueries_forgetsEverything() {
+    func `Clearing recent searches forgets them all`() {
         // Prepare
         self.testSubject.recordSearch("promo")
 
@@ -222,7 +222,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_forgetLastQuery_keepsRecents() {
+    func `Forgetting the last search keeps the recent ones`() {
         // Prepare
         self.testSubject.recordSearch("promo")
 
@@ -236,7 +236,7 @@ final class SearchManagerTests {
 
 
     @Test
-    func test_suggestions_areDistinctPicksFromThePool() {
+    func `Suggestions never repeat`() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
         self.smartFilterManager.smartFilterTypesClosure = { SmartFilterType.allCases }
@@ -250,7 +250,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_suggestions_neverOfferWhatIsAlreadyOn() {
+    func `Suggestions never offer what is already on`() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
         self.defaultsManager.didOpenStayReachable = true
@@ -266,7 +266,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_suggestions_listHigherGradesFirst() {
+    func `The most useful suggestions come first`() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
         let highIDs = [SearchResult.action(.testFilters), .action(.stayReachable), .help(.notFiltering)].map(\.id)
@@ -284,7 +284,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_suggestions_offerALanguageOnlyWhileNoneIsOn() {
+    func `A language is suggested only while none is on`() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
         self.filterListManager.filterListLanguagesClosure = { [.german, .russian] }
@@ -301,7 +301,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_aiLanguages_matchTheirOwnAndTranslatedName() {
+    func `A language is found by its own name and its translated name`() {
         // Prepare
         self.filterListManager.filterListLanguagesClosure = { [.german, .russian] }
 
@@ -316,7 +316,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_results_haveDistinctIDsAndTheirOwnKind() {
+    func `Every result has its own ID and kind`() {
         // Prepare
         let lists = SearchList.allCases.map { SearchResult.list($0) }
         let actions = SearchAction.allCases.map { SearchResult.action($0) }
@@ -333,7 +333,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_actions_onlyImportAndExportHaveNoScreen() {
+    func `Every action except import and export has a screen`() {
         // Act
         let actionsWithoutScreen = SearchAction.allCases.filter { $0.screen == nil }
 
@@ -342,7 +342,7 @@ final class SearchManagerTests {
     }
 
     @Test
-    func test_suggestions_offerTheTipJarUntilTipped() {
+    func `The Tip Jar is suggested last, until the user tips`() {
         // Prepare
         let tipJarID = SearchResult.action(.tipJar).id
 

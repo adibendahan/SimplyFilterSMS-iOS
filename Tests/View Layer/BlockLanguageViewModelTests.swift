@@ -26,7 +26,7 @@ final class BlockLanguageViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_addFilter_blocksTheLanguageAndCallsBack() {
+    func `Choosing a language blocks it`() {
         // Prepare
         let filter = Filter(context: self.persistenceManager.context)
         var addedText: String?
@@ -50,7 +50,7 @@ final class BlockLanguageViewModelTests {
     }
 
     @Test
-    func test_addFilter_notSaved_doesNotCallBack() {
+    func `A language that could not be saved is not reported as added`() {
         // Prepare
         self.persistenceManager.addFilterClosure = { _, _, _, _, _, _ in return nil }
         var didCallBack = false

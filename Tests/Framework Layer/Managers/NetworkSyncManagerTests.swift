@@ -16,7 +16,7 @@ final class NetworkSyncManagerTests {
 
     //MARK: Tests
     @Test
-    func test_onFirstStatusKnown_waitsForTheFirstReportThenCallsRightAway() async {
+    func `Waiting for the network status ends with the first report`() async {
         // Prepare
         let testSubject = NetworkSyncManager(persistenceManager: self.persistenceManager)
         var handlerCalls = 0
@@ -36,7 +36,7 @@ final class NetworkSyncManagerTests {
     }
 
     @Test
-    func test_firstReport_neverReloadsTheStore() async {
+    func `The first network report never reloads the store`() async {
         // Prepare
         let testSubject = NetworkSyncManager(persistenceManager: self.persistenceManager)
         testSubject.syncStatus = .failed

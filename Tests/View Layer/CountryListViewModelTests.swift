@@ -24,7 +24,7 @@ final class CountryListViewModelTests {
 
     //MARK: Tests
     @Test
-    func test_lists_splitTheSavedCountriesFromTheRest() {
+    func `Selected countries are listed apart from the rest`() {
         // Act
         let testSubject = CountryListView.ViewModel(appManager: self.appManager)
 
@@ -35,7 +35,7 @@ final class CountryListViewModelTests {
     }
 
     @Test
-    func test_toggleSelection_savesAndMovesTheCountry() throws {
+    func `Tapping a country saves it and moves it to the other list`() throws {
         // Prepare
         var savedCodes: [[String]] = []
         self.smartFilterManager.setSelectedCountriesClosure = { codes, _ in savedCodes.append(codes.sorted()) }
@@ -55,7 +55,7 @@ final class CountryListViewModelTests {
     }
 
     @Test(arguments: ["+49", "de", " DE ", "germ"])
-    func test_search_findsACountryByCodeOrName(query: String) {
+    func `A country is found by code or name`(query: String) {
         // Prepare
         let testSubject = CountryListView.ViewModel(appManager: self.appManager)
 
@@ -68,7 +68,7 @@ final class CountryListViewModelTests {
     }
 
     @Test
-    func test_search_noMatch_isEmpty() {
+    func `A search without a match shows no countries`() {
         // Prepare
         let testSubject = CountryListView.ViewModel(appManager: self.appManager)
 

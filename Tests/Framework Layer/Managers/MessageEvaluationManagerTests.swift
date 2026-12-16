@@ -75,7 +75,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "1234567", body: "htTp://link.com", expectedAction: .junk),
         MessageTestCase(sender: "1234567", body: "Bet", expectedAction: .transaction)
     ])
-    func test_evaluateMessage(testCase: MessageTestCase) {
+    func `The user's filters decide where each message goes`(testCase: MessageTestCase) {
         let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
         #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
@@ -84,7 +84,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .junk),
         MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .junk)
     ])
-    func test_evaluateMessage_allUnknownFilteringOn(testCase: MessageTestCase) {
+    func `Block All Unknown junks messages that would otherwise pass`(testCase: MessageTestCase) {
         let automaticFilterRule = AutomaticFiltersRule(context: self.testSubject.context)
         automaticFilterRule.ruleId = SmartFilterType.allUnknown.rawValue
         automaticFilterRule.isActive = true
@@ -105,7 +105,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "Apple Store", body: "Discount", expectedAction: .allow),
         MessageTestCase(sender: "WallmarT Store", body: "Discount", expectedAction: .transaction)
     ])
-    func test_evaluateMessage_advanced(testCase: MessageTestCase) {
+    func `Filters follow their own matching, target and letter case`(testCase: MessageTestCase) {
         self.flushPersistenceManager()
         
         let advancedFilter = Filter(context: self.testSubject.context)
@@ -148,7 +148,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "Ontopo", body: "אנא אשרו הזמנתכם לשילה בקישור. tinyurl.com/ycq952f לחצו לצפייה", expectedAction: .junk),
         MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .junk)
     ])
-    func test_evaluateMessage_automatic(testCase: MessageTestCase) {
+    func `With every smart filter on, links and emojis are junked`(testCase: MessageTestCase) {
         _ = self.saveAutomaticRules()
 
         let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
@@ -159,7 +159,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "not a number", body: "אנא אשרו הזמנתכם לשילה בקישור.לחצו לצפייה", expectedAction: .allow),
         MessageTestCase(sender: "054123465", body: "bla bla 💀 bla", expectedAction: .allow)
     ])
-    func test_evaluateMessage_automatic_numbersAndEmojisTurnedOff(testCase: MessageTestCase) {
+    func `Named senders and emojis pass when their smart filters are off`(testCase: MessageTestCase) {
         let rules = self.saveAutomaticRules()
         rules.numbersOnly.isActive = false
         rules.noEmojis.isActive = false
@@ -177,7 +177,7 @@ final class MessageEvaluationManagerTests {
         // No + prefix → rule skipped → allow
         MessageTestCase(sender: "0501234567", body: "hello", expectedAction: .allow),
     ])
-    func test_evaluateMessage_countryAllowlist(testCase: MessageTestCase) {
+    func `Allow by Country junks only numbers from other countries`(testCase: MessageTestCase) {
         self.flushPersistenceManager()
 
         // Allow only Israel (+972)
@@ -193,7 +193,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_countryAllowlist_emptyCountries_skipsRule() {
+    func `Allow by Country does nothing without countries`() {
         self.flushPersistenceManager()
 
         // Rule active but no countries selected — should be skipped (allow)
@@ -209,7 +209,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_countryAllowlist_disabledRule_skipsRule() {
+    func `Allow by Country does nothing when off`() {
         self.flushPersistenceManager()
 
         // Rule exists but isActive = false — should be skipped (allow)
@@ -228,7 +228,7 @@ final class MessageEvaluationManagerTests {
 
     // P1 allUnknown overrides P2 allow filters — explicit allow veats everything
     @Test
-    func test_priorityOrder_allowFiltersBeatsAllUnknown() {
+    func `Allow filters beat Block All Unknown`() {
         self.flushPersistenceManager()
 
         let allowFilter = Filter(context: self.testSubject.context)
@@ -250,7 +250,7 @@ final class MessageEvaluationManagerTests {
 
     // P5 rules override P6 automatic allowSenders — a list's trusted sender doesn't escape the links rule
     @Test
-    func test_priorityOrder_rulesBeatAutomaticAllowSenders() {
+    func `Smart filters beat senders allowed by AI Filtering`() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
@@ -271,7 +271,7 @@ final class MessageEvaluationManagerTests {
 
     // P5 rules override P6 automatic allowBody — a list's trusted phrase doesn't escape the links rule
     @Test
-    func test_priorityOrder_rulesBeatAutomaticAllowBody() {
+    func `Smart filters beat texts allowed by AI Filtering`() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
@@ -291,7 +291,7 @@ final class MessageEvaluationManagerTests {
 
     // P4 language blocks override P6 automatic allowBody
     @Test
-    func test_priorityOrder_languageBlocksBeatAutomaticAllow() {
+    func `Language blocks beat texts allowed by AI Filtering`() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
@@ -316,7 +316,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_priorityOrder_denyFiltersBeatAutomaticAllow() {
+    func `Deny filters beat senders allowed by AI Filtering`() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
@@ -340,7 +340,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_priorityOrder_denyFiltersBeatSmartRules() {
+    func `Deny filters beat smart filters`() {
         self.flushPersistenceManager()
 
         let linksRule = AutomaticFiltersRule(context: self.testSubject.context)
@@ -368,7 +368,7 @@ final class MessageEvaluationManagerTests {
         MessageTestCase(sender: "1234567", body: "bank offer win", expectedAction: .junk),
         MessageTestCase(sender: "1234567", body: "special offer", expectedAction: .promotion)
     ])
-    func test_denyFilters_severalMatch_junkThenTransactionThenPromotion(testCase: MessageTestCase) {
+    func `When several deny filters match, Junk comes first, then Transactions, then Promotions`(testCase: MessageTestCase) {
         self.flushPersistenceManager()
 
         let folders: [(text: String, folder: MessageFolder)] = [("offer", .promotion), ("bank", .transaction), ("win", .junk)]
@@ -393,7 +393,7 @@ final class MessageEvaluationManagerTests {
         (FilterType.allow, ["Loan", "casino", "loan"]),
         (FilterType.allow, ["casino", "loan"])
     ])
-    func test_userFilters_severalMatchInOneFolder_reportsTheFirstByText(type: FilterType, texts: [String]) throws {
+    func `When several filters match in one folder, the first by text is reported`(type: FilterType, texts: [String]) throws {
         self.flushPersistenceManager()
         for text in texts.reversed() {
             let filter = Filter(context: self.testSubject.context)
@@ -414,7 +414,7 @@ final class MessageEvaluationManagerTests {
 
     // P2 allUnknown overrides P6 automatic allowSenders — even a trusted sender must not escape allUnknown
     @Test
-    func test_priorityOrder_allUnknownBeatsAutomaticAllow() {
+    func `Block All Unknown beats senders allowed by AI Filtering`() {
         self.flushPersistenceManager()
 
         self.saveFilterLists([
@@ -438,7 +438,7 @@ final class MessageEvaluationManagerTests {
     // Regression: block filter "Test" (all) must not be bypassed by unrelated allow filter "2" (all)
     // Repro: body="Test", sender="" → expected .junk, was .allow (reason "2")
     @Test
-    func test_blockFilterNotBypassedByUnrelatedAllowFilter() {
+    func `An allow filter that does not match cannot bypass a deny filter`() {
         self.flushPersistenceManager()
 
         let blockFilter = Filter(context: self.testSubject.context)
@@ -468,7 +468,7 @@ final class MessageEvaluationManagerTests {
     // MARK: Regex filter tests
 
     @Test
-    func test_evaluateMessage_regexMatch() {
+    func `A regex filter blocks a message it matches`() {
         self.flushPersistenceManager()
 
         let filter = Filter(context: self.testSubject.context)
@@ -485,7 +485,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_regexNoMatch() {
+    func `A regex filter ignores a message it does not match`() {
         self.flushPersistenceManager()
 
         let filter = Filter(context: self.testSubject.context)
@@ -502,7 +502,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_invalidRegexReturnsFalse() {
+    func `An invalid regex filter matches nothing`() {
         self.flushPersistenceManager()
 
         let filter = Filter(context: self.testSubject.context)
@@ -519,7 +519,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_regexCaseSensitive() {
+    func `A regex filter respects letter case by default`() {
         self.flushPersistenceManager()
 
         let filter = Filter(context: self.testSubject.context)
@@ -539,7 +539,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_regexInlineFlag() {
+    func `A regex filter ignores letter case when its pattern says so`() {
         self.flushPersistenceManager()
 
         let filter = Filter(context: self.testSubject.context)
@@ -561,7 +561,7 @@ final class MessageEvaluationManagerTests {
     // MARK: AI Filtering list tests
 
     @Test
-    func test_filterLists_onlyActiveLanguagesApply() {
+    func `AI Filtering uses only the languages that are on`() {
         self.flushPersistenceManager()
         self.saveFilterLists([
             NLLanguage.hebrew.rawValue: [self.denyBody("הלוואה")],
@@ -579,7 +579,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_denyUsesRecordFolder() {
+    func `AI Filtering uses the folder of the matching rule`() {
         self.flushPersistenceManager()
         self.saveFilterLists([
             NLLanguage.hebrew.rawValue: [self.denyBody("sale", folder: "promotion")]
@@ -594,7 +594,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_skipsRecordsItCannotUse() {
+    func `AI Filtering skips rules it cannot use`() {
         self.flushPersistenceManager()
         let unknownMatching = FilterExportRecord(text: "spam",
                                                  type: "deny",
@@ -624,7 +624,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_readsNewestCacheRow() {
+    func `AI Filtering uses the newest saved lists`() {
         self.flushPersistenceManager()
         let olderRecord = FilterListsCache(context: self.testSubject.context)
         olderRecord.uuid = UUID()
@@ -642,7 +642,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_newCacheWinsOverLegacy() {
+    func `New lists beat the ones saved by the older app version`() {
         self.saveLegacyFilterLists()
         self.saveFilterLists([
             NLLanguage.english.rawValue: [self.denyBody("spam")]
@@ -654,7 +654,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_legacyFilterLists_allowSenderIsCaseInsensitiveEquality() {
+    func `Older lists allow a sender only by its full name, in any letter case`() {
         self.saveLegacyFilterLists()
 
         #expect(self.testSubject.evaluateMessage(body: "Claim now", sender: "amber.it").action == .allow)
@@ -663,7 +663,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_legacyFilterLists_allowBodyIsCaseInsensitiveContains() {
+    func `Older lists allow a text anywhere in the message, in any letter case`() {
         self.saveLegacyFilterLists()
 
         let result = self.testSubject.evaluateMessage(body: "Here is YOUR CODE: 1234. Claim now", sender: "1234567").action
@@ -672,7 +672,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_legacyFilterLists_denySenderIsCaseInsensitiveEqualityToJunk() {
+    func `Older lists junk a sender only by its full name, in any letter case`() {
         self.saveLegacyFilterLists()
 
         #expect(self.testSubject.evaluateMessage(body: "hello", sender: "spamco").action == .junk)
@@ -680,7 +680,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_legacyFilterLists_denyBodyIsCaseInsensitiveContainsToJunk() {
+    func `Older lists junk a text anywhere in the message, in any letter case`() {
         self.saveLegacyFilterLists()
 
         let result = self.testSubject.evaluateMessage(body: "CLAIM NOW for a prize", sender: "1234567").action
@@ -689,7 +689,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_legacyFilterLists_unreadableIsNil() {
+    func `Older lists that cannot be read are ignored`() {
         #expect(FilterListsSnapshot(legacyEncoded: "not base64 at all") == nil)
         #expect(FilterListsSnapshot(legacyEncoded: FilterListsSnapshot(catalogETag: nil,
                                                                 catalog: FilterListCatalogResponse(format: FilterListCatalogResponse.formatIdentifier,
@@ -699,7 +699,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_activeFilterLists_decodesOnlyActiveLanguages() {
+    func `Only the lists of active languages are loaded`() {
         self.flushPersistenceManager()
         let records = [self.denyBody("spam")]
         self.saveFilterLists([
@@ -732,7 +732,7 @@ final class MessageEvaluationManagerTests {
         SmartFilterTestCase(smartFilterType: .emojis, sender: "1234567", body: "hello 💀", isBlocked: true),
         SmartFilterTestCase(smartFilterType: .emojis, sender: "1234567", body: "Code #1 is 50*", isBlocked: false)
     ])
-    func test_smartFilter_onItsOwn(testCase: SmartFilterTestCase) {
+    func `Each smart filter blocks only what it targets`(testCase: SmartFilterTestCase) {
         self.flushPersistenceManager()
         let rule = AutomaticFiltersRule(context: self.testSubject.context)
         rule.smartFilterType = testCase.smartFilterType
@@ -757,7 +757,7 @@ final class MessageEvaluationManagerTests {
         ([SmartFilterType.email, .emojis], "a@b.co"),
         ([SmartFilterType.emojis, .countryAllowlist], "+1-800-555-1234")
     ])
-    func test_smartFilters_severalMatch_reportsTheFirstInOrder(smartFilterTypes: [SmartFilterType], sender: String) throws {
+    func `When several smart filters match, the first in order is reported`(smartFilterTypes: [SmartFilterType], sender: String) throws {
         self.flushPersistenceManager()
         for smartFilterType in smartFilterTypes.reversed() {
             let rule = AutomaticFiltersRule(context: self.testSubject.context)
@@ -775,7 +775,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_countryAllowlist_unreadableCountries_skipsRule() {
+    func `Allow by Country does nothing when its countries cannot be read`() {
         self.flushPersistenceManager()
         let rule = AutomaticFiltersRule(context: self.testSubject.context)
         rule.smartFilterType = .countryAllowlist
@@ -794,7 +794,7 @@ final class MessageEvaluationManagerTests {
         (MessageFolder.transaction, ILMessageFilterAction.transaction),
         (MessageFolder.promotion, ILMessageFilterAction.promotion)
     ])
-    func test_languageBlock_usesItsFolder(folder: MessageFolder, expectedAction: ILMessageFilterAction) {
+    func `A language block moves only its language, to its own folder`(folder: MessageFolder, expectedAction: ILMessageFilterAction) {
         self.flushPersistenceManager()
         let languageFilter = Filter(context: self.testSubject.context)
         languageFilter.uuid = UUID()
@@ -810,7 +810,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_evaluateMessage_bodyOnly_standInSenderAvoidsTheFilters() {
+    func `A message checked without a sender never matches sender filters`() {
         self.flushPersistenceManager()
         for text in ["000", "111"] {
             let senderFilter = Filter(context: self.testSubject.context)
@@ -837,7 +837,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_activeLanguageWithoutCache_allows() {
+    func `Messages pass when AI Filtering has no saved lists`() {
         self.flushPersistenceManager()
         self.setLanguage(.english, isActive: true)
         try? self.testSubject.context.save()
@@ -848,7 +848,7 @@ final class MessageEvaluationManagerTests {
     }
 
     @Test
-    func test_filterLists_unreadableCache_allows() {
+    func `Messages pass when the saved lists cannot be read`() {
         self.flushPersistenceManager()
         self.setLanguage(.english, isActive: true)
         let cacheRecord = FilterListsCache(context: self.testSubject.context)

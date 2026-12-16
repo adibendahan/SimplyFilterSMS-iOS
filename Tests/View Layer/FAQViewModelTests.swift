@@ -15,7 +15,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_emptySearch_showsAllQuestions() {
+    func `An empty search shows every question`() {
         let vm = makeViewModel()
         #expect(vm.visibleItems == HelpFAQ.allCases)
         vm.searchQuery = "   "
@@ -23,7 +23,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_search_matchesQuestion() {
+    func `A question is found by its text`() {
         let vm = makeViewModel()
         vm.searchQuery = HelpFAQ.communityLists.question
         #expect(vm.visibleItems.contains(.communityLists))
@@ -31,7 +31,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_search_matchesAnswerWithoutBoldMarkers() {
+    func `A question is found by its answer, ignoring bold markers`() {
         let vm = makeViewModel()
         let answer = HelpFAQ.smartFilters.answer.replacingOccurrences(of: "**", with: "")
         vm.searchQuery = String(answer.prefix(30))
@@ -39,14 +39,14 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_search_withNoMatch_isEmpty() {
+    func `A search without a match shows no questions`() {
         let vm = makeViewModel()
         vm.searchQuery = "zzqqxxnomatch"
         #expect(vm.visibleItems.isEmpty)
     }
 
     @Test
-    func test_search_expandsEveryResult() {
+    func `Searching opens every result`() {
         let vm = makeViewModel()
         vm.setExpanded(.privacy, open: true)
         vm.searchQuery = HelpFAQ.communityLists.question
@@ -54,7 +54,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_search_resultsCollapseOneByOne() {
+    func `Search results open and close one at a time`() {
         let vm = makeViewModel()
         vm.searchQuery = "a"
         let first = try! #require(vm.visibleItems.first)
@@ -66,7 +66,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_clearingSearch_collapsesAll() {
+    func `Clearing the search closes every answer`() {
         let vm = makeViewModel()
         vm.searchQuery = "a"
         vm.searchQuery = ""
@@ -74,7 +74,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_withoutSearch_opensOneAnswerAtATime() {
+    func `Without a search, only one answer is open`() {
         let vm = makeViewModel()
         vm.setExpanded(.privacy, open: true)
         vm.setExpanded(.folders, open: true)
@@ -82,7 +82,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_highlighting_marksEveryMatchIgnoringCase() {
+    func `Every match is highlighted in any letter case`() {
         let text = AttributedString("Junk goes to junk.").highlighting("JUNK")
         let highlighted = text.runs.filter { $0.backgroundColor != nil }
         let words = highlighted.map { String(text[$0.range].characters) }
@@ -90,7 +90,7 @@ struct FAQViewModelTests {
     }
 
     @Test
-    func test_highlighting_emptyQueryChangesNothing() {
+    func `An empty search highlights nothing`() {
         let text = AttributedString("Junk").highlighting("")
         #expect(text.runs.allSatisfy { $0.backgroundColor == nil })
     }
