@@ -20,7 +20,7 @@ enum Shot: Int, CaseIterable {
 
     func attachmentName(on device: ShotDevice) -> String {
         let number = String(format: "%02d", self.rawValue)
-        return "screenshot~\(StudioLanguage.current.rawValue)~\(device.rawValue)~\(number)-\(self.slug)"
+        return "screenshot~\(StudioLanguage.current.rawValue)~\(device.rawValue)~\(number)-\(self.slug).png"
     }
 
     func fileName(on device: ShotDevice) -> String {

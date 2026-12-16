@@ -1,6 +1,6 @@
 //
 //  PauseBeforeTest.swift
-//  Scenario Tests
+//  UI Test Kit
 //
 //  Created by Adi Ben-Dahan on 17/12/2026.
 //

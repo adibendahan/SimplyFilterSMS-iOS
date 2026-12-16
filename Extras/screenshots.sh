@@ -65,15 +65,15 @@ readonly DEVICES=(
 
 # number | file name | test | screens
 readonly SHOTS=(
-    "1|home|testHome|iphone duo-outer"
-    "2|ai-filtering|testAIFiltering|iphone ipad duo-inner"
-    "3|blocked-texts|testBlockedTexts|iphone ipad duo-inner"
-    "4|allowed-texts|testAllowedTexts|iphone ipad duo-inner"
-    "5|add-filter|testAddFilter|iphone ipad duo-inner"
-    "6|blocked-languages|testBlockedLanguages|iphone ipad duo-inner"
-    "7|test-your-filters|testFilterTester|iphone ipad duo-inner"
-    "8|countries|testCountries|iphone ipad duo-inner"
-    "9|community-lists|testCommunityLists|iphone ipad duo-inner"
+    "1|home|home|iphone duo-outer"
+    "2|ai-filtering|aiFiltering|iphone ipad duo-inner"
+    "3|blocked-texts|blockedTexts|iphone ipad duo-inner"
+    "4|allowed-texts|allowedTexts|iphone ipad duo-inner"
+    "5|add-filter|addFilter|iphone ipad duo-inner"
+    "6|blocked-languages|blockedLanguages|iphone ipad duo-inner"
+    "7|test-your-filters|filterTester|iphone ipad duo-inner"
+    "8|countries|countries|iphone ipad duo-inner"
+    "9|community-lists|communityLists|iphone ipad duo-inner"
 )
 
 output_root="${HERE}/screenshots"
@@ -304,7 +304,7 @@ test_filters() {
             continue
         fi
         pending=$((pending + 1))
-        lines+=("-only-testing" "${TEST_CLASS}/${test}")
+        lines+=("-only-testing" "${TEST_CLASS}/${test}()")
     done
     if [[ ${pending} -gt 0 ]] && [[ ${pending} -eq ${total} ]] && [[ ${total} -eq ${#SHOTS[@]} ]]; then
         printf -- '-only-testing\n%s\n' "${TEST_CLASS}"
@@ -539,7 +539,7 @@ stop_process() {
     kill -9 "${pid}" 2>/dev/null || true
 }
 
-# "01 home" for the test method testHome on the given screen.
+# "iphone-01-home" for the test home() on the given screen.
 shot_label() {
     local test="$1" screen="$2" entry number file name
     for entry in "${SHOTS[@]}"; do
@@ -553,27 +553,33 @@ shot_label() {
 }
 
 # Turns the test run's new lines into progress: each shot as it starts, passes
-# or fails, with the test's own failure message.
+# or fails, with the check that failed and its message (the first "↳" line after it).
 report_test_lines() {
     local log="$1" from="$2" to="$3" screen="$4" line test
     while IFS= read -r line; do
         case "${line}" in
-            "Test Case '-["*"]' started."*)
-                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+            *" Test "*"() started."*)
+                test="${line#* Test }"; test="${test%%()*}"
                 current_test="${test}"
                 current_test_started=$(date +%s)
                 last_heartbeat=${current_test_started}
                 progress "shot $(shot_label "${test}" "${screen}") started" ;;
-            "Test Case '-["*"]' passed"*)
-                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+            *" Test "*"() passed after "*)
+                test="${line#* Test }"; test="${test%%()*}"
                 progress "${green}✓${reset} shot $(shot_label "${test}" "${screen}") ($(elapsed "${current_test_started}"))"
                 current_test="" ;;
-            "Test Case '-["*"]' failed"*|"Test Case '-["*"]' exceeded execution time allowance"*)
-                test="${line#*-\[}"; test="${test#* }"; test="${test%%]*}"
+            *" Test "*"() failed after "*)
+                test="${line#* Test }"; test="${test%%()*}"
                 progress "${red}✗${reset} shot $(shot_label "${test}" "${screen}") failed ($(elapsed "${current_test_started}"))"
                 current_test="" ;;
-            *": error: -["*"] : "*)
-                progress "  ${red}${line##*] : }${reset}" ;;
+            *" Test "*"() recorded an issue at "*)
+                progress "  ${red}${line#* recorded an issue at }${reset}"
+                awaiting_message=true ;;
+            *"↳ "*)
+                if [[ "${awaiting_message}" == true ]]; then
+                    progress "  ${red}${line#*↳ }${reset}"
+                    awaiting_message=false
+                fi ;;
         esac
     done < <(sed -n "${from},${to}p" "${log}" | cut -c1-300)
 }
@@ -593,7 +599,7 @@ run_tests() {
         -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIME_ALLOWANCE}" \
         -maximum-test-execution-time-allowance "${TEST_TIME_ALLOWANCE}" >>"${log}" 2>&1 &
     local pid=$! size last_size=-1 quiet_since lines now
-    current_test="" current_test_started=$(date +%s) last_heartbeat=$(date +%s)
+    current_test="" current_test_started=$(date +%s) last_heartbeat=$(date +%s) awaiting_message=false
     quiet_since=$(date +%s)
     progress "running ${screen} tests"
     while kill -0 "${pid}" 2>/dev/null; do

@@ -5,6 +5,7 @@
 //  Created by Adi Ben-Dahan on 16/11/2026.
 //
 
+import Testing
 import XCTest
 
 struct AIFilteringScreen: Screen {
@@ -13,10 +14,10 @@ struct AIFilteringScreen: Screen {
     func show(activeLanguage language: StudioLanguage) throws {
         try self.open(.filterListsLink)
         let toggle = self.app.switches["\(TestIdentifier.filterListLanguageToggle.rawValue)-\(language.aiFilteringLanguage)"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: self.downloadTimeout), "AI Filtering did not list \(language.aiFilteringLanguage)")
-        XCTAssertTrue(toggle.waitForValue("1", timeout: self.downloadTimeout), "AI Filtering is off for \(language.aiFilteringLanguage)")
+        try #require(toggle.waitForExistence(timeout: self.downloadTimeout), "AI Filtering did not list \(language.aiFilteringLanguage)")
+        try #require(toggle.waitForValue("1", timeout: self.downloadTimeout), "AI Filtering is off for \(language.aiFilteringLanguage)")
         let showsRuleCount = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label MATCHES %@", ".*\\d.*"), object: toggle)
-        XCTAssertEqual(XCTWaiter.wait(for: [showsRuleCount], timeout: self.downloadTimeout), .completed, "AI Filtering did not download \(language.aiFilteringLanguage)")
+        try #require(XCTWaiter.wait(for: [showsRuleCount], timeout: self.downloadTimeout) == .completed, "AI Filtering did not download \(language.aiFilteringLanguage)")
     }
 
     //MARK: - Private -
@@ -29,7 +30,7 @@ struct CommunityListsScreen: Screen {
     func show(subscribingTo urls: [String]) throws {
         try self.open(.communityListsLink)
         let downloaded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.listNames.count == 1 }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [downloaded], timeout: self.downloadTimeout), .completed, "The curated list did not download")
+        try #require(XCTWaiter.wait(for: [downloaded], timeout: self.downloadTimeout) == .completed, "The curated list did not download")
         let curated = self.listNames
         for url in urls {
             try self.subscribe(to: url)
@@ -68,8 +69,8 @@ struct CommunityListsScreen: Screen {
         add.tap()
         try self.type(url + "\n", into: self.app.textFields[.communityListURLField])
         let subscribe = self.app.buttons[.subscribeCommunityListButton]
-        XCTAssertTrue(subscribe.waitUntil(\.isEnabled, timeout: self.downloadTimeout), "\(url) was not accepted")
+        try #require(subscribe.waitUntil(\.isEnabled, timeout: self.downloadTimeout), "\(url) was not accepted")
         subscribe.tap()
-        XCTAssertTrue(subscribe.waitForNonExistence(timeout: 10), "Subscribe from URL did not close")
+        try #require(subscribe.waitForNonExistence(timeout: 10), "Subscribe from URL did not close")
     }
 }
