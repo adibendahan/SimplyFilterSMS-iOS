@@ -23,7 +23,7 @@ final class ReportMessageViewTests {
         self.mockAppManager = mock_AppManager()
         self.mockReportService = mock_ReportMessageService()
         self.mockAppManager.reportMessageService = self.mockReportService
-        self.testSubject = ReportMessageView.ViewModel(appManager: self.mockAppManager)
+        self.testSubject = ReportMessageView.ViewModel(minimumLoadingTime: .zero, appManager: self.mockAppManager)
     }
 
 
@@ -37,65 +37,61 @@ final class ReportMessageViewTests {
         #expect(self.testSubject.selectedReport == .junk)
     }
 
-    @Test
-    func test_reportMessage_transitionsToLoadingThenResult() async {
+    @Test(arguments: [true, false])
+    func test_reportMessage_showsLoadingThenThankYou(isSent: Bool) async {
         // Prepare
         self.testSubject.sender = "12345"
         self.testSubject.text = "Buy cheap meds"
-        self.mockReportService.reportMessageClosure = { _ in return true }
+        self.mockReportService.reportMessageClosure = { _ in return isSent }
 
         // Act
         self.testSubject.reportMessage()
+        let stateAfterTapping = self.testSubject.state
+        let didFinish = await waitUntil { self.testSubject.state.isResult }
 
-        // Assert loading state is set synchronously
-        #expect(self.testSubject.state == .loading)
-
-        // Wait for async task to complete (minimum delay in reportMessage is 1.5s)
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-
-        // Assert result state
-        if case .result(let text) = self.testSubject.state {
-            #expect(!text.isEmpty, "Result text should not be empty")
-        } else {
-            Issue.record("Expected .result state, got \(self.testSubject.state)")
-        }
+        // Verify
+        #expect(stateAfterTapping == .loading)
+        #expect(didFinish)
+        #expect(self.testSubject.state == .result("reportMessage_thankYou"~))
     }
 
-    @Test
-    func test_reportMessage_callsServiceWithCorrectParameters() async {
+    @Test(arguments: ReportType.allCases)
+    func test_reportMessage_sendsWhatTheUserChose(reportType: ReportType) async {
         // Prepare
         self.testSubject.sender = "99887"
         self.testSubject.text = "Win a prize"
-        self.testSubject.selectedReport = .junk
-
-        var capturedBody: ReportMessageRequestBody?
+        self.testSubject.selectedReport = reportType
+        var sentBody: ReportMessageRequestBody?
         self.mockReportService.reportMessageClosure = { body in
-            capturedBody = body
+            sentBody = body
             return true
         }
 
         // Act
         self.testSubject.reportMessage()
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        let didFinish = await waitUntil { self.testSubject.state.isResult }
 
-        // Assert
+        // Verify
+        #expect(didFinish)
         #expect(self.mockReportService.reportMessageCounter == 1)
-        #expect(capturedBody?.sender == "99887")
-        #expect(capturedBody?.body == "Win a prize")
+        #expect(sentBody?.sender == "99887")
+        #expect(sentBody?.body == "Win a prize")
+        #expect(sentBody?.type == reportType.type)
     }
 
     @Test
-    func test_reportMessage_transitionsToResultEvenOnFailure() async {
+    func test_reportMessage_keepsLoadingForTheMinimumTime() async {
         // Prepare
-        self.testSubject.sender = "12345"
-        self.testSubject.text = "Some text"
-        self.mockReportService.reportMessageClosure = { _ in return false }
+        let minimumLoadingTime = Duration.milliseconds(200)
+        self.testSubject = ReportMessageView.ViewModel(minimumLoadingTime: minimumLoadingTime, appManager: self.mockAppManager)
+        let startTime = ContinuousClock.now
 
         // Act
         self.testSubject.reportMessage()
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        let didFinish = await waitUntil { self.testSubject.state.isResult }
 
-        // Assert — result state reached regardless of service success/failure
-        #expect(self.testSubject.state.isResult, "Should show result state even when service returns false")
+        // Verify
+        #expect(didFinish)
+        #expect(ContinuousClock.now - startTime >= minimumLoadingTime)
     }
 }

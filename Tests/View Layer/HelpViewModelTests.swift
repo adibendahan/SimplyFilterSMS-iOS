@@ -63,4 +63,19 @@ final class HelpViewModelTests {
         #expect(self.defaultsManager.didDismissHelpSiriTips)
         #expect(!makeViewModel().showsSiriTips)
     }
+
+    @Test
+    func test_searchFocus_opensTheQuestion() {
+        let searchManager = mock_SearchManager()
+        searchManager.pendingFocus = .help(.privacy)
+        self.appManager.searchManager = searchManager
+        let vm = makeViewModel()
+        #expect(vm.path == [.faq])
+        #expect(vm.faqViewModel.expandedFAQs == [.privacy])
+    }
+
+    @Test
+    func test_noSearchFocus_startsOnHelp() {
+        #expect(makeViewModel().path.isEmpty)
+    }
 }

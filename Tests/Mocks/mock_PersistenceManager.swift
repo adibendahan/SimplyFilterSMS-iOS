@@ -45,7 +45,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     var selectedCountriesCounter = 0
     var setSelectedCountriesCounter = 0
     
-    var addFilterClosure: ((String, FilterType, MessageFolder, FilterTarget, FilterMatching, FilterCase) -> ())?
+    var addFilterClosure: ((String, FilterType, MessageFolder, FilterTarget, FilterMatching, FilterCase) -> (Filter?))?
     var isDuplicateFilterClosure: ((String, FilterTarget, FilterMatching, FilterCase, Filter?) -> (Bool))?
     var blockableLanguagesClosure: (() -> ([NLLanguage]))?
     var isDuplicateFilterLanguageClosure: ((NLLanguage) -> (Bool))?
@@ -55,6 +55,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     var updateFilterTextClosure: ((Filter, String) -> ())?
     var fetchFilterRecordsClosure: (() -> ([Filter]))?
     var saveCacheClosure: ((FilterListsSnapshot) -> ())?
+    var saveCacheResult = true
     var saveCachedListClosure: ((FilterListsCacheSection) -> (Bool))?
     var cachedFilterListsClosure: (() -> (FilterListsSnapshot?))?
     var cachedFilterListCatalogClosure: (() -> (FilterListCatalogResponse?))?
@@ -96,8 +97,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
                    filterCase: FilterCase) -> Filter? {
 
         self.addFilterCounter += 1
-        self.addFilterClosure?(text, type, denyFolder, filterTarget, filterMatching, filterCase)
-        return nil
+        return self.addFilterClosure?(text, type, denyFolder, filterTarget, filterMatching, filterCase)
     }
 
     func isDuplicateFilter(text: String,
@@ -169,7 +169,7 @@ class mock_PersistenceManager: PersistenceManagerProtocol {
     func saveCache(_ cache: FilterListsSnapshot) -> Bool {
         self.saveCacheCounter += 1
         self.saveCacheClosure?(cache)
-        return true
+        return self.saveCacheResult
     }
 
     func saveCachedList(_ cacheSection: FilterListsCacheSection) -> Bool {

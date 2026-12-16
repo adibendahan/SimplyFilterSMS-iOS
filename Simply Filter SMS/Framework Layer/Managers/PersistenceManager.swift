@@ -62,9 +62,10 @@ class PersistenceManager: PersistenceManagerProtocol {
 
     var fingerprint: String {
         var fingerprint = ""
-        fingerprint.append(self.fetchFilterRecords().map({ "\($0.uuid?.uuidString ?? "")" }).joined())
-        fingerprint.append(self.fetchAutomaticFiltersRuleRecords().map({ "\($0.ruleId)\($0.isActive)\($0.selectedCountries ?? "")" }).joined())
+        fingerprint.append(self.fetchFilterRecords().map({ "\($0.uuid?.uuidString ?? "")\($0.text ?? "")\($0.folderType),\($0.targetValue),\($0.matchingValue),\($0.caseValue)" }).joined())
+        fingerprint.append(self.fetchAutomaticFiltersRuleRecords().map({ "\($0.ruleId)\($0.isActive)\($0.selectedChoice)\($0.selectedCountries ?? "")" }).joined())
         fingerprint.append(self.fetchAutomaticFiltersLanguageRecords().map({ "\($0.lang ?? "")\($0.isActive)" }).joined())
+        fingerprint.append(self.fetchCommunityListRecords().map({ "\($0.url ?? "")\($0.isActive)" }).joined())
         return fingerprint
     }
 
@@ -213,23 +214,20 @@ class PersistenceManager: PersistenceManagerProtocol {
 
     func fetchAutomaticFiltersLanguageRecord(for language: NLLanguage) -> AutomaticFiltersLanguage? {
         let predicate = NSPredicate(format: "lang == %@", language.rawValue)
+        let sortDescriptor = [NSSortDescriptor(keyPath: \AutomaticFiltersLanguage.isActive, ascending: false)]
         guard let automaticFiltersLanguageRecord =
-                self.fetch(AutomaticFiltersLanguage.self, predicate: predicate)?.first else { return nil }
+                self.fetch(AutomaticFiltersLanguage.self, predicate: predicate, sortDescriptor: sortDescriptor)?.first else { return nil }
         return automaticFiltersLanguageRecord
     }
 
     func fetchAutomaticFiltersRuleRecord(for rule: SmartFilterType) -> AutomaticFiltersRule? {
-        let predicate = NSPredicate(format: "ruleId == %ld", rule.rawValue)
-        guard let automaticFiltersRuleRecord =
-                self.fetch(AutomaticFiltersRule.self, predicate: predicate)?.first else { return nil }
-        return automaticFiltersRuleRecord
+        return self.automaticFiltersRuleRecords(for: rule).first
     }
 
     func ensuredAutomaticFiltersRuleRecord(for rule: SmartFilterType) -> AutomaticFiltersRule {
-        if let existing = self.fetchAutomaticFiltersRuleRecord(for: rule) {
-            return existing
-        }
-        else {
+        let automaticFiltersRuleRecords = self.automaticFiltersRuleRecords(for: rule)
+
+        guard let firstRecord = automaticFiltersRuleRecords.first else {
             Log.debug("no record, rule: \(rule) → created")
             let newRule = AutomaticFiltersRule(context: self.context)
             newRule.ruleId = rule.rawValue
@@ -237,6 +235,13 @@ class PersistenceManager: PersistenceManagerProtocol {
             newRule.isActive = false
             return newRule
         }
+
+        let duplicateRecords = automaticFiltersRuleRecords.dropFirst()
+        guard !duplicateRecords.isEmpty else { return firstRecord }
+
+        Log.debug("duplicate records, rule: \(rule), count: \(automaticFiltersRuleRecords.count), isActive: \(firstRecord.isActive) → merged")
+        duplicateRecords.forEach(self.context.delete)
+        return firstRecord
     }
 
     func ensuredAutomaticFiltersLanguageRecord(for language: NLLanguage) -> AutomaticFiltersLanguage {
@@ -570,6 +575,14 @@ class PersistenceManager: PersistenceManagerProtocol {
         let filters = self.fetch(Filter.self, predicate: predicate) ?? []
         let duplicate = filters.first { $0 != excludedFilter && signature.isDuplicate(of: $0.signature) }
         return duplicate != nil
+    }
+
+    private func automaticFiltersRuleRecords(for rule: SmartFilterType) -> [AutomaticFiltersRule] {
+        let predicate = NSPredicate(format: "ruleId == %ld", rule.rawValue)
+        let sortDescriptor = [NSSortDescriptor(keyPath: \AutomaticFiltersRule.isActive, ascending: false),
+                              NSSortDescriptor(keyPath: \AutomaticFiltersRule.selectedChoice, ascending: true),
+                              NSSortDescriptor(keyPath: \AutomaticFiltersRule.selectedCountries, ascending: true)]
+        return self.fetch(AutomaticFiltersRule.self, predicate: predicate, sortDescriptor: sortDescriptor) ?? []
     }
 
     private var decodedCache: (encodedSnapshot: String, snapshot: FilterListsSnapshot)?

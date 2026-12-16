@@ -530,6 +530,71 @@ final class FilterTransferManagerTests {
         self.testSubject.deleteExportFile(at: url)
     }
 
+    @Test
+    func test_readFile_missingFile_throws() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("missing.sfsfilters")
+
+        #expect(throws: FilterTransferError.invalidFile) {
+            try self.testSubject.readFile(at: url)
+        }
+    }
+
+    @Test
+    func test_clearPendingExport_deletesTheFileAndThePreview() throws {
+        self.persistenceManager.addFilter(text: "promo", type: .deny)
+        let preview = self.testSubject.queueExport()
+        let url = try self.testSubject.writeExportFile(candidates: preview.candidates)
+        let existedBeforeClearing = FileManager.default.fileExists(atPath: url.path)
+
+        self.testSubject.clearPendingExport()
+
+        #expect(existedBeforeClearing)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(self.testSubject.pendingPreview.candidates.isEmpty)
+        #expect(self.testSubject.pendingKind == .importFilters)
+    }
+
+    @Test
+    func test_clearPendingExport_keepsAPendingImport() throws {
+        let data = try self.payload(filters: [record(text: "promo", type: "deny")])
+        _ = try self.testSubject.queueImport(data: data)
+
+        self.testSubject.clearPendingExport()
+
+        #expect(self.testSubject.pendingPreview.candidates.map(\.text) == ["promo"])
+    }
+
+    @Test
+    func test_queueImport_afterAnExport_deletesTheExportFile() throws {
+        let url = try self.testSubject.writeExportFile(candidates: [])
+        let data = try self.payload(filters: [record(text: "promo", type: "deny")])
+
+        _ = try self.testSubject.queueImport(data: data)
+
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+        #expect(self.testSubject.pendingKind == .importFilters)
+    }
+
+    @Test
+    func test_clearPendingImport_returnsTheResultOnce() throws {
+        let data = try self.payload(filters: [
+            record(text: "promo", type: "deny"),
+            record(text: "promo", type: "deny"),
+            record(text: "[unclosed", type: "deny", matching: "regex")
+        ])
+        let preview = try self.testSubject.queueImport(data: data)
+        _ = self.testSubject.importFilters(preview.candidates)
+
+        let result = try #require(self.testSubject.clearPendingImport())
+
+        #expect(result.added == 1)
+        #expect(result.duplicateCount == 1)
+        #expect(result.invalidCount == 1)
+        #expect(result.skippedCount == 2)
+        #expect(self.testSubject.pendingPreview.candidates.isEmpty)
+        #expect(self.testSubject.clearPendingImport() == nil)
+    }
+
     // MARK: - Helpers
 
     private func record(text: String,

@@ -136,6 +136,63 @@ final class FilterListLanguagesViewModelTests {
         #expect(viewModel.nativeNames[.hebrew] == expectedHebrewName)
     }
 
+    @Test(arguments: [true, false])
+    func test_backOnline_endsLoadingWhetherOrNotTheListsArrive(didArrive: Bool) async {
+        // Prepare
+        let networkSyncManager = mock_NetworkSyncManager()
+        networkSyncManager.networkStatusClosure = { .offline }
+        self.appManager.networkSyncManager = networkSyncManager
+        self.filterListManager.filterListLanguagesClosure = { [] }
+        self.filterListManager.refreshFilterListsClosure = {
+            guard didArrive else { return }
+            self.filterListManager.filterListLanguagesClosure = { [.english] }
+        }
+        let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
+        viewModel.startMonitoring()
+
+        // Act
+        NotificationCenter.default.post(name: .networkStatusChange, object: NetworkStatus.online)
+        let isLoadingAfterReconnecting = viewModel.isLoading
+        let didEndLoading = await waitUntil(timeout: 2) { !viewModel.isLoading }
+
+        // Verify
+        #expect(isLoadingAfterReconnecting)
+        #expect(didEndLoading)
+        #expect(viewModel.isOnline)
+        #expect(self.filterListManager.refreshFilterListsCounter == 1)
+        #expect(viewModel.languages.isEmpty == !didArrive)
+    }
+
+    @Test
+    func test_searchFocus_revealsTheLanguage() {
+        // Prepare
+        let searchManager = mock_SearchManager()
+        searchManager.pendingFocus = .aiLanguage(.hebrew)
+        self.appManager.searchManager = searchManager
+        let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
+
+        // Act
+        viewModel.revealSearchFocus()
+
+        // Verify
+        #expect(viewModel.revealedLanguage == .hebrew)
+    }
+
+    @Test
+    func test_searchFocus_languageNotListed_revealsNothing() {
+        // Prepare
+        let searchManager = mock_SearchManager()
+        searchManager.pendingFocus = .aiLanguage(.german)
+        self.appManager.searchManager = searchManager
+        let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
+
+        // Act
+        viewModel.revealSearchFocus()
+
+        // Verify
+        #expect(viewModel.revealedLanguage == nil)
+    }
+
     //MARK: Private
     private var filterListManager = mock_FilterListManager()
     private var appManager = mock_AppManager()

@@ -269,17 +269,76 @@ final class SearchManagerTests {
     func test_suggestions_listHigherGradesFirst() {
         // Prepare
         self.defaultsManager.didTipClosure = { true }
-        let highID = SearchResult.action(.testFilters).id
-        let lowID = SearchResult.action(.accentColor).id
+        let highIDs = [SearchResult.action(.testFilters), .action(.stayReachable), .help(.notFiltering)].map(\.id)
+        let mediumIDs = [SearchResult.action(.improveAIFiltering), .action(.reportMessage), .help(.siriShortcuts), .help(.allowByCountry)].map(\.id)
 
         // Act
         let draws = (0..<200).map { _ in self.testSubject.suggestions.map(\.id) }
+        let gradeDraws = draws.map { ids in
+            return ids.map { highIDs.contains($0) ? 0 : mediumIDs.contains($0) ? 1 : 2 }
+        }
 
         // Verify
-        for ids in draws {
-            guard let highIndex = ids.firstIndex(of: highID), let lowIndex = ids.firstIndex(of: lowID) else { continue }
-            #expect(highIndex < lowIndex)
+        #expect(gradeDraws.contains { Set($0).count > 1 })
+        #expect(gradeDraws.allSatisfy { $0 == $0.sorted() })
+    }
+
+    @Test
+    func test_suggestions_offerALanguageOnlyWhileNoneIsOn() {
+        // Prepare
+        self.defaultsManager.didTipClosure = { true }
+        self.filterListManager.filterListLanguagesClosure = { [.german, .russian] }
+        let languageIDs = [NLLanguage.german, .russian].map { SearchResult.aiLanguage($0).id }
+
+        // Act
+        let idsWhileOff = (0..<300).flatMap { _ in self.testSubject.suggestions.map(\.id) }
+        self.filterListManager.isFilterListActiveClosure = { $0 == .russian }
+        let idsWhileOn = (0..<50).flatMap { _ in self.testSubject.suggestions.map(\.id) }
+
+        // Verify
+        #expect(!Set(idsWhileOff).isDisjoint(with: languageIDs))
+        #expect(Set(idsWhileOn).isDisjoint(with: languageIDs))
+    }
+
+    @Test
+    func test_aiLanguages_matchTheirOwnAndTranslatedName() {
+        // Prepare
+        self.filterListManager.filterListLanguagesClosure = { [.german, .russian] }
+
+        for query in ["Deutsch", NLLanguage.german.localizedName ?? ""] {
+            // Act
+            let sections = self.testSubject.sections(matching: query)
+            let languageSection = sections.first { $0.kind == .aiLanguage }
+
+            // Verify
+            #expect(languageSection?.results.map(\.id) == [SearchResult.aiLanguage(.german).id])
         }
+    }
+
+    @Test
+    func test_results_haveDistinctIDsAndTheirOwnKind() {
+        // Prepare
+        let lists = SearchList.allCases.map { SearchResult.list($0) }
+        let actions = SearchAction.allCases.map { SearchResult.action($0) }
+        let smartFilters = SmartFilterType.allCases.map { SearchResult.smartFilter($0) }
+        let faqs = HelpFAQ.allCases.map { SearchResult.help($0) }
+        let filters = [FilterType.allow, .deny, .denyLanguage].map { SearchResult.filter(self.makeFilter(text: "x", type: $0)) }
+
+        // Act
+        let ids = (lists + actions + smartFilters + faqs + filters).map(\.id)
+
+        // Verify
+        #expect(Set(ids).count == ids.count)
+        #expect(filters.map(\.kind) == [.allowFilter, .denyFilter, .languageFilter])
+    }
+
+    @Test
+    func test_actions_onlyImportAndExportHaveNoScreen() {
+        // Act
+        let actionsWithoutScreen = SearchAction.allCases.filter { $0.screen == nil }
+
+        // Verify
+        #expect(actionsWithoutScreen == [.exportFilters, .importFilters])
     }
 
     @Test

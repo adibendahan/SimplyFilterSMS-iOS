@@ -540,8 +540,200 @@ final class PersistenceManagerTests {
         #expect(result == ["+44"])
     }
 
+    @Test(arguments: [true, false])
+    func test_ensuredRuleRecord_duplicates_mergesIntoTheActiveOne(isActiveSavedFirst: Bool) throws {
+        // Prepare
+        for isActive in [isActiveSavedFirst, !isActiveSavedFirst] {
+            let rule = AutomaticFiltersRule(context: self.testSubject.context)
+            rule.smartFilterType = .shortSender
+            rule.isActive = isActive
+            rule.selectedChoice = isActive ? 4 : 6
+            try self.testSubject.context.save()
+        }
+
+        // Act
+        let fetchedRule = try #require(self.testSubject.fetchAutomaticFiltersRuleRecord(for: .shortSender))
+        let isFetchedRuleActive = fetchedRule.isActive
+        let ensuredRule = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .shortSender)
+
+        // Verify
+        #expect(isFetchedRuleActive)
+        #expect(ensuredRule.isActive)
+        #expect(ensuredRule.selectedChoice == 4)
+        #expect(self.testSubject.fetchAutomaticFiltersRuleRecords() == [ensuredRule])
+    }
+
+    @Test
+    func test_ensuredRuleRecord_duplicates_leavesOtherRulesAlone() throws {
+        // Prepare
+        for smartFilterType in [SmartFilterType.links, .links, .email] {
+            let rule = AutomaticFiltersRule(context: self.testSubject.context)
+            rule.smartFilterType = smartFilterType
+            rule.isActive = true
+            try self.testSubject.context.save()
+        }
+
+        // Act
+        _ = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .links)
+
+        // Verify
+        let rules = self.testSubject.fetchAutomaticFiltersRuleRecords()
+        #expect(rules.map(\.smartFilterType) == [.links, .email])
+    }
+
+    @Test(arguments: [true, false])
+    func test_ensuredLanguageRecord_duplicates_staysActive(isActiveSavedFirst: Bool) throws {
+        // Prepare
+        for isActive in [isActiveSavedFirst, !isActiveSavedFirst] {
+            let language = AutomaticFiltersLanguage(context: self.testSubject.context)
+            language.lang = NLLanguage.hebrew.rawValue
+            language.isActive = isActive
+            try self.testSubject.context.save()
+        }
+
+        // Act
+        let fetchedLanguage = try #require(self.testSubject.fetchAutomaticFiltersLanguageRecord(for: .hebrew))
+        let isFetchedLanguageActive = fetchedLanguage.isActive
+        let ensuredLanguage = self.testSubject.ensuredAutomaticFiltersLanguageRecord(for: .hebrew)
+
+        // Verify
+        #expect(isFetchedLanguageActive)
+        #expect(ensuredLanguage.isActive)
+        #expect(self.testSubject.fetchAutomaticFiltersLanguageRecords() == [ensuredLanguage])
+    }
+
+    @Test(arguments: FingerprintChange.allCases)
+    func test_fingerprint_changesWithTheUsersData(change: FingerprintChange) throws {
+        // Prepare
+        let filter = try #require(self.testSubject.addFilter(text: "loan", type: .deny))
+        let rule = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .shortSender)
+        rule.selectedChoice = 6
+        let language = self.testSubject.ensuredAutomaticFiltersLanguageRecord(for: .hebrew)
+        let communityList = self.testSubject.ensuredCommunityListRecord(for: "https://example.com/list.sfsfilters")
+        let fingerprint = self.testSubject.fingerprint
+
+        // Act
+        switch change {
+        case .filterAdded:
+            _ = self.testSubject.addFilter(text: "casino", type: .deny)
+        case .filterText:
+            filter.text = "loans"
+        case .filterFolder:
+            filter.messageFolder = .promotion
+        case .filterTarget:
+            filter.filterTarget = .sender
+        case .filterMatching:
+            filter.filterMatching = .exact
+        case .filterCase:
+            filter.filterCase = .caseSensitive
+        case .ruleActive:
+            rule.isActive.toggle()
+        case .ruleChoice:
+            rule.selectedChoice = 4
+        case .ruleCountries:
+            rule.selectedCountries = "[\"+972\"]"
+        case .languageActive:
+            language.isActive.toggle()
+        case .communityListActive:
+            communityList.isActive.toggle()
+        case .communityListAdded:
+            _ = self.testSubject.ensuredCommunityListRecord(for: "https://example.com/other.sfsfilters")
+        }
+
+        // Verify
+        #expect(self.testSubject.fingerprint != fingerprint)
+    }
+
+    @Test
+    func test_fingerprint_ignoresTheListsCache() {
+        // Prepare
+        let fingerprint = self.testSubject.fingerprint
+
+        // Act
+        _ = self.testSubject.saveCache(self.filterListsCache(records: [self.record(text: "spam")]))
+
+        // Verify
+        #expect(self.testSubject.fingerprint == fingerprint)
+    }
+
+    @Test
+    func test_addFilter_duplicate_addsNothing() {
+        // Prepare
+        _ = self.testSubject.addFilter(text: "loan", type: .deny)
+
+        // Act
+        let duplicate = self.testSubject.addFilter(text: "LOAN", type: .allow)
+
+        // Verify
+        let filters = self.testSubject.fetchFilterRecords()
+        #expect(duplicate == nil)
+        #expect(filters.map(\.text) == ["loan"])
+        #expect(filters.first?.filterType == .deny)
+    }
+
+    @Test
+    func test_updateFilterText_duplicateOfAnotherFilter_isSkipped() throws {
+        // Prepare
+        _ = self.testSubject.addFilter(text: "loan", type: .deny)
+        let filter = try #require(self.testSubject.addFilter(text: "casino", type: .deny))
+
+        // Act
+        self.testSubject.updateFilter(filter, filterText: "Loan")
+
+        // Verify
+        #expect(filter.text == "casino")
+    }
+
+    @Test
+    func test_selectedCountries_unreadable_isEmpty() {
+        // Prepare
+        let rule = self.testSubject.ensuredAutomaticFiltersRuleRecord(for: .countryAllowlist)
+        rule.selectedCountries = "+972"
+
+        // Act + Verify
+        #expect(self.testSubject.selectedCountries(for: .countryAllowlist).isEmpty)
+    }
+
+    @Test
+    func test_cachedFilterLists_unreadableCache_isNil() {
+        // Prepare
+        let cacheRecord = FilterListsCache(context: self.testSubject.context)
+        cacheRecord.data = "not json"
+        cacheRecord.age = Date()
+
+        // Act + Verify
+        #expect(self.testSubject.cachedFilterLists() == nil)
+        #expect(self.testSubject.cachedFilterListCatalog() == nil)
+    }
+
+    @Test
+    func test_touchCache_noCache_createsNothing() {
+        // Act
+        self.testSubject.touchCache()
+
+        // Verify
+        #expect(self.testSubject.fetchFilterListsCacheRecords().isEmpty)
+    }
+
+    @Test
+    func test_reloadContainer_inMemory_keepsTheData() {
+        // Prepare
+        _ = self.testSubject.addFilter(text: "loan", type: .deny)
+
+        // Act
+        self.testSubject.reloadContainer()
+
+        // Verify
+        #expect(self.testSubject.fetchFilterRecords().map(\.text) == ["loan"])
+    }
+
+    enum FingerprintChange: CaseIterable {
+        case filterAdded, filterText, filterFolder, filterTarget, filterMatching, filterCase
+        case ruleActive, ruleChoice, ruleCountries, languageActive, communityListActive, communityListAdded
+    }
+
     // MARK: Private Variables and Helpers
-    private var testSubject: PersistenceManagerProtocol = PersistenceManager(inMemory: true)
+    private var testSubject = PersistenceManager(inMemory: true)
     private var saveExpectation = TestExpectation("expectASave")
     private var saveNotificationCompleteHandler: ((Notification)->())?
     private let legacyFiltersData = "eyJmaWx0ZXJfbGlzdHMiOnsiZW4iOnsiYWxsb3dfYm9keSI6WyJ5b3VyIGNvZGUiXSwiYWxsb3dfc2VuZGVyIjpbIkFtYmVyLklUIl0sImRlbnlfYm9keSI6WyJDbGFpbSBub3ciXSwiZGVueV9zZW5kZXIiOlsiU3BhbUNvIl19fX0="

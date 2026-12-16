@@ -160,7 +160,8 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
         var result = MessageEvaluationResult(action: .none)
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: "Filter")
         fetchRequest.predicate = NSPredicate(format: "type == %ld", type.rawValue)
-        fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \Filter.folderType, ascending: true)]
+        fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \Filter.folderType, ascending: true),
+                                        NSSortDescriptor(keyPath: \Filter.text, ascending: true)]
         guard let filters = self.fetch(fetchRequest) else { return result }
 
         switch type {
@@ -289,6 +290,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
         var result = MessageEvaluationResult(action: .none)
         let ruleRequest: NSFetchRequest<AutomaticFiltersRule> = AutomaticFiltersRule.fetchRequest()
         ruleRequest.predicate = NSPredicate(format: "isActive == %@", NSNumber(value: true))
+        ruleRequest.sortDescriptors = [NSSortDescriptor(keyPath: \AutomaticFiltersRule.ruleId, ascending: true)]
         guard let activeRules = self.fetch(ruleRequest) else { return result }
 
         for activeRule in activeRules {

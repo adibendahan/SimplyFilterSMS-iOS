@@ -88,6 +88,40 @@ final class HTTPServiceTests {
     }
 
 
+    @Test
+    func test_execute_decodesTheResponse() async throws {
+        // Prepare
+        StubURLProtocol.respond(statusCode: 200, headers: [:], data: Data(#"{"statusCode": 200, "message": "ok"}"#.utf8))
+
+        // Act
+        let response = try await self.testSubject.execute(type: ReportMessageResponse.self,
+                                                          request: FilterListRequest(url: self.listURL, etag: nil))
+
+        // Verify
+        #expect(response.statusCode == 200)
+        #expect(response.message == "ok")
+    }
+
+    @Test
+    func test_execute_unreadableResponse_throws() async {
+        // Prepare
+        StubURLProtocol.respond(statusCode: 502, headers: [:], data: Data("<html>Bad Gateway</html>".utf8))
+
+        // Act
+        var didThrowNoData = false
+        do {
+            _ = try await self.testSubject.execute(type: ReportMessageResponse.self,
+                                                   request: FilterListRequest(url: self.listURL, etag: nil))
+        } catch RequestError.noData {
+            didThrowNoData = true
+        } catch {
+        }
+
+        // Verify
+        #expect(didThrowNoData)
+    }
+
+
     //MARK: Private Variables and Helpers
     private let testSubject = HTTPService()
     private let listURL = URL(string: "https://filters.example.com/he.sfsfilters")!

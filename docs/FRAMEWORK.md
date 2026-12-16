@@ -34,7 +34,7 @@ What the code doesn't tell you: ordering, rules and the reasons behind them. For
 
 ### Fingerprint
 
-Filter UUIDs + rule states + language rows. It deliberately **excludes** `FilterListsCache` and `AutomaticFiltersCache`, so a list refresh never looks like a CloudKit change to `NetworkSyncManager`.
+It must cover everything the user can change and deliberately **excludes** `FilterListsCache` and `AutomaticFiltersCache`, so a list refresh never looks like a CloudKit change to `NetworkSyncManager`.
 
 ### Cache row
 

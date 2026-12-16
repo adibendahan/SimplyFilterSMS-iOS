@@ -149,27 +149,16 @@ final class OverlayWindowViewModelTests {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
-        let beforeDelay = TestExpectation("before the sync delay")
-        let afterDelay = TestExpectation("after the sync delay")
-        var shownBeforeDelay = true
-        var shownAfterDelay = false
+        let startTime = ContinuousClock.now
 
         // Act
         self.appManager.flowManager.requestToast(.cloudSyncOperationComplete)
-        DispatchQueue.main.asyncAfter(deadline: .now() + syncDelay / 2) {
-            shownBeforeDelay = testSubject.toastViewModel.show
-            beforeDelay.fulfill()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + syncDelay + 0.5) {
-            shownAfterDelay = testSubject.toastViewModel.show
-            afterDelay.fulfill()
-        }
-        #expect(await beforeDelay.wait(timeout: syncDelay + 2))
-        #expect(await afterDelay.wait(timeout: syncDelay + 2))
+        let isShown = await waitUntil { testSubject.toastViewModel.show }
 
         // Verify
-        #expect(!shownBeforeDelay)
-        #expect(shownAfterDelay)
+        #expect(syncDelay > 0)
+        #expect(isShown)
+        #expect(ContinuousClock.now - startTime >= .seconds(syncDelay))
     }
 
     @Test
@@ -177,19 +166,13 @@ final class OverlayWindowViewModelTests {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         let syncDelay = ToastView.Toast.cloudSyncOperationComplete.showDelay
-        let beforeSyncDelay = TestExpectation("before the sync delay")
-        var shownBeforeSyncDelay = false
 
         // Act
         self.appManager.flowManager.requestToast(.onClipboardSet("Email"))
-        DispatchQueue.main.asyncAfter(deadline: .now() + syncDelay / 2) {
-            shownBeforeSyncDelay = testSubject.toastViewModel.show
-            beforeSyncDelay.fulfill()
-        }
-        #expect(await beforeSyncDelay.wait(timeout: syncDelay + 2))
+        let isShown = await waitUntil(timeout: syncDelay / 2) { testSubject.toastViewModel.show }
 
         // Verify
-        #expect(shownBeforeSyncDelay)
+        #expect(isShown)
     }
 
     @Test
@@ -235,21 +218,17 @@ final class OverlayWindowViewModelTests {
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
         testSubject.toastViewModel.show = true
-        let afterReplace = TestExpectation("after the replace delay")
 
         // Act
         self.appManager.flowManager.requestToast(.saveFailed)
         let shownDuringExit = testSubject.toastViewModel.show
         let titleDuringExit = testSubject.toastViewModel.title
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            afterReplace.fulfill()
-        }
-        #expect(await afterReplace.wait(timeout: 3))
+        let isNewToastShown = await waitUntil { testSubject.toastViewModel.show }
 
         // Verify
         #expect(!shownDuringExit)
         #expect(titleDuringExit == ToastView.Toast.offline.title)
-        #expect(testSubject.toastViewModel.show)
+        #expect(isNewToastShown)
         #expect(testSubject.toastViewModel.title == ToastView.Toast.saveFailed.title)
     }
 
@@ -270,22 +249,23 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
-    func test_replacingShownToast_usesNewTimeout() async {
+    func test_replacingShownToast_usesNewTimeout() async throws {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
         self.appManager.flowManager.requestToast(.offline)
         testSubject.toastViewModel.show = true
-        let clipboardTimeout = ToastView.Toast.onClipboardSet("").timeout ?? 0
-        let afterTimeout = TestExpectation("after the clipboard timeout")
+        let clipboardTimeout = try #require(ToastView.Toast.onClipboardSet("Email").timeout)
 
         // Act
         self.appManager.flowManager.requestToast(.onClipboardSet("Email"))
-        DispatchQueue.main.asyncAfter(deadline: .now() + clipboardTimeout + 1) {
-            afterTimeout.fulfill()
-        }
-        #expect(await afterTimeout.wait(timeout: clipboardTimeout + 3))
+        let isNewToastShown = await waitUntil { testSubject.toastViewModel.show }
+        let shownTime = ContinuousClock.now
+        let isNewToastHidden = await waitUntil(timeout: clipboardTimeout + 3) { !testSubject.toastViewModel.show }
+        let visibleTime = ContinuousClock.now - shownTime
 
         // Verify
-        #expect(!testSubject.toastViewModel.show)
+        #expect(isNewToastShown)
+        #expect(isNewToastHidden)
+        #expect(visibleTime > .seconds(clipboardTimeout - 0.5))
     }
 }
