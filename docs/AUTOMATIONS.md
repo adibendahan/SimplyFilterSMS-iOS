@@ -56,7 +56,8 @@ From `Extras/`. All lanes use the App Store Connect API key in `~/.appstoreconne
 ```sh
 cd Extras
 
-# Pull the live store text into fastlane/metadata/ (do this before editing it)
+# Pull the newest version's store text into fastlane/metadata/ (do this before
+# editing it). Only files already there are updated.
 fastlane download_metadata
 
 # Push fastlane/metadata/. App Store Connect rejects emoji in What's New

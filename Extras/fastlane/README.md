@@ -29,7 +29,7 @@ Upload the framed screenshots (screenshots/latest/store, or path:screenshots/<ve
 [bundle exec] fastlane ios download_metadata
 ```
 
-Download existing metadata from App Store Connect
+Update the store text files in fastlane/metadata from the newest version in App Store Connect
 
 ### ios upload_metadata
 

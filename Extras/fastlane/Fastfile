@@ -26,15 +26,40 @@ platform :ios do
     )
   end
 
-  desc "Download existing metadata from App Store Connect"
+  desc "Update the store text files in fastlane/metadata from the newest version in App Store Connect"
   lane :download_metadata do
-    upload_to_app_store(
-      api_key: api_key,
-      metadata_path: "fastlane/metadata",
-      skip_screenshots: true,
-      skip_binary_upload: true,
-      download_only: true
-    )
+    require "deliver/setup"
+    require "tmpdir"
+
+    api_key
+    app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+    UI.user_error!("App not found") unless app
+    version = app.get_latest_app_store_version
+
+    metadata_folder = File.join(FastlaneCore::FastlaneFolder.path, "metadata")
+    changed_files = []
+    # fastlane also downloads the App Review contact details, which must never reach this public repo.
+    Dir.mktmpdir do |download_folder|
+      Deliver::Setup.new.generate_metadata_files(app, version, download_folder, {})
+
+      Dir[File.join(metadata_folder, "*", "*.txt")].sort.each do |path|
+        file_name = path.delete_prefix("#{metadata_folder}/")
+        downloaded_path = File.join(download_folder, file_name)
+        unless File.exist?(downloaded_path)
+          UI.important("#{file_name}: not in App Store Connect, left as it is")
+          next
+        end
+
+        store_text = File.read(downloaded_path, encoding: "UTF-8").delete("\r").strip
+        next if store_text == File.read(path, encoding: "UTF-8").strip
+
+        File.write(path, "#{store_text}\n")
+        changed_files << file_name
+      end
+    end
+
+    changed_files.each { |file_name| UI.message("Updated #{file_name}") }
+    UI.success("#{version.version_string}: #{changed_files.count} files updated")
   end
 
   desc "Upload metadata to App Store Connect"

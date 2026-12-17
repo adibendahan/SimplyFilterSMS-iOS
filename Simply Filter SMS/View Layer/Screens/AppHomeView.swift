@@ -124,6 +124,13 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             .background(horizontalSizeClass == .regular ? InstantTouchDisabler(delaysContentTouches: true) : nil)
             .homeSearch(model: self.model.search, title: self.model.title)
             .listStyle(.insetGrouped)
+            .scrollContentBackground(self.isPhoneSidebar ? .hidden : .automatic)
+            .background {
+                if self.isPhoneSidebar {
+                    Color.surfaceScreen
+                        .ignoresSafeArea()
+                }
+            }
             .toolbar {
                 if #available(iOS 26.0, *), horizontalSizeClass == .compact {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -354,6 +361,11 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             result = 0
         }
         return result
+    }
+
+    private var isPhoneSidebar: Bool {
+        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        return isPhone && self.horizontalSizeClass == .regular
     }
 
     private func sidebarRowBackground(for screen: Screen) -> Color? {

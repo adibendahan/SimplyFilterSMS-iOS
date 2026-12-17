@@ -2,7 +2,7 @@ Reprends le contrôle de ta boîte de réception.
 
 Simply Filter SMS est un filtre de messages texte open-source et respectueux de la vie privée pour iPhone et iPad. Crée des règles de mots-clés et des filtres intelligents pour déplacer automatiquement les messages indésirables des expéditeurs inconnus vers Indésirables, Promotions ou Transactions, entièrement sur l'appareil. Tes filtres se synchronisent sur tous tes appareils via iCloud.
 
-Nouveautés de cette version:
+Nouveautés de la version 4.0 :
 • Un nouveau look - Une icône rafraîchie, des écrans redessinés et des animations plus fluides partout.
 • Listes communautaires - Abonne-toi à des listes de filtres partagées par d'autres personnes, ou partage la tienne. Les listes se mettent à jour toutes seules quand leurs auteurs publient une nouvelle version.
 • Siri et Raccourcis - Ajoute, supprime et vérifie des filtres avec Siri ou depuis l'app Raccourcis.
@@ -15,7 +15,7 @@ Au cas où tu l'aurais manqué, voici ce qui a été mis à jour récemment:
 • Couleur d'accentuation - choisis une couleur dans le menu. Boutons et icônes la suivent.
 • Filtres Regex - Crée des filtres de correspondance de motifs puissants avec des expressions régulières pour un contrôle précis.
 • Filtrage par IA - Le filtrage automatique est désormais propulsé par l'IA, plus intelligent et précis, avec support pour 10 langues dont l'espagnol, le français, l'allemand, l'arabe et plus.
-• Pays de confiance - Autorise automatiquement les messages de pays spécifiques par préfixe téléphonique.
+• Autoriser par pays - Laisse passer les messages des pays que tu choisis. Les numéros des autres pays vont dans Indésirables.
 • 11 langues - L'app est disponible en anglais, hébreu, espagnol, arabe, français, allemand, portugais, japonais, coréen, italien et chinois simplifié.
 • Support d'accessibilité - Entièrement utilisable avec VoiceOver, Contrôle vocal, Taille du texte dynamique et Réduire les animations.
 • Support natif iPad - Expérience iPad complète avec navigation en barre latérale et mises en page optimisées.

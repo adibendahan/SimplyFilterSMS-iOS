@@ -62,10 +62,6 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
                     }
                 }
 
-            } header: {
-                if !self.model.languages.isEmpty {
-                    Text("lang_supported"~)
-                }
             } footer: {
                 Text(self.model.footer)
                     .multilineTextAlignment(.leading)
