@@ -188,6 +188,7 @@ Hebrew is usually shorter than English and is the baseline other guides measure 
 - English loanwords where Israelis use them: פילטר, אפליקציה, ספאם, אימוג'ים, טיפ.
 - Present tense for general truths, not future; English "will" does not carry over: `כשלא פותחים, רשימות הסינון מפסיקות להתעדכן`, not `אם לא תפתחו… לא יתעדכנו`.
 - Name the noun when its antecedent is far away: `עלול להסיר את האפליקציה`, not `עלול להסיר אותה` when `אותה` could mean the app or the lists.
+- **Don't chain ו.** One ו per sentence, before the last item. Join a second clause with לצד or split the sentence, even when the English repeats "and".
 
 ---
 

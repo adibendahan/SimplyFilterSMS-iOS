@@ -2,7 +2,7 @@ Take back control of your inbox.
 
 Simply Filter SMS is a privacy-first, open-source text message filter for iPhone and iPad. Create keyword rules and smart filters to automatically move unwanted messages from unknown senders to Junk, Promotions, or Transactions - completely on-device. Your filters sync across your devices through iCloud.
 
-What's new in this version:
+New in 4.0:
 • A Fresh Look - A refreshed app icon, redesigned screens, and smoother animations throughout.
 • Community Lists - Subscribe to filter lists shared by other people, or share your own. Lists update automatically when their authors publish a new version.
 • Siri & Shortcuts - Add, remove and check filters with Siri, or from the Shortcuts app.
@@ -15,7 +15,7 @@ In case you missed it, here's what was updated recently:
 • Accent Color - Pick an accent from the menu; buttons and icons follow it across the app.
 • Regex Filters - Create powerful pattern-matching filters using regular expressions for precise control.
 • AI Filtering - Automatic filtering is AI-powered, smarter and more accurate, with support for 10 languages including English, Hebrew, Spanish, French, German, Arabic, and more.
-• Trusted Countries - Automatically allow messages from specific countries by phone prefix.
+• Allow by Country - Let through messages from the countries you choose. Numbers from other countries go to Junk.
 • 11 Languages - The app is available in English, Hebrew, Spanish, French, German, Arabic, Portuguese, Japanese, Korean, Italian, and Simplified Chinese.
 • Accessibility Support - Fully usable with VoiceOver, Voice Control, Dynamic Type, and Reduce Motion.
 • Native iPad Support - Full iPad experience with sidebar navigation and optimized layouts for larger screens.

@@ -1,8 +1,8 @@
-Simply Filter SMS 4.0.0 est là !
+Simply Filter SMS 4.0.6 améliore le filtrage, « Toujours joignable » et l'affichage sur l'iPhone Duo, et corrige quelques bugs.
+
+Nouveautés de la version 4.0 :
 
 • Un nouveau look - Une icône rafraîchie, des écrans redessinés et des animations plus fluides partout.
-• Listes communautaires - Abonne-toi à des listes de filtres partagées par d'autres personnes, ou partage la tienne. Les listes se mettent à jour toutes seules quand leurs auteurs publient une nouvelle version. Tu les trouveras dans « Tes listes » sur l'écran principal.
+• Listes communautaires - Abonne-toi à des listes de filtres partagées par d'autres personnes, ou partage la tienne.
 • Siri et Raccourcis - Ajoute, supprime et vérifie des filtres avec Siri ou depuis l'app Raccourcis.
 • Recherche et Spotlight - Trouve n'importe quel filtre, liste, réglage ou réponse depuis Rechercher sur l'écran principal ou depuis Spotlight sur l'iPhone.
-
-Et aussi des corrections de bugs et des améliorations.
