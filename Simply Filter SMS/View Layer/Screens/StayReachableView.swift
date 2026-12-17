@@ -473,7 +473,7 @@ extension StayReachableView {
             } else if let extraString = Self.extraLocalizations[language.identifier]?[key] {
                 localizedString = extraString
             } else {
-                localizedString = key~
+                localizedString = Bundle.main.localizedString(forKey: key, value: nil, table: nil)
             }
             return localizedString
         }

@@ -13,7 +13,7 @@ Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with
 - **Build and test through Xcode.** New files join their folder's targets on their own; an existing file's target membership has no MCP tool and is changed by hand in Xcode. Running tests: [docs/TESTS.md](docs/TESTS.md).
 - **`Screenshots Automation` is the App Store screenshot generator,** run only through `Extras/screenshots.sh` (`--help`). Don't run it as testing. It and `Scenario Tests` share `UI Test Kit/`.
 - **Zero flaky or broken tests.** Every unit test passes on every run. A test that fails intermittently or for an environmental reason is fixed or deleted the day it's found, never documented as "known" or left disabled.
-- **Localization:** all app text is in one String Catalog, `Resources/Localizable.xcstrings` (app and Reporting Extension). Code reads it with `"key"~`, which the build can't extract, so keys are added as manual strings through the Xcode MCP's String Catalog tools, never by editing the file.
+- **Localization:** all app text is in one String Catalog, `Resources/Localizable.xcstrings` (app and Reporting Extension). The build extracts every `"key"~` literal into it and marks keys the code no longer uses as stale. Keys looked up by a name built at runtime (`callingCode_`, `spotlight_`, Stay Reachable's labels) or only in `#if DEBUG` code are invisible to it and stay manual. Edit the catalog only through the Xcode MCP's String Catalog tools, never by editing the file.
 
 **Docs** (only what the code doesn't say):
 - [docs/FRAMEWORK.md](docs/FRAMEWORK.md) — evaluation order, refresh and sync rules, `.sfsfilters` compatibility, scheduling
@@ -63,7 +63,7 @@ Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with
 
 ## Conventions
 
-- **`"key"~`** is `NSLocalizedString("key", comment: "")`.
+- **`"key"~`** is `String(localized: "key")`. It takes only a literal; a key built at runtime uses `Bundle.main.localizedString(forKey:value:table:)`.
 - **Text that isn't translated is never a string literal where SwiftUI expects a key** (`Text`, `Label`, a control's title), or the build adds it to the String Catalog as an untranslated entry. Fixed text comes from `UntranslatedText`, text built from values uses `Text(verbatim:)`, a number uses `Text(n, format: .number)`, and an empty label is `{ EmptyView() }`.
 - **Enums over structs for constant data:** `CaseIterable` enums with computed properties (see `FilterType`, `SmartFilterType`, `WhatsNewEntry`).
 - **Extensions over repeated conditionals:** a check repeated at every call site becomes one extension method that takes the condition.

@@ -5,7 +5,6 @@
       "shouldTranslate" : false
     },
     "a11y_about_versionCopied" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -76,7 +75,6 @@
       }
     },
     "a11y_about_versionHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -147,7 +145,6 @@
       }
     },
     "a11y_accentColor_resetHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -218,7 +215,6 @@
       }
     },
     "a11y_addFilter_expandHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -289,7 +285,6 @@
       }
     },
     "a11y_communityLists_hideDescription" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -360,7 +355,6 @@
       }
     },
     "a11y_communityLists_showDescription" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -431,7 +425,6 @@
       }
     },
     "a11y_communityLists_urlField" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -502,7 +495,6 @@
       }
     },
     "a11y_enableExtension_ctaHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -573,7 +565,6 @@
       }
     },
     "a11y_enableExtension_stepLabel" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -644,7 +635,6 @@
       }
     },
     "a11y_faq_answerHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -715,7 +705,6 @@
       }
     },
     "a11y_filterRow_editHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -786,7 +775,6 @@
       }
     },
     "a11y_filterRow_folderLabel" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -857,7 +845,6 @@
       }
     },
     "a11y_help_emailHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -928,7 +915,6 @@
       }
     },
     "a11y_help_enableFilteringHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -999,7 +985,6 @@
       }
     },
     "a11y_help_enableReportingHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1071,7 +1056,6 @@
     },
     "a11y_home_menuButton" : {
       "comment" : "MARK: Accessibility",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1142,7 +1126,6 @@
       }
     },
     "a11y_home_shortSenderAction" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1213,7 +1196,6 @@
       }
     },
     "a11y_home_shortSenderHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1284,7 +1266,6 @@
       }
     },
     "a11y_reportMessage_submitHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1355,7 +1336,6 @@
       }
     },
     "a11y_stayReachable_languageHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1427,7 +1407,6 @@
     },
     "aboutView_aboutSection" : {
       "comment" : "MARK: About View",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1498,7 +1477,6 @@
       }
     },
     "aboutView_aboutText" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1569,7 +1547,6 @@
       }
     },
     "aboutView_connectSection" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1640,7 +1617,6 @@
       }
     },
     "aboutView_contactSection" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1711,7 +1687,6 @@
       }
     },
     "aboutView_github" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1782,7 +1757,6 @@
       }
     },
     "aboutView_review" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1853,7 +1827,6 @@
       }
     },
     "aboutView_sendMail" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1924,7 +1897,6 @@
       }
     },
     "aboutView_supportSection" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1995,7 +1967,6 @@
       }
     },
     "aboutView_twitter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2066,7 +2037,6 @@
       }
     },
     "accentColor_menuItem" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2137,7 +2107,6 @@
       }
     },
     "accentColor_picker" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2208,7 +2177,6 @@
       }
     },
     "accentColor_reset" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2279,7 +2247,6 @@
       }
     },
     "accentColor_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2351,7 +2318,6 @@
     },
     "addFilter_add" : {
       "comment" : "MARK: Add Filter View",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2422,7 +2388,6 @@
       }
     },
     "addFilter_addFilter_allow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2493,7 +2458,6 @@
       }
     },
     "addFilter_addFilter_deny" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2564,7 +2528,6 @@
       }
     },
     "addFilter_addLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2635,7 +2598,6 @@
       }
     },
     "addFilter_case_insensitive" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2706,7 +2668,6 @@
       }
     },
     "addFilter_case_sensitive" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2777,7 +2738,6 @@
       }
     },
     "addFilter_case_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2848,7 +2808,6 @@
       }
     },
     "addFilter_duplicate" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2919,7 +2878,6 @@
       }
     },
     "addFilter_editFilter_allow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2990,7 +2948,6 @@
       }
     },
     "addFilter_editFilter_deny" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3061,7 +3018,6 @@
       }
     },
     "addFilter_folder_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3132,7 +3088,6 @@
       }
     },
     "addFilter_folder_junk" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3203,7 +3158,6 @@
       }
     },
     "addFilter_folder_promotions" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3274,7 +3228,6 @@
       }
     },
     "addFilter_folder_transactions" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3345,7 +3298,6 @@
       }
     },
     "addFilter_invalidRegex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3416,7 +3368,6 @@
       }
     },
     "addFilter_less" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3487,7 +3438,6 @@
       }
     },
     "addFilter_match_contains" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3558,7 +3508,6 @@
       }
     },
     "addFilter_match_exact" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3629,7 +3578,6 @@
       }
     },
     "addFilter_match_regex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3700,7 +3648,6 @@
       }
     },
     "addFilter_match_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3771,7 +3718,6 @@
       }
     },
     "addFilter_more" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3842,7 +3788,6 @@
       }
     },
     "addFilter_regexMatch" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3913,7 +3858,6 @@
       }
     },
     "addFilter_regexNoMatch" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3984,7 +3928,6 @@
       }
     },
     "addFilter_regexTestCaption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4055,7 +3998,6 @@
       }
     },
     "addFilter_regexTestPlaceholder" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4126,7 +4068,6 @@
       }
     },
     "addFilter_save" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4197,7 +4138,6 @@
       }
     },
     "addFilter_target_all" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4268,7 +4208,6 @@
       }
     },
     "addFilter_target_body" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4339,7 +4278,6 @@
       }
     },
     "addFilter_target_sender" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4410,7 +4348,6 @@
       }
     },
     "addFilter_target_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4481,7 +4418,6 @@
       }
     },
     "addFilter_text" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4552,7 +4488,6 @@
       }
     },
     "autoFilter_allUnknown" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4623,7 +4558,6 @@
       }
     },
     "autoFilter_allUnknown_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4694,7 +4628,6 @@
       }
     },
     "autoFilter_countryAllowlist" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4765,7 +4698,6 @@
       }
     },
     "autoFilter_countryAllowlist_empty" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4836,7 +4768,6 @@
       }
     },
     "autoFilter_countryAllowlist_explanation" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4907,7 +4838,6 @@
       }
     },
     "autoFilter_countryAllowlist_section_allowed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5233,7 +5163,6 @@
       }
     },
     "autoFilter_countryAllowlist_section_blocked" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5559,7 +5488,6 @@
       }
     },
     "autoFilter_countryAllowlist_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5630,7 +5558,6 @@
       }
     },
     "autoFilter_description" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5701,7 +5628,6 @@
       }
     },
     "autoFilter_email" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5772,7 +5698,6 @@
       }
     },
     "autoFilter_email_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5843,7 +5768,6 @@
       }
     },
     "autoFilter_emojis" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5914,7 +5838,6 @@
       }
     },
     "autoFilter_emojis_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5985,7 +5908,6 @@
       }
     },
     "autoFilter_empty" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6056,7 +5978,6 @@
       }
     },
     "autoFilter_error" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6127,7 +6048,6 @@
       }
     },
     "autoFilter_errorTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6198,7 +6118,6 @@
       }
     },
     "autoFilter_improveAIFiltering" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6269,7 +6188,6 @@
       }
     },
     "autoFilter_improveFooter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6340,7 +6258,6 @@
       }
     },
     "autoFilter_languagesOn" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -6621,7 +6538,6 @@
       }
     },
     "autoFilter_lastUpdated" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6692,7 +6608,6 @@
       }
     },
     "autoFilter_links" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6763,7 +6678,6 @@
       }
     },
     "autoFilter_links_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6834,7 +6748,6 @@
       }
     },
     "autoFilter_numbersOnly" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6905,7 +6818,6 @@
       }
     },
     "autoFilter_numbersOnly_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6976,7 +6888,6 @@
       }
     },
     "autoFilter_OFF" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7047,7 +6958,6 @@
       }
     },
     "autoFilter_offlineTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7118,7 +7028,6 @@
       }
     },
     "autoFilter_ON" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7189,7 +7098,6 @@
       }
     },
     "autoFilter_ruleCount" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -7410,7 +7318,6 @@
       }
     },
     "autoFilter_rulesFromLanguages" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7979,7 +7886,6 @@
       }
     },
     "autoFilter_shortSender" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8050,7 +7956,6 @@
       }
     },
     "autoFilter_shortSender_action" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8121,7 +8026,6 @@
       }
     },
     "autoFilter_shortSender_change" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8192,7 +8096,6 @@
       }
     },
     "autoFilter_shortSender_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8263,7 +8166,6 @@
       }
     },
     "autoFilter_shortSender_shortTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8334,7 +8236,6 @@
       }
     },
     "autoFilter_smartFilters" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8406,7 +8307,6 @@
     },
     "autoFilter_title" : {
       "comment" : "MARK: Automatic Filtering",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8477,7 +8377,6 @@
       }
     },
     "autoFilter_turnOnHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8548,7 +8447,6 @@
       }
     },
     "autoFilter_yourFilters" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9046,7 +8944,6 @@
       }
     },
     "communityLists_active_count" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -9333,7 +9230,6 @@
       }
     },
     "communityLists_addedByYou" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9404,7 +9300,6 @@
       }
     },
     "communityLists_byAuthor" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9475,7 +9370,6 @@
       }
     },
     "communityLists_createList" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9546,7 +9440,6 @@
       }
     },
     "communityLists_description" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9617,7 +9510,6 @@
       }
     },
     "communityLists_empty" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9688,7 +9580,6 @@
       }
     },
     "communityLists_empty_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9759,7 +9650,6 @@
       }
     },
     "communityLists_error_alreadySubscribed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9830,7 +9720,6 @@
       }
     },
     "communityLists_error_authorTooLong" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9901,7 +9790,6 @@
       }
     },
     "communityLists_error_invalidHomepage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9972,7 +9860,6 @@
       }
     },
     "communityLists_error_invalidLocale" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10043,7 +9930,6 @@
       }
     },
     "communityLists_error_invalidURL" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10114,7 +10000,6 @@
       }
     },
     "communityLists_error_missingAuthor" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10185,7 +10070,6 @@
       }
     },
     "communityLists_error_missingDescription" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10256,7 +10140,6 @@
       }
     },
     "communityLists_error_missingName" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10327,7 +10210,6 @@
       }
     },
     "communityLists_error_nameTooLong" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10398,7 +10280,6 @@
       }
     },
     "communityLists_error_notAList" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10469,7 +10350,6 @@
       }
     },
     "communityLists_error_offline" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10540,7 +10420,6 @@
       }
     },
     "communityLists_error_subscribeFailed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10611,7 +10490,6 @@
       }
     },
     "communityLists_featured" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10682,7 +10560,6 @@
       }
     },
     "communityLists_preview" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10753,7 +10630,6 @@
       }
     },
     "communityLists_submitList" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10824,7 +10700,6 @@
       }
     },
     "communityLists_subscribe" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10895,7 +10770,6 @@
       }
     },
     "communityLists_subscribeFromURL" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -10966,7 +10840,6 @@
       }
     },
     "communityLists_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11037,7 +10910,6 @@
       }
     },
     "communityLists_trustNote" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11108,7 +10980,6 @@
       }
     },
     "communityLists_urlHint" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11180,7 +11051,6 @@
     },
     "enableExtension_ready_callToAction" : {
       "comment" : "MARK: Enable Extension View",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11251,7 +11121,6 @@
       }
     },
     "enableExtension_step1_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11322,7 +11191,6 @@
       }
     },
     "enableExtension_step1_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11393,7 +11261,6 @@
       }
     },
     "enableExtension_step2_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11464,7 +11331,6 @@
       }
     },
     "enableExtension_step2_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11535,7 +11401,6 @@
       }
     },
     "enableExtension_step3_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11606,7 +11471,6 @@
       }
     },
     "enableExtension_step3_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11677,7 +11541,6 @@
       }
     },
     "enableExtension_step4_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11748,7 +11611,6 @@
       }
     },
     "enableExtension_step4_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11819,7 +11681,6 @@
       }
     },
     "enableExtension_step5_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11890,7 +11751,6 @@
       }
     },
     "enableExtension_step5_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -11961,7 +11821,6 @@
       }
     },
     "enableExtension_step6_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12032,7 +11891,6 @@
       }
     },
     "enableExtension_step6_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12103,7 +11961,6 @@
       }
     },
     "enableExtension_welcome" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12174,7 +12031,6 @@
       }
     },
     "enableExtension_welcome_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12245,7 +12101,6 @@
       }
     },
     "enableReportingExtension_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12316,7 +12171,6 @@
       }
     },
     "enableReportingExtension_step1_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12387,7 +12241,6 @@
       }
     },
     "enableReportingExtension_step1_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12458,7 +12311,6 @@
       }
     },
     "enableReportingExtension_step2_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12529,7 +12381,6 @@
       }
     },
     "enableReportingExtension_step2_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12600,7 +12451,6 @@
       }
     },
     "enableReportingExtension_step3_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12671,7 +12521,6 @@
       }
     },
     "enableReportingExtension_step3_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12742,7 +12591,6 @@
       }
     },
     "enableReportingExtension_step4_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12813,7 +12661,6 @@
       }
     },
     "enableReportingExtension_step4_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12884,7 +12731,6 @@
       }
     },
     "enableReportingExtension_step5_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12955,7 +12801,6 @@
       }
     },
     "enableReportingExtension_step5_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13026,7 +12871,6 @@
       }
     },
     "enableReportingExtension_step6_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13097,7 +12941,6 @@
       }
     },
     "enableReportingExtension_step6_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13168,7 +13011,6 @@
       }
     },
     "enableReportingExtension_step7_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13239,7 +13081,6 @@
       }
     },
     "enableReportingExtension_step7_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13310,7 +13151,6 @@
       }
     },
     "exportFilters_confirm" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13381,7 +13221,6 @@
       }
     },
     "exportFilters_sectionTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13452,7 +13291,6 @@
       }
     },
     "exportFilters_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13523,7 +13361,6 @@
       }
     },
     "exportFilters_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13594,7 +13431,6 @@
       }
     },
     "faq_ai_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13665,7 +13501,6 @@
       }
     },
     "faq_ai_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13736,7 +13571,6 @@
       }
     },
     "faq_allowByCountry_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13807,7 +13641,6 @@
       }
     },
     "faq_allowByCountry_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13878,7 +13711,6 @@
       }
     },
     "faq_communityLists_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -13949,7 +13781,6 @@
       }
     },
     "faq_communityLists_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14020,7 +13851,6 @@
       }
     },
     "faq_filterTester_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14091,7 +13921,6 @@
       }
     },
     "faq_filterTester_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14162,7 +13991,6 @@
       }
     },
     "faq_folders_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14233,7 +14061,6 @@
       }
     },
     "faq_folders_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14304,7 +14131,6 @@
       }
     },
     "faq_howItWorks_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14375,7 +14201,6 @@
       }
     },
     "faq_howItWorks_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14446,7 +14271,6 @@
       }
     },
     "faq_iCloudSync_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14517,7 +14341,6 @@
       }
     },
     "faq_iCloudSync_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14588,7 +14411,6 @@
       }
     },
     "faq_iMessage_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14659,7 +14481,6 @@
       }
     },
     "faq_iMessage_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14730,7 +14551,6 @@
       }
     },
     "faq_notFiltering_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14801,7 +14621,6 @@
       }
     },
     "faq_notFiltering_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14872,7 +14691,6 @@
       }
     },
     "faq_privacy_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14943,7 +14761,6 @@
       }
     },
     "faq_privacy_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15014,7 +14831,6 @@
       }
     },
     "faq_report_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15085,7 +14901,6 @@
       }
     },
     "faq_report_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15156,7 +14971,6 @@
       }
     },
     "faq_section" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15227,7 +15041,6 @@
       }
     },
     "faq_shareFilters_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15298,7 +15111,6 @@
       }
     },
     "faq_shareFilters_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15369,7 +15181,6 @@
       }
     },
     "faq_siriShortcuts_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15440,7 +15251,6 @@
       }
     },
     "faq_siriShortcuts_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15511,7 +15321,6 @@
       }
     },
     "faq_smartFilters_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15582,7 +15391,6 @@
       }
     },
     "faq_smartFilters_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15653,7 +15461,6 @@
       }
     },
     "faq_stayReachable_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15724,7 +15531,6 @@
       }
     },
     "faq_stayReachable_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15796,7 +15602,6 @@
     },
     "faq_subtitle" : {
       "comment" : "MARK: Help View",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15867,7 +15672,6 @@
       }
     },
     "faq_whereFiltered_answer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15938,7 +15742,6 @@
       }
     },
     "faq_whereFiltered_question" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16079,7 +15882,6 @@
       }
     },
     "filterList_delete" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16150,7 +15952,6 @@
       }
     },
     "filterList_deleteFiltersCount" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16291,7 +16092,6 @@
       }
     },
     "filterList_deniedLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16362,7 +16162,6 @@
       }
     },
     "filterList_empty_allowed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16433,7 +16232,6 @@
       }
     },
     "filterList_empty_allowed_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16504,7 +16302,6 @@
       }
     },
     "filterList_empty_allowed_sample" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16575,7 +16372,6 @@
       }
     },
     "filterList_empty_denied" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16646,7 +16442,6 @@
       }
     },
     "filterList_empty_denied_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16717,7 +16512,6 @@
       }
     },
     "filterList_empty_denied_sample" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16788,7 +16582,6 @@
       }
     },
     "filterList_empty_deniedLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16859,7 +16652,6 @@
       }
     },
     "filterList_empty_deniedLanguage_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16930,7 +16722,6 @@
       }
     },
     "filterList_empty_deniedLanguage_sample" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17002,7 +16793,6 @@
     },
     "filterList_filters" : {
       "comment" : "MARK: Filter List View",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17073,7 +16863,6 @@
       }
     },
     "filterList_folder" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17144,7 +16933,6 @@
       }
     },
     "filterList_menu_about" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17286,7 +17074,6 @@
       }
     },
     "filterList_menu_filterLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17358,7 +17145,6 @@
     },
     "filterSummary_all_contains" : {
       "comment" : "MARK: Filter Row Summary",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17429,7 +17215,6 @@
       }
     },
     "filterSummary_all_exact" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17500,7 +17285,6 @@
       }
     },
     "filterSummary_all_regex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17571,7 +17355,6 @@
       }
     },
     "filterSummary_body_contains" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17642,7 +17425,6 @@
       }
     },
     "filterSummary_body_exact" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17713,7 +17495,6 @@
       }
     },
     "filterSummary_body_regex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17784,7 +17565,6 @@
       }
     },
     "filterSummary_caseSensitive" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17855,7 +17635,6 @@
       }
     },
     "filterSummary_sender_contains" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17926,7 +17705,6 @@
       }
     },
     "filterSummary_sender_exact" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -17997,7 +17775,6 @@
       }
     },
     "filterSummary_sender_regex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18068,7 +17845,6 @@
       }
     },
     "general_about" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18139,7 +17915,6 @@
       }
     },
     "general_active_count" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -18426,7 +18201,6 @@
       }
     },
     "general_close" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18497,7 +18271,6 @@
       }
     },
     "general_copyright" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18568,7 +18341,6 @@
       }
     },
     "general_edit" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18639,7 +18411,6 @@
       }
     },
     "general_more" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18710,7 +18481,6 @@
       }
     },
     "general_noResults" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18782,7 +18552,6 @@
     },
     "general_null" : {
       "comment" : "MARK: General",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18853,7 +18622,6 @@
       }
     },
     "general_search" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18924,7 +18692,6 @@
       }
     },
     "help_allow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18995,7 +18762,6 @@
       }
     },
     "help_deny" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19066,7 +18832,6 @@
       }
     },
     "help_enableFiltering_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19137,7 +18902,6 @@
       }
     },
     "help_enableFiltering_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19208,7 +18972,6 @@
       }
     },
     "help_enableReporting_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19279,7 +19042,6 @@
       }
     },
     "help_enableReporting_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19350,7 +19112,6 @@
       }
     },
     "help_faq_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19421,7 +19182,6 @@
       }
     },
     "help_faq_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19492,7 +19252,6 @@
       }
     },
     "help_getStarted" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19563,7 +19322,6 @@
       }
     },
     "help_shortcuts_caption" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19634,7 +19392,6 @@
       }
     },
     "help_siriShortcuts" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19705,7 +19462,6 @@
       }
     },
     "importFilters_confirm" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19776,7 +19532,6 @@
       }
     },
     "importFilters_duplicates" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19847,7 +19602,6 @@
       }
     },
     "importFilters_invalid" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19918,7 +19672,6 @@
       }
     },
     "importFilters_nothingToAdd" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19989,7 +19742,6 @@
       }
     },
     "importFilters_sectionTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20060,7 +19812,6 @@
       }
     },
     "importFilters_selectAll" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20131,7 +19882,6 @@
       }
     },
     "importFilters_selectNone" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20202,7 +19952,6 @@
       }
     },
     "importFilters_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20273,7 +20022,6 @@
       }
     },
     "importFilters_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20344,7 +20092,6 @@
       }
     },
     "importFilters_willClear" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20415,7 +20162,6 @@
       }
     },
     "inactivityNotification_continue" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20486,7 +20232,6 @@
       }
     },
     "inactivityNotification_message" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20557,7 +20302,6 @@
       }
     },
     "inactivityNotification_notNow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20628,7 +20372,6 @@
       }
     },
     "inactivityNotification_reminder_body" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20699,7 +20442,6 @@
       }
     },
     "inactivityNotification_reminder_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20770,7 +20512,6 @@
       }
     },
     "inactivityNotification_stopAsking" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20841,7 +20582,6 @@
       }
     },
     "inactivityNotification_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20912,7 +20652,6 @@
       }
     },
     "lang_how" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20984,7 +20723,6 @@
     },
     "lang_supported" : {
       "comment" : "MARK: Languages",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21055,7 +20793,6 @@
       }
     },
     "menu_addFilter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21127,7 +20864,6 @@
     },
     "menu_exportFilters" : {
       "comment" : "MARK: Filter Import / Export",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21198,7 +20934,6 @@
       }
     },
     "menu_filterTools" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21269,7 +21004,6 @@
       }
     },
     "menu_help" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21340,7 +21074,6 @@
       }
     },
     "menu_importFilters" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21411,7 +21144,6 @@
       }
     },
     "notification_automatic_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21482,7 +21214,6 @@
       }
     },
     "notification_automatic_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21553,7 +21284,6 @@
       }
     },
     "notification_clipboard_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21624,7 +21354,6 @@
       }
     },
     "notification_exportFailed_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21695,7 +21424,6 @@
       }
     },
     "notification_exportFailed_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21766,7 +21494,6 @@
       }
     },
     "notification_hide" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21837,7 +21564,6 @@
       }
     },
     "notification_import_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21908,7 +21634,6 @@
       }
     },
     "notification_import_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -21979,7 +21704,6 @@
       }
     },
     "notification_importFailed_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22050,7 +21774,6 @@
       }
     },
     "notification_importFailed_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22121,7 +21844,6 @@
       }
     },
     "notification_offline_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22192,7 +21914,6 @@
       }
     },
     "notification_offline_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22263,7 +21984,6 @@
       }
     },
     "notification_reportingExtension_button" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22334,7 +22054,6 @@
       }
     },
     "notification_reportingExtension_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22405,7 +22124,6 @@
       }
     },
     "notification_reportingExtension_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22476,7 +22194,6 @@
       }
     },
     "notification_saveFailed_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22547,7 +22264,6 @@
       }
     },
     "notification_saveFailed_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22618,7 +22334,6 @@
       }
     },
     "notification_stayReachable_button" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22689,7 +22404,6 @@
       }
     },
     "notification_stayReachable_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22760,7 +22474,6 @@
       }
     },
     "notification_stayReachable_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22831,7 +22544,6 @@
       }
     },
     "notification_sync_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22902,7 +22614,6 @@
       }
     },
     "notification_sync_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22973,7 +22684,6 @@
       }
     },
     "notification_tipPromotion_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23044,7 +22754,6 @@
       }
     },
     "notification_tipPromotion_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23115,7 +22824,6 @@
       }
     },
     "placeholder_choose_detail" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23186,7 +22894,6 @@
       }
     },
     "placeholder_choose_sub_detail1" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23257,7 +22964,6 @@
       }
     },
     "placeholder_choose_sub_detail2" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23329,7 +23035,6 @@
     },
     "placeholder_choose_title" : {
       "comment" : "MARK: iPad Detail Placeholder",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23400,7 +23105,6 @@
       }
     },
     "reportingExtension_classify" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23690,7 +23394,6 @@
       }
     },
     "reportingExtension_footer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23761,7 +23464,6 @@
       }
     },
     "reportingExtension_message" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23832,7 +23534,6 @@
       }
     },
     "reportingExtension_messageIndex" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23903,7 +23604,6 @@
       }
     },
     "reportingExtension_selectedCall" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23974,7 +23674,6 @@
       }
     },
     "reportingExtension_selectedMessage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24255,7 +23954,6 @@
       }
     },
     "reportMessage_junk" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24326,7 +24024,6 @@
       }
     },
     "reportMessage_junkAndBlockSender" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24397,7 +24094,6 @@
       }
     },
     "reportMessage_notJunk" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24468,7 +24164,6 @@
       }
     },
     "reportMessage_report" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24540,7 +24235,6 @@
     },
     "reportMessage_senderTitle" : {
       "comment" : "MARK: Report Message",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24611,7 +24305,6 @@
       }
     },
     "reportMessage_thankYou" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24682,7 +24375,6 @@
       }
     },
     "reportMessage_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24753,7 +24445,6 @@
       }
     },
     "search_clearRecent" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24824,7 +24515,6 @@
       }
     },
     "search_menu" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24895,7 +24585,6 @@
       }
     },
     "search_recent" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -24966,7 +24655,6 @@
       }
     },
     "search_suggestions" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25037,7 +24725,6 @@
       }
     },
     "siri_addFilter_added_allow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25108,7 +24795,6 @@
       }
     },
     "siri_addFilter_added_block" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25249,7 +24935,6 @@
       }
     },
     "siri_addFilter_duplicate" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25320,7 +25005,6 @@
       }
     },
     "siri_addFilter_empty" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -25391,7 +25075,6 @@
       }
     },
     "siri_addFilter_failed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26093,7 +25776,6 @@
       }
     },
     "siri_blockLanguage_blocked" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26234,7 +25916,6 @@
       }
     },
     "siri_blockLanguage_duplicate" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26725,7 +26406,6 @@
       }
     },
     "siri_checkMessage_folder" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -26796,7 +26476,6 @@
       }
     },
     "siri_checkMessage_inbox" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27497,7 +27176,6 @@
       }
     },
     "siri_removeFilter_cancelled" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27568,7 +27246,6 @@
       }
     },
     "siri_removeFilter_confirm" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27849,7 +27526,6 @@
       }
     },
     "siri_removeFilter_notFound" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -27920,7 +27596,6 @@
       }
     },
     "siri_removeFilter_removed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28271,7 +27946,6 @@
       }
     },
     "siri_updateLists_failed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -28482,7 +28156,6 @@
       }
     },
     "siri_updateLists_updated" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29050,7 +28723,6 @@
       }
     },
     "stayReachable_addFilters" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -29331,7 +29003,6 @@
       }
     },
     "stayReachable_addLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29402,7 +29073,6 @@
       }
     },
     "stayReachable_allLanguages" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29544,7 +29214,6 @@
       }
     },
     "stayReachable_description" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29828,7 +29497,6 @@
       }
     },
     "stayReachable_phoneLanguages" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29899,7 +29567,6 @@
       }
     },
     "stayReachable_removeLanguage" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -29970,7 +29637,6 @@
       }
     },
     "stayReachable_saveChanges" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30255,7 +29921,6 @@
     },
     "stayReachable_title" : {
       "comment" : "MARK: Stay Reachable",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30326,7 +29991,6 @@
       }
     },
     "testFilters_footer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30397,7 +30061,6 @@
       }
     },
     "testFilters_messageTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30468,7 +30131,6 @@
       }
     },
     "testFilters_resultAllowed" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30539,7 +30201,6 @@
       }
     },
     "testFilters_resultJunk" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30610,7 +30271,6 @@
       }
     },
     "testFilters_resultMatchedAutomaticFilter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30681,7 +30341,6 @@
       }
     },
     "testFilters_resultMatchedFilter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30752,7 +30411,6 @@
       }
     },
     "testFilters_resultMatchedSmartFilter" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30823,7 +30481,6 @@
       }
     },
     "testFilters_resultPromotion" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30894,7 +30551,6 @@
       }
     },
     "testFilters_resultReason_noMatch" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30965,7 +30621,6 @@
       }
     },
     "testFilters_resultReason_unknownSender" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31036,7 +30691,6 @@
       }
     },
     "testFilters_resultTransaction" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31107,7 +30761,6 @@
       }
     },
     "testFilters_senderTitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31179,7 +30832,6 @@
     },
     "testFilters_title" : {
       "comment" : "MARK: Test Filters",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31250,7 +30902,6 @@
       }
     },
     "tipJar_aboutRow" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31321,7 +30972,6 @@
       }
     },
     "tipJar_chooseATip" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31392,7 +31042,6 @@
       }
     },
     "tipJar_footer" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31463,7 +31112,6 @@
       }
     },
     "tipJar_header" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31534,7 +31182,6 @@
       }
     },
     "tipJar_menuItem" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31605,7 +31252,6 @@
       }
     },
     "tipJar_subheader" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31676,7 +31322,6 @@
       }
     },
     "tipJar_tier_large" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31747,7 +31392,6 @@
       }
     },
     "tipJar_tier_large_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31818,7 +31462,6 @@
       }
     },
     "tipJar_tier_medium" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31889,7 +31532,6 @@
       }
     },
     "tipJar_tier_medium_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -31960,7 +31602,6 @@
       }
     },
     "tipJar_tier_small" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32031,7 +31672,6 @@
       }
     },
     "tipJar_tier_small_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32102,7 +31742,6 @@
       }
     },
     "tipJar_tipButton" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32174,7 +31813,7 @@
     },
     "tipJar_title" : {
       "comment" : "MARK: Tip Jar",
-      "extractionState" : "manual",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32245,7 +31884,6 @@
       }
     },
     "tipJar_toast_subtitle" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32316,7 +31954,6 @@
       }
     },
     "tipJar_toast_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32387,7 +32024,6 @@
       }
     },
     "tipJar_unavailable" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32458,7 +32094,6 @@
       }
     },
     "whatsNew_accentColor_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32529,7 +32164,6 @@
       }
     },
     "whatsNew_accentColor_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32600,7 +32234,6 @@
       }
     },
     "whatsNew_accessibility_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32671,7 +32304,6 @@
       }
     },
     "whatsNew_accessibility_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32742,7 +32374,6 @@
       }
     },
     "whatsNew_aiFiltering_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32813,7 +32444,6 @@
       }
     },
     "whatsNew_aiFiltering_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32884,7 +32514,6 @@
       }
     },
     "whatsNew_communityLists_action" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32955,7 +32584,6 @@
       }
     },
     "whatsNew_communityLists_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33026,7 +32654,6 @@
       }
     },
     "whatsNew_communityLists_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33097,7 +32724,6 @@
       }
     },
     "whatsNew_continue" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33168,7 +32794,6 @@
       }
     },
     "whatsNew_earlierUpdates" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33239,7 +32864,6 @@
       }
     },
     "whatsNew_filterTransfer_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33310,7 +32934,6 @@
       }
     },
     "whatsNew_filterTransfer_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33381,7 +33004,6 @@
       }
     },
     "whatsNew_freshLook_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33452,7 +33074,6 @@
       }
     },
     "whatsNew_freshLook_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33523,7 +33144,6 @@
       }
     },
     "whatsNew_help_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33594,7 +33214,6 @@
       }
     },
     "whatsNew_help_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33665,7 +33284,6 @@
       }
     },
     "whatsNew_iPad_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33736,7 +33354,6 @@
       }
     },
     "whatsNew_iPad_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33807,7 +33424,6 @@
       }
     },
     "whatsNew_menuItem" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33878,7 +33494,6 @@
       }
     },
     "whatsNew_newLanguages_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -33949,7 +33564,6 @@
       }
     },
     "whatsNew_newLanguages_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34020,7 +33634,6 @@
       }
     },
     "whatsNew_quickAddFilter_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34091,7 +33704,6 @@
       }
     },
     "whatsNew_quickAddFilter_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34162,7 +33774,6 @@
       }
     },
     "whatsNew_regexFilters_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34233,7 +33844,6 @@
       }
     },
     "whatsNew_regexFilters_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34304,7 +33914,6 @@
       }
     },
     "whatsNew_search_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34375,7 +33984,6 @@
       }
     },
     "whatsNew_search_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34446,7 +34054,6 @@
       }
     },
     "whatsNew_singleChar_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34517,7 +34124,6 @@
       }
     },
     "whatsNew_singleChar_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34588,7 +34194,6 @@
       }
     },
     "whatsNew_siriShortcuts_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34659,7 +34264,6 @@
       }
     },
     "whatsNew_siriShortcuts_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34730,7 +34334,6 @@
       }
     },
     "whatsNew_tipJar_action" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34801,7 +34404,6 @@
       }
     },
     "whatsNew_tipJar_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34872,7 +34474,6 @@
       }
     },
     "whatsNew_tipJar_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -34944,7 +34545,6 @@
     },
     "whatsNew_title" : {
       "comment" : "MARK: What's New",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -35015,7 +34615,6 @@
       }
     },
     "whatsNew_trustedCountries_desc" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -35086,7 +34685,6 @@
       }
     },
     "whatsNew_trustedCountries_title" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -35157,7 +34755,6 @@
       }
     },
     "whatsNew_version" : {
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -22,9 +22,10 @@ Present the proposed keys and values to the user and wait for approval. Allow th
 
 ## Step 2 — Add the keys to the String Catalog
 
-All app text lives in `Simply Filter SMS/Resources/Localizable.xcstrings`, shared by the app and the Reporting Extension. Code reads it with `"key"~`, which the build can't extract, so every key is a manual string. Edit the catalog only through the Xcode MCP's String Catalog tools, never by hand.
+All app text lives in `Simply Filter SMS/Resources/Localizable.xcstrings`, shared by the app and the Reporting Extension. Code reads it with `"key"~`, which the build extracts. Edit the catalog only through the Xcode MCP's String Catalog tools, never by hand.
 
 - Add every approved key with `StringCatalogWriteStrings`: `key`, `managementState: manual`, `sourceValue` (the English value) and a `comment` that tells the translator where the text appears and what each format specifier is.
+- Write the code that uses each key (`"key"~`) and build, then set every key the build found to `managementState: automatic`, so it is flagged as stale once the code stops using it. A key the build can't see (a name built at runtime, or `#if DEBUG` code) stays manual.
 - **Plural strings** (a count with different wording for 1 and many, e.g. "1 filter" vs. "%ld filters"): after adding the key, write the English plural forms with `StringCatalogWriteTranslation` (`variationTranslation`, locale `en`). A plural key never also exists as a plain string.
 
 ---
