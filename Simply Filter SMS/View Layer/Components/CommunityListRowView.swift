@@ -110,7 +110,7 @@ struct CommunityListRow: View {
                     .accessibilityHidden(true)
             }
             if let author = self.communityList.author {
-                Text(String(format: "communityLists_byAuthor"~, author))
+                Text(String.localizedStringWithFormat("communityLists_byAuthor"~, author))
                     .minimumScaleFactor(0.8)
             }
         }

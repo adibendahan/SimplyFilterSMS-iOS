@@ -381,7 +381,7 @@ struct ToastView: View {
             case .stayReachable:
                 return "notification_stayReachable_subtitle"~
             case .filtersImported(let added, let skipped):
-                return String(format: "notification_import_subtitle"~, added, skipped)
+                return String.localizedStringWithFormat("notification_import_subtitle"~, added, skipped)
             case .filterImportFailed:
                 return "notification_importFailed_subtitle"~
             case .filterExportFailed:

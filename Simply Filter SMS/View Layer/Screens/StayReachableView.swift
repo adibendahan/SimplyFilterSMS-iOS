@@ -384,9 +384,9 @@ extension StayReachableView {
                 let isolatedText = "\u{2068}" + trimmedText + "\u{2069}"
                 let sentence: String?
                 if self.isAlreadyAllowed(trimmedText, excluding: section.restoredFilters[field]) {
-                    sentence = String(format: self.localizedString("stayReachable_alreadyAllowed", in: section.language), isolatedText)
+                    sentence = String.localizedStringWithFormat(self.localizedString("stayReachable_alreadyAllowed", in: section.language), isolatedText)
                 } else if self.isRepeated(field, in: section) {
-                    sentence = String(format: self.localizedString("stayReachable_enteredTwice", in: section.language), isolatedText)
+                    sentence = String.localizedStringWithFormat(self.localizedString("stayReachable_enteredTwice", in: section.language), isolatedText)
                 } else {
                     sentence = nil
                 }

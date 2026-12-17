@@ -63,11 +63,11 @@ struct CheckMessageIntent: AppIntent {
     private static func verdict(for action: ILMessageFilterAction) -> String {
         switch action {
         case .junk, .filter:
-            return String(format: "siri_checkMessage_folder"~, "addFilter_folder_junk"~)
+            return String.localizedStringWithFormat("siri_checkMessage_folder"~, "addFilter_folder_junk"~)
         case .promotion:
-            return String(format: "siri_checkMessage_folder"~, "addFilter_folder_promotions"~)
+            return String.localizedStringWithFormat("siri_checkMessage_folder"~, "addFilter_folder_promotions"~)
         case .transaction:
-            return String(format: "siri_checkMessage_folder"~, "addFilter_folder_transactions"~)
+            return String.localizedStringWithFormat("siri_checkMessage_folder"~, "addFilter_folder_transactions"~)
         case .none, .allow:
             return "siri_checkMessage_inbox"~
         @unknown default:

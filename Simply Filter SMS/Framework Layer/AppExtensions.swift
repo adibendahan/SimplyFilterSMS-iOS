@@ -95,7 +95,7 @@ extension Date {
 
     var lastUpdatedText: String {
         let updatedDate = self.formatted(date: .numeric, time: .shortened)
-        return String(format: "autoFilter_lastUpdated"~, updatedDate)
+        return String.localizedStringWithFormat("autoFilter_lastUpdated"~, updatedDate)
     }
 }
 
@@ -392,13 +392,13 @@ extension CommunityListPreviewError {
         case .missingName:
             return "communityLists_error_missingName"~
         case .nameTooLong:
-            return String(format: "communityLists_error_nameTooLong"~, CommunityListItem.maxNameWidth)
+            return String.localizedStringWithFormat("communityLists_error_nameTooLong"~, CommunityListItem.maxNameWidth)
         case .missingDescription:
             return "communityLists_error_missingDescription"~
         case .missingAuthor:
             return "communityLists_error_missingAuthor"~
         case .authorTooLong:
-            return String(format: "communityLists_error_authorTooLong"~, CommunityListItem.maxAuthorWidth)
+            return String.localizedStringWithFormat("communityLists_error_authorTooLong"~, CommunityListItem.maxAuthorWidth)
         case .invalidHomepage:
             return "communityLists_error_invalidHomepage"~
         case .invalidLocale:

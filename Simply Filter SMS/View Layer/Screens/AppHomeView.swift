@@ -59,7 +59,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
                         .listRowBackground(self.sidebarRowBackground(for: screen))
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
                 } header: {
                     Spacer()
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
@@ -80,7 +80,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(Color.surfaceRow)
                         .revealHighlight(isRevealed: self.model.revealedSmartFilter == rule)
                         .if(rule.subtitle != nil) {
-                            $0.accessibilityHint(String(format: "a11y_home_shortSenderHint"~, self.model.shortSenderChoice))
+                            $0.accessibilityHint(String.localizedStringWithFormat("a11y_home_shortSenderHint"~, self.model.shortSenderChoice))
                                 .accessibilityAction(named: "a11y_home_shortSenderAction"~) {
                                     let next = self.model.shortSenderChoice >= 6 ? 3 : self.model.shortSenderChoice + 1
                                     self.model.setSelectedChoice(for: rule, choice: next)
@@ -103,7 +103,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(self.sidebarRowBackground(for: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
 
                     ForEach(FilterType.allCases.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.self) { filterType in
                         userFilterRow(filterType: filterType)
@@ -113,7 +113,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
                     }
                 } header: {
                     Text("autoFilter_yourFilters"~)
@@ -337,7 +337,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                let action = rule.action,
                let actionTitle = rule.actionTitle {
                 smartFilterShortSenderControls(
-                    subtitle: String(format: subtitle, self.model.shortSenderChoice),
+                    subtitle: String.localizedStringWithFormat(subtitle, self.model.shortSenderChoice),
                     action: action,
                     actionTitle: actionTitle,
                     rule: rule)

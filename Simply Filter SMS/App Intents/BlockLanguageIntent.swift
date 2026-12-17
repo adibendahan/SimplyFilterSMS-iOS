@@ -38,7 +38,7 @@ struct BlockLanguageIntent: AppIntent {
 
         if persistenceManager.isDuplicateFilter(language: language) {
             Log.debug("siri block language, language: \(language.rawValue) → already blocked")
-            message = String(format: "siri_blockLanguage_duplicate"~, self.language.name)
+            message = String.localizedStringWithFormat("siri_blockLanguage_duplicate"~, self.language.name)
         }
         else if persistenceManager.addFilter(text: language.filterText,
                                              type: .denyLanguage,
@@ -47,7 +47,7 @@ struct BlockLanguageIntent: AppIntent {
                                              filterMatching: .contains,
                                              filterCase: .caseInsensitive) != nil {
             Log.debug("siri block language, language: \(language.rawValue) → blocked")
-            message = String(format: "siri_blockLanguage_blocked"~, self.language.name)
+            message = String.localizedStringWithFormat("siri_blockLanguage_blocked"~, self.language.name)
         }
         else {
             Log.debug("siri block language, language: \(language.rawValue) → not saved")

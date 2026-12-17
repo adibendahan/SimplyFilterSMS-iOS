@@ -202,7 +202,7 @@ struct AboutView: View {
             }
             .sheet(isPresented: $model.composeMailScreen) { } content: {
                 MailView(isShowing: $model.composeMailScreen, result: $model.result)
-                    .edgesIgnoringSafeArea(.bottom)
+                    .ignoresSafeArea(.container, edges: .bottom)
             }
             .sheet(isPresented: $model.showTipJar) {
                 TipJarView(model: TipJarView.ViewModel())

@@ -26,7 +26,7 @@ struct ReportingConfirmationView: View {
                                 Divider()
                                     .padding(.bottom, AppDesign.Spacing.item)
                             }
-                            Text(model.bodies.count > 1 ? String(format: "reportingExtension_messageIndex"~, index + 1) : "reportingExtension_message"~)
+                            Text(model.bodies.count > 1 ? String.localizedStringWithFormat("reportingExtension_messageIndex"~, index + 1) : "reportingExtension_message"~)
                                 .font(.tiny)
                                 .foregroundStyle(Color.textSecondary)
                                 .padding(.bottom, AppDesign.Spacing.tight)

@@ -203,7 +203,7 @@ class SearchManager: SearchManagerProtocol {
             key = nil
         }
         guard let key else { return [] }
-        let synonyms = NSLocalizedString(key, comment: "")
+        let synonyms = Bundle.main.localizedString(forKey: key, value: nil, table: nil)
         return synonyms.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
     }
 

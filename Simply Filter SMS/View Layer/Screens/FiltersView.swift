@@ -223,7 +223,7 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                     }
                 },
                 label: {
-                    Text(String(format: "filterList_deleteFiltersCount"~, self.model.selectedFilters.count))
+                    Text(String.localizedStringWithFormat("filterList_deleteFiltersCount"~, self.model.selectedFilters.count))
                 })
             .buttonStyle(.borderedProminent)
             .tint(Color.destructive)

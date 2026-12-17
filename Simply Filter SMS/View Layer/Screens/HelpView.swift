@@ -229,7 +229,7 @@ struct HelpView: View {
             }
             .sheet(isPresented: $model.composeMailScreen) { } content: {
                 MailView(isShowing: $model.composeMailScreen, result: $model.result)
-                    .edgesIgnoringSafeArea(.bottom)
+                    .ignoresSafeArea(.container, edges: .bottom)
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)

@@ -173,7 +173,7 @@ struct TipJarView: View {
         Button {
             Task { await self.model.purchaseSelectedTier() }
         } label: {
-            Text(String(format: "tipJar_tipButton"~, self.model.selectedDisplayPrice))
+            Text(String.localizedStringWithFormat("tipJar_tipButton"~, self.model.selectedDisplayPrice))
                 .contentTransition(.numericText())
                 .spinnerSwap(isActive: self.model.isPurchasing, tint: Color.glyph)
                 .font(.strong)

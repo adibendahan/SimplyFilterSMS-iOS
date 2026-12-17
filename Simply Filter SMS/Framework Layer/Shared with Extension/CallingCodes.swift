@@ -240,7 +240,7 @@ enum CallingCodeEntry: CaseIterable {
             return Locale.current.localizedString(forRegionCode: isoCountryCodes[0]) ?? data.1
         }
         let key = "callingCode_\(callingCode)"
-        let localized = NSLocalizedString(key, comment: "")
+        let localized = Bundle.main.localizedString(forKey: key, value: nil, table: nil)
         return localized != key ? localized : data.1
     }
 

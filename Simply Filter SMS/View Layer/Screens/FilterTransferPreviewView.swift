@@ -36,7 +36,7 @@ struct FilterTransferPreviewView: View {
                                                   count: self.model.selectedCount(for: filterType),
                                                   willClear: self.model.willForceClear(filterType))
                         }
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
                         .disabled(self.model.candidates(for: filterType).isEmpty)
                     }
                 } header: {

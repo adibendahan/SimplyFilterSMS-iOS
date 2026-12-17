@@ -29,7 +29,8 @@ struct FooterView: View {
     //MARK: Private
     private var footerText: String {
         let year = Calendar.current.component(.year, from: Date())
-        let copyright = String(format: "general_copyright"~, year)
+        let yearText = year.formatted(.number.grouping(.never))
+        let copyright = "general_copyright \(yearText)"~
         return "\(UntranslatedText.appName) v\(appVersion)\n\(copyright)"
     }
 }

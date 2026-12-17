@@ -74,7 +74,6 @@ Every old convention in the screen, at once:
 
 - `ObservableObject` / `@Published` → `@Observable`; `@StateObject` → `@State`, `@ObservedObject` → a plain property, bindings through `@Bindable`.
 - `NavigationView` → `NavigationStack` (or `NavigationSplitView` where it's a sidebar).
-- `String(format:)` on text people see → localized interpolation or format styles, so Arabic gets its own digits.
 - `DispatchQueue.main.asyncAfter` → `Task` with `Task.sleep`.
 - Anything else the build marks deprecated.
 - **No concurrency warnings left in the screen's files** under the strictest checking (`main-thread-data-access.md`: the warnings are the work, since Swift 5 mode reports them too).

@@ -303,7 +303,7 @@ extension WhatsNewView {
 
             var sections: [ReleaseSection] = []
             for release in releases {
-                let title = String(format: "whatsNew_version"~, release)
+                let title = String.localizedStringWithFormat("whatsNew_version"~, release)
                 let releaseEntries = entries.filter { $0.release == release }
                 sections.append(ReleaseSection(release: release, title: title, entries: releaseEntries))
             }
