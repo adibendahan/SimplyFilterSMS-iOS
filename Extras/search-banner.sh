@@ -165,7 +165,7 @@ draw() {
     local url
     url="$(banner_url "${TEMPLATE}" "${captions}" "${code}" "${direction}")"
     local output="${ASSETS}/search-3x2-${code}.png"
-    "${CHROME}" --headless --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+    "${CHROME}" --headless --disable-gpu --run-all-compositor-stages-before-draw --hide-scrollbars --allow-file-access-from-files \
         --force-device-scale-factor=1 --window-size=3840,2560 --virtual-time-budget=5000 \
         --screenshot="${output}" "${url}" >/dev/null 2>&1 || { fail "${code}: Chrome failed"; return 1; }
     ok "${code} → ${output#"${HERE}"/}"

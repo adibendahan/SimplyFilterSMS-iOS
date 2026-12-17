@@ -346,7 +346,7 @@ capture() {
 
     local rendered="${profile}/render.png"
     rm -f "${rendered}"
-    "${CHROME}" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+    "${CHROME}" --headless=new --disable-gpu --run-all-compositor-stages-before-draw --hide-scrollbars --force-device-scale-factor=1 \
         --user-data-dir="${profile}/chrome" --allow-file-access-from-files --virtual-time-budget=5000 \
         --window-size="${width},${height}" --screenshot="${rendered}" \
         "file://${template}?${query}" >/dev/null 2>&1 || return 1
