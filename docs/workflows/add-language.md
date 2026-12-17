@@ -165,7 +165,7 @@ Key: autoFilter_ON
   Option B: "SÍ" (2) — natural but changes meaning (Yes vs On)
   Option C: "ACT." (4) — abbreviated, less natural
 
-Key: tipJar_title
+Key: tipJar_menuItem
   EN: "Tip Jar" (7)  →  Current: "Bote de propinas" (16)  [2.3×]
   Option A: "Propinas" (8) — drops "bote de", still clear and concise
   Option B: "Donativos" (9) — slightly different nuance (donation vs tip)
