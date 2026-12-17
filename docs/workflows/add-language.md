@@ -27,7 +27,7 @@ These are the two references. English is the source of truth for keys and meanin
 
 Create `docs/localization/<code>.md`.
 
-The guide must contain **four sections**:
+The guide must contain these sections:
 
 ### 4a. Grammar & Gender Strategy
 
@@ -49,23 +49,23 @@ Mandatory groups to cover:
 
 | Concept | Keys to check |
 |---|---|
-| Block / Deny (verb + adjective) | `general_deny`, `filterList_denied`, `filterList_deniedLanguage`, `autoFilter_*` block toggles |
-| Allow / Permit (verb + adjective) | `general_allow`, `filterList_allowed`, `autoFilter_numbersOnly` |
+| Block / Deny (verb + adjective) | `filterList_denied`, `filterList_deniedLanguage`, `autoFilter_*` block toggles |
+| Allow / Permit (verb + adjective) | `filterList_allowed`, `autoFilter_numbersOnly` |
 | Filter / Filters (noun) | `filterList_filters`, `general_active_count`, `autoFilter_smartFilters`, `autoFilter_yourFilters` |
 | Sender | `addFilter_target_sender`, `testFilters_senderTitle`, `reportMessage_senderTitle`, `autoFilter_shortSender` |
 | Message (SMS) | `testFilters_messageTitle`, `addFilter_target_body` context |
 | Body (message body, filter target) | `addFilter_target_body`, `addFilter_target_all` |
 | Language / Languages | `lang_*`, `filterList_deniedLanguage`, `addFilter_addLanguage` |
-| Update (verb + past participle) | `autoFilter_forceUpdate`, `autoFilter_lastUpdated`, `notification_sync_subtitle` |
+| Update (verb + past participle) | `autoFilter_lastUpdated`, `notification_sync_subtitle` |
 | Junk (folder name) | `addFilter_folder_junk`, `reportMessage_junk` — prefer iOS system term if one exists |
 | Double tap (accessibility) | All `a11y_*` hint strings — must be a single consistent phrase |
-| Close vs Cancel | `general_close` vs `enableExtension_ready_cancel` — these are distinct concepts |
+| Close vs Cancel | `general_close` vs any Cancel button — these are distinct concepts |
 | Settings (iOS Settings app) | `enableExtension_ready_callToAction` — use the official iOS term in target language |
 | On / Off (toggle state) | `autoFilter_ON`, `autoFilter_OFF` |
 
 For each group: state the canonical term, its gender (if applicable), and any inflected forms needed.
 
-### 4c. iOS System Term Matching — MANDATORY
+### 4c. iOS System Term Matching
 
 Certain strings in this app refer directly to **iOS system UI elements** (folder names, app names, setting names). These **must use the exact term Apple uses in the target language**, not a freehand translation.
 
@@ -106,8 +106,6 @@ These keys are the tightest — flag any translation that exceeds the limit. Key
 
 | Key | English | Limit |
 |---|---|---|
-| `general_allow` | "Allow" (5) | ≤8 |
-| `general_deny` | "Deny" (4) | ≤8 |
 | `general_close` | "Close" (5) | ≤8 |
 | `general_edit` | "Edit" (4) | ≤7 |
 | `autoFilter_ON` | "ON" (2) | ≤10 |
@@ -121,12 +119,12 @@ These keys are the tightest — flag any translation that exceeds the limit. Key
 | `addFilter_target_body` | "Body" (4) | ≤10 |
 | `whatsNew_continue` | "Continue" (8) | ≤12 |
 
-### 4e. Tone & Register
+### 4f. Tone & Register
 
 Define the tone to match the app's character:
 - Friendly and informal (not corporate)
 - Concise — prefer shorter synonyms over longer precise ones on buttons and labels
-- Consistent with the strategies defined in sections 4a–4d
+- Consistent with the strategies defined in sections 4a–4e
 
 ---
 
@@ -134,22 +132,19 @@ Define the tone to match the app's character:
 
 Every locale in this project has a `Localizable.stringsdict` file. Always create one automatically — do not ask.
 
-The stringsdict contains **three plural entries**:
-1. `general_active_count` — filter count label (e.g. "1 filter" vs "%ld filters")
-2. `autoFilter_countryAllowlist_section_allowed` — country allowlist section header (e.g. "Allowed Country" vs "Allowed Countries")
-3. `autoFilter_countryAllowlist_section_blocked` — country blocklist section header (e.g. "Blocked Country" vs "Blocked Countries")
+The stringsdict contains every plural entry in `en.lproj/Localizable.stringsdict` (for example `general_active_count`: "1 filter" vs "%ld filters").
 
 Use the **CLDR plural categories** for the target language. Common patterns:
-- **2 categories** (`one`, `other`): most European languages (Spanish, French, Korean, Japanese, …)
+- **2 categories** (`one`, `other`): most European languages (Spanish, French, …)
 - **3 categories** (`one`, `few`, `other`): Russian, Polish, …
 - **6 categories** (`zero`, `one`, `two`, `few`, `many`, `other`): Arabic
 - **1 category** (`other` only): Korean, Japanese, Chinese — but still define `zero` explicitly for "no filters" / "no countries" UX
 
 Always include a `zero` case in `general_active_count` if it improves the UX (e.g. "No filters" instead of "0 filters"), even if CLDR doesn't require it for that language.
 
-Create `Simply Filter SMS/Resources/<code>.lproj/Localizable.stringsdict` with all three entries translated. Use the English `en.lproj/Localizable.stringsdict` as the structural template — match its exact XML format and key order, substituting the correct plural categories and translations for the target language.
+Create `Simply Filter SMS/Resources/<code>.lproj/Localizable.stringsdict` with every entry translated. Use the English `en.lproj/Localizable.stringsdict` as the structural template — match its exact XML format and key order, substituting the correct plural categories and translations for the target language.
 
-**IMPORTANT — call site note (no action needed):** `.stringsdict` plural rules are only applied by `String.localizedStringWithFormat()`, not `String(format:)`. The project already uses the correct call site — this note is for awareness only.
+Plural rules apply only through `String.localizedStringWithFormat()`, which the app already uses.
 
 ---
 
@@ -229,7 +224,7 @@ After any edits, re-verify key count matches English. Also scan for any em dash 
 
 After the length review, do one final read-through checking for these three issues:
 
-**1. Pronoun/register consistency.** If the language distinguishes formal vs informal address (tu/vous, tú/usted, du/Sie, etc.), verify that every string — including long body strings like `autoFilter_countryAllowlist_explanation`, all `faq_answer_*`, and `enableExtension_welcome_desc` — uses the same register as the short UI strings. Long strings are easy to draft in a different register by accident.
+**1. Pronoun/register consistency.** If the language distinguishes formal vs informal address (tu/vous, tú/usted, du/Sie, etc.), verify that every string — including long body strings like `autoFilter_countryAllowlist_explanation`, all `faq_*_answer`, and `enableExtension_welcome_desc` — uses the same register as the short UI strings. Long strings are easy to draft in a different register by accident.
 
 **2. Verb preservation in action labels.** English button and menu labels that start with a verb ("See more options", "Change", "Select a target") should stay verb-led in translation. A noun-phrase reduction (e.g. "Plus d'options" instead of "Voir plus d'options") is a mistranslation — flag and fix it.
 
@@ -239,22 +234,9 @@ After the length review, do one final read-through checking for these three issu
 
 ## Step 6 — Register the locale in Xcode
 
-**Do NOT use `xcodeproj add-file` for `.lproj/` files.** The CLI has no concept of PBXVariantGroup or localized variants — it produces an incorrect plain `PBXFileReference` with the wrong name/path, adds a spurious build file entry, and does not update `knownRegions`. Always edit `project.pbxproj` directly for this step.
+`project.pbxproj` is never edited by hand or by a script (`docs/rules/XCODE_AND_TESTS.md`). Stop and ask the owner to add the language in Xcode: the project's Info tab, Localizations, +, keeping the `<code>.lproj/Localizable.strings` and `Localizable.stringsdict` files this workflow already wrote. Before asking, record `shasum` of both new files; wait until the owner says it's done.
 
-Edit `Simply Filter SMS.xcodeproj/project.pbxproj` to add the new locale:
-
-1. Find the `knownRegions` array and add `"<code>"` to it (keep alphabetical order)
-2. Add two new `PBXFileReference` entries — one for `.strings`, one for `.stringsdict` — copying the exact format of the `he` entries:
-   ```
-   NEWID_STRINGS /* <code> */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = <code>; path = <code>.lproj/Localizable.strings; sourceTree = "<group>"; };
-   NEWID_DICT /* <code> */ = {isa = PBXFileReference; lastKnownFileType = text.plist.stringsdict; name = <code>; path = <code>.lproj/Localizable.stringsdict; sourceTree = "<group>"; };
-   ```
-3. Find the `PBXVariantGroup` for `Localizable.strings` and add `NEWID_STRINGS /* <code> */` as a child
-4. Find the `PBXVariantGroup` for `Localizable.stringsdict` and add `NEWID_DICT /* <code> */` as a child
-
-**No changes to `PBXBuildFile` or build phases are needed** — both variant groups are already registered there.
-
-**Important**: The `.pbxproj` format is whitespace-sensitive. Copy the exact formatting of the Hebrew entries as a template.
+Then check that nothing was lost: both files still have the same `shasum` (they are new, so `git diff` can't show a change to them), and `git diff` on the project shows `<code>` added to `knownRegions` and to both localized groups. If Xcode replaced either file, say so and stop.
 
 ---
 
@@ -301,7 +283,7 @@ The GitHub Pages site (`Extras/github-pages/`) carries its own text for the Comm
    | `app.caseSensitive` / `app.caseInsensitive` | `addFilter_case_sensitive` / `addFilter_case_insensitive` |
    | `app.copyright` | `general_copyright` |
 
-3. **Translate every other key** with the translation guide from Step 3: the same address strategy, canonical terms, tap verb, button form and quotation marks as the app. Use the app's own words for the home screen, subscribe, list, URL, author and homepage (see its `communityLists_*` and `faq_answer_*` strings).
+3. **Translate every other key** with the translation guide from Step 3: the same address strategy, canonical terms, tap verb, button form and quotation marks as the app. Use the app's own words for the home screen, subscribe, list, URL, author and homepage (see its `communityLists_*` and `faq_*_answer` strings).
    - Keep untranslated: JSON field names (`name`, `locale`, `"format"`…), URLs, `GitHub`, `Simply Filter SMS`, the `Latest` badge, list names and people's names.
    - Preserve placeholders exactly: `{0}`, `{1}`, `{blockedTexts}`, `{exportPath}`, `{subscribePath}`, `{sender}`, `{body}`, and HTML tags such as `<b>` and `<code>`.
    - `example.locale` is the language's main locale (e.g. `ru-RU`); `example.description` is "Blocks loan and prize scams in <language>." in the target language.
@@ -361,10 +343,10 @@ At the end, report:
 - Language added and locale code
 - Translation guide location: `docs/localization/<code>.md`
 - Strings file: `Simply Filter SMS/Resources/<code>.lproj/Localizable.strings`
-- Plural `.stringsdict`: created (3 entries: `general_active_count`, `autoFilter_countryAllowlist_section_allowed`, `autoFilter_countryAllowlist_section_blocked`)
+- Plural `.stringsdict`: created, with every entry in the English file
 - Key count (must match English)
 - GitHub Pages site: `Extras/github-pages/strings/<code>.js` created and the language registered (key count matches `en.js`)
-- Xcode project updated: yes/no
+- Language added in Xcode by the owner, and the files checked afterward: yes/no
 - Strings that exceeded the length constraint (flagged for layout review)
 - Test launch argument: `-AppleLanguages (<code>)`
 - App Store metadata: reminder that it needs separate action in App Store Connect

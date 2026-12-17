@@ -10,7 +10,7 @@ Guidance for Claude Code in this repository. Only what the code doesn't say; for
 
 Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with Apple's IdentityLookup. Targets: the app, a Message Filter Extension (allow / junk / transaction / promotion), a Reporting Extension (report from iOS Messages), `Tests`, `Screenshots Automation`, and `Scenario Tests`. Data syncs through Core Data + CloudKit, shared with the extension through the App Group `group.com.grizz.apps.dev.simply-filter-sms`. No package managers.
 
-- **Build and test through Xcode.** New files are added with Xcode's MCP so they join their targets; an existing file's target membership has no MCP tool and is changed by hand in Xcode. Running tests: [docs/TESTS.md](docs/TESTS.md).
+- **Build and test through Xcode.** New files join their folder's targets on their own; an existing file's target membership has no MCP tool and is changed by hand in Xcode. Running tests: [docs/TESTS.md](docs/TESTS.md).
 - **`Screenshots Automation` is the App Store screenshot generator,** run only through `Extras/screenshots.sh` (`--help`). Don't run it as testing. It and `Scenario Tests` share `UI Test Kit/`.
 - **Zero flaky or broken tests.** Every unit test passes on every run. A test that fails intermittently or for an environmental reason is fixed or deleted the day it's found, never documented as "known" or left disabled.
 - **Localization:** BartyCrouch normalizes the `.strings` files. Its config is `Extras/.bartycrouch.toml`, so run it from `Extras/` (`cd Extras && bartycrouch update`).
@@ -65,7 +65,7 @@ Simply Filter SMS (Swift/SwiftUI, iOS 17+) filters SMS from unknown senders with
 
 - **`"key"~`** is `NSLocalizedString("key", comment: "")`.
 - **Enums over structs for constant data:** `CaseIterable` enums with computed properties (see `FilterType`, `SmartFilterType`, `WhatsNewEntry`).
-- **Extensions over repeated conditionals:** e.g. `element.conditionalTap(!isPad)` instead of `if !isPad { element.tap() }` at every call site.
+- **Extensions over repeated conditionals:** a check repeated at every call site becomes one extension method that takes the condition.
 - **Naming:** `*Protocol`, `mock_*` (one per protocol in `Tests/Mocks/`), `*Manager`, `*View`.
 - **Logging:** only `Log.debug` / `Log.error` / `Log.fault`, never `Logger` or `print`. Every new code path is logged by [docs/LOGGING.md](docs/LOGGING.md).
 - **Core Data model:** `Resources/Simply-Filter-SMS.xcdatamodeld`; Int64 raw values mapped to enums in `SharedExtensions.swift`. **After any model change, deploy the CloudKit schema to production** (CloudKit Console → Schema → Deploy to Production) before release: development auto-evolves, production doesn't, and a missing field silently stops syncing in TestFlight/App Store only. Development learns a field only when a debug build on a device signed in to iCloud (never a simulator) exports a record that sets it; until then the deploy shows "no changes". Check the diff first: a record type deployed to production can never be removed.

@@ -84,9 +84,9 @@ For each language, translate every new key. Fill in the empty `""` values that B
 - Match the tone and register of existing strings in that language file
 - Keep translations as close to the English character count as possible — especially for buttons, labels, and titles
 
-### iOS System Term Rule — MANDATORY
+### iOS system terms
 
-If any string refers to an iOS system UI element (folder names, app names, Settings labels, Messages app UI), you **must use the exact term Apple uses in that language**. Never freehand-translate an iOS system term.
+If any string refers to an iOS system UI element (folder names, app names, Settings labels, Messages app UI), use the exact term Apple uses in that language, because users look for the folder or setting by that name.
 
 | App string context | iOS feature | How to verify |
 |---|---|---|
