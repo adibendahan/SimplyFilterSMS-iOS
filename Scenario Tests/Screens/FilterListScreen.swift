@@ -33,7 +33,7 @@ struct FilterListScreen: Screen {
              letterCase: LetterCase = .insensitive) throws {
         try self.step("Add \(self.kind.rawValue) filter \"\(text)\"") {
             try self.open(self.kind.link)
-            self.app.buttons[.addFilterButton].tap()
+            try self.tap(self.app.buttons[.addFilterButton], opening: self.app.textFields[.filterText])
             self.showAllOptions(probe: target.element)
 
             let caseOption = matching == .regex ? nil : letterCase

@@ -70,6 +70,14 @@ extension Screen {
         item.tap()
     }
 
+    func tap(_ element: XCUIElement, opening destination: XCUIElement) throws {
+        element.tap()
+        if !destination.waitForExistence(timeout: 5) {
+            element.tap()
+        }
+        try #require(destination.waitForExistence(timeout: 5), "\(element) did not open \(destination)")
+    }
+
     func setSwitch(_ toggle: XCUIElement, isOn: Bool, timeout: TimeInterval = 8) throws {
         let expectedValue = isOn ? "1" : "0"
         try #require(toggle.waitForExistence(timeout: timeout), "Missing switch \(toggle)")
