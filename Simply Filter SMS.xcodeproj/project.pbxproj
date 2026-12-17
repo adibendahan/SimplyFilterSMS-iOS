@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 76;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -47,15 +47,13 @@
 /* Begin PBXCopyFilesBuildPhase section */
 		69CD71072770D65D00F91A2F /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = "";
-			dstSubfolderSpec = 13;
+			dstSubfolder = PlugIns;
 			files = (
 				69CD71032770D65D00F91A2F /* Message Filter Extension.appex in Embed Foundation Extensions */,
 				D852110664A64E9DAD508BFA /* Reporting Extension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
@@ -71,14 +69,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		69EEDD1F30ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD1F30ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Simply Filter SMS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Simply-Filter-SMS-Info.plist",
 			);
 			target = 69CD70C52770D4D100F91A2F /* Simply Filter SMS */;
 		};
-		69EEDD2030ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD2030ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Message Filter Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Framework Layer/Managers/MessageEvaluationManager.swift",
@@ -98,43 +96,42 @@
 			);
 			target = 69CD70FB2770D65D00F91A2F /* Message Filter Extension */;
 		};
-		69EEDD2130ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD2130ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Reporting Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				/Localized/Resources/Localizable.strings,
-				/Localized/Resources/Localizable.stringsdict,
 				"Framework Layer/Shared with Extension/Constants.swift",
 				"Framework Layer/Shared with Extension/FilterMatcher.swift",
 				"Framework Layer/Shared with Extension/Log.swift",
 				"Framework Layer/Shared with Extension/SharedExtensions.swift",
 				"Framework Layer/SharedUITestsHelpers.swift",
+				Resources/Localizable.xcstrings,
 				"View Layer/Components/FooterView.swift",
 				"View Layer/Design/AppDesign.swift",
 			);
 			target = 27D207A4BE0B737DCB991319 /* Reporting Extension */;
 		};
-		69EEDD2230ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD2230ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Screenshots Automation" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Framework Layer/SharedUITestsHelpers.swift",
 			);
 			target = 691AA72D285508EC00FCA4AF /* Screenshots Automation */;
 		};
-		69EEDD2330ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD2330ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Scenario Tests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Framework Layer/SharedUITestsHelpers.swift",
 			);
 			target = 69AC922C30AA1BD400043F04 /* Scenario Tests */;
 		};
-		69EEDD2930ABBDDC007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD2930ABBDDC007C4758 /* Exceptions for "Message Filter Extension" folder in "Message Filter Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				MessageFilterExtension.swift,
 			);
 			target = 69CD70FB2770D65D00F91A2F /* Message Filter Extension */;
 		};
-		69EEDD3430ABBDDF007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		69EEDD3430ABBDDF007C4758 /* Exceptions for "Reporting Extension" folder in "Reporting Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -144,60 +141,93 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		692D451830D1FA5800022CEB /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
-		698D9A7D30AA58C400B06561 /* Screenshots Automation */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Screenshots Automation"; sourceTree = "<group>"; };
-		69AC922E30AA1BD400043F04 /* Scenario Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Scenario Tests"; sourceTree = "<group>"; };
-		69EEDB5F30AA6BCD007C4758 /* UI Test Kit */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "UI Test Kit"; sourceTree = "<group>"; };
-		69EEDC9E30ABBDD0007C4758 /* Simply Filter SMS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (69EEDD1F30ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2030ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2130ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2230ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 69EEDD2330ABBDD1007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "Simply Filter SMS"; sourceTree = "<group>"; };
-		69EEDD2730ABBDDB007C4758 /* Message Filter Extension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (69EEDD2930ABBDDC007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "Message Filter Extension"; sourceTree = "<group>"; };
-		69EEDD2F30ABBDDE007C4758 /* Reporting Extension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (69EEDD3430ABBDDF007C4758 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = "Reporting Extension"; sourceTree = "<group>"; };
-		69EEDD3730ABBDE5007C4758 /* Classification Report Lambda */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Classification Report Lambda"; sourceTree = "<group>"; };
+		692D451830D1FA5800022CEB /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		698D9A7D30AA58C400B06561 /* Screenshots Automation */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Screenshots Automation";
+			sourceTree = "<group>";
+		};
+		69AC922E30AA1BD400043F04 /* Scenario Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Scenario Tests";
+			sourceTree = "<group>";
+		};
+		69EEDB5F30AA6BCD007C4758 /* UI Test Kit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "UI Test Kit";
+			sourceTree = "<group>";
+		};
+		69EEDC9E30ABBDD0007C4758 /* Simply Filter SMS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69EEDD1F30ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Simply Filter SMS" target */,
+				69EEDD2030ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Message Filter Extension" target */,
+				69EEDD2130ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Reporting Extension" target */,
+				69EEDD2230ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Screenshots Automation" target */,
+				69EEDD2330ABBDD1007C4758 /* Exceptions for "Simply Filter SMS" folder in "Scenario Tests" target */,
+			);
+			path = "Simply Filter SMS";
+			sourceTree = "<group>";
+		};
+		69EEDD2730ABBDDB007C4758 /* Message Filter Extension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69EEDD2930ABBDDC007C4758 /* Exceptions for "Message Filter Extension" folder in "Message Filter Extension" target */,
+			);
+			path = "Message Filter Extension";
+			sourceTree = "<group>";
+		};
+		69EEDD2F30ABBDDE007C4758 /* Reporting Extension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				69EEDD3430ABBDDF007C4758 /* Exceptions for "Reporting Extension" folder in "Reporting Extension" target */,
+			);
+			path = "Reporting Extension";
+			sourceTree = "<group>";
+		};
+		69EEDD3730ABBDE5007C4758 /* Classification Report Lambda */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Classification Report Lambda";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		4B5920D82A638A3182702AE5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				010F97101ABA9B27E77BA612 /* IdentityLookupUI.framework in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		691AA72B285508EC00FCA4AF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69A732A330D1FA65004FD15B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69AC922A30AA1BD400043F04 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70C32770D4D100F91A2F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 				6973D01D278B537300A173CD /* CloudKit.framework in Frameworks */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70F92770D65D00F91A2F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -253,14 +283,10 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				69EEDD2F30ABBDDE007C4758 /* Reporting Extension */,
 			);
 			name = "Reporting Extension";
-			packageProductDependencies = (
-			);
 			productName = "Reporting Extension";
 			productReference = 1355C48B10FE4519937D804C /* Reporting Extension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -282,8 +308,6 @@
 				692D451830D1FA5800022CEB /* Tests */,
 			);
 			name = Tests;
-			packageProductDependencies = (
-			);
 			productName = Tests;
 			productReference = 6904B73830D1FA5700F92F60 /* Tests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -320,15 +344,11 @@
 			);
 			buildRules = (
 			);
-			dependencies = (
-			);
 			fileSystemSynchronizedGroups = (
 				69AC922E30AA1BD400043F04 /* Scenario Tests */,
 				69EEDB5F30AA6BCD007C4758 /* UI Test Kit */,
 			);
 			name = "Scenario Tests";
-			packageProductDependencies = (
-			);
 			productName = "Scenario Tests";
 			productReference = 69AC922D30AA1BD400043F04 /* Scenario Tests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -365,8 +385,6 @@
 				69CD70FA2770D65D00F91A2F /* Resources */,
 			);
 			buildRules = (
-			);
-			dependencies = (
 			);
 			name = "Message Filter Extension";
 			productName = "Simply Filter SMS Extension";
@@ -416,7 +434,7 @@
 				"zh-Hans",
 			);
 			mainGroup = 69CD70BD2770D4D100F91A2F;
-			preferredProjectObjectVersion = 55;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = 69CD70C72770D4D100F91A2F /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -434,90 +452,66 @@
 /* Begin PBXResourcesBuildPhase section */
 		3D2BF8A54FD6E842B1A344E1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		691AA72C285508EC00FCA4AF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69AA227530D1FA6500CF10B1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69AC922B30AA1BD400043F04 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70C42770D4D100F91A2F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70FA2770D65D00F91A2F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		23D22EAB0A736B20E98D0CAE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		691AA72A285508EC00FCA4AF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		6996AB5130D1FA65005B16C2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69AC922930AA1BD400043F04 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70C22770D4D100F91A2F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		69CD70F82770D65D00F91A2F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -546,7 +540,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		5C3B5CB7C4D0E99189FECD9C /* Debug */ = {
+		5C3B5CB7C4D0E99189FECD9C /* Debug configuration for PBXNativeTarget "Reporting Extension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
@@ -569,7 +563,7 @@
 			};
 			name = Debug;
 		};
-		6904B73930D1FA5700F92F60 /* Debug */ = {
+		6904B73930D1FA5700F92F60 /* Debug configuration for PBXNativeTarget "Tests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -587,7 +581,7 @@
 			};
 			name = Debug;
 		};
-		6904B73A30D1FA5700F92F60 /* Release */ = {
+		6904B73A30D1FA5700F92F60 /* Release configuration for PBXNativeTarget "Tests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -605,7 +599,7 @@
 			};
 			name = Release;
 		};
-		691AA736285508EC00FCA4AF /* Debug */ = {
+		691AA736285508EC00FCA4AF /* Debug configuration for PBXNativeTarget "Screenshots Automation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -622,7 +616,7 @@
 			};
 			name = Debug;
 		};
-		691AA737285508EC00FCA4AF /* Release */ = {
+		691AA737285508EC00FCA4AF /* Release configuration for PBXNativeTarget "Screenshots Automation" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -639,7 +633,7 @@
 			};
 			name = Release;
 		};
-		69AC923130AA1BD400043F04 /* Debug */ = {
+		69AC923130AA1BD400043F04 /* Debug configuration for PBXNativeTarget "Scenario Tests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -664,7 +658,7 @@
 			};
 			name = Debug;
 		};
-		69AC923230AA1BD400043F04 /* Release */ = {
+		69AC923230AA1BD400043F04 /* Release configuration for PBXNativeTarget "Scenario Tests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -688,7 +682,7 @@
 			};
 			name = Release;
 		};
-		69CD70ED2770D4D100F91A2F /* Debug */ = {
+		69CD70ED2770D4D100F91A2F /* Debug configuration for PBXProject "Simply Filter SMS" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -744,17 +738,19 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		69CD70EE2770D4D100F91A2F /* Release */ = {
+		69CD70EE2770D4D100F91A2F /* Release configuration for PBXProject "Simply Filter SMS" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -804,17 +800,19 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		69CD70F02770D4D100F91A2F /* Debug */ = {
+		69CD70F02770D4D100F91A2F /* Debug configuration for PBXNativeTarget "Simply Filter SMS" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -853,7 +851,7 @@
 			};
 			name = Debug;
 		};
-		69CD70F12770D4D100F91A2F /* Release */ = {
+		69CD70F12770D4D100F91A2F /* Release configuration for PBXNativeTarget "Simply Filter SMS" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -890,7 +888,7 @@
 			};
 			name = Release;
 		};
-		69CD71052770D65D00F91A2F /* Debug */ = {
+		69CD71052770D65D00F91A2F /* Debug configuration for PBXNativeTarget "Message Filter Extension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Message Filter Extension/Simply Filter SMS Extension.entitlements";
@@ -916,7 +914,7 @@
 			};
 			name = Debug;
 		};
-		69CD71062770D65D00F91A2F /* Release */ = {
+		69CD71062770D65D00F91A2F /* Release configuration for PBXNativeTarget "Message Filter Extension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Message Filter Extension/Simply Filter SMS Extension.entitlements";
@@ -942,7 +940,7 @@
 			};
 			name = Release;
 		};
-		7251B4349918F3BF76CB0462 /* Release */ = {
+		7251B4349918F3BF76CB0462 /* Release configuration for PBXNativeTarget "Reporting Extension" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES;
@@ -971,64 +969,57 @@
 		0EC68CF86C4A51DD18F655DD /* Build configuration list for PBXNativeTarget "Reporting Extension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				5C3B5CB7C4D0E99189FECD9C /* Debug */,
-				7251B4349918F3BF76CB0462 /* Release */,
+				5C3B5CB7C4D0E99189FECD9C /* Debug configuration for PBXNativeTarget "Reporting Extension" */,
+				7251B4349918F3BF76CB0462 /* Release configuration for PBXNativeTarget "Reporting Extension" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		6904B73B30D1FA5700F92F60 /* Build configuration list for PBXNativeTarget "Tests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				6904B73930D1FA5700F92F60 /* Debug */,
-				6904B73A30D1FA5700F92F60 /* Release */,
+				6904B73930D1FA5700F92F60 /* Debug configuration for PBXNativeTarget "Tests" */,
+				6904B73A30D1FA5700F92F60 /* Release configuration for PBXNativeTarget "Tests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		691AA738285508EC00FCA4AF /* Build configuration list for PBXNativeTarget "Screenshots Automation" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				691AA736285508EC00FCA4AF /* Debug */,
-				691AA737285508EC00FCA4AF /* Release */,
+				691AA736285508EC00FCA4AF /* Debug configuration for PBXNativeTarget "Screenshots Automation" */,
+				691AA737285508EC00FCA4AF /* Release configuration for PBXNativeTarget "Screenshots Automation" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		69AC923330AA1BD400043F04 /* Build configuration list for PBXNativeTarget "Scenario Tests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				69AC923130AA1BD400043F04 /* Debug */,
-				69AC923230AA1BD400043F04 /* Release */,
+				69AC923130AA1BD400043F04 /* Debug configuration for PBXNativeTarget "Scenario Tests" */,
+				69AC923230AA1BD400043F04 /* Release configuration for PBXNativeTarget "Scenario Tests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		69CD70C12770D4D100F91A2F /* Build configuration list for PBXProject "Simply Filter SMS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				69CD70ED2770D4D100F91A2F /* Debug */,
-				69CD70EE2770D4D100F91A2F /* Release */,
+				69CD70ED2770D4D100F91A2F /* Debug configuration for PBXProject "Simply Filter SMS" */,
+				69CD70EE2770D4D100F91A2F /* Release configuration for PBXProject "Simply Filter SMS" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		69CD70EF2770D4D100F91A2F /* Build configuration list for PBXNativeTarget "Simply Filter SMS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				69CD70F02770D4D100F91A2F /* Debug */,
-				69CD70F12770D4D100F91A2F /* Release */,
+				69CD70F02770D4D100F91A2F /* Debug configuration for PBXNativeTarget "Simply Filter SMS" */,
+				69CD70F12770D4D100F91A2F /* Release configuration for PBXNativeTarget "Simply Filter SMS" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		69CD71042770D65D00F91A2F /* Build configuration list for PBXNativeTarget "Message Filter Extension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				69CD71052770D65D00F91A2F /* Debug */,
-				69CD71062770D65D00F91A2F /* Release */,
+				69CD71052770D65D00F91A2F /* Debug configuration for PBXNativeTarget "Message Filter Extension" */,
+				69CD71062770D65D00F91A2F /* Release configuration for PBXNativeTarget "Message Filter Extension" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */

@@ -40,7 +40,7 @@ struct FilterTesterView: View {
                                 .foregroundColor(.textSecondary)
                                 .accessibilityHidden(true)
 
-                            TextField("", text: $model.sender)
+                            TextField(text: $model.sender) { EmptyView() }
                                 .focused($focusedField, equals: .sender)
                                 .autocorrectionDisabled()
                                 .padding(.top, AppDesign.Spacing.edge)

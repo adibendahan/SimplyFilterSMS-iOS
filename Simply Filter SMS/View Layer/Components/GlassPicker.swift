@@ -72,12 +72,14 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
         }
         .horizontalDragSelection($selection, options: self.options, reduceMotion: reduceMotion)
         .accessibilityRepresentation {
-            Picker("", selection: $selection) {
+            Picker(selection: $selection) {
                 ForEach(self.options) { option in
                     content(option)
                         .tag(option)
                         .accessibilityIdentifier(option.testIdentifier.rawValue)
                 }
+            } label: {
+                EmptyView()
             }
             .pickerStyle(.segmented)
         }

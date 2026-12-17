@@ -117,7 +117,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
     private func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
         var label = Text(name)
         if let nativeName {
-            let separator = Text(" / ")
+            let separator = Text(UntranslatedText.languageSeparator)
                 .font(.small)
                 .foregroundStyle(Color.text)
             let nativeNameText = Text(nativeName)
@@ -126,7 +126,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             label = label + separator + nativeNameText
         }
         if let ruleCountText {
-            let countText = Text(" (\(ruleCountText))")
+            let countText = Text(verbatim: " (\(ruleCountText))")
                 .font(.small)
                 .foregroundStyle(Color.textSecondary)
             label = label + countText

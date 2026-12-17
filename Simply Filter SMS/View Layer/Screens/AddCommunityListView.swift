@@ -25,7 +25,7 @@ struct AddCommunityListView: View {
                 if !self.isPreviewRevealed {
                     Section {
                         HStack(spacing: AppDesign.Spacing.item) {
-                            TextField("https://", text: $model.urlText)
+                            TextField(UntranslatedText.urlPrompt, text: $model.urlText)
                                 .accessibilityLabel("a11y_communityLists_urlField"~)
                                 .keyboardType(.URL)
                                 .textContentType(.URL)

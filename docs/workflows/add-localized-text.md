@@ -20,60 +20,30 @@ Present the proposed keys and values to the user and wait for approval. Allow th
 
 ---
 
-## Step 2 — Check for plural strings (stringsdict)
+## Step 2 — Add the keys to the String Catalog
 
-Before writing anything, determine whether any of the new strings require plural forms — i.e., the string displays a count and needs different wording for singular vs. plural (e.g. "1 filter" vs. "%ld filters", "Allowed Country" vs. "Allowed Countries").
+All app text lives in `Simply Filter SMS/Resources/Localizable.xcstrings`, shared by the app and the Reporting Extension. Code reads it with `"key"~`, which the build extracts. Edit the catalog only through the Xcode MCP's String Catalog tools, never by hand.
 
-**If any string is a plural string:**
-
-- Do NOT add it to `Localizable.strings`. Plural strings live exclusively in `Localizable.stringsdict`.
-- Add the entry to `Simply Filter SMS/Resources/en.lproj/Localizable.stringsdict`, following the existing XML format exactly (copy an existing entry as template).
-- Then manually add the same entry to **every** other language's `Localizable.stringsdict` — BartyCrouch does **not** process `.stringsdict` files. The full list of language folders to update: `he`, `ar`, `es`, `fr`, `pt-BR`, `de`, `ja`, `ko`, `it`, `zh-Hans` (verify against actual `.lproj` folders in Resources/).
-- Use the correct CLDR plural categories for each language:
-  - `one`/`other`: de, es, fr, pt-BR, it
-  - `other` only: ko, ja, zh-Hans
-  - `one`/`two`/`many`/`other`: he
-  - `zero`/`one`/`two`/`few`/`many`/`other`: ar
-- After adding stringsdict entries for all languages, skip Steps 3–5 for those keys (BartyCrouch must not be run on keys that only exist in stringsdict).
-
-**If no string is a plural string:** continue to Step 3 as normal.
+- Add every approved key with `StringCatalogWriteStrings`: `key`, `managementState: manual`, `sourceValue` (the English value) and a `comment` that tells the translator where the text appears and what each format specifier is.
+- Write the code that uses each key (`"key"~`) and build, then set every key the build found to `managementState: automatic`, so it is flagged as stale once the code stops using it. A key the build can't see (a name built at runtime, or `#if DEBUG` code) stays manual.
+- **Plural strings** (a count with different wording for 1 and many, e.g. "1 filter" vs. "%ld filters"): after adding the key, write the English plural forms with `StringCatalogWriteTranslation` (`variationTranslation`, locale `en`). A plural key never also exists as a plain string.
 
 ---
 
-## Step 2b — Add to English strings file
+## Step 3 — Identify supported languages
 
-Once approved, add each non-plural key/value pair to `Simply Filter SMS/Resources/en.lproj/Localizable.strings`:
+Use `LocalizationStatus` for the project's languages; translate into every one except `en`.
 
-- Follow the existing blank-line-separated format: one `"key" = "value";` per block, blank line between each
-- Insert near related keys (same screen/domain prefix), not at the end
-
----
-
-## Step 3 — Run BartyCrouch
-
-Run:
-```bash
-cd Extras && bartycrouch update
-```
-
-BartyCrouch will add each new key as `= ""` to all existing language files. Do not manually edit any other language file before this step.
-
----
-
-## Step 4 — Identify supported languages
-
-Read the Resources directory to find all existing `.lproj` folders (excluding `en.lproj` and `Base.lproj`). These are the languages to translate into.
-
-Current supported languages (verify against actual folders):
+Current supported languages (verify against the project):
 `he`, `ar`, `es`, `fr`, `pt-BR`, `de`, `ja`, `ko`, `it`, `zh-Hans`
 
 ---
 
-## Step 5 — Translate into all supported languages
+## Step 4 — Translate into all supported languages
 
 Read `docs/localization/<code>.md` for each language first, and follow its grammar strategy, canonical terms and iOS system terms.
 
-For each language, translate every new key. Fill in the empty `""` values that BartyCrouch added.
+Load the `xcode-integration:translation` skill, then write every new key in every language with `StringCatalogWriteTranslation`. Plural keys use the language's own plural categories (`StringCatalogTranslationContext` lists the ones it needs).
 
 **Rules that apply to every translation:**
 
@@ -81,7 +51,7 @@ For each language, translate every new key. Fill in the empty `""` values that B
 - Preserve all format specifiers exactly: `%ld`, `%@`, `%1$@` etc.
 - Preserve `**bold**` markdown in long-form strings
 - Preserve `\n` newlines
-- Match the tone and register of existing strings in that language file
+- Match the tone and register of existing strings in that language
 - Keep translations as close to the English character count as possible — especially for buttons, labels, and titles
 
 ### iOS system terms
@@ -106,7 +76,7 @@ If any string refers to an iOS system UI element (folder names, app names, Setti
 
 ---
 
-## Step 6 — Length constraint review
+## Step 5 — Length constraint review
 
 After translating all languages, flag any string where `len(translation) / len(english_source) > 2.0` (ignoring format specifiers in the ratio).
 
@@ -127,9 +97,9 @@ Apply chosen values. Also scan all translations for any em dash (—) and replac
 
 ---
 
-## Step 7 — Verify
+## Step 6 — Verify
 
-Confirm that every new key now has a non-empty translation in every language file. Report any that are still empty.
+For every language, `StringCatalogRead` with `query: translation.new` must list none of the new keys. Report any that do, then build.
 
 ---
 

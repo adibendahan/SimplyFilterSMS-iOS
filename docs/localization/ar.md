@@ -94,7 +94,7 @@ Tight constraint keys — all within limits:
 
 ## 4f. Plural Handling
 
-Arabic has 6 CLDR plural categories. A `.stringsdict` file is created with all 6 forms for `general_active_count`:
+Arabic has 6 CLDR plural categories. `general_active_count` uses all 6 forms:
 
 - **zero**: لا مرشّحات
 - **one**: مرشّح واحد

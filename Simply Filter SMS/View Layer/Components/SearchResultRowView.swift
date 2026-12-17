@@ -227,7 +227,7 @@ extension SearchResultRowView.Row {
     private static func joined(_ parts: [String?]) -> String? {
         let presentParts = parts.compactMap { $0 }.filter { !$0.isEmpty }
         guard !presentParts.isEmpty else { return nil }
-        return presentParts.joined(separator: " · ")
+        return presentParts.joined(separator: " \(UntranslatedText.separator) ")
     }
 }
 

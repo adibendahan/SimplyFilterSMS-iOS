@@ -43,7 +43,8 @@ final class SiriIntentsTests {
     ])
     func `Check Message names each folder`(action: ILMessageFilterAction, folderKey: String) {
         let reply = CheckMessageIntent.reply(for: MessageEvaluationResult(action: action))
-        #expect(reply == String(format: "siri_checkMessage_folder"~, folderKey~))
+        let folderName = Bundle.main.localizedString(forKey: folderKey, value: nil, table: nil)
+        #expect(reply == String(format: "siri_checkMessage_folder"~, folderName))
     }
 
     @Test(arguments: [nil, "  ", " 12345 "])

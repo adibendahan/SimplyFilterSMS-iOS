@@ -46,7 +46,7 @@ struct CommunityListRow: View {
                             .minimumScaleFactor(0.8)
 
                         if let ruleCountText = self.ruleCountText {
-                            Text("(\(ruleCountText))")
+                            Text(verbatim: "(\(ruleCountText))")
                                 .font(.small)
                                 .foregroundColor(.textSecondary)
                                 .lineLimit(1)
@@ -106,7 +106,7 @@ struct CommunityListRow: View {
                     .accessibilityLabel(self.communityList.localeName ?? localeLabel)
             }
             if self.communityList.localeLabel != nil, self.communityList.author != nil {
-                Text("·")
+                Text(UntranslatedText.separator)
                     .accessibilityHidden(true)
             }
             if let author = self.communityList.author {

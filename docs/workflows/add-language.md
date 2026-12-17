@@ -13,13 +13,11 @@ Confirm: language name, BCP-47 code, writing direction (LTR or RTL), and whether
 
 ---
 
-## Step 2 — Read source files
+## Step 2 — Read source strings
 
-Read both existing strings files in full:
-- `Simply Filter SMS/Resources/en.lproj/Localizable.strings`
-- `Simply Filter SMS/Resources/he.lproj/Localizable.strings`
+All app text lives in `Simply Filter SMS/Resources/Localizable.xcstrings`. Read it only through the Xcode MCP's String Catalog tools, never as a file: `StringCatalogRead` lists the keys, and `StringCatalogReadMetadata` (up to 50 keys a call) gives each one's English value, and with `locale: he` its Hebrew one.
 
-These are the two references. English is the source of truth for keys and meaning. Hebrew shows how RTL and informal plural-address strategies were applied in practice.
+English and Hebrew are the two references. English is the source of truth for keys and meaning. Hebrew shows how RTL and informal plural-address strategies were applied in practice.
 
 ---
 
@@ -128,44 +126,17 @@ Define the tone to match the app's character:
 
 ---
 
-## Step 4 — Create the `.stringsdict` plural file
+## Step 4 — Add the language to the project
 
-Every locale in this project has a `Localizable.stringsdict` file. Always create one automatically — do not ask.
-
-The stringsdict contains every plural entry in `en.lproj/Localizable.stringsdict` (for example `general_active_count`: "1 filter" vs "%ld filters").
-
-Use the **CLDR plural categories** for the target language. Common patterns:
-- **2 categories** (`one`, `other`): most European languages (Spanish, French, …)
-- **3 categories** (`one`, `few`, `other`): Russian, Polish, …
-- **6 categories** (`zero`, `one`, `two`, `few`, `many`, `other`): Arabic
-- **1 category** (`other` only): Korean, Japanese, Chinese — but still define `zero` explicitly for "no filters" / "no countries" UX
-
-Always include a `zero` case in `general_active_count` if it improves the UX (e.g. "No filters" instead of "0 filters"), even if CLDR doesn't require it for that language.
-
-Create `Simply Filter SMS/Resources/<code>.lproj/Localizable.stringsdict` with every entry translated. Use the English `en.lproj/Localizable.stringsdict` as the structural template — match its exact XML format and key order, substituting the correct plural categories and translations for the target language.
-
-Plural rules apply only through `String.localizedStringWithFormat()`, which the app already uses.
+Load the `xcode-integration:translation-coordinator` skill, then call `LocalizationPlanner` with `targetLocaleIdentifiers: ["<code>"]`. It adds the language to the project, builds, and syncs the String Catalogs; afterwards `git diff` on the project shows `<code>` in `knownRegions`. Never edit `project.pbxproj` yourself.
 
 ---
 
-## Step 5 — Create the strings file and populate keys via BartyCrouch
+## Step 5 — Translate every string
 
-**Do NOT manually copy or translate keys from English at this step.**
+Load the `xcode-integration:translation` skill, then write every key in the catalog for `<code>` with `StringCatalogWriteTranslation`, using the translation guide. Do not skip any key. The other catalogs `LocalizationPlanner` reports (such as `AppShortcuts.xcstrings`) are translated the same way.
 
-1. Create an empty `Simply Filter SMS/Resources/<code>.lproj/Localizable.strings` containing only a header comment:
-   ```
-   /* Localizable.strings — <Language Name> */
-   ```
-
-2. Run BartyCrouch to populate all current keys as empty strings:
-   ```bash
-   cd Extras && bartycrouch update
-   ```
-   BartyCrouch will find the new file and add every key from the English source with `= ""` values.
-
-3. Read the newly populated `<code>.lproj/Localizable.strings` file (do not read English — BartyCrouch has already seeded all the keys).
-
-4. Translate every empty `""` value in place using the translation guide. Do not skip any key.
+**Plurals:** keys that vary by count (for example `general_active_count`: "1 filter" vs "%ld filters") take the target language's CLDR plural categories; `StringCatalogTranslationContext` lists the ones it needs. Always include a `zero` case in `general_active_count` if it improves the UX (e.g. "No filters" instead of "0 filters"), even if CLDR doesn't require it for that language. Plural rules apply only through `String.localizedStringWithFormat()`, which the app already uses.
 
 **Format rules:**
 - Preserve all format specifiers exactly: `%ld`, `%@`, `%1$@` etc.
@@ -173,8 +144,6 @@ Plural rules apply only through `String.localizedStringWithFormat()`, which the 
 - Preserve `\n` newlines in multi-line strings
 - Apply the translation guide strictly — canonical terms, length constraints, grammar strategy
 - **Never use an em dash (—). Always use a hyphen-minus (-) instead.**
-
-After translating, verify key count matches English by counting `=` occurrences in both files.
 
 ---
 
@@ -196,7 +165,7 @@ Key: autoFilter_ON
   Option B: "SÍ" (2) — natural but changes meaning (Yes vs On)
   Option C: "ACT." (4) — abbreviated, less natural
 
-Key: tipJar_title
+Key: tipJar_menuItem
   EN: "Tip Jar" (7)  →  Current: "Bote de propinas" (16)  [2.3×]
   Option A: "Propinas" (8) — drops "bote de", still clear and concise
   Option B: "Donativos" (9) — slightly different nuance (donation vs tip)
@@ -210,13 +179,13 @@ Options:
 - "Review one by one" — ask per-string (use one AskUserQuestion per string, up to 4 at a time)
 - "Keep originals" — accept the longer translations as-is
 
-**If "Apply all suggested":** update every flagged string in the `.strings` file with Option A.
+**If "Apply all suggested":** rewrite every flagged string with Option A.
 
 **If "Review one by one":** batch the flagged strings into groups of 4, ask AskUserQuestion for each batch (one question per string, up to 4 per call), then apply chosen values.
 
 **If "Keep originals":** no changes, proceed.
 
-After any edits, re-verify key count matches English. Also scan for any em dash (—) characters and replace them with a hyphen-minus (-).
+After any edits, scan for any em dash (—) characters and replace them with a hyphen-minus (-).
 
 ---
 
@@ -232,26 +201,13 @@ After the length review, do one final read-through checking for these three issu
 
 ---
 
-## Step 6 — Register the locale in Xcode
+## Step 6 — Verify every key is translated
 
-`project.pbxproj` is never edited by hand or by a script (`docs/rules/XCODE_AND_TESTS.md`). Stop and ask the owner to add the language in Xcode: the project's Info tab, Localizations, +, keeping the `<code>.lproj/Localizable.strings` and `Localizable.stringsdict` files this workflow already wrote. Before asking, record `shasum` of both new files; wait until the owner says it's done.
-
-Then check that nothing was lost: both files still have the same `shasum` (they are new, so `git diff` can't show a change to them), and `git diff` on the project shows `<code>` added to `knownRegions` and to both localized groups. If Xcode replaced either file, say so and stop.
+`StringCatalogRead` with `query: translation.new` and `locale: <code>` must return no keys, for every catalog. Report any that it does, translate them, then build.
 
 ---
 
-## Step 7 — Verify key parity
-
-Do a final key-parity check:
-- Read `en.lproj/Localizable.strings` and list all keys
-- Read the new `<code>.lproj/Localizable.strings` and list all keys
-- Report any missing or extra keys
-
-If all keys are present: confirm and move to the next step.
-
----
-
-## Step 7b — Translate the GitHub Pages site
+## Step 7 — Translate the GitHub Pages site
 
 The GitHub Pages site (`Extras/github-pages/`) carries its own text for the Community Lists guide, its list tester, the submit page, and the privacy and support pages: one file per language in `Extras/github-pages/strings/`.
 
@@ -262,7 +218,7 @@ The GitHub Pages site (`Extras/github-pages/`) carries its own text for the Comm
      ...
    };
    ```
-2. **`app.*` keys are the app's own strings,** so the site uses the exact words the app shows. Copy them from the new `<code>.lproj/Localizable.strings`, converting `%@` and `%ld` to `{0}`:
+2. **`app.*` keys are the app's own strings,** so the site uses the exact words the app shows. Copy them from the new language's values in the catalog, converting `%@` and `%ld` to `{0}`:
 
    | Site key | App key |
    |---|---|
@@ -342,11 +298,8 @@ These are edited at [appstoreconnect.apple.com](https://appstoreconnect.apple.co
 At the end, report:
 - Language added and locale code
 - Translation guide location: `docs/localization/<code>.md`
-- Strings file: `Simply Filter SMS/Resources/<code>.lproj/Localizable.strings`
-- Plural `.stringsdict`: created, with every entry in the English file
-- Key count (must match English)
+- Every catalog key translated (`translation.new` empty for `<code>`)
 - GitHub Pages site: `Extras/github-pages/strings/<code>.js` created and the language registered (key count matches `en.js`)
-- Language added in Xcode by the owner, and the files checked afterward: yes/no
 - Strings that exceeded the length constraint (flagged for layout review)
 - Test launch argument: `-AppleLanguages (<code>)`
 - App Store metadata: reminder that it needs separate action in App Store Connect

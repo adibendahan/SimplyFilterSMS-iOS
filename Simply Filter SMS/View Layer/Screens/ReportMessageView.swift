@@ -36,7 +36,7 @@ struct ReportMessageView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundColor(.textSecondary)
 
-                        TextField("", text: $model.sender)
+                        TextField(text: $model.sender) { EmptyView() }
                             .focused($focusedField, equals: .sender)
                             .padding(.top, AppDesign.Spacing.edge)
                             .accessibilityIdentifier(TestIdentifier.testSenderInput.rawValue)
@@ -51,7 +51,7 @@ struct ReportMessageView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .foregroundColor(.textSecondary)
 
-                        TextField("", text: $model.text, axis: .vertical)
+                        TextField(text: $model.text, axis: .vertical) { EmptyView() }
                             .lineLimit(4...)
                             .focused($focusedField, equals: .text)
                             .padding(.top, AppDesign.Spacing.edge)

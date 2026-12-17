@@ -400,6 +400,6 @@ extension FilterCase {
 }
 
 postfix operator ~
-postfix func ~ (string: String) -> String {
-    return NSLocalizedString(string, comment: "")
+postfix func ~ (string: String.LocalizationValue) -> String {
+    return String(localized: string)
 }

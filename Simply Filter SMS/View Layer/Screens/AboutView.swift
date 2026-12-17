@@ -42,7 +42,7 @@ struct AboutView: View {
                             .accessibilityHidden(true)
                     } content: {
                         VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
-                            Text("Simply Filter SMS")
+                            Text(UntranslatedText.appName)
                                 .font(.hero)
                                 .foregroundColor(.text)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -50,7 +50,7 @@ struct AboutView: View {
                             Button {
                                 model.setClipboard(content: "v\(appVersion) (\(appBuild))", displayName: "a11y_about_versionCopied"~)
                             } label: {
-                                Text("v\(appVersion) (\(appBuild))")
+                                Text(verbatim: "v\(appVersion) (\(appBuild))")
                                     .font(.small)
                                     .foregroundColor(.textSecondary)
                                     .padding(.horizontal, AppDesign.Spacing.item)
@@ -59,7 +59,7 @@ struct AboutView: View {
                                     .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Version \(appVersion)")
+                            .accessibilityLabel(Text(verbatim: "Version \(appVersion)"))
                             .accessibilityHint("a11y_about_versionHint"~)
                         }
                     }
@@ -147,7 +147,7 @@ struct AboutView: View {
                     Link(destination: .appTwitterURL) {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
-                                Text("X")
+                                Text(UntranslatedText.xName)
                                     .foregroundColor(.text)
                                 Text("aboutView_twitter"~)
                                     .foregroundColor(.textSecondary)

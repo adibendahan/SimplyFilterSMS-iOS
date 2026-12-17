@@ -113,7 +113,7 @@ struct FilterTransferTypeRow: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if self.willClear {
-                    Text("\(Image(systemName: "exclamationmark.triangle.fill")) \("importFilters_willClear"~)")
+                    (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text(verbatim: " ") + Text("importFilters_willClear"~))
                         .font(.tiny)
                         .foregroundColor(.textError)
                         .padding(.leading, AppDesign.Spacing.item)

@@ -405,7 +405,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                     Button {
                         self.model.setSelectedChoice(for: rule, choice: choice)
                     } label: {
-                        Text("\(choice)")
+                        Text(choice, format: .number)
                     }
                 }
         } label: {
