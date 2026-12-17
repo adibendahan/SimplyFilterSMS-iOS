@@ -42,7 +42,7 @@ struct AddCommunityListView: View {
                     } footer: {
                         if case .failed(let error) = self.model.previewState {
                             Label(error.message, systemImage: "exclamationmark.circle")
-                                .foregroundColor(.textError)
+                                .foregroundStyle(Color.textError)
                                 .transition(.motion(.opacity.combined(with: .move(edge: .top))))
                                 .accessibilityIdentifier(TestIdentifier.communityListError.rawValue)
                         }
@@ -70,14 +70,14 @@ struct AddCommunityListView: View {
                                 FilterTransferTypeRow(filterType: filterType,
                                                       count: self.areCountsShown ? self.model.candidates(for: filterType).count : 0)
                             }
-                            .accentColor(Color(.tertiaryLabel))
+                            .tint(Color(.tertiaryLabel))
                             .previewReveal(index: index + 1)
                         }
                     } header: {
                         Text("filterList_filters"~)
                     } footer: {
                         Text(self.model.didFailToSubscribe ? "communityLists_error_subscribeFailed"~ : "communityLists_trustNote"~)
-                            .foregroundColor(self.model.didFailToSubscribe ? .textError : .textSecondary)
+                            .foregroundStyle(self.model.didFailToSubscribe ? Color.textError : Color.textSecondary)
                     }
                 }
             } // List
@@ -94,7 +94,7 @@ struct AddCommunityListView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -312,8 +312,6 @@ extension AddCommunityListView.PreviewState {
 
 
 //MARK: - Preview -
-struct AddCommunityListView_Previews: PreviewProvider {
-    static var previews: some View {
-        AddCommunityListView(model: AddCommunityListView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    AddCommunityListView(model: AddCommunityListView.ViewModel(appManager: AppManager.previews))
 }

@@ -136,7 +136,7 @@ final class FiltersViewModelTests {
         let allowRow = FilterRowView.ViewModel(filter: allowFilter, appManager: self.appManager)
 
         // Verify
-        let withCase = String(format: "filterSummary_caseSensitive"~, "filterSummary_sender_exact"~)
+        let withCase = String.localizedStringWithFormat("filterSummary_caseSensitive"~, "filterSummary_sender_exact"~)
         #expect(denyRow.optionsSummary == withCase)
         #expect(denyRow.leadingIconName == FilterTarget.sender.icon)
         #expect(denyRow.optionIconNames == [FilterMatching.exact.icon, FilterCase.caseSensitive.icon])

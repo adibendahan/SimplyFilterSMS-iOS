@@ -89,7 +89,7 @@ struct EnableExtensionStepView: View {
             .padding(.bottom, AppDesign.Spacing.edge)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(String(format: "a11y_enableExtension_stepLabel"~, step.stepNumber, step.title, step.description))
+        .accessibilityLabel(String.localizedStringWithFormat("a11y_enableExtension_stepLabel"~, step.stepNumber, step.title, step.description))
         .task(id: isActive) {
             guard step.isToggle else { return }
             if isActive {

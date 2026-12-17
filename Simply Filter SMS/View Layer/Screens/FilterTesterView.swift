@@ -37,7 +37,7 @@ struct FilterTesterView: View {
                             Text("testFilters_senderTitle"~)
                                 .font(.tiny)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .accessibilityHidden(true)
 
                             TextField(text: $model.sender) { EmptyView() }
@@ -58,7 +58,7 @@ struct FilterTesterView: View {
                             Text("testFilters_messageTitle"~)
                                 .font(.tiny)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .accessibilityHidden(true)
 
                             TextEditor(text: $model.text)
@@ -92,7 +92,7 @@ struct FilterTesterView: View {
 
                     Text("testFilters_footer"~)
                         .font(.small)
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, AppDesign.Spacing.edge + AppDesign.Spacing.rowMargin)
                         .padding(.top, AppDesign.Spacing.item)
@@ -118,7 +118,7 @@ struct FilterTesterView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)

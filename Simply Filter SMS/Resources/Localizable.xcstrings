@@ -18270,72 +18270,73 @@
         }
       }
     },
-    "general_copyright" : {
+    "general_copyright %@" : {
+      "comment" : "Copyright line in the footer of About and Help. %@ is the current year, already formatted.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld عدي بن-دهان. جميع الحقوق محفوظة."
+            "value" : "© %@ عدي بن-دهان. جميع الحقوق محفوظة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. Alle Rechte vorbehalten."
+            "value" : "© %@ Adi Ben-Dahan. Alle Rechte vorbehalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. All rights reserved."
+            "value" : "© %@ Adi Ben-Dahan. All rights reserved."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. Todos los derechos reservados."
+            "value" : "© %@ Adi Ben-Dahan. Todos los derechos reservados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. Tous droits réservés."
+            "value" : "© %@ Adi Ben-Dahan. Tous droits réservés."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld עדי בן-דהן, כל הזכויות שמורות."
+            "value" : "© %@ עדי בן-דהן, כל הזכויות שמורות."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. Tutti i diritti riservati."
+            "value" : "© %@ Adi Ben-Dahan. Tutti i diritti riservati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. 全著作権所有。"
+            "value" : "© %@ Adi Ben-Dahan. 全著作権所有。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. 모든 권리 보유."
+            "value" : "© %@ Adi Ben-Dahan. 모든 권리 보유."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan. Todos os direitos reservados."
+            "value" : "© %@ Adi Ben-Dahan. Todos os direitos reservados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© %ld Adi Ben-Dahan。保留所有权利。"
+            "value" : "© %@ Adi Ben-Dahan。保留所有权利。"
           }
         }
       }
@@ -20091,72 +20092,73 @@
         }
       }
     },
-    "importFilters_willClear" : {
+    "importFilters_willClear %@" : {
+      "comment" : "Warning under a filter type in the import preview when importing will delete that type's current filters. %@ is a warning-triangle icon; keep it at the start of the sentence.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ستُحذف كل الفلاتر الموجودة"
+            "value" : "%@ ستُحذف كل الفلاتر الموجودة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle vorhandenen Filter werden gelöscht"
+            "value" : "%@ Alle vorhandenen Filter werden gelöscht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All existing filters will be deleted"
+            "value" : "%@ All existing filters will be deleted"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todos los filtros existentes"
+            "value" : "%@ Se eliminarán todos los filtros existentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les filtres existants seront supprimés"
+            "value" : "%@ Tous les filtres existants seront supprimés"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל הפילטרים הקיימים יימחקו"
+            "value" : "%@ כל הפילטרים הקיימים יימחקו"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti i filtri esistenti verranno eliminati"
+            "value" : "%@ Tutti i filtri esistenti verranno eliminati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既存のフィルタはすべて削除されます"
+            "value" : "%@ 既存のフィルタはすべて削除されます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기존 필터가 모두 삭제됩니다"
+            "value" : "%@ 기존 필터가 모두 삭제됩니다"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os filtros existentes serão excluídos"
+            "value" : "%@ Todos os filtros existentes serão excluídos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有现有过滤器都将被删除"
+            "value" : "%@ 所有现有过滤器都将被删除"
           }
         }
       }

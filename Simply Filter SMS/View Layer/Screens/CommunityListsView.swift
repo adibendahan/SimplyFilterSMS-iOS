@@ -366,10 +366,8 @@ extension CommunityListsView {
 
 
 //MARK: - Preview -
-struct CommunityListsView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            CommunityListsView(model: CommunityListsView.ViewModel(appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        CommunityListsView(model: CommunityListsView.ViewModel(appManager: AppManager.previews))
     }
 }

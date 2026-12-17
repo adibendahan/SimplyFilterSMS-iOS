@@ -12,12 +12,12 @@ struct FooterView: View {
         VStack (alignment: .center, spacing: 0) {
             Rectangle()
                 .frame(height: AppDesign.Apple.separatorWidth, alignment: .bottom)
-                .foregroundColor(Color(.separator))
+                .foregroundStyle(Color(.separator))
                 .padding(.bottom, AppDesign.Spacing.item)
             Text(verbatim: self.footerText)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.small)
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
                 .multilineTextAlignment(.center)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
@@ -29,7 +29,8 @@ struct FooterView: View {
     //MARK: Private
     private var footerText: String {
         let year = Calendar.current.component(.year, from: Date())
-        let copyright = String(format: "general_copyright"~, year)
+        let yearText = year.formatted(.number.grouping(.never))
+        let copyright = "general_copyright \(yearText)"~
         return "\(UntranslatedText.appName) v\(appVersion)\n\(copyright)"
     }
 }
@@ -61,9 +62,7 @@ private struct FooterBackground: ViewModifier {
 }
 
 #if !REPORTING_EXTENSION
-struct FooterView_Previews: PreviewProvider {
-    static var previews: some View {
-        FooterView()
-    }
+#Preview {
+    FooterView()
 }
 #endif

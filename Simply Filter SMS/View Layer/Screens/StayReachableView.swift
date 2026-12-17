@@ -93,7 +93,7 @@ struct StayReachableView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -384,9 +384,9 @@ extension StayReachableView {
                 let isolatedText = "\u{2068}" + trimmedText + "\u{2069}"
                 let sentence: String?
                 if self.isAlreadyAllowed(trimmedText, excluding: section.restoredFilters[field]) {
-                    sentence = String(format: self.localizedString("stayReachable_alreadyAllowed", in: section.language), isolatedText)
+                    sentence = String.localizedStringWithFormat(self.localizedString("stayReachable_alreadyAllowed", in: section.language), isolatedText)
                 } else if self.isRepeated(field, in: section) {
-                    sentence = String(format: self.localizedString("stayReachable_enteredTwice", in: section.language), isolatedText)
+                    sentence = String.localizedStringWithFormat(self.localizedString("stayReachable_enteredTwice", in: section.language), isolatedText)
                 } else {
                     sentence = nil
                 }
@@ -529,12 +529,10 @@ extension StayReachableField: TestIdentifiable {
 
 
 //MARK: - Preview -
-struct StayReachableView_Previews: PreviewProvider {
-    static var previews: some View {
-        let model = StayReachableView.ViewModel(appManager: AppManager.previews)
-        let english = StayReachableView.LanguageSection(language: .english)
-        let hebrew = StayReachableView.LanguageSection(language: Locale.LanguageCode("he"))
-        model.sections = [english, hebrew]
-        return StayReachableView(model: model)
-    }
+#Preview {
+    let model = StayReachableView.ViewModel(appManager: AppManager.previews)
+    let english = StayReachableView.LanguageSection(language: .english)
+    let hebrew = StayReachableView.LanguageSection(language: Locale.LanguageCode("he"))
+    model.sections = [english, hebrew]
+    return StayReachableView(model: model)
 }

@@ -58,7 +58,7 @@ struct AddFilterIntent: AppIntent {
                                                      filterCase: Self.filterCase,
                                                      excluding: nil) {
             Log.debug("siri add filter, type: \(filterType), spoken: \(self.text), text: \(filterText) → duplicate")
-            message = String(format: "siri_addFilter_duplicate"~, filterText)
+            message = String.localizedStringWithFormat("siri_addFilter_duplicate"~, filterText)
         }
         else if persistenceManager.addFilter(text: filterText,
                                              type: filterType,
@@ -67,7 +67,7 @@ struct AddFilterIntent: AppIntent {
                                              filterMatching: Self.filterMatching,
                                              filterCase: Self.filterCase) != nil {
             Log.debug("siri add filter, type: \(filterType), spoken: \(self.text), text: \(filterText) → added")
-            message = String(format: self.list.addedFormat, filterText)
+            message = String.localizedStringWithFormat(self.list.addedFormat, filterText)
         }
         else {
             Log.debug("siri add filter, type: \(filterType), spoken: \(self.text), text: \(filterText) → not saved")

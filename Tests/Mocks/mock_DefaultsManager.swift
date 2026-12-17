@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftUI
-import XCTest
 @testable import Simply_Filter_SMS
 
 class mock_DefaultsManager: DefaultsManagerProtocol {

@@ -181,7 +181,7 @@ extension SearchResultRowView.Row {
 
     private init(communityList: CommunityListItem, kind: SearchResultKind) {
         let ruleCountText = communityList.ruleCount.map { String.localizedStringWithFormat("autoFilter_ruleCount"~, $0) }
-        let authorText = communityList.author.map { String(format: "communityLists_byAuthor"~, $0) }
+        let authorText = communityList.author.map { String.localizedStringWithFormat("communityLists_byAuthor"~, $0) }
         self.init(kind: kind,
                   result: .communityList(communityList),
                   title: communityList.name,

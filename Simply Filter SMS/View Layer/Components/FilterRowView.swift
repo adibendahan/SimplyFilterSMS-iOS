@@ -74,7 +74,7 @@ struct FilterRowView: View {
     private var languageRow: some View {
         return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
             self.leadingIcon
-                .accessibilityLabel(String(format: "a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
+                .accessibilityLabel(String.localizedStringWithFormat("a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
 
             Text(self.model.languageName)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -345,10 +345,8 @@ extension FilterRowView {
 
 
 //MARK: - Preview -
-struct FilterRowView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
     }
 }

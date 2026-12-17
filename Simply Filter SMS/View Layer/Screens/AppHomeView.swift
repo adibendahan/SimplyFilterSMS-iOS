@@ -59,7 +59,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
                         .listRowBackground(self.sidebarRowBackground(for: screen))
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
                 } header: {
                     Spacer()
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
@@ -80,7 +80,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(Color.surfaceRow)
                         .revealHighlight(isRevealed: self.model.revealedSmartFilter == rule)
                         .if(rule.subtitle != nil) {
-                            $0.accessibilityHint(String(format: "a11y_home_shortSenderHint"~, self.model.shortSenderChoice))
+                            $0.accessibilityHint(String.localizedStringWithFormat("a11y_home_shortSenderHint"~, self.model.shortSenderChoice))
                                 .accessibilityAction(named: "a11y_home_shortSenderAction"~) {
                                     let next = self.model.shortSenderChoice >= 6 ? 3 : self.model.shortSenderChoice + 1
                                     self.model.setSelectedChoice(for: rule, choice: next)
@@ -103,7 +103,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(self.sidebarRowBackground(for: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
 
                     ForEach(FilterType.allCases.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.self) { filterType in
                         userFilterRow(filterType: filterType)
@@ -113,7 +113,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                         .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
-                        .accentColor(Color(.tertiaryLabel))
+                        .tint(Color(.tertiaryLabel))
                     }
                 } header: {
                     Text("autoFilter_yourFilters"~)
@@ -318,7 +318,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             .adaptiveIconColumn()
         } else {
             Image(systemName: rule.icon)
-                .foregroundColor(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
+                .foregroundStyle(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
                 .font(.plain.weight(rule.iconWeight))
                 .bounceOnAppear(isShown: self.model.revealedSmartFilter == rule, delay: SearchMotion.revealBounceDelay, bouncesOnTap: true)
                 .adaptiveIconColumn()
@@ -330,14 +330,14 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
             let color = rule.isDestructive && model.rules[index].state ? Color.textError : .text
             Text(rule.title)
-                .foregroundColor(color.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
+                .foregroundStyle(color.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let subtitle = rule.subtitle,
                let action = rule.action,
                let actionTitle = rule.actionTitle {
                 smartFilterShortSenderControls(
-                    subtitle: String(format: subtitle, self.model.shortSenderChoice),
+                    subtitle: String.localizedStringWithFormat(subtitle, self.model.shortSenderChoice),
                     action: action,
                     actionTitle: actionTitle,
                     rule: rule)
@@ -395,7 +395,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         AdaptiveFlowRow {
             Text(subtitle)
                 .font(.tiny)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Menu {
@@ -421,7 +421,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         AdaptiveFlowRow {
             Text(self.model.selectedCountriesSummary)
                 .font(.tiny)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -441,7 +441,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
         AdaptiveRow {
             Image(systemName: "person.2.fill")
-                .foregroundColor(.indigo)
+                .foregroundStyle(Color.indigo)
                 .adaptiveIconColumn()
         } content: {
             Text("communityLists_title"~)
@@ -449,7 +449,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
                 .limitedDynamicTypeSize()
         }
@@ -461,7 +461,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
         AdaptiveRow {
             Image(systemName: filterType.iconName)
-                .foregroundColor(filterType.iconColor)
+                .foregroundStyle(filterType.iconColor)
                 .adaptiveIconColumn()
         } content: {
             Text(filterType.name)
@@ -469,7 +469,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
                 .limitedDynamicTypeSize()
         }
@@ -1202,10 +1202,8 @@ extension AppHomeView {
 
 
 //MARK: - Preview -
-struct AppHomeView_Previews: PreviewProvider {
-    static var previews: some View {
-        AppHomeView(model: AppHomeView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    AppHomeView(model: AppHomeView.ViewModel(appManager: AppManager.previews))
 }
 
 

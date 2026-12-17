@@ -223,7 +223,7 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
                     }
                 },
                 label: {
-                    Text(String(format: "filterList_deleteFiltersCount"~, self.model.selectedFilters.count))
+                    Text(String.localizedStringWithFormat("filterList_deleteFiltersCount"~, self.model.selectedFilters.count))
                 })
             .buttonStyle(.borderedProminent)
             .tint(Color.destructive)
@@ -485,10 +485,8 @@ extension FiltersView {
 
 
 //MARK: - Preview -
-struct FiltersView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
     }
 }

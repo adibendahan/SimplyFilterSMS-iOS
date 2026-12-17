@@ -333,10 +333,8 @@ extension FilterListLanguagesView {
 
 
 //MARK: - Preview -
-struct FilterListLanguagesView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            FilterListLanguagesView(model: FilterListLanguagesView.ViewModel(appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        FilterListLanguagesView(model: FilterListLanguagesView.ViewModel(appManager: AppManager.previews))
     }
 }

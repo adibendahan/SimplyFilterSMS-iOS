@@ -26,7 +26,7 @@ struct CountryListView: View {
             Section {
                 Text(.init("autoFilter_countryAllowlist_explanation"~))
                     .font(.small)
-                    .foregroundColor(.textSecondary)
+                    .foregroundStyle(Color.textSecondary)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: AppDesign.Spacing.edge, leading: 0, bottom: AppDesign.Spacing.edge, trailing: 0))
             }
@@ -35,7 +35,7 @@ struct CountryListView: View {
             let unselected = model.unselectedEntries
 
             if !selected.isEmpty {
-                Section(header: Text(String(format: "autoFilter_countryAllowlist_section_allowed"~, selected.count))
+                Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_allowed"~, selected.count))
                     .accessibilityAddTraits(.isHeader)) {
                     ForEach(selected, id: \.callingCode) { entry in
                         rowView(entry)
@@ -44,7 +44,7 @@ struct CountryListView: View {
             }
 
             if !unselected.isEmpty {
-                Section(header: Text(String(format: "autoFilter_countryAllowlist_section_blocked"~, unselected.count))
+                Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_blocked"~, unselected.count))
                     .accessibilityAddTraits(.isHeader)) {
                     ForEach(unselected, id: \.callingCode) { entry in
                         rowView(entry)
@@ -55,7 +55,7 @@ struct CountryListView: View {
             if unselected.isEmpty && selected.isEmpty {
                 Section {
                     Text("general_noResults"~)
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
         }
@@ -71,7 +71,7 @@ struct CountryListView: View {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
                 .tint(.primary)
                 .accessibilityLabel("general_close"~)
@@ -95,10 +95,10 @@ struct CountryListView: View {
             } content: {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                     Text(entry.displayName)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                     Text(entry.callingCode)
                         .font(.tiny)
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
             } trailing: {
                 if model.isSelected(entry) {
@@ -217,8 +217,6 @@ extension CountryListView {
 
 
 //MARK: - Preview -
-struct CountryListView_Previews: PreviewProvider {
-    static var previews: some View {
-        CountryListView(model: CountryListView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    CountryListView(model: CountryListView.ViewModel(appManager: AppManager.previews))
 }

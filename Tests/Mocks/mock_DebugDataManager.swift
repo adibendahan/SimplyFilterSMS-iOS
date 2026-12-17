@@ -5,7 +5,7 @@
 //  Created by Adi Ben-Dahan on 04/04/2026.
 //
 
-import XCTest
+import Foundation
 @testable import Simply_Filter_SMS
 
 class mock_DebugDataManager: DebugDataManagerProtocol {

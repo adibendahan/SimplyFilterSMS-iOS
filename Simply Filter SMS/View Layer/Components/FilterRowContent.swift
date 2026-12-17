@@ -55,7 +55,7 @@ enum FilterRowContent {
             sentence = "filterSummary_body_regex"~
         }
         let isCaseSensitive = Self.isCaseSensitive(matching: matching, filterCase: filterCase)
-        let summary = isCaseSensitive ? String(format: "filterSummary_caseSensitive"~, sentence) : sentence
+        let summary = isCaseSensitive ? String.localizedStringWithFormat("filterSummary_caseSensitive"~, sentence) : sentence
         return summary
     }
 

@@ -118,7 +118,7 @@ struct TipJarView: View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             Text("tipJar_chooseATip"~)
                 .font(.small)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .textCase(.uppercase)
                 .padding(.leading, AppDesign.Spacing.tight)
                 .settle(isShown: self.hasAppeared, delay: TipJarMotion.pickerDelay)
@@ -126,7 +126,7 @@ struct TipJarView: View {
             if !self.model.isLoading && self.model.options.isEmpty {
                 Text("tipJar_unavailable"~)
                     .font(.plain)
-                    .foregroundColor(.textSecondary)
+                    .foregroundStyle(Color.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, AppDesign.Spacing.rowMargin)
@@ -159,7 +159,7 @@ struct TipJarView: View {
         return ZStack {
             Text(verbatim: "\(tier.displayName) \(UntranslatedText.separator) \(tier.tierDescription)")
                 .font(self.isCompact ? .small : .detail)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .adaptiveLineLimit(1)
                 .minimumScaleFactor(0.8)
                 .id(tier)
@@ -173,7 +173,7 @@ struct TipJarView: View {
         Button {
             Task { await self.model.purchaseSelectedTier() }
         } label: {
-            Text(String(format: "tipJar_tipButton"~, self.model.selectedDisplayPrice))
+            Text(String.localizedStringWithFormat("tipJar_tipButton"~, self.model.selectedDisplayPrice))
                 .contentTransition(.numericText())
                 .spinnerSwap(isActive: self.model.isPurchasing, tint: Color.glyph)
                 .font(.strong)
@@ -187,7 +187,7 @@ struct TipJarView: View {
     private var footerSection: some View {
         Text("tipJar_footer"~)
             .font(.tiny)
-            .foregroundColor(.textSecondary)
+            .foregroundStyle(Color.textSecondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .limitedDynamicTypeSize()
@@ -361,8 +361,6 @@ extension TipJarView {
 
 
 //MARK: - Preview -
-struct TipJarView_Previews: PreviewProvider {
-    static var previews: some View {
-        TipJarView(model: TipJarView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    TipJarView(model: TipJarView.ViewModel(appManager: AppManager.previews))
 }

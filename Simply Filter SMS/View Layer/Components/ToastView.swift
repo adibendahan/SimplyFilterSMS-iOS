@@ -149,11 +149,11 @@ struct ToastView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(self.model.title)
                 .font(.tiny.bold())
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
 
             Text(self.model.subtitle)
                 .font(.tiny)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
         }
         .padding(EdgeInsets(top: AppDesign.Spacing.tight, leading: 0, bottom: AppDesign.Spacing.tight, trailing: AppDesign.Spacing.tight))
         .if(needsStackedLayout) { content in
@@ -169,7 +169,7 @@ struct ToastView: View {
         } label: {
             Text(self.model.buttonTitle)
                 .font(.tiny.bold())
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
         }
         .modifier(ToastActionButtonStyle())
         .padding(AppDesign.Spacing.item)
@@ -381,7 +381,7 @@ struct ToastView: View {
             case .stayReachable:
                 return "notification_stayReachable_subtitle"~
             case .filtersImported(let added, let skipped):
-                return String(format: "notification_import_subtitle"~, added, skipped)
+                return String.localizedStringWithFormat("notification_import_subtitle"~, added, skipped)
             case .filterImportFailed:
                 return "notification_importFailed_subtitle"~
             case .filterExportFailed:
@@ -576,21 +576,19 @@ private struct ToastActionButtonStyle: ViewModifier {
     }
 }
 
-struct ToastView_Previews: PreviewProvider {
-    static var previews: some View {
-        let model = ToastView.ViewModel(toast: .filterListsUpdated(.aiFilteringLanguage))
-        NavigationView {
-            List {
-                Button("Tap me") {
-                    model.show = true
-                }
+#Preview {
+    let model = ToastView.ViewModel(toast: .filterListsUpdated(.aiFilteringLanguage))
+    NavigationView {
+        List {
+            Button("Tap me") {
+                model.show = true
             }
-            .navigationTitle("Preview")
         }
-        .preferredColorScheme(.dark)
-        .overlay(alignment: .top) {
-            ToastView(model: model)
-        }
+        .navigationTitle("Preview")
+    }
+    .preferredColorScheme(.dark)
+    .overlay(alignment: .top) {
+        ToastView(model: model)
     }
 }
 

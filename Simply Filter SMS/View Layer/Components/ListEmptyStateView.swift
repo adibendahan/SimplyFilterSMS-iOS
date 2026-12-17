@@ -421,15 +421,13 @@ private struct PlaceholderLines: View {
 
 
 //MARK: - Preview -
-struct ListEmptyStateView_Previews: PreviewProvider {
-    static var previews: some View {
-        List {
-            ForEach(ListEmptyStateView.Kind.allCases, id: \.self) { kind in
-                Section {
-                    ListEmptyStateView(kind: kind)
-                }
+#Preview {
+    List {
+        ForEach(ListEmptyStateView.Kind.allCases, id: \.self) { kind in
+            Section {
+                ListEmptyStateView(kind: kind)
             }
         }
-        .listStyle(.insetGrouped)
     }
+    .listStyle(.insetGrouped)
 }

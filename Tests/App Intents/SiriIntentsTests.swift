@@ -31,7 +31,7 @@ final class SiriIntentsTests {
     func `Check Message names the folder and the matching filter`() {
         let result = MessageEvaluationResult(action: .junk, match: .userFilter("casino"))
         let reply = CheckMessageIntent.reply(for: result)
-        let expectedVerdict = String(format: "siri_checkMessage_folder"~, "addFilter_folder_junk"~)
+        let expectedVerdict = String.localizedStringWithFormat("siri_checkMessage_folder"~, "addFilter_folder_junk"~)
         #expect(reply.hasPrefix(expectedVerdict))
         #expect(reply.contains("casino"))
     }
@@ -44,7 +44,7 @@ final class SiriIntentsTests {
     func `Check Message names each folder`(action: ILMessageFilterAction, folderKey: String) {
         let reply = CheckMessageIntent.reply(for: MessageEvaluationResult(action: action))
         let folderName = Bundle.main.localizedString(forKey: folderKey, value: nil, table: nil)
-        #expect(reply == String(format: "siri_checkMessage_folder"~, folderName))
+        #expect(reply == String.localizedStringWithFormat("siri_checkMessage_folder"~, folderName))
     }
 
     @Test(arguments: [nil, "  ", " 12345 "])
@@ -74,7 +74,7 @@ final class SiriIntentsTests {
 
         let reply = RemoveFilterIntent.remove(entity, isConfirmed: true)
 
-        #expect(reply == String(format: "siri_removeFilter_removed"~, "casino"))
+        #expect(reply == String.localizedStringWithFormat("siri_removeFilter_removed"~, "casino"))
         #expect(self.persistenceManager.fetchFilterRecords().map(\.text) == ["loan"])
     }
 

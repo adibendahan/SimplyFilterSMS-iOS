@@ -24,7 +24,7 @@ struct RemoveFilterIntent: AppIntent {
     //MARK: - Public API -
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let confirmation = String(format: "siri_removeFilter_confirm"~, self.filter.name, self.filter.listName)
+        let confirmation = String.localizedStringWithFormat("siri_removeFilter_confirm"~, self.filter.name, self.filter.listName)
         let isConfirmed = try await self.$filter.requestConfirmation(for: self.filter,
                                                                      dialog: IntentDialog(stringLiteral: confirmation))
         let reply = Self.remove(self.filter, isConfirmed: isConfirmed)
@@ -43,7 +43,7 @@ struct RemoveFilterIntent: AppIntent {
         else if let record = records.first(where: { $0.uuid == filter.id }) {
             Log.debug("siri remove filter, type: \(record.filterType), text: \(record.text) → removed")
             persistenceManager.deleteFilters([record])
-            reply = String(format: "siri_removeFilter_removed"~, filter.name)
+            reply = String.localizedStringWithFormat("siri_removeFilter_removed"~, filter.name)
         }
         else {
             Log.debug("siri remove filter, uuid: \(filter.id) → not found")

@@ -25,24 +25,24 @@ struct DetailPlaceholderView: View {
             
             Image(systemName: "square.text.square")
                 .font(.system(size: placeholderIconSize))
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
                 .accessibilityHidden(true)
             
             Text("placeholder_choose_title"~)
                 .font(.hero)
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
             
             VStack (spacing: AppDesign.Spacing.tight) {
                 Text("placeholder_choose_detail"~)
                     .font(.plain)
-                    .foregroundColor(.text)
+                    .foregroundStyle(Color.text)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
                 
                 AdaptiveStack(spacing: AppDesign.Spacing.tight) {
                     Text("placeholder_choose_sub_detail1"~)
                         .font(.plain)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .multilineTextAlignment(.center)
 
                     Image(systemName: symbol)
@@ -51,7 +51,7 @@ struct DetailPlaceholderView: View {
 
                     Text("placeholder_choose_sub_detail2"~)
                         .font(.plain)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -67,8 +67,6 @@ struct DetailPlaceholderView: View {
 
 
 //MARK: - Preview -
-struct DetailPlaceholderView_Previews: PreviewProvider {
-    static var previews: some View {
-        DetailPlaceholderView()
-    }
+#Preview {
+    DetailPlaceholderView()
 }

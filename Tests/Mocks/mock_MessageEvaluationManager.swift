@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import XCTest
 import IdentityLookup
 import CoreData
 @testable import Simply_Filter_SMS
