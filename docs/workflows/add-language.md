@@ -128,7 +128,7 @@ Define the tone to match the app's character:
 
 ## Step 4 — Add the language to the project
 
-Load the `xcode-integration:translation-coordinator` skill, then call `LocalizationPlanner` with `targetLocaleIdentifiers: ["<code>"]`. It adds the language to the project, builds, and syncs the String Catalogs; afterwards `git diff` on the project shows `<code>` in `knownRegions`. Never edit `project.pbxproj` yourself.
+Load the `xcode-integration:translation-coordinator` skill, then call `LocalizationPlanner` with `targetLocaleIdentifiers: ["<code>"]`. It adds the language to the project, builds, and syncs the String Catalogs; afterwards `git diff` on the project shows `<code>` in `knownRegions`. Never edit the project file (`project.xcproj`) yourself.
 
 ---
 
