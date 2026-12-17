@@ -100,7 +100,7 @@ struct FilterEditorView: View {
                                 }
                             } else if self.model.filterText.isEmpty {
                                 Text("addFilter_text"~)
-                                    .foregroundColor(Color(.placeholderText))
+                                    .foregroundStyle(Color(.placeholderText))
                                     .allowsHitTesting(false)
                                     .transition(.opacity)
                             }
@@ -110,7 +110,7 @@ struct FilterEditorView: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .font(self.model.selectedFilterMatching == .regex ? .plain.monospaced() : .plain)
-                                .foregroundColor(self.model.selectedFilterMatching == .regex ? .clear : .text)
+                                .foregroundStyle(self.model.selectedFilterMatching == .regex ? Color.clear : Color.text)
                         }
                         .animation(.easeInOut(duration: 0.25), value: self.model.selectedFilterMatching)
                     } trailing: {
@@ -129,7 +129,7 @@ struct FilterEditorView: View {
 
                             Text(FilterMatching.title)
                                 .font(.small)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .bold()
 
                             GlassPicker(selection: $model.selectedFilterMatching, options: self.model.matchingOptions) { matching in
@@ -143,7 +143,7 @@ struct FilterEditorView: View {
 
                             Text(MessageFolder.title)
                                 .font(.small)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .bold()
 
                             GlassPicker(selection: $model.selectedMessageFolder) { folder in
@@ -155,7 +155,7 @@ struct FilterEditorView: View {
 
                         Text(FilterTarget.title)
                             .font(.small)
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                             .bold()
 
                         GlassPicker(selection: $model.selectedFilterTarget) { target in
@@ -168,7 +168,7 @@ struct FilterEditorView: View {
 
                                 Text(FilterCase.title)
                                     .font(.small)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .bold()
 
                                 GlassPicker(selection: $model.selectedFilterCase) { filterCase in
@@ -185,7 +185,7 @@ struct FilterEditorView: View {
 
                                 Text("addFilter_regexTestCaption"~)
                                     .font(.small)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .bold()
 
                                 AdaptiveRow {
@@ -232,7 +232,7 @@ struct FilterEditorView: View {
                             Text(self.model.isExpanded ? "addFilter_less"~ : "addFilter_more"~)
                                 .font(.small)
                                 .bold()
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
 
                             Image(systemName: "arrowtriangle.down.circle")
                                 .font(.tiny)
@@ -281,7 +281,7 @@ struct FilterEditorView: View {
                             dismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                         }
                         .tint(.primary)
                         .accessibilityLabel("general_close"~)
@@ -531,23 +531,19 @@ extension FilterEditorView {
 
 
 //MARK: - Preview -
-struct FilterEditorView_Previews: PreviewProvider {
-    static var previews: some View {
-        ZStack {
-            FilterEditorView(model: FilterEditorView.ViewModel(mode: .add(.deny), appManager: AppManager.previews))
-        }
+#Preview("Add") {
+    ZStack {
+        FilterEditorView(model: FilterEditorView.ViewModel(mode: .add(.deny), appManager: AppManager.previews))
     }
 }
 
-struct FilterEditorView_EditPreviews: PreviewProvider {
-    static var previews: some View {
-        let appManager = AppManager.previews
-        let filters = appManager.persistenceManager.fetchFilterRecords(for: .allow)
-        let filter = filters.first { $0.filterMatching != .regex }
-        NavigationStack {
-            if let filter {
-                FilterEditorView(model: FilterEditorView.ViewModel(mode: .edit(filter), appManager: appManager))
-            }
+#Preview("Edit") {
+    let appManager = AppManager.previews
+    let filters = appManager.persistenceManager.fetchFilterRecords(for: .allow)
+    let filter = filters.first { $0.filterMatching != .regex }
+    NavigationStack {
+        if let filter {
+            FilterEditorView(model: FilterEditorView.ViewModel(mode: .edit(filter), appManager: appManager))
         }
     }
 }

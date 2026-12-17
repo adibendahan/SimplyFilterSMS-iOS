@@ -48,10 +48,10 @@ struct HelpView: View {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableFiltering_title"~)
                                     .font(.plain)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text("help_enableFiltering_caption"~)
                                     .font(.tiny)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                             }
                         }
                     }
@@ -72,10 +72,10 @@ struct HelpView: View {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_enableReporting_title"~)
                                     .font(.plain)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text("help_enableReporting_caption"~)
                                     .font(.tiny)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                             }
                         }
                     }
@@ -124,7 +124,7 @@ struct HelpView: View {
                     VStack(spacing: AppDesign.Spacing.item) {
                         Text("help_shortcuts_caption"~)
                             .font(.tiny)
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                             .multilineTextAlignment(.center)
 
                         ShortcutsLink()
@@ -148,10 +148,10 @@ struct HelpView: View {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("help_faq_title"~)
                                     .font(.plain)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text("help_faq_caption"~)
                                     .font(.tiny)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                             }
                         }
                     }
@@ -172,9 +172,9 @@ struct HelpView: View {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_sendMail"~)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text(kSupportEmail)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .font(.tiny)
                             }
                         } icon: {
@@ -190,9 +190,9 @@ struct HelpView: View {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_github"~)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text(URL.appGithubURL.lastPathComponent)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .font(.tiny)
                             }
                         } icon: {

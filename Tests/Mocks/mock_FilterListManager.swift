@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import XCTest
 import NaturalLanguage
 @testable import Simply_Filter_SMS
 

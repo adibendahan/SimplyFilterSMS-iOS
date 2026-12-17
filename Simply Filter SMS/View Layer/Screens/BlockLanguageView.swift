@@ -28,7 +28,7 @@ struct BlockLanguageView: View, ViewWithPersistentStoreReload {
                                 dismiss()
                             } label: {
                                 Text(localizedName)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                             }
                         }
                     }
@@ -47,7 +47,7 @@ struct BlockLanguageView: View, ViewWithPersistentStoreReload {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -98,8 +98,6 @@ extension BlockLanguageView {
 
 
 //MARK: - Preview -
-struct BlockLanguageView_Previews: PreviewProvider {
-    static var previews: some View {
-        BlockLanguageView(model: BlockLanguageView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    BlockLanguageView(model: BlockLanguageView.ViewModel(appManager: AppManager.previews))
 }

@@ -17,20 +17,20 @@ struct FilterTesterResultRow: View {
     var body: some View {
         AdaptiveRow {
             Image(systemName: style.icon)
-                .foregroundColor(style.color)
+                .foregroundStyle(style.color)
                 .adaptiveIconColumn()
                 .accessibilityHidden(true)
         } content: {
             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                 Text(style.title)
                     .font(.strong)
-                    .foregroundColor(style.color)
+                    .foregroundStyle(style.color)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let caption = Self.caption(for: result.match) {
                     caption
                         .font(.tiny)
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
         }
@@ -51,10 +51,12 @@ struct FilterTesterResultRow: View {
 
     private static func caption(for match: MessageEvaluationMatch) -> Text? {
         guard let label = match.label else { return nil }
+        var caption = AttributedString(label)
+        caption.inlinePresentationIntent = .stronglyEmphasized
         if let value = match.value {
-            return Text(label).bold() + Text(verbatim: " \"\(value)\"")
+            caption += AttributedString(" \"\(value)\"")
         }
-        return Text(label).bold()
+        return Text(caption)
     }
 }
 

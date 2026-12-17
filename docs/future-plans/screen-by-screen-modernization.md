@@ -76,7 +76,6 @@ Every old convention in the screen, at once:
 - `NavigationView` → `NavigationStack` (or `NavigationSplitView` where it's a sidebar).
 - `String(format:)` on text people see → localized interpolation or format styles, so Arabic gets its own digits.
 - `DispatchQueue.main.asyncAfter` → `Task` with `Task.sleep`.
-- `.foregroundColor` → `.foregroundStyle`; `PreviewProvider` → `#Preview`; `Text + Text` → interpolation.
 - Anything else the build marks deprecated.
 
 ## Step 0, before the first screen

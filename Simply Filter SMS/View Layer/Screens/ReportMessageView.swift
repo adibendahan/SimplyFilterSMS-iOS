@@ -34,7 +34,7 @@ struct ReportMessageView: View {
                         Text("reportMessage_senderTitle"~)
                             .font(.tiny)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
 
                         TextField(text: $model.sender) { EmptyView() }
                             .focused($focusedField, equals: .sender)
@@ -49,7 +49,7 @@ struct ReportMessageView: View {
                         Text("testFilters_messageTitle"~)
                             .font(.tiny)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
 
                         TextField(text: $model.text, axis: .vertical) { EmptyView() }
                             .lineLimit(4...)
@@ -116,7 +116,7 @@ struct ReportMessageView: View {
                                 dismiss()
                             } label: {
                                 Image(systemName: "xmark")
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                             }
                             .tint(.primary)
                             .accessibilityLabel("general_close"~)
@@ -230,10 +230,8 @@ extension ReportMessageView {
 
 
 //MARK: - Preview -
-struct ReportMessageView_Previews: PreviewProvider {
-    static var previews: some View {
-        ZStack {
-            ReportMessageView(model: ReportMessageView.ViewModel(appManager: AppManager.previews))
-        }
+#Preview {
+    ZStack {
+        ReportMessageView(model: ReportMessageView.ViewModel(appManager: AppManager.previews))
     }
 }

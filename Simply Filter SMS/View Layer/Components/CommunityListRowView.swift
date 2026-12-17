@@ -41,14 +41,14 @@ struct CommunityListRow: View {
                         }
                         Text(self.communityList.name)
                             .font(.plain)
-                            .foregroundColor(.text)
+                            .foregroundStyle(Color.text)
                             .adaptiveLineLimit(1)
                             .minimumScaleFactor(0.8)
 
                         if let ruleCountText = self.ruleCountText {
                             Text(verbatim: "(\(ruleCountText))")
                                 .font(.small)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .lineLimit(1)
                                 .fixedSize()
                                 .padding(.leading, AppDesign.Spacing.tight)
@@ -87,7 +87,7 @@ struct CommunityListRow: View {
         } label: {
             Image(systemName: "chevron.right")
                 .font(.mark.weight(.bold))
-                .foregroundColor(Color(.tertiaryLabel))
+                .foregroundStyle(Color(.tertiaryLabel))
                 .rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
                 .flipsForRightToLeftLayoutDirection(true)
                 .frame(width: self.chevronColumnWidth, alignment: .leading)
@@ -115,7 +115,7 @@ struct CommunityListRow: View {
             }
         }
         .font(.tiny)
-        .foregroundColor(.textSecondary)
+        .foregroundStyle(Color.textSecondary)
         .adaptiveLineLimit(1)
     }
 }
@@ -130,7 +130,7 @@ struct CommunityListDetails: View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             if let description = self.communityList.description {
                 Text(description)
-                    .foregroundColor(.textSecondary)
+                    .foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .environment(\.layoutDirection, self.descriptionLayoutDirection)
@@ -199,23 +199,20 @@ extension CommunityListRowView {
 
 
 //MARK: - Preview -
-struct CommunityListRowView_Previews: PreviewProvider {
-    static let communityList = CommunityListItem(url: "https://lists.example.com/sample.sfsfilters",
-                                                 name: "Sample List",
-                                                 description: "A sample list for previews.",
-                                                 author: "Jane Doe",
-                                                 homepage: URL(string: "https://lists.example.com"),
-                                                 locale: Locale(identifier: "en-US"),
-                                                 cacheSection: nil,
-                                                 isActive: true,
-                                                 isCurated: true)
-
-    static var previews: some View {
-        List {
-            CommunityListRowView(model: CommunityListRowView.ViewModel(communityList: communityList, appManager: AppManager.previews),
-                                 isExpanded: .constant(true))
-            CommunityListRow(communityList: communityList)
-        }
-        .listStyle(.insetGrouped)
+#Preview {
+    let communityList = CommunityListItem(url: "https://lists.example.com/sample.sfsfilters",
+                                          name: "Sample List",
+                                          description: "A sample list for previews.",
+                                          author: "Jane Doe",
+                                          homepage: URL(string: "https://lists.example.com"),
+                                          locale: Locale(identifier: "en-US"),
+                                          cacheSection: nil,
+                                          isActive: true,
+                                          isCurated: true)
+    List {
+        CommunityListRowView(model: CommunityListRowView.ViewModel(communityList: communityList, appManager: AppManager.previews),
+                             isExpanded: .constant(true))
+        CommunityListRow(communityList: communityList)
     }
+    .listStyle(.insetGrouped)
 }

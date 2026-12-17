@@ -20091,72 +20091,73 @@
         }
       }
     },
-    "importFilters_willClear" : {
+    "importFilters_willClear %@" : {
+      "comment" : "Warning under a filter type in the import preview when importing will delete that type's current filters. %@ is a warning-triangle icon; keep it at the start of the sentence.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ستُحذف كل الفلاتر الموجودة"
+            "value" : "%@ ستُحذف كل الفلاتر الموجودة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle vorhandenen Filter werden gelöscht"
+            "value" : "%@ Alle vorhandenen Filter werden gelöscht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All existing filters will be deleted"
+            "value" : "%@ All existing filters will be deleted"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se eliminarán todos los filtros existentes"
+            "value" : "%@ Se eliminarán todos los filtros existentes"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les filtres existants seront supprimés"
+            "value" : "%@ Tous les filtres existants seront supprimés"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל הפילטרים הקיימים יימחקו"
+            "value" : "%@ כל הפילטרים הקיימים יימחקו"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti i filtri esistenti verranno eliminati"
+            "value" : "%@ Tutti i filtri esistenti verranno eliminati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既存のフィルタはすべて削除されます"
+            "value" : "%@ 既存のフィルタはすべて削除されます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기존 필터가 모두 삭제됩니다"
+            "value" : "%@ 기존 필터가 모두 삭제됩니다"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os filtros existentes serão excluídos"
+            "value" : "%@ Todos os filtros existentes serão excluídos"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有现有过滤器都将被删除"
+            "value" : "%@ 所有现有过滤器都将被删除"
           }
         }
       }

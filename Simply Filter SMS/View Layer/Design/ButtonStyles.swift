@@ -32,7 +32,7 @@ struct FilterBadge: View {
                 .font(.small)
                 .fontWeight(.medium)
         }
-        .foregroundColor(color)
+        .foregroundStyle(color)
         .padding(.horizontal, AppDesign.Spacing.item)
         .padding(.vertical, AppDesign.Spacing.tight)
         .background(color.opacity(AppDesign.Opacity.highlight))

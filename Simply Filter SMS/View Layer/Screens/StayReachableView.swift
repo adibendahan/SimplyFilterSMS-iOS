@@ -93,7 +93,7 @@ struct StayReachableView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -529,12 +529,10 @@ extension StayReachableField: TestIdentifiable {
 
 
 //MARK: - Preview -
-struct StayReachableView_Previews: PreviewProvider {
-    static var previews: some View {
-        let model = StayReachableView.ViewModel(appManager: AppManager.previews)
-        let english = StayReachableView.LanguageSection(language: .english)
-        let hebrew = StayReachableView.LanguageSection(language: Locale.LanguageCode("he"))
-        model.sections = [english, hebrew]
-        return StayReachableView(model: model)
-    }
+#Preview {
+    let model = StayReachableView.ViewModel(appManager: AppManager.previews)
+    let english = StayReachableView.LanguageSection(language: .english)
+    let hebrew = StayReachableView.LanguageSection(language: Locale.LanguageCode("he"))
+    model.sections = [english, hebrew]
+    return StayReachableView(model: model)
 }

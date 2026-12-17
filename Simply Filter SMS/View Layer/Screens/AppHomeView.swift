@@ -318,7 +318,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             .adaptiveIconColumn()
         } else {
             Image(systemName: rule.icon)
-                .foregroundColor(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
+                .foregroundStyle(rule.iconColor.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
                 .font(.plain.weight(rule.iconWeight))
                 .bounceOnAppear(isShown: self.model.revealedSmartFilter == rule, delay: SearchMotion.revealBounceDelay, bouncesOnTap: true)
                 .adaptiveIconColumn()
@@ -330,7 +330,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
             let color = rule.isDestructive && model.rules[index].state ? Color.textError : .text
             Text(rule.title)
-                .foregroundColor(color.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
+                .foregroundStyle(color.opacity(isDisabled ? AppDesign.Opacity.dim : 1))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let subtitle = rule.subtitle,
@@ -395,7 +395,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         AdaptiveFlowRow {
             Text(subtitle)
                 .font(.tiny)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Menu {
@@ -421,7 +421,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         AdaptiveFlowRow {
             Text(self.model.selectedCountriesSummary)
                 .font(.tiny)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {
@@ -441,7 +441,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
         AdaptiveRow {
             Image(systemName: "person.2.fill")
-                .foregroundColor(.indigo)
+                .foregroundStyle(Color.indigo)
                 .adaptiveIconColumn()
         } content: {
             Text("communityLists_title"~)
@@ -449,7 +449,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
                 .limitedDynamicTypeSize()
         }
@@ -461,7 +461,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
         AdaptiveRow {
             Image(systemName: filterType.iconName)
-                .foregroundColor(filterType.iconColor)
+                .foregroundStyle(filterType.iconColor)
                 .adaptiveIconColumn()
         } content: {
             Text(filterType.name)
@@ -469,7 +469,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
         } trailing: {
             Text(activeCount)
                 .textCase(.uppercase)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
                 .limitedDynamicTypeSize()
         }
@@ -1202,10 +1202,8 @@ extension AppHomeView {
 
 
 //MARK: - Preview -
-struct AppHomeView_Previews: PreviewProvider {
-    static var previews: some View {
-        AppHomeView(model: AppHomeView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    AppHomeView(model: AppHomeView.ViewModel(appManager: AppManager.previews))
 }
 
 

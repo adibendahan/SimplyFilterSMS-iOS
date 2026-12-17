@@ -65,7 +65,7 @@ struct FilterTransferPreviewView: View {
                         self.dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -104,7 +104,7 @@ struct FilterTransferTypeRow: View {
 
         AdaptiveRow {
             Image(systemName: filterType.iconName)
-                .foregroundColor(filterType.iconColor)
+                .foregroundStyle(filterType.iconColor)
                 .adaptiveIconColumn()
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -113,9 +113,9 @@ struct FilterTransferTypeRow: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if self.willClear {
-                    (Text(Image(systemName: "exclamationmark.triangle.fill")) + Text(verbatim: " ") + Text("importFilters_willClear"~))
+                    Text("importFilters_willClear \(Image(systemName: "exclamationmark.triangle.fill"))")
                         .font(.tiny)
-                        .foregroundColor(.textError)
+                        .foregroundStyle(Color.textError)
                         .padding(.leading, AppDesign.Spacing.item)
                 }
             }
@@ -123,7 +123,7 @@ struct FilterTransferTypeRow: View {
             Text(activeCount)
                 .contentTransition(.numericText(value: Double(self.count)))
                 .textCase(.uppercase)
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
                 .limitedDynamicTypeSize()
         }
@@ -380,38 +380,36 @@ extension FilterTransferPreviewView {
 
 
 //MARK: - Preview -
-struct FilterTransferPreviewView_Previews: PreviewProvider {
-    static var previews: some View {
-        FilterTransferPreviewView(model: self.previewModel())
-    }
+#Preview {
+    FilterTransferPreviewView(model: filterTransferPreviewModel())
+}
 
-    private static func previewModel() -> FilterTransferPreviewView.ViewModel {
-        let appManager = AppManager.previews
-        let payload = FilterExportPayload(
-            format: FilterExportPayload.formatIdentifier,
-            version: FilterExportPayload.currentVersion,
-            exportedAt: Date(),
-            appVersion: appVersion,
-            name: nil,
-            description: nil,
-            author: nil,
-            homepage: nil,
-            locale: nil,
-            filters: [
-                FilterExportRecord(text: "promo",
-                                   type: FilterType.deny.exportKey,
-                                   folder: MessageFolder.junk.exportKey,
-                                   target: FilterTarget.body.exportKey,
-                                   matching: FilterMatching.contains.exportKey,
-                                   caseSensitivity: FilterCase.caseInsensitive.exportKey)
-            ],
-            forceClearBeforeImport: nil
-        )
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(payload) {
-            _ = try? appManager.filterTransferManager.queueImport(data: data)
-        }
-        return FilterTransferPreviewView.ViewModel(appManager: appManager)
+private func filterTransferPreviewModel() -> FilterTransferPreviewView.ViewModel {
+    let appManager = AppManager.previews
+    let payload = FilterExportPayload(
+        format: FilterExportPayload.formatIdentifier,
+        version: FilterExportPayload.currentVersion,
+        exportedAt: Date(),
+        appVersion: appVersion,
+        name: nil,
+        description: nil,
+        author: nil,
+        homepage: nil,
+        locale: nil,
+        filters: [
+            FilterExportRecord(text: "promo",
+                               type: FilterType.deny.exportKey,
+                               folder: MessageFolder.junk.exportKey,
+                               target: FilterTarget.body.exportKey,
+                               matching: FilterMatching.contains.exportKey,
+                               caseSensitivity: FilterCase.caseInsensitive.exportKey)
+        ],
+        forceClearBeforeImport: nil
+    )
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    if let data = try? encoder.encode(payload) {
+        _ = try? appManager.filterTransferManager.queueImport(data: data)
     }
+    return FilterTransferPreviewView.ViewModel(appManager: appManager)
 }

@@ -12,12 +12,12 @@ struct FooterView: View {
         VStack (alignment: .center, spacing: 0) {
             Rectangle()
                 .frame(height: AppDesign.Apple.separatorWidth, alignment: .bottom)
-                .foregroundColor(Color(.separator))
+                .foregroundStyle(Color(.separator))
                 .padding(.bottom, AppDesign.Spacing.item)
             Text(verbatim: self.footerText)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.small)
-                .foregroundColor(.text)
+                .foregroundStyle(Color.text)
                 .multilineTextAlignment(.center)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
@@ -61,9 +61,7 @@ private struct FooterBackground: ViewModifier {
 }
 
 #if !REPORTING_EXTENSION
-struct FooterView_Previews: PreviewProvider {
-    static var previews: some View {
-        FooterView()
-    }
+#Preview {
+    FooterView()
 }
 #endif

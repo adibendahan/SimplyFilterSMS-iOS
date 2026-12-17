@@ -105,7 +105,7 @@ struct WhatsNewView: View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.item) {
             Text(section.title)
                 .font(.small.weight(.semibold))
-                .foregroundColor(.textSecondary)
+                .foregroundStyle(Color.textSecondary)
                 .textCase(.uppercase)
                 .padding(.horizontal, AppDesign.Spacing.edge)
                 .accessibilityAddTraits(.isHeader)
@@ -130,7 +130,7 @@ struct WhatsNewView: View {
             Image(systemName: entry.imageName)
                 .resizable()
                 .scaledToFit()
-                .foregroundColor(entry.color)
+                .foregroundStyle(entry.color)
                 .frame(maxWidth: self.iconSize * entry.iconScale, maxHeight: self.iconSize * entry.iconScale)
                 .bounceOnAppear(isShown: self.hasAppeared, delay: RowMotion.delay(for: index) + RowMotion.iconBounceLag, bouncesOnTap: true)
                 .accessibilityHidden(true)
@@ -143,11 +143,11 @@ struct WhatsNewView: View {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                     Text(entry.title)
                         .font(.strong)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
 
                     self.descriptionText(entry.description)
                         .font(.detail)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
@@ -314,8 +314,6 @@ extension WhatsNewView {
 
 
 //MARK: - Preview -
-struct WhatsNewView_Previews: PreviewProvider {
-    static var previews: some View {
-        WhatsNewView(model: WhatsNewView.ViewModel(appManager: AppManager.previews, onActionableEntryTapped: { _ in }))
-    }
+#Preview {
+    WhatsNewView(model: WhatsNewView.ViewModel(appManager: AppManager.previews, onActionableEntryTapped: { _ in }))
 }

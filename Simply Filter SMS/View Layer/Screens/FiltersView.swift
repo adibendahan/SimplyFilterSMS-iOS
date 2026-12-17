@@ -485,10 +485,8 @@ extension FiltersView {
 
 
 //MARK: - Preview -
-struct FiltersView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
     }
 }

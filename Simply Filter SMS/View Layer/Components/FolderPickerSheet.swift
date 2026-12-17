@@ -60,7 +60,7 @@ struct FolderPickerSheet: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
-                            .foregroundColor(.textSecondary)
+                            .foregroundStyle(Color.textSecondary)
                     }
                     .tint(.primary)
                     .accessibilityLabel("general_close"~)
@@ -104,16 +104,14 @@ private struct ContentHeightReader: ViewModifier {
 
 
 //MARK: - Preview -
-struct FolderPickerSheet_Previews: PreviewProvider {
-    static var previews: some View {
-        let appManager = AppManager.previews
-        let filter = appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage).first
-        if let filter {
-            let rowModel = FilterRowView.ViewModel(filter: filter, appManager: appManager)
-            FolderPickerSheet(title: rowModel.languageName,
-                              selectedFolder: rowModel.messageFolder,
-                              iconColor: rowModel.leadingIconColor,
-                              onPick: { _ in })
-        }
+#Preview {
+    let appManager = AppManager.previews
+    let filter = appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage).first
+    if let filter {
+        let rowModel = FilterRowView.ViewModel(filter: filter, appManager: appManager)
+        FolderPickerSheet(title: rowModel.languageName,
+                          selectedFolder: rowModel.messageFolder,
+                          iconColor: rowModel.leadingIconColor,
+                          onPick: { _ in })
     }
 }

@@ -25,7 +25,7 @@ struct FAQView: View {
                     DisclosureGroup(isExpanded: self.expansion(item)) {
                         Text(self.answerText(for: item))
                         .font(.small.weight(.regular))
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .padding(.leading, AppDesign.LayoutOffset.disclosureFlush)
                         .padding(.bottom, AppDesign.Spacing.tight)
                         .listRowSeparator(.hidden)
@@ -33,7 +33,7 @@ struct FAQView: View {
                     } label: {
                         Text(AttributedString(item.question).highlighting(self.model.searchTerm))
                             .font(.detail.weight(.semibold))
-                            .foregroundColor(.text)
+                            .foregroundStyle(Color.text)
                             .multilineTextAlignment(.leading)
                     }
                     .accessibilityHint("a11y_faq_answerHint"~)
@@ -51,7 +51,7 @@ struct FAQView: View {
             if self.model.visibleItems.isEmpty {
                 Section {
                     Text("general_noResults"~)
-                        .foregroundColor(.textSecondary)
+                        .foregroundStyle(Color.textSecondary)
                 }
             }
         }

@@ -345,10 +345,8 @@ extension FilterRowView {
 
 
 //MARK: - Preview -
-struct FilterRowView_Previews: PreviewProvider {
-    static var previews: some View {
-        NavigationView {
-            FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
-        }
+#Preview {
+    NavigationView {
+        FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
     }
 }

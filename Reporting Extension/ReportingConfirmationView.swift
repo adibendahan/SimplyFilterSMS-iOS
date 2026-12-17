@@ -18,7 +18,7 @@ struct ReportingConfirmationView: View {
                         if !model.sender.isEmpty {
                             Label(model.sender, systemImage: "person.fill")
                                 .font(.detail.weight(.medium))
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
                                 .padding(.bottom, model.bodies.isEmpty ? 0 : AppDesign.Spacing.item)
                         }
                         ForEach(Array(model.bodies.enumerated()), id: \.offset) { index, body in
@@ -28,11 +28,11 @@ struct ReportingConfirmationView: View {
                             }
                             Text(model.bodies.count > 1 ? String(format: "reportingExtension_messageIndex"~, index + 1) : "reportingExtension_message"~)
                                 .font(.tiny)
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                                 .padding(.bottom, AppDesign.Spacing.tight)
                             Text(body)
                                 .font(.detail)
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
                                 .lineLimit(4)
                                 .padding(.bottom, index < model.bodies.count - 1 ? AppDesign.Spacing.item : 0)
                         }
@@ -43,7 +43,7 @@ struct ReportingConfirmationView: View {
                          ? "reportingExtension_selectedCall"~
                          : String.localizedStringWithFormat("reportingExtension_selectedMessage"~, model.bodies.count))
                         .font(.strong)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .textCase(nil)
                         .padding(.bottom, AppDesign.Spacing.tight)
                 }
@@ -55,14 +55,14 @@ struct ReportingConfirmationView: View {
                         } label: {
                             HStack(spacing: AppDesign.Spacing.item) {
                                 Image(systemName: reportType.icon)
-                                    .foregroundColor(reportType.color)
+                                    .foregroundStyle(reportType.color)
                                     .frame(width: AppDesign.IconSize.column)
                                 Text(reportType.name)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Spacer()
                                 if model.selectedReportType == reportType {
                                     Image(systemName: "checkmark")
-                                        .foregroundColor(.accentColor)
+                                        .foregroundStyle(Color.accentColor)
                                         .font(.plain.weight(.semibold))
                                 }
                             }
@@ -73,7 +73,7 @@ struct ReportingConfirmationView: View {
                 } header: {
                     Text(String.localizedStringWithFormat("reportingExtension_classify"~, model.isCall ? 1 : model.bodies.count))
                         .font(.strong)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .textCase(nil)
                         .padding(.bottom, AppDesign.Spacing.tight)
                 } footer: {

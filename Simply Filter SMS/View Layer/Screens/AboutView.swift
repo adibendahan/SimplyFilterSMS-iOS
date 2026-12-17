@@ -44,7 +44,7 @@ struct AboutView: View {
                         VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                             Text(UntranslatedText.appName)
                                 .font(.hero)
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             Button {
@@ -52,7 +52,7 @@ struct AboutView: View {
                             } label: {
                                 Text(verbatim: "v\(appVersion) (\(appBuild))")
                                     .font(.small)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .padding(.horizontal, AppDesign.Spacing.item)
                                     .padding(.vertical, AppDesign.Spacing.tight)
                                     .background(.secondary.opacity(AppDesign.Opacity.highlight))
@@ -76,7 +76,7 @@ struct AboutView: View {
                             }
                         }
                         .font(.plain)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .padding(.bottom, AppDesign.Spacing.tight)
                         .padding(.leading, AppDesign.LayoutOffset.disclosureFlush)
                     } label: {
@@ -84,7 +84,7 @@ struct AboutView: View {
                             Text("aboutView_aboutSection"~)
                         } icon: {
                             Image(systemName: "quote.bubble")
-                                .foregroundColor(.textSecondary)
+                                .foregroundStyle(Color.textSecondary)
                         }
                     }
 
@@ -97,7 +97,7 @@ struct AboutView: View {
                             }
                         }
                         .font(.plain)
-                        .foregroundColor(.text)
+                        .foregroundStyle(Color.text)
                         .lineLimit(2)
                         .padding(.bottom, self.collapsedPeek)
                         .allowsHitTesting(false)
@@ -116,9 +116,9 @@ struct AboutView: View {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_sendMail"~)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text(kSupportEmail)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .font(.tiny)
                             }
                         } icon: {
@@ -133,9 +133,9 @@ struct AboutView: View {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text("aboutView_github"~)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text(URL.appGithubURL.lastPathComponent)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .font(.tiny)
                             }
                         } icon: {
@@ -148,9 +148,9 @@ struct AboutView: View {
                         Label {
                             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
                                 Text(UntranslatedText.xName)
-                                    .foregroundColor(.text)
+                                    .foregroundStyle(Color.text)
                                 Text("aboutView_twitter"~)
-                                    .foregroundColor(.textSecondary)
+                                    .foregroundStyle(Color.textSecondary)
                                     .font(.tiny)
                             }
                         } icon: {
@@ -166,20 +166,20 @@ struct AboutView: View {
                     } label: {
                         Label {
                             Text("tipJar_aboutRow"~)
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
                         } icon: {
                             Image(systemName: "heart.fill")
-                                .foregroundColor(.pink)
+                                .foregroundStyle(Color.pink)
                         }
                     }
 
                     Link(destination: .appReviewURL) {
                         Label {
                             Text("aboutView_review"~)
-                                .foregroundColor(.text)
+                                .foregroundStyle(Color.text)
                         } icon: {
                             Image(systemName: "star.fill")
-                                .foregroundColor(.yellow)
+                                .foregroundStyle(Color.yellow)
                         }
                     }
                 }
@@ -253,8 +253,6 @@ extension AboutView {
 }
 
 //MARK: - Preview -
-struct AboutView_Previews: PreviewProvider {
-    static var previews: some View {
-        AboutView(model: AboutView.ViewModel(appManager: AppManager.previews))
-    }
+#Preview {
+    AboutView(model: AboutView.ViewModel(appManager: AppManager.previews))
 }

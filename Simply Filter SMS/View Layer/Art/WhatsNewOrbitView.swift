@@ -174,7 +174,7 @@ struct WhatsNewOrbitView: View {
             Image(systemName: entry.imageName)
                 .resizable()
                 .scaledToFit()
-                .foregroundColor(entry.color)
+                .foregroundStyle(entry.color)
                 .frame(width: self.satelliteSize * 0.48 * entry.iconScale, height: self.satelliteSize * 0.48 * entry.iconScale)
         }
         .frame(width: self.satelliteSize, height: self.satelliteSize)
