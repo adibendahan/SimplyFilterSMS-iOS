@@ -152,7 +152,7 @@ class SearchManager: SearchManagerProtocol {
     private var pendingFocus: SearchFocus?
 
     private static let spotlightDomain = "screens"
-    private static let spotlightDescription = "Simply Filter SMS"
+    private static let spotlightDescription = UntranslatedText.appName
     private static let spotlightRanking: NSNumber = 100
 
     private var spotlightResults: [SearchResult] {

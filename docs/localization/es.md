@@ -167,7 +167,7 @@ Spanish runs about 15-25% longer than English. Keep buttons to the iOS-standard 
 
 ---
 
-## 4h. Plurals (stringsdict)
+## 4h. Plurals
 
 Spanish uses `one` and `other` (`zero` is allowed for "none" wording, as in `general_active_count`: `Sin filtros`).
 

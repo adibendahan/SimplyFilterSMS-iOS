@@ -208,7 +208,7 @@ private struct AppNameSubtitle: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
-                .navigationSubtitle("Simply Filter SMS")
+                .navigationSubtitle(Text(UntranslatedText.appName))
         } else {
             content
         }

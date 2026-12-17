@@ -74,7 +74,7 @@ struct EditableText: View {
             }
 
             TextField(
-                "",
+                String(),
                 text: $newValue,
                 onEditingChanged: { isEditing in
                     if isEditing {

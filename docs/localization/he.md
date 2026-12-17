@@ -192,7 +192,7 @@ Hebrew is usually shorter than English and is the baseline other guides measure 
 
 ---
 
-## 4h. Plurals (stringsdict)
+## 4h. Plurals
 
 Hebrew uses `one`, `two`, `many`, `other` (`zero` is allowed for "none" wording, as in `general_active_count`). Each form follows the same gender rule: `איך תרצו לסווג אותה?`, not `איך תרצה`.
 
@@ -222,7 +222,7 @@ Existing strings that break this guide. Fix them when touching the area; renamin
 | `addFilter_more` / `addFilter_less` | הראה… | → `הצגת…` |
 | `notification_hide` | הסתר | → `הסתרה` |
 | `reportMessage_junkAndBlockSender` | זבל וחסום שולח | singular imperative |
-| `reportingExtension_classify` (stringsdict) | איך תרצה לסווג… | → `תרצו` |
+| `reportingExtension_classify` (plural) | איך תרצה לסווג… | → `תרצו` |
 | `general_allow` / `general_deny` | אפשר / חסום | singular imperatives |
 
 **Spelling and consistency:**

@@ -99,5 +99,4 @@ French has 2 CLDR plural categories (special: `one` covers both 0 and 1):
 - **one** (n = 0 or 1): 1 filtre
 - **other** (n ≥ 2): %ld filtres
 
-`.stringsdict` file created for `general_active_count`.
 Call site confirmed: `String.localizedStringWithFormat` in `AppHomeView.swift:198`.

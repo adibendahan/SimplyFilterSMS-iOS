@@ -14,7 +14,7 @@ struct FooterView: View {
                 .frame(height: AppDesign.Apple.separatorWidth, alignment: .bottom)
                 .foregroundColor(Color(.separator))
                 .padding(.bottom, AppDesign.Spacing.item)
-            Text("Simply Filter SMS v\(Text(appVersion))\n\(Text(String(format: "general_copyright"~, Calendar.current.component(.year, from: Date()))))")
+            Text(verbatim: self.footerText)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .font(.small)
                 .foregroundColor(.text)
@@ -23,6 +23,14 @@ struct FooterView: View {
         }
         .frame(maxWidth: .infinity)
         .modifier(FooterBackground())
+    }
+
+
+    //MARK: Private
+    private var footerText: String {
+        let year = Calendar.current.component(.year, from: Date())
+        let copyright = String(format: "general_copyright"~, year)
+        return "\(UntranslatedText.appName) v\(appVersion)\n\(copyright)"
     }
 }
 

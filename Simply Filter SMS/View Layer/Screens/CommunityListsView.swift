@@ -278,7 +278,7 @@ extension CommunityListsView {
                 footer = AttributedString(lastUpdatedFooter + " ")
             }
             footer.append(guideLink)
-            footer.append(AttributedString(" · "))
+            footer.append(AttributedString(" \(UntranslatedText.separator) "))
             footer.append(proposalLink)
             return footer
         }

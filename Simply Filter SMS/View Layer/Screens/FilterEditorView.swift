@@ -104,7 +104,7 @@ struct FilterEditorView: View {
                                     .allowsHitTesting(false)
                                     .transition(.opacity)
                             }
-                            TextField("", text: $model.filterText)
+                            TextField(text: $model.filterText) { EmptyView() }
                                 .focused($focusedField, equals: .text)
                                 .accessibilityIdentifier(TestIdentifier.filterText.rawValue)
                                 .textInputAutocapitalization(.never)

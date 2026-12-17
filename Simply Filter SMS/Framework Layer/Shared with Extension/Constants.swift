@@ -57,6 +57,14 @@ extension URL {
 }
 
 //MARK: Enums
+enum UntranslatedText {
+    static let appName = "Simply Filter SMS"
+    static let separator = "·"
+    static let languageSeparator = " / "
+    static let xName = "X"
+    static let urlPrompt = "https://"
+}
+
 enum FilterType: Int64, CaseIterable, Identifiable {
     var id: Int64 { return self.rawValue }
     

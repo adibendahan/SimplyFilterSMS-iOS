@@ -157,7 +157,7 @@ struct TipJarView: View {
     private var tierCaption: some View {
         let tier = self.model.selectedTier
         return ZStack {
-            Text("\(tier.displayName) · \(tier.tierDescription)")
+            Text(verbatim: "\(tier.displayName) \(UntranslatedText.separator) \(tier.tierDescription)")
                 .font(self.isCompact ? .small : .detail)
                 .foregroundColor(.textSecondary)
                 .adaptiveLineLimit(1)

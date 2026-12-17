@@ -153,12 +153,6 @@ git branch -a                         # should list only develop and master
 
 `git branch -d` (lower case) refuses to delete unmerged work; never switch it to `-D` to force it.
 
-## Localization
-
-```sh
-cd Extras && bartycrouch update
-```
-
 ## GitHub Pages site
 
 `Extras/github-pages/` deploys to GitHub Pages by itself on a push to `master` that touches it (`.github/workflows/pages.yml`). Changes go to `develop` in their own PR; the maintainer updates `master`. To redeploy without a change:

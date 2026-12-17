@@ -48,7 +48,7 @@ struct TipTierPicker: View {
         .accessibilityRepresentation {
             Picker("tipJar_chooseATip"~, selection: self.$selection) {
                 ForEach(self.options) { option in
-                    Text("\(option.tier.displayName), \(option.displayPrice)")
+                    Text(verbatim: "\(option.tier.displayName), \(option.displayPrice)")
                         .tag(option.tier)
                 }
             }

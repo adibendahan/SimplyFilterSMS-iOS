@@ -97,5 +97,4 @@ pt-BR has 2 CLDR plural categories:
 - **one** (n = 1): 1 filtro
 - **other**: %ld filtros
 
-`.stringsdict` file created for `general_active_count`.
 Call site confirmed: `String.localizedStringWithFormat` in `AppHomeView.swift:198`.

@@ -52,7 +52,7 @@ struct FilterTesterResultRow: View {
     private static func caption(for match: MessageEvaluationMatch) -> Text? {
         guard let label = match.label else { return nil }
         if let value = match.value {
-            return Text(label).bold() + Text(" \"\(value)\"")
+            return Text(label).bold() + Text(verbatim: " \"\(value)\"")
         }
         return Text(label).bold()
     }

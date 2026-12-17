@@ -27,7 +27,7 @@ struct EnableExtensionStepView: View {
                         .fill(isActive ? Color.text : Color.surfaceControl)
                         .frame(width: self.circleSize, height: self.circleSize)
                         .scaleEffect(isActive || reduceMotion ? 1.0 : 0.85)
-                    Text("\(step.stepNumber)")
+                    Text(step.stepNumber, format: .number)
                         .font(.hero)
                         .foregroundStyle(isActive ? Color(UIColor.systemBackground) : Color.textSecondary)
                 }
@@ -78,7 +78,7 @@ struct EnableExtensionStepView: View {
                 .animation(.easeInOut(duration: 0.3), value: isActive)
             } trailing: {
                 if step.isToggle {
-                    Toggle("", isOn: $toggleOn)
+                    Toggle(isOn: $toggleOn) { EmptyView() }
                         .labelsHidden()
                         .controlSize(.mini)
                         .scaleEffect(0.7)
