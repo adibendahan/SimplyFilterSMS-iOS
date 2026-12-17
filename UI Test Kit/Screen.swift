@@ -70,6 +70,14 @@ extension Screen {
         item.tap()
     }
 
+    func tap(_ element: XCUIElement, opening destination: XCUIElement) throws {
+        element.tap()
+        if !destination.waitForExistence(timeout: 5) {
+            element.tap()
+        }
+        try #require(destination.waitForExistence(timeout: 5), "\(element) did not open \(destination)")
+    }
+
     func setSwitch(_ toggle: XCUIElement, isOn: Bool, timeout: TimeInterval = 8) throws {
         let expectedValue = isOn ? "1" : "0"
         try #require(toggle.waitForExistence(timeout: timeout), "Missing switch \(toggle)")
@@ -150,14 +158,21 @@ extension Screen {
     }
 
     private func swipeAlongMargin(of list: XCUIElement, _ direction: HomeSwipe) {
-        let lower = list.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.8))
-        let upper = list.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
+        let margin = self.marginBesideRows(of: list)
+        let lower = list.coordinate(withNormalizedOffset: CGVector(dx: margin, dy: 0.8))
+        let upper = list.coordinate(withNormalizedOffset: CGVector(dx: margin, dy: 0.2))
         switch direction {
         case .up:
             lower.press(forDuration: 0.1, thenDragTo: upper)
         case .down:
             upper.press(forDuration: 0.1, thenDragTo: lower)
         }
+    }
+
+    private func marginBesideRows(of list: XCUIElement) -> CGFloat {
+        let window = self.app.windows.firstMatch.frame
+        let isSidebarOnTheRight = list.frame.minX > window.midX
+        return isSidebarOnTheRight ? 0.8 : 0.02
     }
 
     private func openFilterToolsMenu() throws {

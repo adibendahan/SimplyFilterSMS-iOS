@@ -49,8 +49,9 @@ struct CommunityListsScreen: Screen {
 
     func openSubscribeFromURL() throws -> SubscribeSheet {
         try self.open(.communityListsLink)
-        self.app.buttons[.addCommunityListButton].tap()
-        return SubscribeSheet(app: self.app)
+        let sheet = SubscribeSheet(app: self.app)
+        try self.tap(self.app.buttons[.addCommunityListButton], opening: sheet.urlField)
+        return sheet
     }
 }
 
@@ -59,7 +60,7 @@ struct SubscribeSheet: Screen {
 
     private let downloadTimeout: TimeInterval = 15
 
-    private var urlField: XCUIElement {
+    var urlField: XCUIElement {
         return self.app.textFields[.communityListURLField]
     }
 
