@@ -77,17 +77,22 @@ Every old convention in the screen, at once:
 - `String(format:)` on text people see → localized interpolation or format styles, so Arabic gets its own digits.
 - `DispatchQueue.main.asyncAfter` → `Task` with `Task.sleep`.
 - Anything else the build marks deprecated.
+- **No concurrency warnings left in the screen's files** under the strictest checking (`main-thread-data-access.md`: the warnings are the work, since Swift 5 mode reports them too).
 
 ## Step 0, before the first screen
 
 Decided once, because several screens share them. Each is posted for approval with its placement:
 
 1. **How a ViewModel is created exactly once** under `@State`: today `Screen.build()` and parents create them, and `init` starts work. This decides the new MVVM section of `CLAUDE.md`.
-2. **`BaseViewModel`** under `@Observable`.
+2. **`BaseViewModel`** under `@Observable`, and `@MainActor` as `main-thread-data-access.md` decides. That plan's manager and `AppManager` marking is done here, before the first screen, so every rewrite builds on main-thread-only managers.
 3. **The probe:** its file and section, the launch argument, the invisible element. It is test support, not design system: no token, size or color.
 4. **Shared components** used by several screens (row views, pickers, headers): rewritten with the first screen that uses them, and that screen's tests plus every other user's tests run.
 5. **Move the scenario facade and screen types into `UI Test Kit/`** and create the `Regression Tests` target and scheme (the owner adds the target in Xcode).
 6. **Prove each trap once** on one simple screen before writing any more scenarios: break the code on purpose (create a ViewModel twice, keep one alive, log an error, clip a label) and watch each test fail.
+
+## Swift 6 mode
+
+Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.
 
 ## Order
 
