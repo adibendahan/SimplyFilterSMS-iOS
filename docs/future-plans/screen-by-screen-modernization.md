@@ -113,6 +113,7 @@ Decided once, because several screens share them. Each is posted for approval wi
 The first screen's scenarios, each step named, iPhone and iPad, run in the plan's environments:
 1. **Open and close:** Home menu → About opens as a sheet with the title, app name and `v<version> (<build>)`; the close button returns to Home. Probe: `alive.AboutView.ViewModel` is 1 while open and 0 back on Home; `loggedErrors` stays 0.
 2. **Copy the version:** tapping the version pill shows the "copied" toast over the sheet. Needs the toast counters (requested 1, shown 1, dropped 0), so they're built with this screen. VoiceOver reads "Version <version>, button" with its hint.
+   Done 2026-12-18: proven by requesting the toast twice, which the test caught (`toastRequested` read 2). UI tests can't read an accessibility hint, so the hint stays a code review item. A second request of the same toast replaces the first; it isn't dropped.
 3. **About notes:** collapsed, the two-line peek shows and is hidden from VoiceOver; expanding shows the full text and hides the peek; collapsing brings it back.
 4. **Email on the simulator:** Mail isn't set up, so the row copies the support address with a toast (the `docs/SCREENS.md` trap).
 5. **GitHub and X:** each opens in the in-app browser over the sheet; closing it returns to About, still open.

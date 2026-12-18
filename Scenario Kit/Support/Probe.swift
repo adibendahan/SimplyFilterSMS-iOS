@@ -8,9 +8,16 @@
 import Testing
 import XCTest
 
+enum ProbeToast: String {
+    case onClipboardSet
+}
+
 enum ProbeCounter: CustomStringConvertible {
     case alive(String)
     case started(String)
+    case toastRequested(ProbeToast)
+    case toastShown(ProbeToast)
+    case toastDropped(ProbeToast)
 
     var key: String {
         switch self {
@@ -18,6 +25,12 @@ enum ProbeCounter: CustomStringConvertible {
             return "alive.\(viewModel)"
         case .started(let viewModel):
             return "started.\(viewModel)"
+        case .toastRequested(let toast):
+            return "toastRequested.\(toast.rawValue)"
+        case .toastShown(let toast):
+            return "toastShown.\(toast.rawValue)"
+        case .toastDropped(let toast):
+            return "toastDropped.\(toast.rawValue)"
         }
     }
 

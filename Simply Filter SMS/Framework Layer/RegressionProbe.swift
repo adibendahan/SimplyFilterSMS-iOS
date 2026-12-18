@@ -21,6 +21,9 @@ final class RegressionProbe {
         case viewModelStarted = "started"
         case viewModelAlive = "alive"
         case loggedError = "loggedErrors"
+        case toastRequested = "toastRequested"
+        case toastShown = "toastShown"
+        case toastDropped = "toastDropped"
     }
 
     //MARK: - Initialization -

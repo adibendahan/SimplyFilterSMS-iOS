@@ -93,6 +93,9 @@ extension OverlayWindowModifier {
 
         private func configureToast(_ toast: ToastView.Toast) {
             Log.debug("toast shown, toast: \(toast.logName), delay: \(toast.showDelay)")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastShown, subject: toast.logName, change: 1)
+            #endif // DEBUG
             self.toastViewModel.onHide = { [weak self] in
                 Log.debug("toast hidden, toast: \(toast.logName)")
                 self?.confettiTier = nil

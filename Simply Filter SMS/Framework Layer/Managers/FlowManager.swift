@@ -187,6 +187,7 @@ class FlowManager: FlowManagerProtocol {
 
     func requestToast(_ toast: ToastView.Toast) {
         #if DEBUG
+        RegressionProbe.shared.record(.toastRequested, subject: toast.logName, change: 1)
         guard !ProcessInfo.processInfo.isUsingScreenshotData else {
             Log.debug("screenshot mode, toast: \(toast.logName) → dropped")
             return
@@ -199,6 +200,9 @@ class FlowManager: FlowManagerProtocol {
 
         guard !toast.isOutranked(by: self.waitingToast) else {
             Log.debug("must wait, toast: \(toast.logName), waiting: \(self.waitingToast?.logName) → dropped")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastDropped, subject: toast.logName, change: 1)
+            #endif // DEBUG
             return
         }
         Log.debug("must wait, toast: \(toast.logName), firstRun: \(self.defaultsManager.isAppFirstRun), awaitingSettingsReturn: \(self.isAwaitingReturnFromSettings) → waiting")
@@ -328,6 +332,9 @@ class FlowManager: FlowManagerProtocol {
     private func enqueue(_ toast: ToastView.Toast) {
         guard !toast.isOutranked(by: self.shownToast, self.pendingToast) else {
             Log.debug("outranked, toast: \(toast.logName), shown: \(self.shownToast?.logName), pending: \(self.pendingToast?.logName) → dropped")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastDropped, subject: toast.logName, change: 1)
+            #endif // DEBUG
             return
         }
         self.pendingToast = toast

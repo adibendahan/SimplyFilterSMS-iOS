@@ -22,4 +22,19 @@ struct AboutScenarios {
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
         try app.probe.expectNoErrorsLogged()
     }
+
+    @Test
+    func `Copying the version shows the copied toast over About`() throws {
+        let app = try SimplyFilterApp(traps: .on)
+        try app.about.open()
+
+        try app.about.copyVersion()
+        try app.probe.expect(.toastRequested(.onClipboardSet), toBe: 1)
+        try app.probe.expect(.toastShown(.onClipboardSet), toBe: 1)
+        try app.probe.expect(.toastDropped(.onClipboardSet), toBe: 0)
+
+        try app.about.close()
+        try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
 }
