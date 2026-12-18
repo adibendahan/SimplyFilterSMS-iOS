@@ -177,7 +177,18 @@ Shared with FAQ: the sheet's search field is the hittable one (`sheetSearchField
 
 ### BlockLanguageView coverage (2026-12-18)
 
-Both ways in, one scenario each: from Blocked Languages (the parent-owned `.sheet(item:)` and its `onAdded` handoff; the picked language joins the list) and from Home's Add menu (the `Screen` route; the picked language is no longer offered when the picker opens again). `alive` 0 after each close. Proven by closing without saving, which both caught. Not covered: the Stay Reachable offer after adding, which is FlowManager policy with its own unit tests, and in the test app the toast is already used up at launch.
+Both ways in, one scenario each: from Blocked Languages (the parent-owned `.sheet(item:)` and its `onAdded` handoff; the picked language joins the list) and from Home's Add menu (the `Screen` route; the picked language is no longer offered when the picker opens again). `alive` 0 after each close. Proven by closing without saving, which both caught. Not covered: the Stay Reachable offer after adding, which is FlowManager policy with its own unit tests.
+
+### FilterListLanguagesView coverage (2026-12-18)
+
+1. **A language turned on stays on after leaving and reopening** (the `StatefulItem` toggle binding saving through the manager). Proven by dropping the setter, which the test caught. Uses the test catalog. On iPad, leaving means opening Block List, because the split layout keeps the detail on screen.
+2. **Improve AI Filtering opens over AI Filtering and closes back to it** (`sheetScreen`); Enable Extension's `alive` goes 1 → 0.
+
+**Found on the old code: every AI Filtering ViewModel leaks.** Measured with the probe on iPhone: 2 alive after the first opening, 3 after leaving, 5 after reopening, 6 after leaving again. Two causes:
+- `StatefulItem` keeps its setter strongly, and `makeLanguages()` passes `self.setFilterListActive`, so each ViewModel holds itself. Proven: with only that setter made weak, the count stops growing (2, 3, 2, 3).
+- Home's detail column calls `screen.build()` on every Home redraw, and the view holds its model as `@ObservedObject`, so each redraw builds a new ViewModel and swaps it in.
+
+The old-code scenarios can't assert one ViewModel, so the `alive` checks for AI Filtering come with the rewrite (`@State` keeps the first ViewModel; the setter goes weak). Home's `rules` use the same strong setter; Home's ViewModel lives as long as the app, so it does no harm there, but it is fixed with Home's rewrite.
 
 ## Swift 6 mode
 
