@@ -34,6 +34,7 @@ final class SimplyFilterApp {
     let stayReachable: StayReachableScreen
     let search: SearchScreen
     let about: AboutScreen
+    let accentColor: AccentColorScreen
     let probe: Probe
     private let filterTester: FilterTesterScreen
 
@@ -63,6 +64,7 @@ final class SimplyFilterApp {
         self.stayReachable = StayReachableScreen(app: app, phoneLanguages: phoneLanguages)
         self.search = SearchScreen(app: app)
         self.about = AboutScreen(app: app)
+        self.accentColor = AccentColorScreen(app: app)
         self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
     }
