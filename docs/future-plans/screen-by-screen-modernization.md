@@ -94,9 +94,101 @@ Decided once, because several screens share them. Each is posted for approval wi
 1. **A ViewModel's `init` only stores its inputs; its work starts once, from the screen's first appearance.** Checked in Apple's docs: `StateObject(wrappedValue:)` takes an autoclosure and runs it once per view, but `State(initialValue:)` doesn't. A parent's redraw builds a new ViewModel through `Screen.build()` every time, and `@State` keeps the first one and throws the new one away. So an `init` that loads, fetches, subscribes or registers would run on every parent redraw. Only five ViewModels do work in `init` today: FilterTester (Combine subscriptions), Filters and StayReachable (Core Data fetches), TipJar (product load) and Home (launch flow, FlowManager registration, Spotlight). Their work moves to a `start()` that `BaseViewModel` runs once, through a `startIfNeeded()` called from the screen's `.onAppear`, which also fires again on the way back from a pushed screen. Home is the exception. It stays created once, inline in the `App` (`@State private var`, which Apple documents as lazy only when `private` and initialized inline), so its launch work could stay in `init`, but it moves to `start()` anyway for one rule everywhere. Rejected: parent-owned child ViewModels for every push. That rewrites the `Screen` router and FlowManager for all screens at once, which goes against screen by screen. Also rejected: `@State var model: ViewModel?` filled in `.task`, which Apple suggests, but it draws an empty first frame and breaks entrance animations.
    - **What the probe counts, as a result:** *started* per type (expected: once per opening) and *alive* per type (inits minus deinits, so the thrown-away copies cancel out; expected: 0 back on Home).
 2. **`BaseViewModel` and `AppManager` are marked `@MainActor` first,** following the order in `main-thread-data-access.md`, before the first screen. `BaseViewModel` itself is not `@Observable`: it holds only `appManager`, which no view observes. Each subclass is `@Observable` on its own.
-3. **The probe:** a `#if DEBUG` type, `RegressionProbe`, in `Framework Layer/RegressionProbe.swift` next to `SharedUITestsHelpers.swift` (where the other launch arguments live). It's switched on by `-RegressionProbe`, read through a new `ProcessInfo.isUsingRegressionProbe` beside `isUsingUITestData`. It publishes through one invisible element at the app root, identified by a new `TestIdentifier` case. It is test support, not design system: it adds no token, size or color.
+3. **The probe:** a `#if DEBUG` type, `RegressionProbe`, in `Framework Layer/RegressionProbe.swift` next to `SharedUITestsHelpers.swift` (where the other launch arguments live). It's switched on by `-RegressionProbe`, read through a new `ProcessInfo.isUsingRegressionProbe` beside `isUsingUITestData`. It publishes through one invisible 1×1 element identified by `TestIdentifier.regressionProbe` (`View Layer/Support/RegressionProbeView.swift`). The element lives in the toast overlay window, not the app root, because a sheet hides the content under it from UI tests, and the overlay window sits above sheets. Its value reads `key=count;…` sorted by key. It is test support, not design system: it adds no token or color, and its size is a private constant. **Built 2026-12-18:** `alive.<ViewModel>` (inits minus deinits, in `BaseViewModel`), `started.<ViewModel>` (in `startIfNeeded()`) and `loggedErrors` (every `Log.error`/`Log.fault`, through a debug-only observer in `Log`). The request, toast, notification and background-task counters are added with the first screen that needs them. Expect the accessibility audit and VoiceOver walks to meet this element: list it as a named exception, and it sorts last in VoiceOver order. Proven 2026-12-18 (step 6, below).
 
-4. **Where the scenario facade goes (departure from item 5, needs the owner in Xcode):** it can't move into `UI Test Kit/`. That folder is also built into `Screenshots Automation`, which has its own `FilterTesterScreen`, `FilterListScreen`, `CommunityListsScreen` and `AIFilteringScreen`, so the move would clash. Proposed instead: a new top-level folder, `Scenario Kit/`, holding `Scenario Tests/Screens/` and `Scenario Tests/Support/`, with membership in `Scenario Tests` and `Regression Tests`. `UI Test Kit/` also gains `Regression Tests`. Membership can't be set through the MCP, so the owner ticks it in Xcode, and only then are the files moved, so `Scenario Tests` never stops building. The `Regression Tests` target and scheme already exist (created 2026-12-18): iOS only, bundle id `com.grizz.apps.dev.Simply-Filter-SMS.Regression-Tests`, scheme copied from `Scenario Tests`.
+4. **Where the scenario facade goes (departure from item 5, done 2026-12-18):** it can't move into `UI Test Kit/`. That folder is also built into `Screenshots Automation`, which has its own `FilterTesterScreen`, `FilterListScreen`, `CommunityListsScreen` and `AIFilteringScreen`, so the move would clash. Instead, `Scenario Tests/Screens/` and `Scenario Tests/Support/` moved to a new top-level folder, `Scenario Kit/`, built into `Scenario Tests` and `Regression Tests`. `UI Test Kit/` and `SharedUITestsHelpers.swift` also gained `Regression Tests`. All three UI targets build. The `Regression Tests` target and scheme already exist (created 2026-12-18): iOS only, bundle id `com.grizz.apps.dev.Simply-Filter-SMS.Regression-Tests`, scheme copied from `Scenario Tests`.
+
+### Step 6 results (2026-12-18, About's open-and-close scenario, iPhone and iPad)
+
+- **The probe reads end to end** through the overlay window, over a sheet.
+- **Leak: caught.** About's ViewModel kept in a static array left `alive.AboutView.ViewModel` at 1, and the step failed.
+- **Silent error: caught.** A `Log.error` in About's ViewModel init failed the step, naming `AboutView.init`.
+- **The probe's first run hung the app:** `record()` read its observed `counts` while a view body was creating a ViewModel, so that body started observing the probe, and each write redrew it and created the ViewModel again (99% CPU, proven with a sample). `counts` is now `@ObservationIgnored`. Rule: debug instrumentation called from a view body never reads observed state.
+- **Errors are counted by where they were logged** (`loggedErrors.<Type>.<method>`), and the probe starts in the `App`'s `init`. The simulator always logs two launch errors (no background tasks, no iCloud); the scenarios allow those two by name. A total count with a baseline taken after launch would race the CloudKit error.
+- **Created twice:** not provable on About. Its ViewModel does no work, so the rewrite gives it no `start()` (departure: the plan expected About to prove `started`). Proven on the first rewritten screen that has work in `init`, Tip Jar.
+- **Accessibility audit: open, not usable yet.** On the iOS 27.3 simulator, `performAccessibilityAudit()` reported zero issues on About with a hard-clipped app name and a fixed 17-point font on screen (confirmed by a screenshot), in both a Swift Testing and an XCTest test. It isn't in the scenarios until it is shown to catch something. Launch arguments for the largest text and double length are still unproven.
+
+### What a screen's scenarios cover
+
+Only what the rewrite can break: the ViewModel's life (created once, freed on close), what the screen presents (sheets, toasts, the in-app browser) and that it returns to where it came from. Static content, layout, copy and system hand-offs aren't tested: the rewrite doesn't touch them, and the owner's phone check sees them. Two rows that use the same mechanism get one scenario.
+
+### AboutView coverage (2026-12-18)
+
+1. **Open and close:** `alive.AboutView.ViewModel` is 1 while open and 0 back on Home; no errors logged.
+2. **Copy the version:** the copied toast shows over the sheet (requested 1, shown 1, dropped 0). Proven by requesting it twice, which the test caught.
+3. **GitHub:** opens in the in-app browser over the sheet; closing it returns to About. Covers X, the same mechanism.
+4. **Tip Jar:** opens as a sheet over About and closes back to it; `alive.TipJarView.ViewModel` goes back to 0. About builds its ViewModel inside the sheet's content, the pattern the rewrite replaces.
+
+Not covered, on purpose: the Developer Notes peek, Email (the same toast as the version), X, Review (leaves the app for the system) and the layout runs.
+
+Test traps found: the toast overlay always holds a hidden placeholder toast, so a toast check waits for the expected text on screen. UI tests see elements hidden from VoiceOver, so "hidden from VoiceOver" can't be tested. A list only builds rows on screen, so a missing element may just be off screen. Safari's Close is looked up inside the browser view and tapped after `IsPageLoaded=true`; with an app-wide lookup the tap opened the page menu (cause unproven).
+
+### ChooseAccentColorView coverage (2026-12-18)
+
+1. **Open and close:** `alive.ChooseAccentColorView.ViewModel` is 1 while open and 0 back on Home; no errors logged.
+2. **A picked color is kept:** picking turns Reset on; after closing and reopening, Reset is still on, so the ViewModel read the saved color; Reset turns it off. Proven by making the ViewModel ignore the saved color, which the test caught.
+
+Traps found: the system color picker runs out of process, so its controls read as disabled and the pick is a coordinate tap on the grid. Picking re-tints Home, which redraws and builds a second ViewModel in the sheet content (`alive` reads 2 while open after a pick), so the leak check is after closing. Home's live tint isn't tested; the phone check sees it.
+
+### FAQView coverage (2026-12-18)
+
+1. **One answer open at a time:** opening a second question closes the first; closing returns to Home with `alive` 0 for FAQ's and Help's ViewModels. Proven by letting several answers stay open, which the test caught.
+2. **Searching opens every matching answer** ("report" opens two).
+3. **A Home search result lands on its answer** (the reveal path: Help's ViewModel hands FAQ's the question, FAQ scrolls to it).
+
+Traps found: on iPhone the FAQ search sits at the bottom and, while active, hides the toolbar's close button; the step taps the search's own "close" first, as a person would. iPad has no such button; the toolbar's close stays. Home's search field stays in the tree under the sheet (not hittable), so FAQ's field is picked by hittability.
+
+**Open, found on the old code (iPad only):** closing Help while FAQ's search holds text leaves `alive.FAQView.ViewModel` and `alive.HelpView.ViewModel` at 1. They're not freed after 10 seconds or after hiding the keyboard, and it doesn't grow: after Help opens and closes again the count is still 1. Without a search both reach 0. Cause not yet pinned to a line; the search scenario doesn't assert `alive` for this reason. Unchanged after FAQ's and Help's rewrites (still 1 and 1).
+
+### HelpView coverage (2026-12-18)
+
+1. **Enable Filtering opens after Help closes** (the Get Started rows hand Home the next screen); Help's and FAQ's ViewModels reach 0 once Help is gone.
+2. **Copying the support email shows the copied toast over Help** (requested 1, shown 1, dropped 0). Shares its wait with About's through `expectCopiedToast(over:named:)` in Scenario Kit.
+3. **Dismissed Siri tips stay hidden after reopening Help.** Proven by binding every tip's dismiss to a constant, which the test caught.
+
+Cut: swiping the Siri tips. The test only showed that the system scroll view scrolls; a broken scroll-position binding would still pass it. The Reporting row uses the same handoff as Enable Filtering, GitHub the same in-app browser as About.
+
+**Departure from Step 0 decision 1:** Help's ViewModel takes the search focus in `init` and opens FAQ directly (`path = [.faq]`); the decision's list of five missed it. It stays in `init`: copies built on a parent redraw find the focus already taken, and moving it to the first appearance would push FAQ visibly instead of opening on it.
+
+### WhatsNewView coverage (2026-12-18)
+
+1. **Opens from the menu and Continue closes it;** `alive.WhatsNewView.ViewModel` 1, then 0.
+2. **Leave a Tip closes What's New and opens Tip Jar** (the actionable-entry handoff through Home); Tip Jar's ViewModel 1, then 0. Proven by dropping the handoff call, which the test caught. Browse Community Lists uses the same handoff.
+
+Not covered: the automatic showing once per version, which is FlowManager's and has unit tests.
+
+Trap found: What's New's notes build every row, so "Leave a Tip" exists and reads as hittable while it sits behind the Continue bar; a tap there hit Continue and closed the sheet with no handoff (failed once on iPad, by where the scroll happened to stop). The step scrolls until the row is fully above the bar.
+
+### TipJarView coverage (2026-12-18)
+
+1. **Opens from the menu, loads its tips and closes;** `alive.TipJarView.ViewModel` 1, then 0. The tips come from the scheme's local StoreKit configuration (`TipJar.storekit`), not the network.
+2. **Choosing a tip updates its caption and the Tip button's price** (the picker's binding). Proven by pinning the selection to a constant, which the test caught.
+
+Not covered: buying a tip (the system purchase sheet runs out of process) and the unavailable state (needs StoreKit to fail).
+
+**Rewrite:** the product load moved from `init` to `start()`, run once from the first appearance. The first scenario then also expects `started.TipJarView.ViewModel` to be 1 (added with the rewrite; the old code has no `start()`). Proven by removing the run-once guard and starting twice on appear: the probe read 2 and the test failed. This closes Step 6's open "created twice" item.
+
+### CountryListView coverage (2026-12-18)
+
+1. **An allowed country stays allowed after reopening** (the row's selection, saving through the manager, reading it back when the list opens); `alive` 0 after each close. Proven by ignoring the saved countries on open, which the test caught. Uses Israel, which the list always shows first; a country deep in the 18-page list is past the swipe helper's reach.
+2. **Searching narrows the list** ("Germ" shows Germany, not France): the search binding.
+
+Shared with FAQ: the sheet's search field is the hittable one (`sheetSearchField`), and ending a search before closing (`endSheetSearch(revealing:)`) is one helper in Scenario Kit.
+
+### BlockLanguageView coverage (2026-12-18)
+
+Both ways in, one scenario each: from Blocked Languages (the parent-owned `.sheet(item:)` and its `onAdded` handoff; the picked language joins the list) and from Home's Add menu (the `Screen` route; the picked language is no longer offered when the picker opens again). `alive` 0 after each close. Proven by closing without saving, which both caught. Not covered: the Stay Reachable offer after adding, which is FlowManager policy with its own unit tests.
+
+### FilterListLanguagesView coverage (2026-12-18)
+
+1. **A language turned on stays on after leaving and reopening** (the `StatefulItem` toggle binding saving through the manager). Proven by dropping the setter, which the test caught. Uses the test catalog. On iPad, leaving means opening Block List, because the split layout keeps the detail on screen.
+2. **Improve AI Filtering opens over AI Filtering and closes back to it** (`sheetScreen`); Enable Extension's `alive` goes 1 → 0.
+
+**Found on the old code: every AI Filtering ViewModel leaks.** Measured with the probe on iPhone: 2 alive after the first opening, 3 after leaving, 5 after reopening, 6 after leaving again. Two causes:
+- `StatefulItem` keeps its setter strongly, and `makeLanguages()` passes `self.setFilterListActive`, so each ViewModel holds itself. Proven: with only that setter made weak, the count stops growing (2, 3, 2, 3).
+- Home's detail column calls `screen.build()` on every Home redraw, and the view holds its model as `@ObservedObject`, so each redraw builds a new ViewModel and swaps it in.
+
+The old-code scenarios can't assert one ViewModel, so the `alive` checks for AI Filtering come with the rewrite (`@State` keeps the first ViewModel; the setter goes weak). Home's `rules` use the same strong setter; Home's ViewModel lives as long as the app, so it does no harm there, but it is fixed with Home's rewrite.
 
 ## Swift 6 mode
 

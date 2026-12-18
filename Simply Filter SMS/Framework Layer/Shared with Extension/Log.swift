@@ -29,6 +29,9 @@ enum Log {
 
         let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
         self.logger.error("\(text, privacy: .public)")
+        #if DEBUG
+        self.notifyPersistedLine(source: self.source(file: file, function: function))
+        #endif // DEBUG
     }
 
     static func fault(_ message: @autoclosure () -> Message,
@@ -39,7 +42,18 @@ enum Log {
 
         let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
         self.logger.fault("\(text, privacy: .public)")
+        #if DEBUG
+        self.notifyPersistedLine(source: self.source(file: file, function: function))
+        #endif // DEBUG
     }
+
+    #if DEBUG
+    static func observePersistedLines(_ observer: @escaping @Sendable (String) -> Void) {
+        self.persistedLineObserver.withLock { storedObserver in
+            storedObserver = observer
+        }
+    }
+    #endif // DEBUG
 
 
     //MARK: - Message -
@@ -162,6 +176,17 @@ enum Log {
 
 
     //MARK: - Private -
+    #if DEBUG
+    private static let persistedLineObserver = OSAllocatedUnfairLock<(@Sendable (String) -> Void)?>(initialState: nil)
+
+    private static func notifyPersistedLine(source: String) {
+        let observer = self.persistedLineObserver.withLock { storedObserver in
+            return storedObserver
+        }
+        observer?(source)
+    }
+    #endif // DEBUG
+
     private static let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
                                        category: ProcessInfo.processInfo.processName)
 
@@ -195,6 +220,13 @@ enum Log {
         return "\(rounded)"
     }
 
+    private static func source(file: String, function: String) -> String {
+        let fileName = file.split(separator: "/").last.map(String.init) ?? file
+        let typeName = fileName.replacingOccurrences(of: ".swift", with: "")
+        let methodName = function.split(separator: "(").first.map(String.init) ?? function
+        return "\(typeName).\(methodName)"
+    }
+
     private static func quoted(_ value: String) -> String {
         let escapedValue = value
             .replacingOccurrences(of: "\\", with: "\\\\")
@@ -209,10 +241,8 @@ enum Log {
                              function: String,
                              line: Int) -> String {
 
-        let fileName = file.split(separator: "/").last.map(String.init) ?? file
-        let typeName = fileName.replacingOccurrences(of: ".swift", with: "")
-        let methodName = function.split(separator: "(").first.map(String.init) ?? function
-        let text = "[\(typeName).\(methodName):\(line)] \(message)"
+        let source = self.source(file: file, function: function)
+        let text = "[\(source):\(line)] \(message)"
 
         guard let error else { return text }
 

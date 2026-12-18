@@ -93,6 +93,9 @@ extension OverlayWindowModifier {
 
         private func configureToast(_ toast: ToastView.Toast) {
             Log.debug("toast shown, toast: \(toast.logName), delay: \(toast.showDelay)")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastShown, subject: toast.logName, change: 1)
+            #endif // DEBUG
             self.toastViewModel.onHide = { [weak self] in
                 Log.debug("toast hidden, toast: \(toast.logName)")
                 self?.confettiTier = nil
@@ -197,6 +200,11 @@ private struct OverlayWindowContent: View {
 
             ToastView(model: self.model.toastViewModel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            #if DEBUG
+            RegressionProbeView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            #endif // DEBUG
         }
         .adaptiveLayoutEnvironment()
     }

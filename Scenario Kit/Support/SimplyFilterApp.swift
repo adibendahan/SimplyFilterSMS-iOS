@@ -20,6 +20,11 @@ final class SimplyFilterApp {
         case debug
     }
 
+    enum Traps {
+        case off
+        case on
+    }
+
     let home: HomeScreen
     let allowList: FilterListScreen
     let denyList: FilterListScreen
@@ -28,9 +33,18 @@ final class SimplyFilterApp {
     let filterTransfer: FilterTransferScreen
     let stayReachable: StayReachableScreen
     let search: SearchScreen
+    let about: AboutScreen
+    let accentColor: AccentColorScreen
+    let faq: FAQScreen
+    let help: HelpScreen
+    let whatsNew: WhatsNewScreen
+    let tipJar: TipJarScreen
+    let countryList: CountryListScreen
+    let blockLanguage: BlockLanguageScreen
+    let probe: Probe
     private let filterTester: FilterTesterScreen
 
-    init(remoteLists: RemoteLists = .off, phoneLanguages: [Language] = [.english], startingData: StartingData = .empty) throws {
+    init(remoteLists: RemoteLists = .off, phoneLanguages: [Language] = [.english], startingData: StartingData = .empty, traps: Traps = .off) throws {
         if UIDevice.current.userInterfaceIdiom == .pad {
             XCUIDevice.shared.orientation = .landscapeRight
         }
@@ -42,6 +56,9 @@ final class SimplyFilterApp {
         if startingData == .debug {
             arguments.append("-DebugData")
         }
+        if traps == .on {
+            arguments.append("-RegressionProbe")
+        }
         let app = try XCUIApplication.launchSimplyFilter(arguments: arguments)
 
         self.home = HomeScreen(app: app)
@@ -52,6 +69,15 @@ final class SimplyFilterApp {
         self.filterTransfer = FilterTransferScreen(app: app)
         self.stayReachable = StayReachableScreen(app: app, phoneLanguages: phoneLanguages)
         self.search = SearchScreen(app: app)
+        self.about = AboutScreen(app: app)
+        self.accentColor = AccentColorScreen(app: app)
+        self.faq = FAQScreen(app: app)
+        self.help = HelpScreen(app: app)
+        self.whatsNew = WhatsNewScreen(app: app)
+        self.tipJar = TipJarScreen(app: app)
+        self.countryList = CountryListScreen(app: app)
+        self.blockLanguage = BlockLanguageScreen(app: app)
+        self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
     }
 

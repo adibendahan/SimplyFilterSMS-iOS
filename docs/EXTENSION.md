@@ -1,6 +1,6 @@
 # Extensions
 
-The constraints and traps of the two app extensions. Which files each target compiles is in `CLAUDE.md`; changing an existing file's target membership is done by hand in Xcode.
+The constraints and traps of the two app extensions. Which files each target compiles is in `CLAUDE.md`.
 
 ---
 
