@@ -105,7 +105,7 @@ Decided once, because several screens share them. Each is posted for approval wi
 - **Silent error: caught.** A `Log.error` in About's ViewModel init failed the step, naming `AboutView.init`.
 - **The probe's first run hung the app:** `record()` read its observed `counts` while a view body was creating a ViewModel, so that body started observing the probe, and each write redrew it and created the ViewModel again (99% CPU, proven with a sample). `counts` is now `@ObservationIgnored`. Rule: debug instrumentation called from a view body never reads observed state.
 - **Errors are counted by where they were logged** (`loggedErrors.<Type>.<method>`), and the probe starts in the `App`'s `init`. The simulator always logs two launch errors (no background tasks, no iCloud); the scenarios allow those two by name. A total count with a baseline taken after launch would race the CloudKit error.
-- **Created twice:** not provable on About, which doesn't use `startIfNeeded()` yet. Proven with the rewrite, where `started.AboutView.ViewModel` must be 1 per opening.
+- **Created twice:** not provable on About. Its ViewModel does no work, so the rewrite gives it no `start()` (departure: the plan expected About to prove `started`). Proven on the first rewritten screen that has work in `init`, Tip Jar.
 - **Accessibility audit: open, not usable yet.** On the iOS 27.3 simulator, `performAccessibilityAudit()` reported zero issues on About with a hard-clipped app name and a fixed 17-point font on screen (confirmed by a screenshot), in both a Swift Testing and an XCTest test. It isn't in the scenarios until it is shown to catch something. Launch arguments for the largest text and double length are still unproven.
 
 ### What a screen's scenarios cover
@@ -122,6 +122,23 @@ Only what the rewrite can break: the ViewModel's life (created once, freed on cl
 Not covered, on purpose: the Developer Notes peek, Email (the same toast as the version), X, Review (leaves the app for the system) and the layout runs.
 
 Test traps found: the toast overlay always holds a hidden placeholder toast, so a toast check waits for the expected text on screen. UI tests see elements hidden from VoiceOver, so "hidden from VoiceOver" can't be tested. A list only builds rows on screen, so a missing element may just be off screen. Safari's Close is looked up inside the browser view and tapped after `IsPageLoaded=true`; with an app-wide lookup the tap opened the page menu (cause unproven).
+
+### ChooseAccentColorView coverage (2026-12-18)
+
+1. **Open and close:** `alive.ChooseAccentColorView.ViewModel` is 1 while open and 0 back on Home; no errors logged.
+2. **A picked color is kept:** picking turns Reset on; after closing and reopening, Reset is still on, so the ViewModel read the saved color; Reset turns it off. Proven by making the ViewModel ignore the saved color, which the test caught.
+
+Traps found: the system color picker runs out of process, so its controls read as disabled and the pick is a coordinate tap on the grid. Picking re-tints Home, which redraws and builds a second ViewModel in the sheet content (`alive` reads 2 while open after a pick), so the leak check is after closing. Home's live tint isn't tested; the phone check sees it.
+
+### FAQView coverage (2026-12-18)
+
+1. **One answer open at a time:** opening a second question closes the first; closing returns to Home with `alive` 0 for FAQ's and Help's ViewModels. Proven by letting several answers stay open, which the test caught.
+2. **Searching opens every matching answer** ("report" opens two).
+3. **A Home search result lands on its answer** (the reveal path: Help's ViewModel hands FAQ's the question, FAQ scrolls to it).
+
+Traps found: on iPhone the FAQ search sits at the bottom and, while active, hides the toolbar's close button; the step taps the search's own "close" first, as a person would. iPad has no such button; the toolbar's close stays. Home's search field stays in the tree under the sheet (not hittable), so FAQ's field is picked by hittability.
+
+**Open, found on the old code (iPad only):** closing Help while FAQ's search holds text leaves `alive.FAQView.ViewModel` and `alive.HelpView.ViewModel` at 1. They're not freed after 10 seconds or after hiding the keyboard, and it doesn't grow: after Help opens and closes again the count is still 1. Without a search both reach 0. Cause not yet pinned to a line; the search scenario doesn't assert `alive` for this reason. Checked again after FAQ's rewrite.
 
 ## Swift 6 mode
 
