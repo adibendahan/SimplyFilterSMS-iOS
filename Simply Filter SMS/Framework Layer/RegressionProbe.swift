@@ -26,29 +26,27 @@ final class RegressionProbe {
     //MARK: - Initialization -
     private init() {
         self.isEnabled = ProcessInfo.processInfo.isUsingRegressionProbe
-        guard self.isEnabled else { return }
-        Log.observePersistedLines {
-            RegressionProbe.recordFromAnyThread(.loggedError, subject: nil, change: 1)
-        }
-        Log.debug("regression probe on")
     }
 
 
     //MARK: - Public API -
-    func record(_ counter: Counter, subject: String?, change: Int) {
+    func start() {
         guard self.isEnabled else { return }
-        let key: String
-        if let subject {
-            key = "\(counter.rawValue).\(subject)"
-        } else {
-            key = counter.rawValue
+        Log.observePersistedLines { source in
+            RegressionProbe.recordFromAnyThread(.loggedError, subject: source, change: 1)
         }
+        Log.debug("regression probe on")
+    }
+
+    func record(_ counter: Counter, subject: String, change: Int) {
+        guard self.isEnabled else { return }
+        let key = "\(counter.rawValue).\(subject)"
         let count = self.counts[key, default: 0] + change
         self.counts[key] = count
         self.report = self.makeReport()
     }
 
-    nonisolated static func recordFromAnyThread(_ counter: Counter, subject: String?, change: Int) {
+    nonisolated static func recordFromAnyThread(_ counter: Counter, subject: String, change: Int) {
         Task { @MainActor in
             RegressionProbe.shared.record(counter, subject: subject, change: change)
         }
@@ -63,7 +61,7 @@ final class RegressionProbe {
 
 
     //MARK: - Private -
-    private var counts: [String: Int] = [:]
+    @ObservationIgnored private var counts: [String: Int] = [:]
 
     private func makeReport() -> String {
         let keys = self.counts.keys.sorted()

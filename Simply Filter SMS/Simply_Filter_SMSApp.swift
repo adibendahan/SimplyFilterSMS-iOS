@@ -15,6 +15,9 @@ struct Simply_Filter_SMSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        #if DEBUG
+        RegressionProbe.shared.start()
+        #endif // DEBUG
         UIScrollView.appearance().delaysContentTouches = false
         SimplyFilterSMSShortcuts.updateAppShortcutParameters()
     }
