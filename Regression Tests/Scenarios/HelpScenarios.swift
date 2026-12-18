@@ -13,7 +13,7 @@ struct HelpScenarios {
 
     @Test
     func `Enable Filtering opens after Help closes`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.help.open()
         try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 1)
 
@@ -27,7 +27,7 @@ struct HelpScenarios {
 
     @Test
     func `Copying the support email shows the copied toast over Help`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.help.open()
 
         try app.help.copyEmail()
@@ -40,8 +40,20 @@ struct HelpScenarios {
     }
 
     @Test
+    func `The Shortcuts link leaves the app and Help is still open on return`() throws {
+        let app = try SimplyFilterApp()
+        try app.help.open()
+
+        try app.help.shortcutsLeavesTheApp()
+
+        try app.help.close()
+        try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
+
+    @Test
     func `Dismissed Siri tips stay hidden after reopening Help`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.help.open()
 
         try app.help.dismissSiriTips()

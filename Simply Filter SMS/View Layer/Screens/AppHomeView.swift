@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 import CoreSpotlight
 
 //MARK: - View -
-struct AppHomeView: View, ViewWithPersistentStoreReload {
+struct AppHomeView: View {
     
     @Environment(\.isPreview)
     var isPreview
@@ -189,7 +189,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             }
         } // NavigationSplitView
         .modifier(OverlayWindowModifier(model: self.model.overlayWindow))
-        .modifier(persistentStoreReload)
+        .persistentStoreReload(self.model)
         .sheet(item: $model.sheetScreen) {
             self.model.refresh()
             let pending = self.model.pendingScreenAfterDismiss

@@ -13,7 +13,7 @@ struct AboutScenarios {
 
     @Test
     func `About opens from the menu and closes back to Home`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
 
         try app.about.open()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 1)
@@ -25,7 +25,7 @@ struct AboutScenarios {
 
     @Test
     func `Copying the version shows the copied toast over About`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.about.open()
 
         try app.about.copyVersion()
@@ -39,7 +39,7 @@ struct AboutScenarios {
 
     @Test
     func `GitHub opens in the in-app browser over About`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.about.open()
 
         try app.about.openGitHub()
@@ -51,8 +51,33 @@ struct AboutScenarios {
     }
 
     @Test
+    func `Developer Notes open and close`() throws {
+        let app = try SimplyFilterApp()
+        try app.about.open()
+
+        try app.about.setDeveloperNotes(isOpen: true)
+        try app.about.setDeveloperNotes(isOpen: false)
+
+        try app.about.close()
+        try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
+
+    @Test
+    func `Rate leaves the app and About is still open on return`() throws {
+        let app = try SimplyFilterApp()
+        try app.about.open()
+
+        try app.about.rateLeavesTheApp()
+
+        try app.about.close()
+        try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
+
+    @Test
     func `Tip Jar opens over About and closes back to it`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.about.open()
 
         try app.about.openTipJar()

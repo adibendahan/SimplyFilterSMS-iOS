@@ -13,7 +13,7 @@ struct CountryListScenarios {
 
     @Test
     func `An allowed country stays allowed after reopening`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.countryList.open()
 
         try app.countryList.toggle("Israel", toBeAllowed: true)
@@ -30,7 +30,7 @@ struct CountryListScenarios {
 
     @Test
     func `Searching narrows the country list`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.countryList.open()
 
         try app.countryList.search("Germ", finds: "Germany", notFinding: "France")

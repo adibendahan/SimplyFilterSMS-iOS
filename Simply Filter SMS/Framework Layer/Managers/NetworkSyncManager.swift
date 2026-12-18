@@ -106,8 +106,15 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         }
     }
 
+    nonisolated private static func reportedStatus(of path: NWPath) -> NetworkStatus {
+        #if DEBUG
+        guard !ProcessInfo.processInfo.isSimulatingOffline else { return .offline }
+        #endif // DEBUG
+        return path.status.networkStatus
+    }
+
     nonisolated private func onNetworkChange(_ newPath: NWPath) {
-        let newStatus = newPath.status.networkStatus
+        let newStatus = Self.reportedStatus(of: newPath)
         DispatchQueue.main.async {
             guard self.networkStatus != newStatus else { return }
             Log.debug("network changed, status: \(self.networkStatus.name) → \(newStatus.name)")

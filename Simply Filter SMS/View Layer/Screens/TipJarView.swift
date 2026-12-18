@@ -20,12 +20,12 @@ struct TipJarView: View {
     @AppDesign.Scaled(.headerIconLandscape) private var heartSizeCompact: CGFloat
     @AppDesign.Scaled(.signature) private var signatureHeight: CGFloat
 
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
 
     @State private var hasAppeared = false
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     private var isCompact: Bool {
@@ -37,7 +37,7 @@ struct TipJarView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 0) {
@@ -52,7 +52,7 @@ struct TipJarView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         self.dismiss()
                     } label: {
@@ -69,6 +69,7 @@ struct TipJarView: View {
             }
             .onAppear {
                 self.hasAppeared = true
+                self.model.startIfNeeded()
             }
         }
     }
@@ -228,12 +229,14 @@ private extension View {
 //MARK: - ViewModel -
 extension TipJarView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var products: [Product] = []
-        @Published var isLoading: Bool = true
-        @Published var purchaseState: PurchaseState = .idle
-        @Published var shouldDismiss: Bool = false
-        @Published var selectedTier: TipTier = .medium {
+    @Observable
+    final class ViewModel: BaseViewModel, Identifiable {
+        let id = UUID()
+        var products: [Product] = []
+        var isLoading: Bool = true
+        var purchaseState: PurchaseState = .idle
+        var shouldDismiss: Bool = false
+        var selectedTier: TipTier = .medium {
             didSet {
                 guard oldValue != self.selectedTier else { return }
                 Log.debug("tip tier selected, tier: \(oldValue) → \(self.selectedTier)")
@@ -267,10 +270,8 @@ extension TipJarView {
             return option?.displayPrice ?? self.selectedTier.fallbackPrice
         }
 
-        override init(appManager: AppManagerProtocol = AppManager.shared) {
-            super.init(appManager: appManager)
-
-            Task { @MainActor [weak self] in
+        override func start() {
+            Task { [weak self] in
                 guard let self else { return }
                 let manager = self.appManager.tipJarManager
                 self.products = manager.products
@@ -278,7 +279,7 @@ extension TipJarView {
 
                 if manager.isLoadingProducts {
                     while self.appManager.tipJarManager.isLoadingProducts {
-                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        try? await Task.sleep(for: .milliseconds(100))
                     }
                     self.products = self.appManager.tipJarManager.products
                     self.isLoading = false
@@ -348,8 +349,8 @@ extension TipJarView {
 
             case .failure:
                 self.purchaseState = .error
-                Task { @MainActor [weak self] in
-                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(3))
                     if case .error = self?.purchaseState {
                         self?.purchaseState = .idle
                     }

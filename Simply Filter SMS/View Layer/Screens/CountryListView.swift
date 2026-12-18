@@ -11,17 +11,17 @@ import SwiftUI
 //MARK: - View -
 struct CountryListView: View {
 
-    @StateObject private var model: ViewModel
+    @State private var model: ViewModel
 
     @Environment(\.dismiss)
     var dismiss
 
     init(model: ViewModel = ViewModel()) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
         List {
             Section {
                 Text(.init("autoFilter_countryAllowlist_explanation"~))
@@ -79,7 +79,7 @@ struct CountryListView: View {
                 .contentShape(Rectangle())
             }
         }
-        } // NavigationView
+        } // NavigationStack
     }
 
     @ViewBuilder
@@ -117,12 +117,13 @@ struct CountryListView: View {
 //MARK: - ViewModel -
 extension CountryListView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var searchQuery: String = "" {
+    @Observable
+    final class ViewModel: BaseViewModel {
+        var searchQuery: String = "" {
             didSet { updateFilteredEntries() }
         }
-        @Published private(set) var selectedEntries: [CallingCodeEntry] = []
-        @Published private(set) var unselectedEntries: [CallingCodeEntry] = []
+        private(set) var selectedEntries: [CallingCodeEntry] = []
+        private(set) var unselectedEntries: [CallingCodeEntry] = []
 
         private let rule: SmartFilterType
         private var selectedCodes: Set<String> = []

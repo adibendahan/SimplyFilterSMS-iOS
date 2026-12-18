@@ -72,7 +72,7 @@ A step that doesn't reach its next state within its timeout fails with the app's
 
 Every old convention in the screen, at once:
 
-- `ObservableObject` / `@Published` → `@Observable`; `@StateObject` → `@State`, `@ObservedObject` → a plain property, bindings through `@Bindable`.
+- `ObservableObject` / `@Published` → `@Observable`; `@StateObject` and `@ObservedObject` → `@State private var model` set in `init(model:)`, bindings through `$model` (see "One way to hold a ViewModel" below).
 - `NavigationView` → `NavigationStack` (or `NavigationSplitView` where it's a sidebar).
 - `DispatchQueue.main.asyncAfter` → `Task` with `Task.sleep`.
 - Anything else the build marks deprecated.
@@ -110,7 +110,51 @@ Decided once, because several screens share them. Each is posted for approval wi
 
 ### What a screen's scenarios cover
 
-Only what the rewrite can break: the ViewModel's life (created once, freed on close), what the screen presents (sheets, toasts, the in-app browser) and that it returns to where it came from. Static content, layout, copy and system hand-offs aren't tested: the rewrite doesn't touch them, and the owner's phone check sees them. Two rows that use the same mechanism get one scenario.
+Owner's rule (2026-12-19, replacing the earlier "only what the rewrite can break"): the scenarios test the screen's functionality, everything a person can do on it, with as few tests as possible. Each distinct mechanism gets one scenario; controls that work the same way share it (GitHub and X both open the in-app browser, so one is tapped). Every scenario also checks the ViewModel's life (`alive`, `started`) and that no error was logged. Static content and copy aren't tested.
+
+### Screen analysis (2026-12-19)
+
+For each screen: what it's for, what its scenarios check, and what is skipped. **Every skip is listed here with its reason; nothing is left out silently.** Each scenario also checks the ViewModel's life and that no error was logged. Status: ✅ tested, ⛔ skipped.
+
+**About**: who made the app, how to reach the developer, how to support it.
+- ✅ Open and close · copy the version (toast) · Developer Notes open and close · GitHub in the in-app browser · Tip Jar over About · Rate leaves the app and About is still there on return.
+- ⛔ X: the same in-app browser as GitHub. ⛔ Email: on the simulator it copies the address, the same toast as the version; the Mail composer needs a Mail account, which the simulator doesn't have. ⛔ The App Store page itself: the test only proves the app hands off.
+
+**Accent Color**: pick the app's tint.
+- ✅ Open and close · a picked color is kept after reopening · Reset clears it.
+- ⛔ Home's tint changing live: no element reports a color; the phone check sees it.
+
+**Help**: get started, find answers, contact.
+- ✅ Enable Filtering opens after Help closes · copy the support email (toast) · dismissed Siri tips stay hidden · FAQ opens from Help (FAQ's scenarios) · the Shortcuts link leaves the app and Help is still there on return.
+- ⛔ Report Messages row: the same handoff as Enable Filtering. ⛔ GitHub: the same in-app browser as About's. ⛔ Swiping the Siri tips: a broken binding would still pass; the tips' loop is unit tested.
+
+**FAQ**: answers, searchable.
+- ✅ One answer open at a time · search opens every match · a Home search result lands on its answer.
+- ⛔ Nothing else on the screen.
+
+**What's New**: what changed, once per version.
+- ✅ Continue closes it · Leave a Tip closes it and opens Tip Jar.
+- ⛔ The close button: the same `markAsSeen` and dismiss as Continue. ⛔ Browse Community Lists: the same handoff as Leave a Tip. ⛔ Showing automatically once per version: FlowManager's, unit tested.
+
+**Tip Jar**: support the developer with a tip.
+- ✅ Tips load · choosing a tip updates the caption and price · buying a tip closes Tip Jar and shows the thank-you (with the fake store, below).
+- ⛔ Not covered by UI tests, unit tests only (`TipJarViewModelTests`, unit-test scheme): cancelling leaves Tip Jar as it was; a failed purchase shows the error and clears it. Apple's store can't be made to cancel or fail from a UI test.
+- ⛔ Apple's own sign-in and pay sheets: the fake store skips them. ⛔ "Tips unavailable": needs the store to fail at launch.
+
+**Fake store (`-FakeStore`, debug builds only).** `TipJarManager.purchase` answers "bought" without the App Store; loading the tips is unchanged. Why not the real test store: Xcode applies a scheme's StoreKit file only on Run, never on Test, so a UI test's app gets Apple's sandbox (iPad: "Sign in to Apple Account") or whatever an earlier run left on that simulator (iPhone: a dialogs-off setting written by the unit tests' `SKTestSession`, which runs inside the app). The UI test's own `SKTestSession` writes to the test runner's settings, not the app's, and the app can't import StoreKitTest. Proven on both simulators, 2026-12-19. `TipJarViewModelTests` reset the StoreKit settings when they finish, so they no longer leave dialogs off on a simulator.
+
+**Country List**: choose which countries' numbers are allowed.
+- ✅ An allowed country stays allowed after reopening · search narrows the list.
+- ⛔ Turning a country off: the same row and save as turning one on.
+
+**Block Language**: pick a language to block.
+- ✅ From Blocked Languages, the picked language joins the list · from the Add menu, it isn't offered again.
+- ⛔ Nothing else on the screen.
+
+**AI Filtering**: turn on the downloaded spam lists per language.
+- ✅ A language stays on after leaving and reopening · one ViewModel per opening, none left behind · Improve AI Filtering opens over it and closes back · pull to refresh resets the footer's update time (it shows only to the minute, so the test waits for the next minute first: up to a minute per run) · a Home search result opens AI Filtering at its language (Scenario Tests' search scenario and a unit test, not repeated here).
+- ✅ Offline with no lists, it says to go online (`-Offline`, debug builds only: the network monitor reports offline).
+- ⛔ The menu's Improve AI Filtering: the same sheet as the row.
 
 ### AboutView coverage (2026-12-18)
 
@@ -119,7 +163,7 @@ Only what the rewrite can break: the ViewModel's life (created once, freed on cl
 3. **GitHub:** opens in the in-app browser over the sheet; closing it returns to About. Covers X, the same mechanism.
 4. **Tip Jar:** opens as a sheet over About and closes back to it; `alive.TipJarView.ViewModel` goes back to 0. About builds its ViewModel inside the sheet's content, the pattern the rewrite replaces.
 
-Not covered, on purpose: the Developer Notes peek, Email (the same toast as the version), X, Review (leaves the app for the system) and the layout runs.
+Skips are in the screen analysis above.
 
 Test traps found: the toast overlay always holds a hidden placeholder toast, so a toast check waits for the expected text on screen. UI tests see elements hidden from VoiceOver, so "hidden from VoiceOver" can't be tested. A list only builds rows on screen, so a missing element may just be off screen. Safari's Close is looked up inside the browser view and tapped after `IsPageLoaded=true`; with an app-wide lookup the tap opened the page menu (cause unproven).
 
@@ -189,6 +233,17 @@ Both ways in, one scenario each: from Blocked Languages (the parent-owned `.shee
 - Home's detail column calls `screen.build()` on every Home redraw, and the view holds its model as `@ObservedObject`, so each redraw builds a new ViewModel and swaps it in.
 
 The old-code scenarios can't assert one ViewModel, so the `alive` checks for AI Filtering come with the rewrite (`@State` keeps the first ViewModel; the setter goes weak). Home's `rules` use the same strong setter; Home's ViewModel lives as long as the app, so it does no harm there, but it is fixed with Home's rewrite.
+
+**FilterListLanguagesView rewrite (2026-12-18).** Besides `@State`, `@Observable`, `start()` for the observers (tokens kept and removed in `deinit`, as `SchedulingManager` does) and Task-based delays, the toggles needed three fixes, each proven on iPhone:
+- **The setter is weak.** Fixes the leak above; the third scenario (`started` once per opening, and the `alive` count after leaving doesn't grow) caught the strong setter put back (3, then 6).
+- **`StatefulItem`'s `==` compares `state` too.** `@Observable` doesn't notify when a new value equals the old one, and `==` compared only the item, so turning a language on didn't redraw the screen. Nothing else compares `StatefulItem` values.
+- **A toggle goes through `setLanguage(at:isOn:)`, which changes a copy and writes it back.** Writing `languages[index].state` in place keeps exclusive access to `languages` open while `StatefulItem`'s `didSet` saves, and the save updates SwiftUI, which reads `languages`. With a plain binding the row's accessibility value stayed "off" while the switch showed on (a VoiceOver bug, and a flaky test); with a closure binding writing in place, the app crashed on an exclusivity violation. **Home's rewrite must do the same for `rules`.**
+
+**One way to hold a ViewModel (owner's decision, 2026-12-18).** Every screen holds its ViewModel as `@State private var model`, set in `init(model:)`, including screens whose parent creates it (FAQ, What's New). `ViewWithPersistentStoreReload` is gone: a screen calls `.persistentStoreReload(self.model)`, so `model` can be `private`. The rule is in `CLAUDE.md`'s MVVM section.
+
+**Stored properties (owner's decision, 2026-12-19).** A property set only in `init` is a `let`, which `@Observable` doesn't track, so it needs no `@ObservationIgnored`; the mark is only for a `var` the screen never draws (observer tokens). Deferred until every screen is rewritten and has its tests: make `DefaultsManagerProtocol` class-only (`AnyObject`) so the ViewModels holding it can use `let`. Today it isn't, so assigning `accentColorRGB` through a `let` doesn't compile.
+
+**`NavigationStack` and entrance motion (2026-12-18).** Inside `NavigationStack`, a sheet's `.onAppear` runs before its content has its final width. `entrance` and `writeOn` used `.animation(_:value:)`, which animated that first layout too: on What's New and Tip Jar the sheet slid up empty, then the text reflowed from a narrow column and the signature flew in. Both now use the scoped `.animation(_:body:)`, so they animate only their own effects. The owner checked the fix on the phone. Any other appear-driven `.animation(_:value:)` on a screen moved to `NavigationStack` gets the same check.
 
 ## Swift 6 mode
 

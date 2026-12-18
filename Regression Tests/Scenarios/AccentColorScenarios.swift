@@ -13,7 +13,7 @@ struct AccentColorScenarios {
 
     @Test
     func `Accent Color opens from the menu and closes back to Home`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
 
         try app.accentColor.open()
         try app.probe.expect(.alive(AccentColorScreen.viewModel), toBe: 1)
@@ -25,7 +25,7 @@ struct AccentColorScenarios {
 
     @Test
     func `A picked color is kept after closing and reopening`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.accentColor.open()
 
         try app.accentColor.pickColor()

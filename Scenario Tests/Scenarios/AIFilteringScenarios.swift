@@ -13,7 +13,7 @@ struct AIFilteringScenarios {
 
     @Test
     func `AI Filtering list applies its rules only while the language is on`() throws {
-        let app = try SimplyFilterApp(remoteLists: .testCatalog)
+        let app = try SimplyFilterApp(.testLists)
         let prize = Message(from: "+15551234567", "Claim your winner prize now")
         let verificationCode = Message(from: "+15551234567", "Your verification code 482913")
         let prizeFromTrustedSender = Message(from: "TrustedBank", "Claim your winner prize now")

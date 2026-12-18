@@ -59,7 +59,6 @@ Type a sender and a message and see the verdict live, as a sheet from the menu.
 ## FilterListLanguagesView
 Pushed from Home; toggles AI Filtering per language.
 - The entrance uses `entranceOnAppear` per row: a `List` builds its rows after the screen's `onAppear`, so a shared "has appeared" flag sets them at rest and nothing animates.
-- The view model is `@unchecked Sendable` because `.refreshable` needs a `@Sendable` action.
 
 ## CommunityListsView
 Pushed from Home's first "Your lists" row; turns Community Lists on and off, removes the user's own lists, and opens Subscribe from URL.
@@ -70,7 +69,7 @@ The Subscribe from URL sheet: typing or pasting a link previews the list, and Su
 
 ## BlockLanguageView
 A sheet that adds a "deny language" filter.
-- It wraps itself in a `NavigationView`; the pushed `FilterListLanguagesView` uses Home's.
+- It wraps itself in a `NavigationStack`; the pushed `FilterListLanguagesView` uses Home's.
 
 ## FilterEditorView
 Adds an allow or deny filter as a sheet, or edits one pushed from its row in the list.
