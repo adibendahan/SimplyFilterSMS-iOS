@@ -10,6 +10,7 @@ import CoreData
 import Network
 
 
+@MainActor
 protocol NetworkSyncManagerProtocol: AnyObject {
     var syncStatus: SyncStatus { get }
     var networkStatus: NetworkStatus { get }

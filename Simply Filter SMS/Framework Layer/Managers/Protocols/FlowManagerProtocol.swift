@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol FlowManagerProtocol {
     var didShowToastThisSession: Bool { get }
     var isToastShowing: Bool { get }

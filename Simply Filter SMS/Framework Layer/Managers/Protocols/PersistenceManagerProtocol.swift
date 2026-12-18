@@ -9,6 +9,7 @@ import Foundation
 import CoreData
 import NaturalLanguage
 
+@MainActor
 protocol PersistenceManagerProtocol: AnyObject {
     
     //MARK: - Context -

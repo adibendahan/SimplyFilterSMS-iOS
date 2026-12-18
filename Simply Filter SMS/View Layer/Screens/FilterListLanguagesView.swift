@@ -139,7 +139,7 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
 //MARK: - ViewModel -
 extension FilterListLanguagesView {
 
-    class ViewModel: BaseViewModel, @unchecked Sendable, ObservableObject, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, ObservableObject, PersistentStoreReloadRefreshing {
         @Published private(set) var lastUpdated: String
         private var ruleCounts: [NLLanguage: Int]
         @Published private(set) var nativeNames: [NLLanguage: String] = [:]
@@ -230,24 +230,28 @@ extension FilterListLanguagesView {
                     guard let networkStatus = notification.object as? NetworkStatus else { return }
 
                     let isOnline = networkStatus == .online
-                    self?.isOnline = isOnline
-                    self?.isLoading = isOnline
-                    if isOnline {
-                        Log.debug("back online → refreshing")
-                        Task { @MainActor in
-                            await self?.appManager.filterListManager.refreshFilterLists()
-                            self?.refresh()
-                            self?.isLoading = false
+                    MainActor.assumeIsolated {
+                        self?.isOnline = isOnline
+                        self?.isLoading = isOnline
+                        if isOnline {
+                            Log.debug("back online → refreshing")
+                            Task { @MainActor in
+                                await self?.appManager.filterListManager.refreshFilterLists()
+                                self?.refresh()
+                                self?.isLoading = false
+                            }
                         }
                     }
                 }
             }
 
             NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
-                withAnimation {
-                    guard let self = self else { return }
-                    self.refresh()
-                    self.isLoading = false
+                MainActor.assumeIsolated {
+                    withAnimation {
+                        guard let self = self else { return }
+                        self.refresh()
+                        self.isLoading = false
+                    }
                 }
             }
         }

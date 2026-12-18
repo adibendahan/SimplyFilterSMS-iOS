@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol SmartFilterManagerProtocol {
     var smartFilterTypes: [SmartFilterType] { get }
 

@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 class FilterTransferManager: FilterTransferManagerProtocol {
 
     private(set) var pendingPreview = FilterTransferPreview.empty

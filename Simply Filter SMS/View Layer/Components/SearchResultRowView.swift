@@ -121,6 +121,7 @@ extension SearchResultRowView {
     }
 }
 
+@MainActor
 extension SearchResultRowView.Row {
 
     init(result: SearchResult, kind: SearchResultKind, appManager: AppManagerProtocol) {

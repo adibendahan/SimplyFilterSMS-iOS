@@ -384,6 +384,7 @@ extension FilterTransferPreviewView {
     FilterTransferPreviewView(model: filterTransferPreviewModel())
 }
 
+@MainActor
 private func filterTransferPreviewModel() -> FilterTransferPreviewView.ViewModel {
     let appManager = AppManager.previews
     let payload = FilterExportPayload(

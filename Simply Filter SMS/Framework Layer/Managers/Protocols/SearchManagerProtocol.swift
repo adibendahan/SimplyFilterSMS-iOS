@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 
+@MainActor
 protocol SearchManagerProtocol: AnyObject {
     var recentQueries: [String] { get }
     var suggestions: [SearchResult] { get }

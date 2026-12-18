@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 open class BaseViewModel {
     var appManager: AppManagerProtocol
     

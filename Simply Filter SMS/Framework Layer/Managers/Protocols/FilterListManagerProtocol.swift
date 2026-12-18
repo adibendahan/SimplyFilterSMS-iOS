@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 
+@MainActor
 protocol FilterListManagerProtocol {
     var hasActiveFilterLists: Bool { get }
     var activeFilterListsTitle: String? { get }
@@ -21,10 +22,10 @@ protocol FilterListManagerProtocol {
     func setFilterListActive(for language: NLLanguage, value: Bool)
     func setCommunityListActive(_ communityList: CommunityListItem, value: Bool)
     func removeCommunityList(_ communityList: CommunityListItem)
-    @MainActor func previewCommunityList(at url: URL) async -> Result<CommunityListItem, CommunityListPreviewError>
-    @MainActor func subscribeCommunityList(_ communityList: CommunityListItem) async -> Bool
-    @MainActor func refreshFilterLists() async
-    @MainActor func updateFilterListsWhenOnline()
+    func previewCommunityList(at url: URL) async -> Result<CommunityListItem, CommunityListPreviewError>
+    func subscribeCommunityList(_ communityList: CommunityListItem) async -> Bool
+    func refreshFilterLists() async
+    func updateFilterListsWhenOnline()
     func onFilterListsUpdateFinished(_ handler: @escaping () -> Void)
 }
 

@@ -11,6 +11,7 @@ import CoreData
 import Network
 
 
+@MainActor
 class NetworkSyncManager: NetworkSyncManagerProtocol {
     var networkStatus: NetworkStatus = .unknown
     var syncStatus: SyncStatus = .unknown
@@ -24,7 +25,9 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         self.preSyncFingerprint = persistenceManager.fingerprint
         self.networkMonitor = monitor
 
-        monitor.pathUpdateHandler = self.onNetworkChange
+        monitor.pathUpdateHandler = { [weak self] newPath in
+            self?.onNetworkChange(newPath)
+        }
         networkMonitor.start(queue: queue)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
@@ -103,7 +106,7 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         }
     }
 
-    private func onNetworkChange(_ newPath: NWPath) {
+    nonisolated private func onNetworkChange(_ newPath: NWPath) {
         let newStatus = newPath.status.networkStatus
         DispatchQueue.main.async {
             guard self.networkStatus != newStatus else { return }

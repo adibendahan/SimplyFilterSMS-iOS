@@ -198,7 +198,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
 //MARK: - ViewModel -
 extension CommunityListsView {
 
-    class ViewModel: BaseViewModel, @unchecked Sendable, ObservableObject, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, ObservableObject, PersistentStoreReloadRefreshing {
         @Published private(set) var rowViewModels: [CommunityListRowView.ViewModel] = []
         @Published var editMode: EditMode = .inactive
         @Published var expandedCommunityListID: String?
@@ -223,8 +223,10 @@ extension CommunityListsView {
             self.didAddObservers = true
 
             NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
-                withAnimation {
-                    self?.refresh()
+                MainActor.assumeIsolated {
+                    withAnimation {
+                        self?.refresh()
+                    }
                 }
             }
         }

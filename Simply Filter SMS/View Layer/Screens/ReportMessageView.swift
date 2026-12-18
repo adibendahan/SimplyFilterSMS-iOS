@@ -192,7 +192,7 @@ extension ReportMessageView {
         }
     }
 
-    class ViewModel: BaseViewModel, @unchecked Sendable, ObservableObject {
+    class ViewModel: BaseViewModel, ObservableObject {
         @Published var text: String = ""
         @Published var sender: String = ""
         @Published var state: ViewState = .userInput

@@ -7,6 +7,7 @@ import Foundation
 import BackgroundTasks
 import UserNotifications
 
+@MainActor
 class SchedulingManager: SchedulingManagerProtocol {
     
     //MARK: - Initialization -
@@ -21,10 +22,12 @@ class SchedulingManager: SchedulingManagerProtocol {
         self.filtersStateObserver = NotificationCenter.default.addObserver(forName: .filtersStateChanged,
                                                                           object: nil,
                                                                           queue: .main) { [weak self] _ in
-            guard let self, !self.filterListManager.hasActiveFilterLists else { return }
-            Log.debug("AI Filtering is off → inactivity reminder cancelled")
-            Task {
-                await self.cancelInactivityReminder()
+            MainActor.assumeIsolated {
+                guard let self, !self.filterListManager.hasActiveFilterLists else { return }
+                Log.debug("AI Filtering is off → inactivity reminder cancelled")
+                Task {
+                    await self.cancelInactivityReminder()
+                }
             }
         }
     }
@@ -91,7 +94,7 @@ class SchedulingManager: SchedulingManagerProtocol {
         }
     }
     
-    @MainActor func shouldShowInactivityNotificationAlert() async -> Bool {
+    func shouldShowInactivityNotificationAlert() async -> Bool {
         let hasActiveFilterLists = self.filterListManager.hasActiveFilterLists
         let sessionCounter = self.defaultsManager.sessionCounter
         let hasAsksLeft = self.hasAsksLeft

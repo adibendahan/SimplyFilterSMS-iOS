@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol DebugDataManagerProtocol: AnyObject {
     func load()
     func load(for langCode: String)
