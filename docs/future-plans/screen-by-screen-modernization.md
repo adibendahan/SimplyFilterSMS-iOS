@@ -138,7 +138,7 @@ Traps found: the system color picker runs out of process, so its controls read a
 
 Traps found: on iPhone the FAQ search sits at the bottom and, while active, hides the toolbar's close button; the step taps the search's own "close" first, as a person would. iPad has no such button; the toolbar's close stays. Home's search field stays in the tree under the sheet (not hittable), so FAQ's field is picked by hittability.
 
-**Open, found on the old code (iPad only):** closing Help while FAQ's search holds text leaves `alive.FAQView.ViewModel` and `alive.HelpView.ViewModel` at 1. They're not freed after 10 seconds or after hiding the keyboard, and it doesn't grow: after Help opens and closes again the count is still 1. Without a search both reach 0. Cause not yet pinned to a line; the search scenario doesn't assert `alive` for this reason. Checked again after FAQ's rewrite.
+**Open, found on the old code (iPad only):** closing Help while FAQ's search holds text leaves `alive.FAQView.ViewModel` and `alive.HelpView.ViewModel` at 1. They're not freed after 10 seconds or after hiding the keyboard, and it doesn't grow: after Help opens and closes again the count is still 1. Without a search both reach 0. Cause not yet pinned to a line; the search scenario doesn't assert `alive` for this reason. Unchanged after FAQ's and Help's rewrites (still 1 and 1).
 
 ### HelpView coverage (2026-12-18)
 
@@ -149,6 +149,13 @@ Traps found: on iPhone the FAQ search sits at the bottom and, while active, hide
 Cut: swiping the Siri tips. The test only showed that the system scroll view scrolls; a broken scroll-position binding would still pass it. The Reporting row uses the same handoff as Enable Filtering, GitHub the same in-app browser as About.
 
 **Departure from Step 0 decision 1:** Help's ViewModel takes the search focus in `init` and opens FAQ directly (`path = [.faq]`); the decision's list of five missed it. It stays in `init`: copies built on a parent redraw find the focus already taken, and moving it to the first appearance would push FAQ visibly instead of opening on it.
+
+### WhatsNewView coverage (2026-12-18)
+
+1. **Opens from the menu and Continue closes it;** `alive.WhatsNewView.ViewModel` 1, then 0.
+2. **Leave a Tip closes What's New and opens Tip Jar** (the actionable-entry handoff through Home); Tip Jar's ViewModel 1, then 0. Proven by dropping the handoff call, which the test caught. Browse Community Lists uses the same handoff.
+
+Not covered: the automatic showing once per version, which is FlowManager's and has unit tests.
 
 ## Swift 6 mode
 
