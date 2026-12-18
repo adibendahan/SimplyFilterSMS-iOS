@@ -34,21 +34,35 @@ struct AboutScenarios {
         try app.probe.expect(.toastDropped(.onClipboardSet), toBe: 0)
 
         try app.about.close()
+        try app.probe.expectNoErrorsLogged()
+    }
+
+    @Test
+    func `GitHub opens in the in-app browser over About`() throws {
+        let app = try SimplyFilterApp(traps: .on)
+        try app.about.open()
+
+        try app.about.openGitHub()
+        try app.about.closeBrowser()
+
+        try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
         try app.probe.expectNoErrorsLogged()
     }
 
     @Test
-    func `Developer Notes expand to the full text and collapse back to the peek`() throws {
+    func `Tip Jar opens over About and closes back to it`() throws {
         let app = try SimplyFilterApp(traps: .on)
         try app.about.open()
-        try app.about.expectNotesCollapsed()
 
-        try app.about.expandNotes()
-        try app.about.collapseNotes()
-        try app.about.expectNotesCollapsed()
+        try app.about.openTipJar()
+        try app.probe.expect(.alive(AboutScreen.tipJarViewModel), toBe: 1)
+
+        try app.about.closeTipJar()
+        try app.probe.expect(.alive(AboutScreen.tipJarViewModel), toBe: 0)
 
         try app.about.close()
+        try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
         try app.probe.expectNoErrorsLogged()
     }
 }

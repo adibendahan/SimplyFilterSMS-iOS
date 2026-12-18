@@ -108,19 +108,20 @@ Decided once, because several screens share them. Each is posted for approval wi
 - **Created twice:** not provable on About, which doesn't use `startIfNeeded()` yet. Proven with the rewrite, where `started.AboutView.ViewModel` must be 1 per opening.
 - **Accessibility audit: open, not usable yet.** On the iOS 27.3 simulator, `performAccessibilityAudit()` reported zero issues on About with a hard-clipped app name and a fixed 17-point font on screen (confirmed by a screenshot), in both a Swift Testing and an XCTest test. It isn't in the scenarios until it is shown to catch something. Launch arguments for the largest text and double length are still unproven.
 
-### AboutView coverage (drafted 2026-12-18)
+### What a screen's scenarios cover
 
-The first screen's scenarios, each step named, iPhone and iPad, run in the plan's environments:
-1. **Open and close:** Home menu → About opens as a sheet with the title, app name and `v<version> (<build>)`; the close button returns to Home. Probe: `alive.AboutView.ViewModel` is 1 while open and 0 back on Home; `loggedErrors` stays 0.
-2. **Copy the version:** tapping the version pill shows the "copied" toast over the sheet. Needs the toast counters (requested 1, shown 1, dropped 0), so they're built with this screen. VoiceOver reads "Version <version>, button" with its hint.
-   Done 2026-12-18: proven by requesting the toast twice, which the test caught (`toastRequested` read 2). UI tests can't read an accessibility hint, so the hint stays a code review item. A second request of the same toast replaces the first; it isn't dropped.
-3. **About notes:** collapsed, the two-line peek shows and is hidden from VoiceOver; expanding shows the full text and hides the peek; collapsing brings it back.
-   Done 2026-12-18: proven by keeping the peek when expanded, which the test caught. UI tests see elements hidden from VoiceOver (the logo, hidden the same way, is in their tree), so "hidden from VoiceOver" is a code review item. A list only builds the rows on screen: an element missing from the tree may just be off screen, so a "not there" check scrolls to where it would be first.
-4. **Email on the simulator:** Mail isn't set up, so the row copies the support address with a toast (the `docs/SCREENS.md` trap).
-5. **GitHub and X:** each opens in the in-app browser over the sheet; closing it returns to About, still open.
-6. **Tip Jar:** opens Tip Jar as a sheet over About; closing returns to About. Probe: `alive.TipJarView.ViewModel` goes back to 0.
-7. **Review:** an App Store link leaves the app for the system; the step asserts the app went to the background, then brings it back with About still open.
-8. **Layout runs:** landscape uses the compact logo size; largest text, he/ar, double length and dark run the audit on every step. The probe element is the audit's only listed exception.
+Only what the rewrite can break: the ViewModel's life (created once, freed on close), what the screen presents (sheets, toasts, the in-app browser) and that it returns to where it came from. Static content, layout, copy and system hand-offs aren't tested: the rewrite doesn't touch them, and the owner's phone check sees them. Two rows that use the same mechanism get one scenario.
+
+### AboutView coverage (2026-12-18)
+
+1. **Open and close:** `alive.AboutView.ViewModel` is 1 while open and 0 back on Home; no errors logged.
+2. **Copy the version:** the copied toast shows over the sheet (requested 1, shown 1, dropped 0). Proven by requesting it twice, which the test caught.
+3. **GitHub:** opens in the in-app browser over the sheet; closing it returns to About. Covers X, the same mechanism.
+4. **Tip Jar:** opens as a sheet over About and closes back to it; `alive.TipJarView.ViewModel` goes back to 0. About builds its ViewModel inside the sheet's content, the pattern the rewrite replaces.
+
+Not covered, on purpose: the Developer Notes peek, Email (the same toast as the version), X, Review (leaves the app for the system) and the layout runs.
+
+Test traps found: the toast overlay always holds a hidden placeholder toast, so a toast check waits for the expected text on screen. UI tests see elements hidden from VoiceOver, so "hidden from VoiceOver" can't be tested. A list only builds rows on screen, so a missing element may just be off screen. Safari's Close is looked up inside the browser view and tapped after `IsPageLoaded=true`; with an app-wide lookup the tap opened the page menu (cause unproven).
 
 ## Swift 6 mode
 
