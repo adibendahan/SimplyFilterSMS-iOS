@@ -19,7 +19,7 @@ struct FilterTransferScenarios {
         let fromApple = Message(from: "Apple", "Buy Bitcoin today")
         let fromLowercaseApple = Message(from: "apple", "Buy Bitcoin today")
 
-        let appWithFilters = try SimplyFilterApp(startingData: .debug)
+        let appWithFilters = try SimplyFilterApp(.sampleFilters)
         try appWithFilters.filterTransfer.exportToFiles(named: fileName)
 
         let app = try SimplyFilterApp()

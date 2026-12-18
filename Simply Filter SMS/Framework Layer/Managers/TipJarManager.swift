@@ -38,6 +38,14 @@ class TipJarManager: TipJarManagerProtocol {
 
     func purchase(_ product: Product) async -> TipPurchaseResult {
         Log.debug("purchase started, product: \(product.id)")
+        #if DEBUG
+        guard !ProcessInfo.processInfo.isUsingFakeStore else {
+            let tier = TipTier(rawValue: product.id) ?? .small
+            self.defaultsManager.didTip = true
+            Log.debug("fake store, product: \(product.id) → bought without the App Store")
+            return .success(tier)
+        }
+        #endif // DEBUG
         do {
             let result = try await product.purchase()
             switch result {

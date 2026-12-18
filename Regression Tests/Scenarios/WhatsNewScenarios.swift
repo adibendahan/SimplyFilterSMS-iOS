@@ -13,7 +13,7 @@ struct WhatsNewScenarios {
 
     @Test
     func `What's New opens from the menu and Continue closes it`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
 
         try app.whatsNew.open()
         try app.probe.expect(.alive(WhatsNewScreen.viewModel), toBe: 1)
@@ -25,7 +25,7 @@ struct WhatsNewScenarios {
 
     @Test
     func `Leave a Tip closes What's New and opens Tip Jar`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.whatsNew.open()
 
         try app.whatsNew.leaveATip()

@@ -14,8 +14,13 @@ struct FAQView: View {
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    @ObservedObject var model: ViewModel
-    let onClose: () -> Void
+    @State private var model: ViewModel
+    private let onClose: () -> Void
+
+    init(model: ViewModel, onClose: @escaping () -> Void) {
+        _model = State(initialValue: model)
+        self.onClose = onClose
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -60,7 +65,7 @@ struct FAQView: View {
         .navigationBarTitleDisplayMode(.large)
         .searchable(text: self.$model.searchQuery, prompt: "general_search"~)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     self.onClose()
                 } label: {
@@ -74,7 +79,7 @@ struct FAQView: View {
         }
         .onAppear {
             guard let faq = self.model.revealedFAQ else { return }
-            DispatchQueue.main.async {
+            Task {
                 proxy.scrollTo(faq, anchor: .center)
             }
         }
@@ -153,16 +158,17 @@ enum HelpFAQ: String, CaseIterable, Hashable {
 //MARK: - ViewModel -
 extension FAQView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published private(set) var expandedFAQs: Set<HelpFAQ> = []
-        @Published var searchQuery: String = "" {
+    @Observable
+    final class ViewModel: BaseViewModel {
+        private(set) var expandedFAQs: Set<HelpFAQ> = []
+        var searchQuery: String = "" {
             didSet {
                 guard oldValue != self.searchQuery else { return }
                 self.updateVisibleItems()
             }
         }
-        @Published private(set) var visibleItems: [HelpFAQ] = HelpFAQ.allCases
-        @Published private(set) var revealedFAQ: HelpFAQ?
+        private(set) var visibleItems: [HelpFAQ] = HelpFAQ.allCases
+        private(set) var revealedFAQ: HelpFAQ?
 
         var searchTerm: String {
             return self.searchQuery.trimmingCharacters(in: .whitespaces)
@@ -182,10 +188,10 @@ extension FAQView {
             Log.debug("search focus revealed, faq: \(item.rawValue)")
             self.setExpanded(item, open: true)
             self.revealedFAQ = item
-            DispatchQueue.main.asyncAfter(deadline: .now() + kSearchRevealDuration) { [weak self] in
-                if self?.revealedFAQ == item {
-                    self?.revealedFAQ = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                guard let self, self.revealedFAQ == item else { return }
+                self.revealedFAQ = nil
             }
         }
 
@@ -215,7 +221,7 @@ extension FAQView {
 
 //MARK: - Preview -
 #Preview("Collapsed") {
-    NavigationView {
+    NavigationStack {
         FAQView(model: FAQView.ViewModel(appManager: AppManager.previews), onClose: {})
     }
 }
@@ -223,7 +229,7 @@ extension FAQView {
 #Preview("Expanded") {
     let model = FAQView.ViewModel(appManager: AppManager.previews)
     model.setExpanded(.notFiltering, open: true)
-    return NavigationView {
+    return NavigationStack {
         FAQView(model: model, onClose: {})
     }
 }

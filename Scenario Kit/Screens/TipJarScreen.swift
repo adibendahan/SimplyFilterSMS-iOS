@@ -73,6 +73,14 @@ struct TipJarScreen: Screen {
         }
     }
 
+    func buySelectedTip() throws {
+        try self.step("Buy the selected tip") {
+            try #require(self.tipButton.waitUntil(\.isEnabled, timeout: 5), "The Tip button is not enabled")
+            self.tipButton.tap()
+            try #require(self.closeButton.waitForNonExistence(timeout: 15), "Tip Jar did not close after the purchase")
+        }
+    }
+
     func close() throws {
         try self.step("Close Tip Jar") {
             self.closeButton.tap()

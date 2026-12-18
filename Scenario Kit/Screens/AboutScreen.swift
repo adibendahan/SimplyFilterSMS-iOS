@@ -51,6 +51,19 @@ struct AboutScreen: Screen {
         return self.app.collectionViews.containing(isVersion).firstMatch
     }
 
+    private var developerNotesRow: XCUIElement {
+        return self.app.buttons["Developer Notes"].firstMatch
+    }
+
+    private var developerNotes: XCUIElement {
+        return self.app.descendants(matching: .any)[.aboutDeveloperNotes].firstMatch
+    }
+
+    private var rateRow: XCUIElement {
+        let isRate = NSPredicate(format: "label BEGINSWITH %@", "Rate us please!")
+        return self.app.links.matching(isRate).firstMatch
+    }
+
     private var tipJarRow: XCUIElement {
         return self.app.buttons["Tip Jar"].firstMatch
     }
@@ -90,6 +103,30 @@ struct AboutScreen: Screen {
             self.browserCloseButton.tap()
             try #require(self.browser.waitForNonExistence(timeout: 5), "The in-app browser did not close")
             try #require(self.closeButton.exists, "About is not open after the in-app browser closed")
+        }
+    }
+
+    func setDeveloperNotes(isOpen: Bool) throws {
+        try self.step("\(isOpen ? "Open" : "Close") Developer Notes") {
+            try #require(self.developerNotesRow.waitForExistence(timeout: 5), "Developer Notes is not on About")
+            self.developerNotesRow.tap()
+            if isOpen {
+                try #require(self.developerNotes.waitForExistence(timeout: 5), "Developer Notes did not open")
+            } else {
+                try #require(self.developerNotes.waitForNonExistence(timeout: 5), "Developer Notes did not close")
+            }
+        }
+    }
+
+    func rateLeavesTheApp() throws {
+        try self.step("Rate leaves the app, and About is still open on return") {
+            try #require(self.rateRow.waitForExistence(timeout: 5), "Rate is not on About")
+            self.aboutList.swipeUp()
+            try #require(self.rateRow.waitUntil(\.isHittable, timeout: 5), "Rate can't be tapped")
+            self.rateRow.tap()
+            try #require(self.app.wait(for: .runningBackground, timeout: 10), "Rate did not leave the app")
+            self.app.activate()
+            try #require(self.closeButton.waitForExistence(timeout: 5), "About is not open after returning to the app")
         }
     }
 

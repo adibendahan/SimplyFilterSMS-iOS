@@ -73,7 +73,7 @@ It must cover everything the user can change and deliberately **excludes** `Filt
 
 **Never retry a failed setup with `reloadContainer()`.** It destroys the `NSCloudKitMirroringDelegate` that is already running Core Data's own backoff, and **one** teardown is enough to lose the initial import on a fresh install. A setup retry was tried (`0ac0579`), disabled, then deleted. Core Data retries setup itself.
 
-`reloadContainer()` resets the view context, which invalidates every managed object, then posts `.persistentStoreReloaded`. Any screen that holds Core Data objects applies `.modifier(persistentStoreReload)`.
+`reloadContainer()` resets the view context, which invalidates every managed object, then posts `.persistentStoreReloaded`. Any screen that holds Core Data objects applies `.persistentStoreReload(self.model)`.
 
 ---
 

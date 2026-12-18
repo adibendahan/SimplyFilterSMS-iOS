@@ -13,7 +13,7 @@ struct FAQScenarios {
 
     @Test
     func `FAQ keeps one answer open at a time`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.faq.openFromHelp()
 
         try app.faq.openAnswer(.notFiltering)
@@ -28,7 +28,7 @@ struct FAQScenarios {
 
     @Test
     func `Searching FAQ opens every matching answer`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.faq.openFromHelp()
 
         try app.faq.search("report", opens: [.report, .privacy])
@@ -40,7 +40,7 @@ struct FAQScenarios {
 
     @Test
     func `A search result opens FAQ at its answer`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
 
         try app.search.drillDown(searching: "Community Lists",
                                  to: "What are Community Lists?",

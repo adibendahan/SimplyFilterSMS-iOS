@@ -9,7 +9,7 @@ import SwiftUI
 
 
 //MARK: - View -
-struct FiltersView: View, ViewWithPersistentStoreReload {
+struct FiltersView: View {
     
     @Environment(\.presentationMode)
     var presentationMode: Binding<PresentationMode>
@@ -163,7 +163,7 @@ struct FiltersView: View, ViewWithPersistentStoreReload {
             }
         }
         } // ScrollViewReader
-        .modifier(persistentStoreReload)
+        .persistentStoreReload(self.model)
     }
 
     private func filterRows(_ rowModels: [FilterRowView.ViewModel]) -> some View {

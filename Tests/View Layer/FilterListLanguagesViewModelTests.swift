@@ -101,7 +101,7 @@ final class FilterListLanguagesViewModelTests {
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
 
         // Act
-        viewModel.languages[1].state = false
+        viewModel.setLanguage(at: 1, isOn: false)
 
         // Verify
         #expect(self.filterListManager.setFilterListActiveCounter == 1)
@@ -148,7 +148,7 @@ final class FilterListLanguagesViewModelTests {
             self.filterListManager.filterListLanguagesClosure = { [.english] }
         }
         let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
-        viewModel.startMonitoring()
+        viewModel.startIfNeeded()
 
         // Act
         NotificationCenter.default.post(name: .networkStatusChange, object: NetworkStatus.online)

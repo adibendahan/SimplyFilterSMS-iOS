@@ -10,19 +10,27 @@ import XCUIAutomation
 
 @MainActor
 final class SimplyFilterApp {
-    enum RemoteLists {
-        case off
-        case testCatalog
-    }
+    enum Setting {
+        case testLists
+        case sampleFilters
+        case offline
+        case fakeStore
+        case phoneLanguages([Language])
 
-    enum StartingData {
-        case empty
-        case debug
-    }
-
-    enum Traps {
-        case off
-        case on
+        var launchArgument: String? {
+            switch self {
+            case .testLists:
+                return "-UITestData"
+            case .sampleFilters:
+                return "-DebugData"
+            case .offline:
+                return "-Offline"
+            case .fakeStore:
+                return "-FakeStore"
+            case .phoneLanguages:
+                return nil
+            }
+        }
     }
 
     let home: HomeScreen
@@ -44,20 +52,16 @@ final class SimplyFilterApp {
     let probe: Probe
     private let filterTester: FilterTesterScreen
 
-    init(remoteLists: RemoteLists = .off, phoneLanguages: [Language] = [.english], startingData: StartingData = .empty, traps: Traps = .off) throws {
+    init(_ settings: Setting...) throws {
         if UIDevice.current.userInterfaceIdiom == .pad {
             XCUIDevice.shared.orientation = .landscapeRight
         }
+        let phoneLanguages = Self.phoneLanguages(in: settings)
         let languageCodes = phoneLanguages.map(\.rawValue).joined(separator: ", ")
-        var arguments = ["-AppleLanguages", "(\(languageCodes))", "-AppleLocale", "en_US"]
-        if remoteLists == .testCatalog {
-            arguments.append("-UITestData")
-        }
-        if startingData == .debug {
-            arguments.append("-DebugData")
-        }
-        if traps == .on {
-            arguments.append("-RegressionProbe")
+        var arguments = ["-AppleLanguages", "(\(languageCodes))", "-AppleLocale", "en_US", "-RegressionProbe"]
+        for setting in settings {
+            guard let argument = setting.launchArgument else { continue }
+            arguments.append(argument)
         }
         let app = try XCUIApplication.launchSimplyFilter(arguments: arguments)
 
@@ -91,5 +95,16 @@ final class SimplyFilterApp {
         try self.filterTester.open()
         try checks(self.filterTester)
         try self.filterTester.close()
+    }
+
+
+    //MARK: - Private -
+    private static func phoneLanguages(in settings: [Setting]) -> [Language] {
+        var result: [Language] = [.english]
+        for setting in settings {
+            guard case .phoneLanguages(let languages) = setting else { continue }
+            result = languages
+        }
+        return result
     }
 }

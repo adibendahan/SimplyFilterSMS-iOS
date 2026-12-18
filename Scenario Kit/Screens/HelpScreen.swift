@@ -101,6 +101,22 @@ struct HelpScreen: Screen {
         }
     }
 
+    func shortcutsLeavesTheApp() throws {
+        try self.step("The Shortcuts link leaves the app, and Help is still open on return") {
+            let isShortcuts = NSPredicate(format: "label CONTAINS[c] %@", "Shortcuts")
+            let shortcutsLink = self.helpList.buttons.matching(isShortcuts).firstMatch
+            try #require(shortcutsLink.waitForExistence(timeout: 5), "Help has no Shortcuts link")
+            if !shortcutsLink.isHittable {
+                self.helpList.swipeUp()
+            }
+            try #require(shortcutsLink.waitUntil(\.isHittable, timeout: 5), "The Shortcuts link can't be tapped")
+            shortcutsLink.tap()
+            try #require(self.app.wait(for: .runningBackground, timeout: 10), "The Shortcuts link did not leave the app")
+            self.app.activate()
+            try #require(self.navigationBar.waitForExistence(timeout: 5), "Help is not open after returning to the app")
+        }
+    }
+
     func close() throws {
         try self.step("Close Help") {
             self.closeButton.tap()

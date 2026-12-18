@@ -29,6 +29,6 @@ struct StatefulItem<T>: Identifiable, Equatable where T: Identifiable & Equatabl
     }
     
     static func == (lhs: StatefulItem<T>, rhs: StatefulItem<T>) -> Bool {
-        return lhs.item == rhs.item
+        return lhs.item == rhs.item && lhs.state == rhs.state
     }
 }

@@ -13,7 +13,7 @@ struct BlockLanguageScenarios {
 
     @Test
     func `A language picked from Blocked Languages joins the list`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.blockLanguage.openFromLanguageList()
         try app.probe.expect(.alive(BlockLanguageScreen.viewModel), toBe: 1)
 
@@ -26,7 +26,7 @@ struct BlockLanguageScenarios {
 
     @Test
     func `A language picked from the Add menu is no longer offered`() throws {
-        let app = try SimplyFilterApp(traps: .on)
+        let app = try SimplyFilterApp()
         try app.blockLanguage.openFromAddMenu()
 
         try app.blockLanguage.block("Hebrew")

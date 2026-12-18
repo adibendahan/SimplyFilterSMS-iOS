@@ -14,7 +14,7 @@ struct CommunityListScenarios {
 
     @Test
     func `Curated and subscribed Community Lists filter until removed`() throws {
-        let app = try SimplyFilterApp(remoteLists: .testCatalog)
+        let app = try SimplyFilterApp(.testLists)
         let cryptoBonus = Message(from: "+15551234567", "Get your crypto bonus now")
         let parkingFine = Message(from: "+15551234567", "Pay your parking fine today")
 
@@ -31,7 +31,7 @@ struct CommunityListScenarios {
 
     @Test
     func `Subscribe refuses a file that is not a filter list until the link is fixed`() throws {
-        let app = try SimplyFilterApp(remoteLists: .testCatalog)
+        let app = try SimplyFilterApp(.testLists)
 
         let subscribeSheet = try app.communityLists.openSubscribeFromURL()
         try subscribeSheet.enterLink(TestLists.notAFilterListURL)

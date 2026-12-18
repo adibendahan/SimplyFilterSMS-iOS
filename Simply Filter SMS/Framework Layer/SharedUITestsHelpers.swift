@@ -31,6 +31,14 @@ extension ProcessInfo {
         return arguments.contains("-RegressionProbe")
     }
 
+    var isSimulatingOffline: Bool {
+        return arguments.contains("-Offline")
+    }
+
+    var isUsingFakeStore: Bool {
+        return arguments.contains("-FakeStore")
+    }
+
     #if DEBUG
     var screenshotFilterListsFolder: URL? {
         guard self.isUsingScreenshotData,
@@ -123,5 +131,6 @@ enum TestIdentifier: String {
     case searchResult = "searchResult"
     case communityListDetails = "communityListDetails"
     case faqAnswer = "faqAnswer"
+    case aboutDeveloperNotes = "aboutDeveloperNotes"
     case regressionProbe = "regressionProbe"
 }

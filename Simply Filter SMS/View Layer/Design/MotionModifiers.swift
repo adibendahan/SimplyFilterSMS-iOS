@@ -48,11 +48,13 @@ private struct EntranceModifier: ViewModifier {
     func body(content: Content) -> some View {
         let isAtRest = self.isShown || self.reduceMotion
         content
-            .opacity(self.isShown ? 1 : 0)
-            .scaleEffect(isAtRest ? 1 : self.scale)
-            .offset(y: isAtRest ? 0 : self.rise)
-            .blur(radius: isAtRest ? 0 : self.blur)
-            .animation(self.resolvedAnimation, value: self.isShown)
+            .animation(self.resolvedAnimation) { content in
+                content
+                    .opacity(self.isShown ? 1 : 0)
+                    .scaleEffect(isAtRest ? 1 : self.scale)
+                    .offset(y: isAtRest ? 0 : self.rise)
+                    .blur(radius: isAtRest ? 0 : self.blur)
+            }
     }
 
     private var resolvedAnimation: Animation {
@@ -654,17 +656,22 @@ private struct WriteOnModifier: ViewModifier {
     func body(content: Content) -> some View {
         if self.reduceMotion {
             content
-                .opacity(self.isShown ? 1 : 0)
-                .animation(ReducedMotion.fade.delay(self.delay), value: self.isShown)
+                .animation(ReducedMotion.fade.delay(self.delay)) { content in
+                    content
+                        .opacity(self.isShown ? 1 : 0)
+                }
         } else {
             content
                 .mask(alignment: .leading) {
                     GeometryReader { proxy in
                         Rectangle()
-                            .frame(width: self.isShown ? proxy.size.width : 0)
+                            .frame(width: proxy.size.width)
+                            .animation(.easeInOut(duration: self.duration).delay(self.delay)) { mask in
+                                mask
+                                    .scaleEffect(x: self.isShown ? 1 : 0, anchor: .leading)
+                            }
                     }
                 }
-                .animation(.easeInOut(duration: self.duration).delay(self.delay), value: self.isShown)
         }
     }
 }

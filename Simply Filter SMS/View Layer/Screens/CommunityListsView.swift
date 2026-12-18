@@ -9,7 +9,7 @@ import SwiftUI
 
 
 //MARK: - View -
-struct CommunityListsView: View, ViewWithPersistentStoreReload {
+struct CommunityListsView: View {
 
     @AppDesign.Scaled(.chevronColumn) private var detailsIndent: CGFloat
     @StateObject var model: ViewModel
@@ -111,7 +111,7 @@ struct CommunityListsView: View, ViewWithPersistentStoreReload {
             self.model.startMonitoring()
             self.model.revealSearchFocus()
         }
-        .modifier(persistentStoreReload)
+        .persistentStoreReload(self.model)
     }
 
     private var isLastUpdatedUnderFeatured: Bool {

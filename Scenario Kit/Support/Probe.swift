@@ -10,6 +10,7 @@ import XCTest
 
 enum ProbeToast: String {
     case onClipboardSet
+    case tipSuccessful
 }
 
 enum ProbeCounter: CustomStringConvertible {
@@ -47,6 +48,9 @@ struct Probe {
 
     private let settleTimeout: TimeInterval = 5
     private let loggedErrorPrefix = "loggedErrors."
+    private let settledReads = 3
+    private let maxSettleReads = 20
+    private let settleReadInterval: TimeInterval = 0.5
 
     private var element: XCUIElement {
         return self.app.descendants(matching: .any)[.regressionProbe]
@@ -62,6 +66,26 @@ struct Probe {
         let result = XCTWaiter.wait(for: [expectation], timeout: self.settleTimeout)
         let report = element.value as? String ?? ""
         try #require(result == .completed, "Probe \(counter) is not \(expected); the probe reads \"\(report)\"")
+    }
+
+    func settledCount(of counter: ProbeCounter) throws -> Int {
+        let element = try self.probeElement()
+        var count = Probe.counts(in: element.value as? String)[counter.key, default: 0]
+        var unchangedReads = 0
+        var reads = 0
+        while unchangedReads < self.settledReads && reads < self.maxSettleReads {
+            Thread.sleep(forTimeInterval: self.settleReadInterval)
+            let current = Probe.counts(in: element.value as? String)[counter.key, default: 0]
+            if current == count {
+                unchangedReads += 1
+            } else {
+                count = current
+                unchangedReads = 0
+            }
+            reads += 1
+        }
+        try #require(unchangedReads == self.settledReads, "Probe \(counter) did not settle; the probe reads \"\(element.value as? String ?? "")\"")
+        return count
     }
 
     func expectNoErrorsLogged(except allowed: Set<String> = Probe.simulatorLaunchErrors) throws {
