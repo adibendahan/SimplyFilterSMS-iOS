@@ -31,7 +31,7 @@ How tests are written here and the traps around them. The test names say what ea
 
 ## UI targets
 
-- `UI Test Kit/` is compiled into `Scenario Tests` and `Screenshots Automation` (membership set by hand): identifiers, waits, the launch, the shared `Screen` moves and the menu items. Each target keeps its own screens.
+- `UI Test Kit/` is compiled into `Scenario Tests`, `Regression Tests` and `Screenshots Automation`: identifiers, waits, the launch, the shared `Screen` moves and the menu items. `Scenario Kit/` holds the screens and support shared by `Scenario Tests` and `Regression Tests`; it stays out of `Screenshots Automation`, whose own screens have the same names.
 - The `-Testing` launch argument makes `AppManager` reset defaults and the store, seed empty AI lists for all 10 languages, and silence the inactivity notification ask.
 - **Temporary workaround, re-check on every new Xcode:** every UI suite (scenarios and screenshots) carries `@Suite(.pauseBeforeTest)`. Xcode 27.3 starts the next Swift Testing UI test while it's still closing the previous one, then cancels that test's waits, so it fails at random places after 0.2, 20 or 30 seconds. After each Xcode update, run two scenarios back to back without it; once they pass, delete it.
 - Scenarios, screenshots and the kit use `try #require`, never `#expect` or `XCTAssert`: a test must stop at its first failure, and a screenshot is only delivered because nothing before it failed.

@@ -73,6 +73,11 @@
           "inclusions": [
             "Framework Layer/SharedUITestsHelpers.swift",
           ],
+        }, {
+          "target": "Regression Tests",
+          "inclusions": [
+            "Framework Layer/SharedUITestsHelpers.swift",
+          ],
         },
       ],
     }, {
@@ -103,7 +108,8 @@
     },
     { "kind": "folder", "path": "Classification Report Lambda" },
     { "kind": "folder", "path": "Tests", "target-membership": [ "Tests" ] },
-    { "kind": "folder", "path": "UI Test Kit", "target-membership": [ "Scenario Tests", "Screenshots Automation" ] },
+    { "kind": "folder", "path": "UI Test Kit", "target-membership": [ "Scenario Tests", "Screenshots Automation", "Regression Tests" ] },
+    { "kind": "folder", "path": "Scenario Kit", "target-membership": [ "Scenario Tests", "Regression Tests" ] },
     { "kind": "folder", "path": "Screenshots Automation", "target-membership": [ "Screenshots Automation" ] },
     { "kind": "folder", "path": "Scenario Tests", "target-membership": [ "Scenario Tests" ] },
     { "kind": "folder", "path": "Regression Tests", "target-membership": [ "Regression Tests" ] },
