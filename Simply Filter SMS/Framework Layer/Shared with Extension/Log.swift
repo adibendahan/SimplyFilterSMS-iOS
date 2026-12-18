@@ -29,6 +29,9 @@ enum Log {
 
         let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
         self.logger.error("\(text, privacy: .public)")
+        #if DEBUG
+        self.notifyPersistedLine()
+        #endif // DEBUG
     }
 
     static func fault(_ message: @autoclosure () -> Message,
@@ -39,7 +42,18 @@ enum Log {
 
         let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
         self.logger.fault("\(text, privacy: .public)")
+        #if DEBUG
+        self.notifyPersistedLine()
+        #endif // DEBUG
     }
+
+    #if DEBUG
+    static func observePersistedLines(_ observer: @escaping @Sendable () -> Void) {
+        self.persistedLineObserver.withLock { storedObserver in
+            storedObserver = observer
+        }
+    }
+    #endif // DEBUG
 
 
     //MARK: - Message -
@@ -162,6 +176,17 @@ enum Log {
 
 
     //MARK: - Private -
+    #if DEBUG
+    private static let persistedLineObserver = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+
+    private static func notifyPersistedLine() {
+        let observer = self.persistedLineObserver.withLock { storedObserver in
+            return storedObserver
+        }
+        observer?()
+    }
+    #endif // DEBUG
+
     private static let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
                                        category: ProcessInfo.processInfo.processName)
 

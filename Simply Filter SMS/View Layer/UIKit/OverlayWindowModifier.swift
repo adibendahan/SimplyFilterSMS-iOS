@@ -197,6 +197,11 @@ private struct OverlayWindowContent: View {
 
             ToastView(model: self.model.toastViewModel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            #if DEBUG
+            RegressionProbeView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            #endif // DEBUG
         }
         .adaptiveLayoutEnvironment()
     }
