@@ -98,6 +98,18 @@ Decided once, because several screens share them. Each is posted for approval wi
 
 4. **Where the scenario facade goes (departure from item 5, needs the owner in Xcode):** it can't move into `UI Test Kit/`. That folder is also built into `Screenshots Automation`, which has its own `FilterTesterScreen`, `FilterListScreen`, `CommunityListsScreen` and `AIFilteringScreen`, so the move would clash. Proposed instead: a new top-level folder, `Scenario Kit/`, holding `Scenario Tests/Screens/` and `Scenario Tests/Support/`, with membership in `Scenario Tests` and `Regression Tests`. `UI Test Kit/` also gains `Regression Tests`. Membership can't be set through the MCP, so the owner ticks it in Xcode, and only then are the files moved, so `Scenario Tests` never stops building. The `Regression Tests` target and scheme already exist (created 2026-12-18): iOS only, bundle id `com.grizz.apps.dev.Simply-Filter-SMS.Regression-Tests`, scheme copied from `Scenario Tests`.
 
+### AboutView coverage (drafted 2026-12-18, to write once the folders are shared)
+
+The first screen's scenarios, each step named, iPhone and iPad, run in the plan's environments:
+1. **Open and close:** Home menu → About opens as a sheet with the title, app name and `v<version> (<build>)`; the close button returns to Home. Probe: `alive.AboutView.ViewModel` is 1 while open and 0 back on Home; `loggedErrors` stays 0.
+2. **Copy the version:** tapping the version pill shows the "copied" toast over the sheet. Needs the toast counters (requested 1, shown 1, dropped 0), so they're built with this screen. VoiceOver reads "Version <version>, button" with its hint.
+3. **About notes:** collapsed, the two-line peek shows and is hidden from VoiceOver; expanding shows the full text and hides the peek; collapsing brings it back.
+4. **Email on the simulator:** Mail isn't set up, so the row copies the support address with a toast (the `docs/SCREENS.md` trap).
+5. **GitHub and X:** each opens in the in-app browser over the sheet; closing it returns to About, still open.
+6. **Tip Jar:** opens Tip Jar as a sheet over About; closing returns to About. Probe: `alive.TipJarView.ViewModel` goes back to 0.
+7. **Review:** an App Store link leaves the app for the system; the step asserts the app went to the background, then brings it back with About still open.
+8. **Layout runs:** landscape uses the compact logo size; largest text, he/ar, double length and dark run the audit on every step. The probe element is the audit's only listed exception.
+
 ## Swift 6 mode
 
 Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.
