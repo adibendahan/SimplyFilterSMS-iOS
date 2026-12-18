@@ -39,6 +39,7 @@ final class SimplyFilterApp {
     let help: HelpScreen
     let whatsNew: WhatsNewScreen
     let tipJar: TipJarScreen
+    let countryList: CountryListScreen
     let probe: Probe
     private let filterTester: FilterTesterScreen
 
@@ -73,6 +74,7 @@ final class SimplyFilterApp {
         self.help = HelpScreen(app: app)
         self.whatsNew = WhatsNewScreen(app: app)
         self.tipJar = TipJarScreen(app: app)
+        self.countryList = CountryListScreen(app: app)
         self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
     }

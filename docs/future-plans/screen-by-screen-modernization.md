@@ -166,6 +166,15 @@ Trap found: What's New's notes build every row, so "Leave a Tip" exists and read
 
 Not covered: buying a tip (the system purchase sheet runs out of process) and the unavailable state (needs StoreKit to fail).
 
+**Rewrite:** the product load moved from `init` to `start()`, run once from the first appearance. The first scenario then also expects `started.TipJarView.ViewModel` to be 1 (added with the rewrite; the old code has no `start()`). Proven by removing the run-once guard and starting twice on appear: the probe read 2 and the test failed. This closes Step 6's open "created twice" item.
+
+### CountryListView coverage (2026-12-18)
+
+1. **An allowed country stays allowed after reopening** (the row's selection, saving through the manager, reading it back when the list opens); `alive` 0 after each close. Proven by ignoring the saved countries on open, which the test caught. Uses Israel, which the list always shows first; a country deep in the 18-page list is past the swipe helper's reach.
+2. **Searching narrows the list** ("Germ" shows Germany, not France): the search binding.
+
+Shared with FAQ: the sheet's search field is the hittable one (`sheetSearchField`), and ending a search before closing (`endSheetSearch(revealing:)`) is one helper in Scenario Kit.
+
 ## Swift 6 mode
 
 Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.

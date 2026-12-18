@@ -51,17 +51,6 @@ struct FAQScreen: Screen {
         return self.app.navigationBars["FAQ"].firstMatch
     }
 
-    private var searchField: XCUIElement {
-        let fields = self.app.searchFields.allElementsBoundByIndex
-        let faqField = fields.first { $0.isHittable }
-        return faqField ?? self.app.searchFields.firstMatch
-    }
-
-    private var searchCancelButton: XCUIElement {
-        let isSearchClose = NSPredicate(format: "label == %@", "close")
-        return self.app.buttons.matching(isSearchClose).firstMatch
-    }
-
     private var closeButton: XCUIElement {
         return self.app.buttons[.closeButton].firstMatch
     }
@@ -95,8 +84,8 @@ struct FAQScreen: Screen {
 
     func search(_ query: String, opens questions: [Question]) throws {
         try self.step("Search FAQ for \"\(query)\"") {
-            try #require(self.searchField.waitForExistence(timeout: 5), "FAQ has no search field")
-            try self.type(query, into: self.searchField)
+            try #require(self.sheetSearchField.waitForExistence(timeout: 5), "FAQ has no search field")
+            try self.type(query, into: self.sheetSearchField)
             for question in questions {
                 try #require(self.answer(question).waitForExistence(timeout: 5), "Searching \"\(query)\" did not open the answer to \"\(question.text)\"")
             }
@@ -105,10 +94,7 @@ struct FAQScreen: Screen {
 
     func cancelSearch() throws {
         try self.step("Cancel the FAQ search") {
-            guard !self.closeButton.isHittable else { return }
-            try #require(self.searchCancelButton.waitForExistence(timeout: 5), "The search has no cancel button")
-            self.searchCancelButton.tap()
-            try #require(self.closeButton.waitForExistence(timeout: 5), "FAQ's close button did not come back after the search")
+            try self.endSheetSearch(revealing: self.closeButton)
         }
     }
 

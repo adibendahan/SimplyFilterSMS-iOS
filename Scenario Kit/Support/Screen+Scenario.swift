@@ -42,4 +42,19 @@ extension Screen {
         try #require(result == .completed, "The copied toast did not show over \(screenName); the toast reads \"\(toast.label)\"")
         try #require(screen.exists, "\(screenName) closed when the toast showed")
     }
+
+    var sheetSearchField: XCUIElement {
+        let fields = self.app.searchFields.allElementsBoundByIndex
+        let sheetField = fields.first { $0.isHittable }
+        return sheetField ?? self.app.searchFields.firstMatch
+    }
+
+    func endSheetSearch(revealing closeButton: XCUIElement) throws {
+        guard !closeButton.isHittable else { return }
+        let isSearchClose = NSPredicate(format: "label == %@", "close")
+        let searchClose = self.app.buttons.matching(isSearchClose).firstMatch
+        try #require(searchClose.waitForExistence(timeout: 5), "The search has no close button")
+        searchClose.tap()
+        try #require(closeButton.waitForExistence(timeout: 5), "The close button did not come back after the search")
+    }
 }
