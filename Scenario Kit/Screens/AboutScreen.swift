@@ -6,7 +6,7 @@
 //
 
 import Testing
-import XCUIAutomation
+import XCTest
 
 struct AboutScreen: Screen {
     let app: XCUIApplication
@@ -26,6 +26,22 @@ struct AboutScreen: Screen {
         return self.app.descendants(matching: .any)[.toast]
     }
 
+    private var notesButton: XCUIElement {
+        return self.app.buttons["Developer Notes"].firstMatch
+    }
+
+    private var notesText: XCUIElementQuery {
+        let isNotes = NSPredicate(format: "label CONTAINS %@", self.notesExcerpt)
+        return self.app.staticTexts.matching(isNotes)
+    }
+
+    private var aboutList: XCUIElement {
+        let isNotesRow = NSPredicate(format: "label == %@ OR label CONTAINS %@", "Developer Notes", self.notesExcerpt)
+        return self.app.collectionViews.containing(isNotesRow).firstMatch
+    }
+
+    private let notesExcerpt = "This project started as a personal quest"
+    private let peekMaxHeight: CGFloat = 60
     private let versionLabelPattern = #"^Version \d+(\.\d+)+$"#
     private let copiedToastText = "Copied to clipboard"
 
@@ -55,10 +71,54 @@ struct AboutScreen: Screen {
         }
     }
 
+    func expectNotesCollapsed() throws {
+        try self.step("Developer Notes are collapsed to a short peek") {
+            try #require(self.notesButton.waitForExistence(timeout: 5), "Developer Notes are not on About")
+            try #require(self.notesText.firstMatch.waitForExistence(timeout: 5), "The notes peek is not on About")
+            try #require(self.notesText.count == 1, "\(self.notesText.count) notes texts show while they are collapsed")
+            let peekHeight = self.notesText.firstMatch.frame.height
+            try #require(peekHeight <= self.peekMaxHeight, "The notes peek is \(peekHeight) points tall, more than two lines")
+        }
+    }
+
+    func expandNotes() throws {
+        try self.step("Expand Developer Notes") {
+            self.notesButton.tap()
+            try #require(self.waitForNotes(toBePeek: false), "The full notes text did not show")
+            self.aboutList.swipeUp(velocity: .slow)
+            try #require(self.notesText.count == 1, "\(self.notesText.count) notes texts show below the full text; the peek did not hide")
+            self.aboutList.swipeDown(velocity: .slow)
+            let isBackInView = self.notesButton.waitForExistence(timeout: 5) && self.notesButton.isHittable
+            try #require(isBackInView, "Developer Notes did not scroll back into view")
+        }
+    }
+
+    func collapseNotes() throws {
+        try self.step("Collapse Developer Notes") {
+            self.notesButton.tap()
+            try #require(self.waitForNotes(toBePeek: true), "The notes did not collapse back to the peek")
+        }
+    }
+
     func close() throws {
         try self.step("Close About") {
             self.closeButton.tap()
             try #require(self.closeButton.waitForNonExistence(timeout: 5), "About did not close")
         }
+    }
+
+
+    //MARK: - Private -
+    private func waitForNotes(toBePeek isPeek: Bool) -> Bool {
+        let notes = self.notesText.firstMatch
+        let maxHeight = self.peekMaxHeight
+        let reached = NSPredicate { _, _ in
+            guard notes.exists else { return false }
+            let isShort = notes.frame.height <= maxHeight
+            return isShort == isPeek
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: reached, object: nil)
+        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
+        return result == .completed
     }
 }

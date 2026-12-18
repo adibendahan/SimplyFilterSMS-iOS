@@ -37,4 +37,18 @@ struct AboutScenarios {
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
         try app.probe.expectNoErrorsLogged()
     }
+
+    @Test
+    func `Developer Notes expand to the full text and collapse back to the peek`() throws {
+        let app = try SimplyFilterApp(traps: .on)
+        try app.about.open()
+        try app.about.expectNotesCollapsed()
+
+        try app.about.expandNotes()
+        try app.about.collapseNotes()
+        try app.about.expectNotesCollapsed()
+
+        try app.about.close()
+        try app.probe.expectNoErrorsLogged()
+    }
 }
