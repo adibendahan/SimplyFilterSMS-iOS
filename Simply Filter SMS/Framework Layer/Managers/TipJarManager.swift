@@ -13,7 +13,7 @@ class TipJarManager: TipJarManagerProtocol {
     private var defaultsManager: DefaultsManagerProtocol
     private var updatesTask: Task<Void, Never>?
 
-    init(defaultsManager: DefaultsManagerProtocol = AppManager.shared.defaultsManager) {
+    init(defaultsManager: DefaultsManagerProtocol) {
         self.defaultsManager = defaultsManager
         updatesTask = Task(priority: .background) {
             for await verificationResult in Transaction.updates {

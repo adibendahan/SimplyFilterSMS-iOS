@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 class StayReachableManager: StayReachableManagerProtocol {
 
     //MARK: - Initialization -

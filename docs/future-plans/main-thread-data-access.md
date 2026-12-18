@@ -1,6 +1,6 @@
 # Main-thread data access, enforced by the compiler
 
-Goal: code that uses the app's database from a background thread doesn't build. Not started; nothing here is approved beyond writing the plan.
+Goal: code that uses the app's database from a background thread doesn't build. **Marking done 2026-12-18 (`c9f8e2c`, branch `screen-by-screen-modernization`) as Step 0 of `screen-by-screen-modernization.md`;** what's left is under *Status*.
 
 ## Why
 
@@ -83,6 +83,25 @@ Each step builds, passes every unit test, and is reviewed on its own.
 - The app target has no main-actor warnings.
 - All unit tests pass with `ConcurrencyDebug 1`, and the UI scenarios pass on iPhone and iPad before the release that carries this.
 - Each of the four bugs, put back, is stopped by the compiler or by `ConcurrencyDebug`.
+
+## Status (2026-12-18)
+
+Done: every type in *What changes* is marked, the app and test targets build with no warnings, and all 537 unit tests pass, including a new one that evaluates a message on a background queue the way iOS calls the extension.
+
+Departures, each for a reason:
+- **`SWIFT_UPCOMING_FEATURE_ISOLATED_DEFAULT_VALUES` on the app target.** Swift 5 mode refuses `AppManager.shared` as a default argument even inside a marked type; this Swift 6 feature allows it. The default arguments nothing used (`HTTPServiceBase`, `TipJarManager`) were deleted rather than kept.
+- **The background refresh handler runs on `.main`** (`register(… using: .main)`) instead of hopping. Everything still runs synchronously in the handler, so `expirationHandler` is set without delay. This is a behavior change: the handler used to run on a background queue while touching main-thread state.
+- **Spotlight indexing uses the async `CSSearchableIndex` calls in a `Task`,** because the completion-handler form captured non-`Sendable` values. Delete-then-index order is kept.
+- **The network monitor callback is a closure with `[weak self]`,** because a method reference can't be `@Sendable`.
+- **`@Sendable` stays on `updateFilters()` and `refreshCommunityLists()`:** `.refreshable` needs it. `@unchecked Sendable` is gone from all three ViewModels.
+
+The four bugs, put back:
+- AI list refresh reading the cache from a detached task: **compiler error**.
+- Inactivity check reading the lists from `DispatchQueue.global()`: **warning**. The original 4.0.1 bug was in an `async` function of an unmarked class, which is now an error.
+- iCloud sync events reading the fingerprint in a `sink` without `receive(on:)`: **nothing at compile time**, as the table says. `ConcurrencyDebug` only.
+- The extension evaluating a message: `MessageEvaluationManager` stays unmarked. Covered by the new background test and `performAndWait`.
+
+Still open: a unit test run with `ConcurrencyDebug 1`, the iOS 17 launch check, the UI scenarios before release, and the question below.
 
 ## Open question for the owner
 

@@ -10,6 +10,7 @@ import CoreData
 import NaturalLanguage
 import UIKit
 
+@MainActor
 class PersistenceManager: PersistenceManagerProtocol {
 
 

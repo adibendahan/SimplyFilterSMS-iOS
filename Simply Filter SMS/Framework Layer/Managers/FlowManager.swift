@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 class FlowManager: FlowManagerProtocol {
 
     //MARK: - Initialization -
@@ -145,25 +146,34 @@ class FlowManager: FlowManagerProtocol {
         self.didAddObservers = true
 
         NotificationCenter.default.addObserver(forName: .cloudSyncOperationComplete, object: nil, queue: .main) { [weak self] _ in
-            self?.requestToast(.cloudSyncOperationComplete)
+            MainActor.assumeIsolated {
+                self?.requestToast(.cloudSyncOperationComplete)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { [weak self] _ in
-            self?.requestToast(.saveFailed)
+            MainActor.assumeIsolated {
+                self?.requestToast(.saveFailed)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .networkStatusChange, object: nil, queue: .main) { [weak self] notification in
             guard let networkStatus = notification.object as? NetworkStatus else { return }
-            self?.networkStatusChanged(to: networkStatus)
+            MainActor.assumeIsolated {
+                self?.networkStatusChanged(to: networkStatus)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] notification in
-            guard let self else { return }
-            guard let entryType = notification.object as? FilterListCatalogEntryType else {
-                Log.debug("filter lists updated, active lists updated: \(false) → no toast")
-                return
+            let entryType = notification.object as? FilterListCatalogEntryType
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                guard let entryType else {
+                    Log.debug("filter lists updated, active lists updated: \(false) → no toast")
+                    return
+                }
+                self.requestToast(.filterListsUpdated(entryType))
             }
-            self.requestToast(.filterListsUpdated(entryType))
         }
     }
 

@@ -17,7 +17,8 @@ class ReportMessageService: HTTPServiceBase, ReportMessageServiceProtocol {
 
     @discardableResult
     func reportMessage(reportMessageRequestBody: ReportMessageRequestBody) async -> Bool {
-        guard self.networkSyncManager?.networkStatus == .online else {
+        let networkStatus = await self.networkSyncManager?.networkStatus
+        guard networkStatus == .online else {
             Log.debug("offline, type: \(reportMessageRequestBody.type), sender: \(reportMessageRequestBody.sender), body: \(reportMessageRequestBody.body) → skipped")
             return false
         }

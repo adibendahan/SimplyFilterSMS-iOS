@@ -154,6 +154,7 @@ enum FilterTransferKind: Equatable {
     case exportFilters
 }
 
+@MainActor
 protocol FilterTransferManagerProtocol {
     var pendingPreview: FilterTransferPreview { get }
     var pendingKind: FilterTransferKind { get }

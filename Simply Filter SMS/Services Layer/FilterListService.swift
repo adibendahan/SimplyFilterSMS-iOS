@@ -33,7 +33,8 @@ class FilterListService: HTTPServiceBase, FilterListServiceProtocol {
     //MARK: - Private -
     private func fetch<T>(request: URLRequestProtocol, decode: (Data) throws -> T?) async -> FetchResult<T>? {
         let requestURL = request.url
-        guard self.networkSyncManager?.networkStatus == .online else {
+        let networkStatus = await self.networkSyncManager?.networkStatus
+        guard networkStatus == .online else {
             Log.debug("offline, url: \(requestURL.absoluteString) → skipped")
             return nil
         }

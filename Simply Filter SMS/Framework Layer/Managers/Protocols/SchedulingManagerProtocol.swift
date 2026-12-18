@@ -6,13 +6,14 @@
 import Foundation
 import BackgroundTasks
 
+@MainActor
 protocol SchedulingManagerProtocol: AnyObject {
     var isFinalInactivityNotificationAsk: Bool { get }
 
     func scheduleFilterListsProcessing()
     func handleFilterListsProcessing(task: BGProcessingTask)
     func refreshInactivityReminder()
-    @MainActor func shouldShowInactivityNotificationAlert() async -> Bool
+    func shouldShowInactivityNotificationAlert() async -> Bool
     func requestInactivityNotificationPermission() async
     func recordInactivityNotificationDecline()
 

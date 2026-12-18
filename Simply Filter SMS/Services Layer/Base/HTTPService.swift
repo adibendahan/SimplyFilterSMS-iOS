@@ -61,13 +61,13 @@ class HTTPServiceBase {
     weak var networkSyncManager: NetworkSyncManagerProtocol?
 
     init(httpService: HTTPServiceProtocol,
-         networkSyncManager: NetworkSyncManagerProtocol = AppManager.shared.networkSyncManager) {
+         networkSyncManager: NetworkSyncManagerProtocol) {
 
         self.networkSyncManager = networkSyncManager
         self.httpService = httpService
     }
 
-    init(networkSyncManager: NetworkSyncManagerProtocol = AppManager.shared.networkSyncManager) {
+    init(networkSyncManager: NetworkSyncManagerProtocol) {
         self.networkSyncManager = networkSyncManager
         self.httpService = HTTPService()
     }

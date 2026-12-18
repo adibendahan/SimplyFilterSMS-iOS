@@ -16,7 +16,7 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
          whatsNew, tipJar, countryList, enableReportingExtension, filterImport,
          chooseAccentColor, filterExport, communityLists, stayReachable
 
-    @ViewBuilder func build() -> some View {
+    @MainActor @ViewBuilder func build() -> some View {
         Group {
             switch self {
             case .appHome:

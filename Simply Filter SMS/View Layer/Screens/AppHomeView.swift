@@ -1051,21 +1051,29 @@ extension AppHomeView {
                 self.didAddObservers = true
 
                 NotificationCenter.default.addObserver(forName: .cloudSyncOperationComplete, object: nil, queue: .main) { _ in
-                    self.refresh()
-                }
-
-                NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { _ in
-                    self.refresh()
-                }
-
-                NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { _ in
-                    withAnimation {
+                    MainActor.assumeIsolated {
                         self.refresh()
                     }
                 }
 
+                NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { _ in
+                    MainActor.assumeIsolated {
+                        self.refresh()
+                    }
+                }
+
+                NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { _ in
+                    MainActor.assumeIsolated {
+                        withAnimation {
+                            self.refresh()
+                        }
+                    }
+                }
+
                 NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { _ in
-                    self.refresh()
+                    MainActor.assumeIsolated {
+                        self.refresh()
+                    }
                 }
             }
 

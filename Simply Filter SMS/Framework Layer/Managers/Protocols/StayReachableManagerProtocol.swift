@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol StayReachableManagerProtocol: AnyObject {
     func rememberedSections(in filters: [Filter]) -> [StayReachableSection]
     func isAlreadyAllowed(_ text: String, excluding ownFilter: Filter?, in filters: [Filter]) -> Bool

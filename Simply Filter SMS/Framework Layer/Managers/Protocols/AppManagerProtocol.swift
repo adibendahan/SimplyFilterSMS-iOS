@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol AppManagerProtocol {
     var persistenceManager: PersistenceManagerProtocol { get }
     var defaultsManager: DefaultsManagerProtocol { get set }
@@ -23,9 +24,9 @@ protocol AppManagerProtocol {
     var searchManager: SearchManagerProtocol { get }
     var stayReachableManager: StayReachableManagerProtocol { get }
 
-    @MainActor func onAppLaunch()
-    @MainActor func onAppBecameActive() -> Bool
-    @MainActor func onNewUserSession()
+    func onAppLaunch()
+    func onAppBecameActive() -> Bool
+    func onNewUserSession()
 
     #if DEBUG
     var debugDataManager: DebugDataManagerProtocol { get }

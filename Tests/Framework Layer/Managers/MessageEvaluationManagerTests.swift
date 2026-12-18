@@ -79,7 +79,27 @@ final class MessageEvaluationManagerTests {
         let action = self.testSubject.evaluateMessage(body: testCase.body, sender: testCase.sender).action
         #expect(action == testCase.expectedAction, "expected \(testCase.expectedAction.debugName), got \(action.debugName)")
     }
-    
+
+    @Test
+    func `A message is evaluated off the main thread, as iOS calls the extension`() async {
+        let action = await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let backgroundSubject = MessageEvaluationManager(inMemory: true)
+                let context = backgroundSubject.context
+                context.performAndWait {
+                    let filter = Filter(context: context)
+                    filter.uuid = UUID()
+                    filter.filterType = .deny
+                    filter.messageFolder = .junk
+                    filter.text = "spam"
+                }
+                let result = backgroundSubject.evaluateMessage(body: "this is spam", sender: "1234567")
+                continuation.resume(returning: result.action)
+            }
+        }
+        #expect(action == .junk, "expected junk, got \(action.debugName)")
+    }
+
     @Test(arguments: [
         MessageTestCase(sender: "1234567", body: "עברית וערבית ביחד, הרוב בעברית العربي الى", expectedAction: .junk),
         MessageTestCase(sender: "1234567", body: "סינון אוטומטי spam", expectedAction: .junk)
