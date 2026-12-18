@@ -157,6 +157,8 @@ Cut: swiping the Siri tips. The test only showed that the system scroll view scr
 
 Not covered: the automatic showing once per version, which is FlowManager's and has unit tests.
 
+Trap found: What's New's notes build every row, so "Leave a Tip" exists and reads as hittable while it sits behind the Continue bar; a tap there hit Continue and closed the sheet with no handoff (failed once on iPad, by where the scroll happened to stop). The step scrolls until the row is fully above the bar.
+
 ## Swift 6 mode
 
 Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.

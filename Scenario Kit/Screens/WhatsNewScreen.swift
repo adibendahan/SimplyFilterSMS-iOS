@@ -52,8 +52,7 @@ struct WhatsNewScreen: Screen {
 
     func leaveATip() throws {
         try self.step("Leave a Tip from What's New") {
-            let list = self.app.scrollViews.firstMatch
-            try self.swipe(list, .up, until: self.leaveATipButton)
+            try self.scrollAboveContinue(self.leaveATipButton)
             self.leaveATipButton.tap()
             try #require(self.continueButton.waitForNonExistence(timeout: 5), "What's New did not close")
             try #require(self.tipJarCloseButton.waitForExistence(timeout: 5), "Tip Jar did not open after What's New closed")
@@ -65,5 +64,25 @@ struct WhatsNewScreen: Screen {
             self.tipJarCloseButton.tap()
             try #require(self.tipJarCloseButton.waitForNonExistence(timeout: 5), "Tip Jar did not close")
         }
+    }
+
+
+    //MARK: - Private -
+    private let maxScrolls = 12
+
+    private func scrollAboveContinue(_ element: XCUIElement) throws {
+        let notes = self.app.scrollViews.firstMatch
+        var scrolls = 0
+        while !self.isAboveContinue(element) && scrolls < self.maxScrolls {
+            notes.swipeUp(velocity: .slow)
+            scrolls += 1
+        }
+        try #require(self.isAboveContinue(element), "\(element) never cleared the Continue bar")
+    }
+
+    private func isAboveContinue(_ element: XCUIElement) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let continueTop = self.continueButton.frame.minY
+        return element.frame.maxY < continueTop
     }
 }
