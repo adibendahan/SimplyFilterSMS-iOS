@@ -175,6 +175,10 @@ Not covered: buying a tip (the system purchase sheet runs out of process) and th
 
 Shared with FAQ: the sheet's search field is the hittable one (`sheetSearchField`), and ending a search before closing (`endSheetSearch(revealing:)`) is one helper in Scenario Kit.
 
+### BlockLanguageView coverage (2026-12-18)
+
+Both ways in, one scenario each: from Blocked Languages (the parent-owned `.sheet(item:)` and its `onAdded` handoff; the picked language joins the list) and from Home's Add menu (the `Screen` route; the picked language is no longer offered when the picker opens again). `alive` 0 after each close. Proven by closing without saving, which both caught. Not covered: the Stay Reachable offer after adding, which is FlowManager policy with its own unit tests, and in the test app the toast is already used up at launch.
+
 ## Swift 6 mode
 
 Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.
