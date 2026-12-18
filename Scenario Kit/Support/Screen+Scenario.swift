@@ -6,6 +6,7 @@
 //
 
 import Testing
+import XCTest
 import XCUIAutomation
 
 extension Screen {
@@ -25,5 +26,20 @@ extension Screen {
             self.app.navigationBars.firstMatch.tap()
         }
         try #require(keyboard.waitForNonExistence(timeout: 5), "The keyboard did not close")
+    }
+
+    func expectCopiedToast(over screen: XCUIElement, named screenName: String) throws {
+        let toast = self.app.descendants(matching: .any)[.toast]
+        let window = self.app.windows.firstMatch
+        let copiedText = "Copied to clipboard"
+        let isShowing = NSPredicate { _, _ in
+            guard toast.exists else { return false }
+            let isOnScreen = window.frame.contains(toast.frame)
+            return isOnScreen && toast.label.contains(copiedText)
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: isShowing, object: nil)
+        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
+        try #require(result == .completed, "The copied toast did not show over \(screenName); the toast reads \"\(toast.label)\"")
+        try #require(screen.exists, "\(screenName) closed when the toast showed")
     }
 }

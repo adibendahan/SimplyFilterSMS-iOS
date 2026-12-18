@@ -36,6 +36,7 @@ final class SimplyFilterApp {
     let about: AboutScreen
     let accentColor: AccentColorScreen
     let faq: FAQScreen
+    let help: HelpScreen
     let probe: Probe
     private let filterTester: FilterTesterScreen
 
@@ -67,6 +68,7 @@ final class SimplyFilterApp {
         self.about = AboutScreen(app: app)
         self.accentColor = AccentColorScreen(app: app)
         self.faq = FAQScreen(app: app)
+        self.help = HelpScreen(app: app)
         self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
     }

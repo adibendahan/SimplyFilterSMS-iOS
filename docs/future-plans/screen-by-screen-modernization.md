@@ -140,6 +140,16 @@ Traps found: on iPhone the FAQ search sits at the bottom and, while active, hide
 
 **Open, found on the old code (iPad only):** closing Help while FAQ's search holds text leaves `alive.FAQView.ViewModel` and `alive.HelpView.ViewModel` at 1. They're not freed after 10 seconds or after hiding the keyboard, and it doesn't grow: after Help opens and closes again the count is still 1. Without a search both reach 0. Cause not yet pinned to a line; the search scenario doesn't assert `alive` for this reason. Checked again after FAQ's rewrite.
 
+### HelpView coverage (2026-12-18)
+
+1. **Enable Filtering opens after Help closes** (the Get Started rows hand Home the next screen); Help's and FAQ's ViewModels reach 0 once Help is gone.
+2. **Copying the support email shows the copied toast over Help** (requested 1, shown 1, dropped 0). Shares its wait with About's through `expectCopiedToast(over:named:)` in Scenario Kit.
+3. **Dismissed Siri tips stay hidden after reopening Help.** Proven by binding every tip's dismiss to a constant, which the test caught.
+
+Cut: swiping the Siri tips. The test only showed that the system scroll view scrolls; a broken scroll-position binding would still pass it. The Reporting row uses the same handoff as Enable Filtering, GitHub the same in-app browser as About.
+
+**Departure from Step 0 decision 1:** Help's ViewModel takes the search focus in `init` and opens FAQ directly (`path = [.faq]`); the decision's list of five missed it. It stays in `init`: copies built on a parent redraw find the focus already taken, and moving it to the first appearance would push FAQ visibly instead of opening on it.
+
 ## Swift 6 mode
 
 Last, after Home, as its own step: switch the app target, then the extensions, then the tests, to Swift 6 mode. Most of its value comes earlier, from the main-thread marking and the warning-free screens; the switch itself mainly turns the remaining warnings into errors. `main-thread-data-access.md` lists what neither mode catches (a fetched object read on another thread, a Combine `sink` without `receive(on:)`); those stay covered by `ConcurrencyDebug` and review.

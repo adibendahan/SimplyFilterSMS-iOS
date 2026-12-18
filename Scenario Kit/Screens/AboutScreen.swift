@@ -27,10 +27,6 @@ struct AboutScreen: Screen {
         return self.app.buttons.matching(isVersion).firstMatch
     }
 
-    private var toast: XCUIElement {
-        return self.app.descendants(matching: .any)[.toast]
-    }
-
     private var gitHubRow: XCUIElement {
         let isGitHub = NSPredicate(format: "label BEGINSWITH %@", "GitHub,")
         return self.app.links.matching(isGitHub).firstMatch
@@ -64,8 +60,6 @@ struct AboutScreen: Screen {
         return self.app.navigationBars.buttons.matching(isTipJarClose).firstMatch
     }
 
-    private let copiedToastText = "Copied to clipboard"
-
     func open() throws {
         try self.step("Open About") {
             self.app.buttons[.appMenuButton].tap()
@@ -79,7 +73,7 @@ struct AboutScreen: Screen {
         try self.step("Copy the version") {
             try #require(self.versionButton.waitForExistence(timeout: 5), "The version button is not on About")
             self.versionButton.tap()
-            try self.expectCopiedToast()
+            try self.expectCopiedToast(over: self.closeButton, named: "About")
         }
     }
 
@@ -120,22 +114,5 @@ struct AboutScreen: Screen {
             self.closeButton.tap()
             try #require(self.closeButton.waitForNonExistence(timeout: 5), "About did not close")
         }
-    }
-
-
-    //MARK: - Private -
-    private func expectCopiedToast() throws {
-        let toast = self.toast
-        let window = self.app.windows.firstMatch
-        let copiedText = self.copiedToastText
-        let isShowing = NSPredicate { _, _ in
-            guard toast.exists else { return false }
-            let isOnScreen = window.frame.contains(toast.frame)
-            return isOnScreen && toast.label.contains(copiedText)
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: isShowing, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "The copied toast did not show over About; the toast reads \"\(toast.label)\"")
-        try #require(self.closeButton.exists, "About closed when the toast showed")
     }
 }
