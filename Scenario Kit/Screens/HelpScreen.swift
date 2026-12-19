@@ -74,6 +74,18 @@ struct HelpScreen: Screen {
         }
     }
 
+    func openSettingsFromEnableFiltering() throws {
+        try self.step("Open Settings from Enable Filtering, which leaves the app and closes it") {
+            let openSettings = self.app.buttons[.callToActionButton].firstMatch
+            try #require(openSettings.waitForExistence(timeout: 5), "Enable Filtering has no Open Settings")
+            openSettings.tap()
+            try #require(self.app.wait(for: .runningBackground, timeout: 10), "Open Settings did not leave the app")
+            self.app.activate()
+            try #require(self.app.buttons[.appMenuButton].waitForExistence(timeout: 10), "Home is not shown on return")
+            try #require(!openSettings.exists, "Enable Filtering is still open on return")
+        }
+    }
+
     func copyEmail() throws {
         try self.step("Copy the support email") {
             try self.swipe(self.helpList, .up, until: self.emailRow)

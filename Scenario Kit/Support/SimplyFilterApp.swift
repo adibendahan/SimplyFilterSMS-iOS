@@ -49,6 +49,8 @@ final class SimplyFilterApp {
     let tipJar: TipJarScreen
     let countryList: CountryListScreen
     let blockLanguage: BlockLanguageScreen
+    let reportMessage: ReportMessageScreen
+    let blockedLanguages: BlockedLanguagesScreen
     let probe: Probe
     private let filterTester: FilterTesterScreen
 
@@ -83,6 +85,8 @@ final class SimplyFilterApp {
         self.blockLanguage = BlockLanguageScreen(app: app)
         self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
+        self.reportMessage = ReportMessageScreen(app: app)
+        self.blockedLanguages = BlockedLanguagesScreen(app: app)
     }
 
     func expect(_ message: Message, toBe verdict: Verdict) throws {

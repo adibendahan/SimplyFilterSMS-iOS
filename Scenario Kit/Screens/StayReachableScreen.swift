@@ -7,11 +7,13 @@
 
 import Foundation
 import Testing
-import XCUIAutomation
+import XCTest
 
 struct StayReachableScreen: Screen {
     let app: XCUIApplication
     let phoneLanguages: [Language]
+
+    static let viewModel = "StayReachableView.ViewModel"
 
     private let toastTitle = "Never miss a delivery!"
     private let menuSymbol = "person.badge.shield.checkmark"
@@ -170,6 +172,29 @@ struct StayReachableSheet: Screen {
         }
     }
 
+    func expect(_ field: Field, in language: Language, toRead text: String) throws {
+        try self.step("The \(language.rawValue) \(field.rawValue) reads \"\(text)\"") {
+            let element = self.field(field, in: language)
+            try self.reveal(element)
+            let value = element.value as? String ?? ""
+            let placeholder = element.placeholderValue ?? ""
+            let shownText = value == placeholder ? "" : value
+            try #require(shownText == text, "The \(language.rawValue) \(field.rawValue) reads \"\(shownText)\"")
+        }
+    }
+
+    func clear(_ field: Field, in language: Language) throws {
+        try self.step("Clear the \(language.rawValue) \(field.rawValue)") {
+            let element = self.field(field, in: language)
+            try self.reveal(element)
+            let text = element.value as? String ?? ""
+            try self.type(String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count), into: element)
+            let remaining = element.value as? String ?? ""
+            try #require(remaining.isEmpty || remaining == element.placeholderValue, "The \(language.rawValue) \(field.rawValue) still reads \"\(remaining)\"")
+            try self.hideKeyboard()
+        }
+    }
+
     func close() throws {
         try self.step("Close Stay Reachable") {
             self.app.buttons[.closeButton].tap()
@@ -179,6 +204,13 @@ struct StayReachableSheet: Screen {
 
 
     //MARK: - Private -
+    private func hideKeyboard() throws {
+        let keyboard = self.app.keyboards.firstMatch
+        guard keyboard.waitForExistence(timeout: 2) else { return }
+        self.app.typeText("\n")
+        try #require(keyboard.waitForNonExistence(timeout: 5), "The keyboard did not close")
+    }
+
     private func field(_ field: Field, in language: Language) -> XCUIElement {
         let index = self.sections.firstIndex(of: language) ?? 0
         let fields = self.app.textFields.matching(identifier: field.element.rawValue)
