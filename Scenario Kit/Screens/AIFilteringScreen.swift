@@ -47,23 +47,8 @@ struct AIFilteringScreen: Screen {
 
     func pullToRefreshUpdatesTheTime() throws {
         try self.step("Pull to refresh, and the footer shows a new update time") {
-            let isUpdatedFooter = NSPredicate(format: "label CONTAINS %@", "Updated ")
-            let footer = self.app.staticTexts.matching(isUpdatedFooter).firstMatch
-            try #require(footer.waitForExistence(timeout: self.downloadTimeout), "AI Filtering shows no update time")
-            let timeBefore = footer.label
-            try self.waitForTheNextMinute()
-
             let list = self.app.collectionViews.containing(.switch, identifier: Language.english.element).firstMatch
-            let top = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-            let bottom = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
-            top.press(forDuration: 0.1, thenDragTo: bottom)
-
-            let hasNewTime = NSPredicate { _, _ in
-                return footer.exists && footer.label != timeBefore
-            }
-            let expectation = XCTNSPredicateExpectation(predicate: hasNewTime, object: nil)
-            let result = XCTWaiter.wait(for: [expectation], timeout: self.downloadTimeout)
-            try #require(result == .completed, "The update time did not change after pull to refresh")
+            try self.pullToRefreshUpdatesTheTime(of: list)
         }
     }
 
@@ -109,16 +94,6 @@ struct AIFilteringScreen: Screen {
     }
 
     //MARK: - Private -
-    private func waitForTheNextMinute() throws {
-        let minuteNow = Calendar.current.component(.minute, from: Date())
-        let isNextMinute = NSPredicate { _, _ in
-            return Calendar.current.component(.minute, from: Date()) != minuteNow
-        }
-        let expectation = XCTNSPredicateExpectation(predicate: isNextMinute, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 65)
-        try #require(result == .completed, "The clock did not reach the next minute")
-    }
-
     private var improveCancelButton: XCUIElement {
         return self.app.buttons[.cancelButton].firstMatch
     }

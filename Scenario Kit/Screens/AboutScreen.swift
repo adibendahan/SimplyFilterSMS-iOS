@@ -32,20 +32,6 @@ struct AboutScreen: Screen {
         return self.app.links.matching(isGitHub).firstMatch
     }
 
-    private var browser: XCUIElement {
-        let isBrowser = NSPredicate(format: "identifier BEGINSWITH %@", "BrowserView")
-        return self.app.descendants(matching: .any).matching(isBrowser).firstMatch
-    }
-
-    private var loadedBrowser: XCUIElement {
-        let isLoadedBrowser = NSPredicate(format: "identifier BEGINSWITH %@", "BrowserView?IsPageLoaded=true")
-        return self.app.descendants(matching: .any).matching(isLoadedBrowser).firstMatch
-    }
-
-    private var browserCloseButton: XCUIElement {
-        return self.browser.buttons.matching(identifier: "Close").firstMatch
-    }
-
     private var aboutList: XCUIElement {
         let isVersion = NSPredicate(format: "label BEGINSWITH %@", "Version ")
         return self.app.collectionViews.containing(isVersion).firstMatch
@@ -94,14 +80,13 @@ struct AboutScreen: Screen {
         try self.step("Open GitHub in the in-app browser") {
             try #require(self.gitHubRow.waitForExistence(timeout: 5), "The GitHub row is not on About")
             self.gitHubRow.tap()
-            try #require(self.loadedBrowser.waitForExistence(timeout: 15), "The in-app browser did not open over About")
+            try #require(self.loadedInAppBrowser.waitForExistence(timeout: 15), "The in-app browser did not open over About")
         }
     }
 
     func closeBrowser() throws {
         try self.step("Close the in-app browser") {
-            self.browserCloseButton.tap()
-            try #require(self.browser.waitForNonExistence(timeout: 5), "The in-app browser did not close")
+            try self.closeInAppBrowser()
             try #require(self.closeButton.exists, "About is not open after the in-app browser closed")
         }
     }

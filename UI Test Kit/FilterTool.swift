@@ -9,6 +9,7 @@ import Foundation
 
 enum FilterTool {
     case testYourFilters
+    case reportMessage
     case exportFilters
     case importFilters
 
@@ -16,6 +17,8 @@ enum FilterTool {
         switch self {
         case .testYourFilters:
             return "arrow.up.message"
+        case .reportMessage:
+            return "exclamationmark.bubble"
         case .exportFilters:
             return "square.and.arrow.up"
         case .importFilters:

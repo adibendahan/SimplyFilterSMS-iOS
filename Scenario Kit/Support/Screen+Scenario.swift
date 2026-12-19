@@ -43,6 +43,40 @@ extension Screen {
         try #require(screen.exists, "\(screenName) closed when the toast showed")
     }
 
+    var inAppBrowser: XCUIElement {
+        let isBrowser = NSPredicate(format: "identifier BEGINSWITH %@", "BrowserView")
+        return self.app.descendants(matching: .any).matching(isBrowser).firstMatch
+    }
+
+    var loadedInAppBrowser: XCUIElement {
+        let isLoadedBrowser = NSPredicate(format: "identifier BEGINSWITH %@", "BrowserView?IsPageLoaded=true")
+        return self.app.descendants(matching: .any).matching(isLoadedBrowser).firstMatch
+    }
+
+    func closeInAppBrowser() throws {
+        self.inAppBrowser.buttons.matching(identifier: "Close").firstMatch.tap()
+        try #require(self.inAppBrowser.waitForNonExistence(timeout: 5), "The in-app browser did not close")
+    }
+
+    func pullToRefreshUpdatesTheTime(of list: XCUIElement) throws {
+        let isUpdatedFooter = NSPredicate(format: "label CONTAINS %@", "Updated ")
+        let footer = self.app.staticTexts.matching(isUpdatedFooter).firstMatch
+        try #require(footer.waitForExistence(timeout: 20), "The screen shows no update time")
+        let timeBefore = footer.label
+        try self.waitForTheNextMinute()
+
+        let top = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        let bottom = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
+        top.press(forDuration: 0.1, thenDragTo: bottom)
+
+        let hasNewTime = NSPredicate { _, _ in
+            return footer.exists && footer.label != timeBefore
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: hasNewTime, object: nil)
+        let result = XCTWaiter.wait(for: [expectation], timeout: 20)
+        try #require(result == .completed, "The update time did not change after pull to refresh")
+    }
+
     var sheetSearchField: XCUIElement {
         let fields = self.app.searchFields.allElementsBoundByIndex
         let sheetField = fields.first { $0.isHittable }
@@ -56,5 +90,17 @@ extension Screen {
         try #require(searchClose.waitForExistence(timeout: 5), "The search has no close button")
         searchClose.tap()
         try #require(closeButton.waitForExistence(timeout: 5), "The close button did not come back after the search")
+    }
+
+
+    //MARK: - Private -
+    private func waitForTheNextMinute() throws {
+        let minuteNow = Calendar.current.component(.minute, from: Date())
+        let isNextMinute = NSPredicate { _, _ in
+            return Calendar.current.component(.minute, from: Date()) != minuteNow
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: isNextMinute, object: nil)
+        let result = XCTWaiter.wait(for: [expectation], timeout: 65)
+        try #require(result == .completed, "The clock did not reach the next minute")
     }
 }

@@ -12,6 +12,8 @@ import XCUIAutomation
 struct FilterTesterScreen: Screen {
     let app: XCUIApplication
 
+    static let viewModel = "FilterTesterView.ViewModel"
+
     private let debounce: TimeInterval = 1.5
 
     private var bodyInput: XCUIElement {

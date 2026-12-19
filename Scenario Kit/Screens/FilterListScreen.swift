@@ -5,6 +5,7 @@
 //  Created by Adi Ben-Dahan on 15/11/2026.
 //
 
+import Foundation
 import Testing
 import XCUIAutomation
 
@@ -85,6 +86,136 @@ struct FilterListScreen: Screen {
             try #require(self.row(text).waitForNonExistence(timeout: 5), "\"\(text)\" is still in the \(self.kind.rawValue) list")
             self.backToHome()
         }
+    }
+
+    static let editorViewModel = "FilterEditorView.ViewModel"
+
+    func openAddFilter() throws {
+        try self.step("Open Add Filter on the \(self.kind.rawValue) list") {
+            try self.open(self.kind.link)
+            try self.tap(self.app.buttons[.addFilterButton], opening: self.app.textFields[.filterText])
+        }
+    }
+
+    func expectOptionsShownWithoutMore() throws {
+        try #require(self.app.segmentedControls.buttons[.targetAllOption].waitForExistence(timeout: 3), "Add Filter did not remember More")
+    }
+
+    func typeFilterText(_ text: String) throws {
+        try self.type(text + "\n", into: self.app.textFields[.filterText])
+        try self.dismissKeyboard()
+    }
+
+    func expectDuplicate() throws {
+        try self.step("The filter is marked as a duplicate and can't be added") {
+            try #require(self.app.staticTexts["Duplicate Filter"].firstMatch.waitForExistence(timeout: 5), "No duplicate warning")
+            try #require(!self.app.buttons[.addFilterConfirmButton].isEnabled, "Add is enabled for a duplicate")
+        }
+    }
+
+    func closeEditor() throws {
+        try self.step("Close Add Filter") {
+            self.app.buttons[.closeButton].firstMatch.tap()
+            try #require(self.app.textFields[.filterText].waitForNonExistence(timeout: 5), "Add Filter did not close")
+            self.backToHome()
+        }
+    }
+
+    func addRegex(_ pattern: String, matching testText: String) throws {
+        try self.step("Add the \(self.kind.rawValue) pattern \(pattern), tested against \"\(testText)\"") {
+            try self.openAddFilter()
+            self.showAllOptions(probe: Matching.regex.element)
+            try self.select(Matching.regex.element)
+            try self.typeFilterText(pattern)
+            let testField = self.app.textFields["Test text"].firstMatch
+            try #require(testField.waitForExistence(timeout: 5), "No test field for a pattern")
+            try self.type(testText + "\n", into: testField)
+            try #require(self.app.staticTexts["Match"].firstMatch.waitForExistence(timeout: 5), "\"\(testText)\" does not match \(pattern)")
+            try self.dismissKeyboard()
+
+            let confirm = self.app.buttons[.addFilterConfirmButton]
+            confirm.tap()
+            try #require(confirm.waitForNonExistence(timeout: 5), "Add Filter did not close")
+            try #require(self.row(pattern).waitForExistence(timeout: 5), "\(pattern) is not in the \(self.kind.rawValue) list")
+            self.backToHome()
+        }
+    }
+
+    func expectNoMatchingChoiceWhenEditing(_ text: String) throws {
+        try self.step("Editing \(text) offers no matching choice") {
+            try self.open(self.kind.link)
+            let cell = self.cell(text)
+            try #require(cell.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
+            cell.buttons[.editFilterButton].tap()
+            try #require(self.app.segmentedControls.buttons[.targetAllOption].waitForExistence(timeout: 5), "The filter editor did not open")
+            try #require(!self.app.segmentedControls.buttons[.matchingContainsOption].exists, "A pattern can be switched to another matching")
+            self.app.navigationBars.buttons["BackButton"].firstMatch.tap()
+            try #require(self.app.textFields[.filterText].waitForNonExistence(timeout: 5), "The filter editor did not close")
+            self.backToHome()
+        }
+    }
+
+    static let viewModel = "FiltersView.ViewModel"
+
+    func editInPlace(_ text: String, to newText: String) throws {
+        try self.step("Change \(self.kind.rawValue) filter \"\(text)\" to \"\(newText)\" in its row") {
+            try self.open(self.kind.link)
+            let field = self.row(text)
+            try #require(field.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
+            try self.clear(field)
+            field.typeText(newText + "\n")
+            try #require(self.row(newText).waitForExistence(timeout: 5), "\"\(newText)\" is not in the \(self.kind.rawValue) list")
+            self.backToHome()
+        }
+    }
+
+    func deleteWithEdit(_ texts: [String]) throws {
+        try self.step("Select \(texts) with Edit and delete them") {
+            try self.open(self.kind.link)
+            let listMenu = NSPredicate(format: "label == %@ AND identifier != %@", "More options", TestIdentifier.appMenuButton.rawValue)
+            let menu = self.app.navigationBars.buttons.matching(listMenu).firstMatch
+            try #require(menu.waitForExistence(timeout: 5), "The list has no menu")
+            menu.tap()
+            let edit = self.app.buttons["Edit"].firstMatch
+            try #require(edit.waitForExistence(timeout: 5), "Edit is not in the menu")
+            edit.tap()
+            for text in texts {
+                let cell = self.cell(text)
+                try #require(cell.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
+                cell.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).tap()
+            }
+            let delete = self.app.buttons["Delete (\(texts.count))"].firstMatch
+            try #require(delete.waitForExistence(timeout: 5), "No Delete (\(texts.count)) button")
+            delete.tap()
+            for text in texts {
+                try #require(self.row(text).waitForNonExistence(timeout: 5), "\"\(text)\" is still in the \(self.kind.rawValue) list")
+            }
+        }
+    }
+
+    func leave() throws {
+        try self.step("Leave the \(self.kind.rawValue) list") {
+            try self.open(self.kind.link)
+            guard self.usesSplitLayout else {
+                self.backToHome()
+                return
+            }
+            try self.open(.communityListsLink)
+        }
+    }
+
+    func expectInList(_ text: String, notIn oldText: String) throws {
+        try self.step("The \(self.kind.rawValue) list shows \"\(text)\" and not \"\(oldText)\" when reopened") {
+            try self.open(self.kind.link)
+            try #require(self.row(text).waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
+            try #require(!self.row(oldText).exists, "\"\(oldText)\" is still in the \(self.kind.rawValue) list")
+            self.backToHome()
+        }
+    }
+
+    func expectEmptyState() throws {
+        try #require(self.app.buttons[.addFilterButton].firstMatch.waitForExistence(timeout: 5), "The empty state did not come back")
+        self.backToHome()
     }
 
     //MARK: - Private -
