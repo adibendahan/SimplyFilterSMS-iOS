@@ -44,4 +44,14 @@ struct FilterEditorScenarios {
         try app.allowList.expectNoMatchingChoiceWhenEditing("^Pharm")
         try app.probe.expectNoErrorsLogged()
     }
+
+    @Test
+    func `Closed editors leave nothing behind after saving with every option shown`() throws {
+        let app = try SimplyFilterApp()
+        try app.denyList.add("Lottery", folder: .promotions, letterCase: .sensitive)
+        try app.denyList.add("Casino", target: .sender, matching: .exact)
+
+        try app.probe.expect(.alive(FilterListScreen.editorViewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
 }

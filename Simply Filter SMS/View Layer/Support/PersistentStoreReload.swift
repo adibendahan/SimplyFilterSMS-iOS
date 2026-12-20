@@ -8,6 +8,7 @@
 import SwiftUI
 
 
+@MainActor
 protocol PersistentStoreReloadRefreshing: AnyObject {
     func refresh()
 }

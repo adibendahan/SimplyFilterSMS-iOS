@@ -38,7 +38,7 @@ final class FilterListManagerTests {
         }
     }
     
-    deinit {
+    isolated deinit {
         if let observer = self.filterListsUpdatedObserver {
             NotificationCenter.default.removeObserver(observer)
         }

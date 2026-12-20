@@ -11,7 +11,7 @@ import BackgroundTasks
 @main
 struct Simply_Filter_SMSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var homeModel = AppHomeView.ViewModel(appManager: AppManager.shared)
+    @State private var homeModel = AppHomeView.ViewModel(appManager: AppManager.shared)
     @Environment(\.scenePhase) private var scenePhase
 
     init() {

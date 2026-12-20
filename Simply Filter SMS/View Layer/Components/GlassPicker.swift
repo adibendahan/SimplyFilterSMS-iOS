@@ -42,6 +42,7 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var chipNamespace
+    @State private var spokenSelection: T?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -72,16 +73,26 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
         }
         .horizontalDragSelection($selection, options: self.options, reduceMotion: reduceMotion)
         .accessibilityRepresentation {
-            Picker(selection: $selection) {
+            Picker(selection: self.$spokenSelection) {
                 ForEach(self.options) { option in
                     content(option)
-                        .tag(option)
+                        .tag(Optional(option))
                         .accessibilityIdentifier(option.testIdentifier.rawValue)
                 }
             } label: {
                 EmptyView()
             }
             .pickerStyle(.segmented)
+        }
+        .onAppear {
+            self.spokenSelection = self.selection
+        }
+        .onChange(of: self.selection) {
+            self.spokenSelection = self.selection
+        }
+        .onChange(of: self.spokenSelection) {
+            guard let spokenSelection = self.spokenSelection, spokenSelection != self.selection else { return }
+            self.selection = spokenSelection
         }
         .frame(height: AppDesign.Apple.minTapTarget - AppDesign.Spacing.tight * 2)
         .padding(AppDesign.Spacing.tight)

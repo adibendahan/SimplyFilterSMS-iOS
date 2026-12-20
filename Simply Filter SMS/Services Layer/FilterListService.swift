@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol FilterListServiceProtocol: AnyObject {
     func fetchFilterListCatalog(etag: String?) async -> FetchResult<FilterListCatalogResponse>?
     func fetchFilterList(at url: URL, etag: String?) async -> FetchResult<FilterExportPayload>?
@@ -31,9 +32,9 @@ class FilterListService: HTTPServiceBase, FilterListServiceProtocol {
     }
 
     //MARK: - Private -
-    private func fetch<T>(request: URLRequestProtocol, decode: (Data) throws -> T?) async -> FetchResult<T>? {
+    private func fetch<T>(request: sending URLRequestProtocol, decode: (Data) throws -> T?) async -> FetchResult<T>? {
         let requestURL = request.url
-        let networkStatus = await self.networkSyncManager?.networkStatus
+        let networkStatus = self.networkSyncManager?.networkStatus
         guard networkStatus == .online else {
             Log.debug("offline, url: \(requestURL.absoluteString) → skipped")
             return nil

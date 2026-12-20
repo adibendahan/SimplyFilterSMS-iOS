@@ -15,14 +15,16 @@ struct FilterEditorView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
     @FocusState private var focusedField: Field?
     @State private var casePickerVisible = true
     @State private var regexTestVisible = false
-    private let layoutAnimationDelay: TimeInterval = 0.35
+    private let layoutAnimationDelay: Duration = .milliseconds(350)
+    private let collapseDelay: Duration = .milliseconds(300)
+    private let focusDelay: Duration = .milliseconds(700)
 
     init(model: ViewModel) {
-        _model = ObservedObject(wrappedValue: model)
+        _model = State(initialValue: model)
         _casePickerVisible = State(initialValue: model.selectedFilterMatching != .regex)
         _regexTestVisible = State(initialValue: model.isExpanded && model.selectedFilterMatching == .regex)
     }
@@ -34,42 +36,43 @@ struct FilterEditorView: View {
                     .background(Color.surfaceScreen.ignoresSafeArea())
                     .navigationBarTitleDisplayMode(.inline)
             } else {
-                NavigationView {
+                NavigationStack {
                     self.editor
-
-                    Spacer()
-                        .padding()
-                } // NavigationView
+                } // NavigationStack
             }
         }
         .onAppear {
             guard !self.model.isEditing else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                focusedField = .text
+            Task {
+                try? await Task.sleep(for: self.focusDelay)
+                self.focusedField = .text
             }
         }
-        .onChange(of: model.isExpanded) { _, expanded in
+        .onChange(of: self.model.isExpanded) { _, expanded in
             if expanded {
-                if model.selectedFilterMatching == .regex {
-                    casePickerVisible = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + layoutAnimationDelay) {
+                if self.model.selectedFilterMatching == .regex {
+                    self.casePickerVisible = false
+                    Task {
+                        try? await Task.sleep(for: self.layoutAnimationDelay)
                         withAnimation(.easeInOut(duration: 0.2)) {
-                            regexTestVisible = true
+                            self.regexTestVisible = true
                         }
                     }
                 }
             } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    regexTestVisible = false
-                    casePickerVisible = model.selectedFilterMatching != .regex
+                Task {
+                    try? await Task.sleep(for: self.collapseDelay)
+                    self.regexTestVisible = false
+                    self.casePickerVisible = self.model.selectedFilterMatching != .regex
                 }
             }
         }
-        .onChange(of: model.selectedFilterMatching) { _, matching in
-            DispatchQueue.main.asyncAfter(deadline: .now() + layoutAnimationDelay) {
+        .onChange(of: self.model.selectedFilterMatching) { _, matching in
+            Task {
+                try? await Task.sleep(for: self.layoutAnimationDelay)
                 withAnimation(.easeInOut(duration: 0.2)) {
-                    regexTestVisible = matching == .regex
-                    casePickerVisible = matching != .regex
+                    self.regexTestVisible = matching == .regex
+                    self.casePickerVisible = matching != .regex
                 }
             }
         }
@@ -311,25 +314,26 @@ extension FilterEditorView {
         case edit(Filter)
     }
 
-    class ViewModel: BaseViewModel, ObservableObject, Identifiable, Hashable {
+    @Observable
+    final class ViewModel: BaseViewModel, Identifiable, @MainActor Hashable {
         let id = UUID()
         let mode: Mode
-        @Published private(set) var title: String
-        @Published private(set) var filterType: FilterType
-        @Published var filterText: String
-        @Published var selectedMessageFolder: MessageFolder
-        @Published var selectedFilterTarget: FilterTarget
-        @Published var selectedFilterMatching: FilterMatching
-        @Published var selectedFilterCase: FilterCase
-        @Published var regexTestText = ""
-        @Published var isExpanded: Bool {
+        let title: String
+        let filterType: FilterType
+        var filterText: String
+        var selectedMessageFolder: MessageFolder
+        var selectedFilterTarget: FilterTarget
+        var selectedFilterMatching: FilterMatching
+        var selectedFilterCase: FilterCase
+        var regexTestText = ""
+        var isExpanded: Bool {
             didSet {
                 Log.debug("filter editor options, expanded: \(oldValue) → \(self.isExpanded)")
                 self.appManager.defaultsManager.isAddFilterExpanded = self.isExpanded
             }
         }
         
-        @Published var showsSiriTip: Bool {
+        var showsSiriTip: Bool {
             didSet {
                 guard !self.showsSiriTip else { return }
                 Log.debug("filter editor siri tip, dismissed")
@@ -340,7 +344,7 @@ extension FilterEditorView {
         let siriTipIntent: AddFilterIntent?
 
         private var didSave = false
-        private var onSaved: ((Filter) -> Void)?
+        private let onSaved: ((Filter) -> Void)?
 
         init(mode: Mode,
              onSaved: ((Filter) -> Void)? = nil,

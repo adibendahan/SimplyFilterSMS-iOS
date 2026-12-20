@@ -110,7 +110,7 @@ struct Probe {
         return element
     }
 
-    nonisolated private static func counts(in report: String?) -> [String: Int] {
+    private static func counts(in report: String?) -> [String: Int] {
         var counts: [String: Int] = [:]
         let pairs = (report ?? "").split(separator: ";")
         for pair in pairs {

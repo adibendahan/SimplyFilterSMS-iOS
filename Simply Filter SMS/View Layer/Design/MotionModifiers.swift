@@ -17,11 +17,12 @@ enum Stagger {
 enum ReducedMotion {
     static let fade = Animation.easeOut(duration: 0.3)
 
-    static var isEnabled: Bool {
+    @MainActor static var isEnabled: Bool {
         return UIAccessibility.isReduceMotionEnabled
     }
 }
 
+@MainActor
 func withMotionAnimation<Result>(_ animation: Animation?, _ body: () throws -> Result) rethrows -> Result {
     let resolvedAnimation: Animation?
     if ReducedMotion.isEnabled {
@@ -822,7 +823,7 @@ private struct MotionTransactionModifier: ViewModifier {
 }
 
 extension AnyTransition {
-    static func motion(_ transition: AnyTransition) -> AnyTransition {
+    @MainActor static func motion(_ transition: AnyTransition) -> AnyTransition {
         let result: AnyTransition
         if ReducedMotion.isEnabled {
             result = .opacity

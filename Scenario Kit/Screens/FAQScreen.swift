@@ -98,6 +98,15 @@ struct FAQScreen: Screen {
         }
     }
 
+    func closeDuringSearch() throws {
+        guard self.usesSplitLayout else {
+            try self.cancelSearch()
+            try self.close()
+            return
+        }
+        try self.close()
+    }
+
     func close() throws {
         try self.step("Close FAQ") {
             self.closeButton.tap()

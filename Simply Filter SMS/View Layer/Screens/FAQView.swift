@@ -15,6 +15,7 @@ struct FAQView: View {
     private var reduceMotion
 
     @State private var model: ViewModel
+    @State private var isSearchPresented = false
     private let onClose: () -> Void
 
     init(model: ViewModel, onClose: @escaping () -> Void) {
@@ -63,10 +64,11 @@ struct FAQView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("faq_section"~)
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: self.$model.searchQuery, prompt: "general_search"~)
+        .searchable(text: self.$model.searchQuery, isPresented: self.$isSearchPresented, prompt: "general_search"~)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
+                    self.isSearchPresented = false
                     self.onClose()
                 } label: {
                     Image(systemName: "xmark")

@@ -50,4 +50,16 @@ struct FAQScenarios {
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
         try app.probe.expectNoErrorsLogged()
     }
+
+    @Test
+    func `Closing FAQ during a search leaves nothing behind`() throws {
+        let app = try SimplyFilterApp()
+        try app.faq.openFromHelp()
+        try app.faq.search("report", opens: [.report, .privacy])
+
+        try app.faq.closeDuringSearch()
+        try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
+        try app.probe.expect(.alive(FAQScreen.helpViewModel), toBe: 0)
+        try app.probe.expectNoErrorsLogged()
+    }
 }

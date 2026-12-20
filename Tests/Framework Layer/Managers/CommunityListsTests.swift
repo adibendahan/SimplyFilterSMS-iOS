@@ -152,9 +152,11 @@ final class CommunityListsTests {
         await self.filterListManager.refreshFilterLists()
         self.listsByURL[self.userURL] = self.payload(filters: [self.denyRecord("loan")])
         await self.subscribe(self.userURL)
-        var updatedEntryType: FilterListCatalogEntryType?
-        let observer = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: nil) { notification in
-            updatedEntryType = notification.object as? FilterListCatalogEntryType
+        let observer = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: nil) { [weak self] notification in
+            let entryType = notification.object as? FilterListCatalogEntryType
+            MainActor.assumeIsolated {
+                self?.announcedEntryType = entryType
+            }
         }
         defer { NotificationCenter.default.removeObserver(observer) }
 
@@ -163,7 +165,7 @@ final class CommunityListsTests {
         await self.filterListManager.refreshFilterLists()
 
         // Verify
-        #expect(updatedEntryType == .curatedCommunityList)
+        #expect(self.announcedEntryType == .curatedCommunityList)
     }
 
     @Test
@@ -476,6 +478,7 @@ final class CommunityListsTests {
     private var messageEvaluationManager: MessageEvaluationManager!
     private var catalogEntries: [FilterListCatalogEntry] = []
     private var listsByURL: [String: FilterExportPayload] = [:]
+    private var announcedEntryType: FilterListCatalogEntryType?
 
     private var curatedEntry: FilterListCatalogEntry {
         return FilterListCatalogEntry(id: "community-scam",

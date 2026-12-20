@@ -159,7 +159,7 @@ private final class OverlayWindowAnchor: UIView {
 
         let overlayWindow = PassthroughWindow(windowScene: windowScene, toastViewModel: self.model.toastViewModel)
         overlayWindow.rootViewController = host
-        overlayWindow.windowLevel = UIWindow.Level(UIWindow.Level.normal.rawValue + 1)
+        overlayWindow.windowLevel = .normal
         overlayWindow.isHidden = false
         self.overlayWindow = overlayWindow
     }

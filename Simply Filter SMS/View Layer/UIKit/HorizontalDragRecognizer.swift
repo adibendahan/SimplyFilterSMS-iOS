@@ -69,7 +69,7 @@ private enum HorizontalDrag {
         }
     }
 
-    static func isHorizontal(_ pan: UIPanGestureRecognizer) -> Bool {
+    @MainActor static func isHorizontal(_ pan: UIPanGestureRecognizer) -> Bool {
         let velocity = pan.velocity(in: pan.view)
         return abs(velocity.x) > abs(velocity.y)
     }

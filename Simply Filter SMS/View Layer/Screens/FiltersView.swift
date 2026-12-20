@@ -11,22 +11,15 @@ import SwiftUI
 //MARK: - View -
 struct FiltersView: View {
     
-    @Environment(\.presentationMode)
-    var presentationMode: Binding<PresentationMode>
-    
-    @Environment(\.isDebug)
-    var isDebug
-    
-    @Environment(\.colorScheme)
-    var colorScheme: ColorScheme
-    
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
     @State private var dotFilterID: UUID? = nil
     @State private var emptyStatePresence = ListEmptyStateView.Presence()
     @FocusState private var focusedFilterID: UUID?
 
+    private let dotDuration: Duration = .seconds(7)
+
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
         _emptyStatePresence = State(initialValue: ListEmptyStateView.Presence(isShown: model.filters.isEmpty))
     }
 
@@ -71,14 +64,8 @@ struct FiltersView: View {
                     Button {
                         self.model.showAddFilter()
                     } label: {
-                        Label {
-                            Text(self.model.filterType.addFilterTitle)
-                        } icon: {
-                            Image(systemName: self.model.filterType.addFilterIconName)
-                                .foregroundStyle(.tint)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        AddRowLabel(title: self.model.filterType.addFilterTitle,
+                                    systemImage: self.model.filterType.addFilterIconName)
                     }
                     .foregroundStyle(Color.text)
                     .highPriorityGesture(
@@ -103,16 +90,22 @@ struct FiltersView: View {
         }
         .navigationTitle(self.model.filterType.name)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $model.sheetScreen) { } content: { sheetScreen in
+        .sheet(item: $model.sheetScreen, onDismiss: {
+            self.model.refresh()
+        }) { sheetScreen in
             sheetScreen.build()
         }
         .navigationDestination(item: $model.filterEditorViewModel) { vm in
             FilterEditorView(model: vm)
         }
-        .sheet(item: $model.addFilterViewModel) { vm in
+        .sheet(item: $model.addFilterViewModel, onDismiss: {
+            self.model.refresh()
+        }) { vm in
             FilterEditorView(model: vm)
         }
-        .sheet(item: $model.addLanguageViewModel) { vm in
+        .sheet(item: $model.addLanguageViewModel, onDismiss: {
+            self.model.refresh()
+        }) { vm in
             BlockLanguageView(model: vm)
         }
         .sheet(item: $model.folderPickerRowViewModel) { rowModel in
@@ -123,27 +116,13 @@ struct FiltersView: View {
                 self.model.moveFilter(rowModel, to: folder)
             })
         }
-        .onReceive(self.model.$sheetScreen, perform: { sheetScreen in
-            if sheetScreen == nil {
-                self.model.refresh()
-            }
-        })
-        .onReceive(self.model.$addFilterViewModel, perform: { vm in
-            if vm == nil {
-                self.model.refresh()
-            }
-        })
-        .onReceive(self.model.$addLanguageViewModel, perform: { vm in
-            if vm == nil {
-                self.model.refresh()
-            }
-        })
         .environment(\.editMode, $model.editMode)
         .onTapGesture {
             focusedFilterID = nil
             hideKeyboard()
         }
         .onAppear {
+            self.model.startIfNeeded()
             self.model.revealSearchFocus()
         }
         .onChange(of: model.revealedFilterID) { _, revealedID in
@@ -158,8 +137,11 @@ struct FiltersView: View {
             withAnimation {
                 proxy.scrollTo(id, anchor: .center)
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 7.0) {
-                if dotFilterID == id { dotFilterID = nil }
+            Task {
+                try? await Task.sleep(for: self.dotDuration)
+                if self.dotFilterID == id {
+                    self.dotFilterID = nil
+                }
             }
         }
         } // ScrollViewReader
@@ -275,22 +257,23 @@ struct FiltersView: View {
 //MARK: - ViewModel -
 extension FiltersView {
     
-    class ViewModel: BaseViewModel, ObservableObject, PersistentStoreReloadRefreshing {
-        @Published private(set) var filters: [Filter]
-        @Published private(set) var rowViewModels: [FilterRowView.ViewModel] = []
-        @Published private(set) var filterType: FilterType
-        @Published private(set) var isAllUnknownFilteringOn: Bool
-        @Published private(set) var canBlockAnotherLanguage: Bool
-        @Published private(set) var footer: String
-        @Published var selectedFilters: Set<Filter> = Set()
-        @Published var editMode: EditMode = .inactive
-        @Published var sheetScreen: Screen? = nil {
+    @Observable
+    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+        private(set) var filters: [Filter]
+        private(set) var rowViewModels: [FilterRowView.ViewModel] = []
+        let filterType: FilterType
+        private(set) var isAllUnknownFilteringOn: Bool
+        private(set) var canBlockAnotherLanguage: Bool
+        let footer: String
+        var selectedFilters: Set<Filter> = Set()
+        var editMode: EditMode = .inactive
+        var sheetScreen: Screen? = nil {
             didSet {
                 guard oldValue != self.sheetScreen else { return }
                 Log.debug("sheet changed, screen: \(oldValue) → \(self.sheetScreen)")
             }
         }
-        @Published var addFilterViewModel: FilterEditorView.ViewModel? = nil {
+        var addFilterViewModel: FilterEditorView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.addFilterViewModel != nil
@@ -298,7 +281,7 @@ extension FiltersView {
                 Log.debug("add filter sheet, shown: \(wasShown) → \(isShown)")
             }
         }
-        @Published var filterEditorViewModel: FilterEditorView.ViewModel? = nil {
+        var filterEditorViewModel: FilterEditorView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.filterEditorViewModel != nil
@@ -306,7 +289,7 @@ extension FiltersView {
                 Log.debug("filter editor, shown: \(wasShown) → \(isShown)")
             }
         }
-        @Published var addLanguageViewModel: BlockLanguageView.ViewModel? = nil {
+        var addLanguageViewModel: BlockLanguageView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.addLanguageViewModel != nil
@@ -314,7 +297,7 @@ extension FiltersView {
                 Log.debug("add language sheet, shown: \(wasShown) → \(isShown)")
             }
         }
-        @Published var folderPickerRowViewModel: FilterRowView.ViewModel? = nil {
+        var folderPickerRowViewModel: FilterRowView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.folderPickerRowViewModel != nil
@@ -322,8 +305,9 @@ extension FiltersView {
                 Log.debug("folder picker, shown: \(wasShown) → \(isShown)")
             }
         }
-        @Published private(set) var newlyAddedFilter: Filter? = nil
-        @Published private(set) var revealedFilterID: UUID? = nil
+        @ObservationIgnored private var filtersObserver: NSObjectProtocol?
+        private(set) var newlyAddedFilter: Filter? = nil
+        private(set) var revealedFilterID: UUID? = nil
 
         var folderSections: [MessageFolder] {
             guard self.filterType == .deny else { return [] }
@@ -359,6 +343,20 @@ extension FiltersView {
             
             super.init(appManager: appManager)
             self.updateRowViewModels()
+        }
+
+        isolated deinit {
+            if let filtersObserver = self.filtersObserver {
+                NotificationCenter.default.removeObserver(filtersObserver)
+            }
+        }
+
+        override func start() {
+            self.filtersObserver = NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.refresh()
+                }
+            }
         }
 
         func refresh() {
@@ -444,10 +442,10 @@ extension FiltersView {
 
         private func highlight(_ filter: Filter) {
             self.newlyAddedFilter = filter
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
-                if self?.newlyAddedFilter == filter {
-                    self?.newlyAddedFilter = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                guard let self, self.newlyAddedFilter == filter else { return }
+                self.newlyAddedFilter = nil
             }
         }
         
@@ -459,10 +457,10 @@ extension FiltersView {
             }
             Log.debug("search focus revealed, filter: \(uuid)")
             self.revealedFilterID = uuid
-            DispatchQueue.main.asyncAfter(deadline: .now() + kSearchRevealDuration) { [weak self] in
-                if self?.revealedFilterID == uuid {
-                    self?.revealedFilterID = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                guard let self, self.revealedFilterID == uuid else { return }
+                self.revealedFilterID = nil
             }
         }
 
@@ -486,7 +484,7 @@ extension FiltersView {
 
 //MARK: - Preview -
 #Preview {
-    NavigationView {
+    NavigationStack {
         FiltersView(model: FiltersView.ViewModel(filterType: .allow, appManager: AppManager.previews))
     }
 }

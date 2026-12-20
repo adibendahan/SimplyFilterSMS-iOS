@@ -14,14 +14,14 @@ enum FetchResult<T> {
 
 extension FetchResult: Equatable where T: Equatable { }
 
-protocol HTTPServiceProtocol {
+protocol HTTPServiceProtocol: Sendable {
     func execute<T>(type: T.Type,
                     request: URLRequestProtocol) async throws -> T where T: Decodable
 
     func fetchIfModified(request: URLRequestProtocol) async throws -> FetchResult<Data>
 }
 
-class HTTPService: HTTPServiceProtocol {
+final class HTTPService: HTTPServiceProtocol {
     func execute<T>(type: T.Type,
                     request: URLRequestProtocol) async throws -> T where T: Decodable {
         
@@ -56,6 +56,7 @@ class HTTPService: HTTPServiceProtocol {
     }
 }
 
+@MainActor
 class HTTPServiceBase {
     var httpService: HTTPServiceProtocol
     weak var networkSyncManager: NetworkSyncManagerProtocol?

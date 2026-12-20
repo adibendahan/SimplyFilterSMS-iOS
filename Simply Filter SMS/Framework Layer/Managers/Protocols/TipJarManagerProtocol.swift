@@ -12,8 +12,9 @@ enum TipPurchaseResult {
     case failure(Error)
 }
 
+@MainActor
 protocol TipJarManagerProtocol {
-    @MainActor var products: [Product] { get }
-    @MainActor var isLoadingProducts: Bool { get }
+    var products: [Product] { get }
+    var isLoadingProducts: Bool { get }
     func purchase(_ product: Product) async -> TipPurchaseResult
 }

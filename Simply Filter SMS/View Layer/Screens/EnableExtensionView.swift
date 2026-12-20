@@ -22,12 +22,16 @@ struct EnableExtensionView: View {
     @Environment(\.accessibilityVoiceOverEnabled)
     private var voiceOverEnabled
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
     @State private var activeStep = 0
     @State private var isPressing = false
 
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
+
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.rowMargin) {
                     Text(model.description)
@@ -129,7 +133,8 @@ struct EnableExtensionView: View {
 // MARK: - ViewModel -
 extension EnableExtensionView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
+    @Observable
+    final class ViewModel: BaseViewModel {
         let steps: [any EnableExtensionStepProtocol]
         let title: String
         let description: String

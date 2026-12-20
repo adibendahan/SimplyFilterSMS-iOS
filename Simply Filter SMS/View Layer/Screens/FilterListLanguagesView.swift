@@ -180,7 +180,7 @@ extension FilterListLanguagesView {
             self.ruleCountTexts = self.makeRuleCountTexts()
         }
 
-        deinit {
+        isolated deinit {
             if let networkStatusObserver = self.networkStatusObserver {
                 NotificationCenter.default.removeObserver(networkStatusObserver)
             }

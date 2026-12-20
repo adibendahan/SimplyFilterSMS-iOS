@@ -105,7 +105,12 @@ struct AboutScreen: Screen {
 
     func rateLeavesTheApp() throws {
         try self.step("Rate leaves the app, and About is still open on return") {
-            try #require(self.rateRow.waitForExistence(timeout: 5), "Rate is not on About")
+            try #require(self.aboutList.waitForExistence(timeout: 5), "About is not open")
+            var swipes = 0
+            while !self.rateRow.exists && swipes < 3 {
+                self.aboutList.swipeUp()
+                swipes += 1
+            }
             self.aboutList.swipeUp()
             try #require(self.rateRow.waitUntil(\.isHittable, timeout: 5), "Rate can't be tapped")
             self.rateRow.tap()

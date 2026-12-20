@@ -195,7 +195,8 @@ struct ToastView: View {
             }
     }
 
-    class ViewModel: ObservableObject {
+    @MainActor
+    final class ViewModel: ObservableObject {
         @Published var icon: String
         @Published var iconColor: Color
         @Published var title: String
@@ -402,7 +403,7 @@ struct ToastView: View {
             }
         }
 
-        var timeout: TimeInterval? {
+        @MainActor var timeout: TimeInterval? {
             switch self {
             case .offline:
                 return nil

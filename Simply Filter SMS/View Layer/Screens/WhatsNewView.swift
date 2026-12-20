@@ -130,7 +130,8 @@ struct WhatsNewView: View {
     }
 
     private func entryRow(_ entry: WhatsNewEntry, index: Int) -> some View {
-        AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: AppDesign.Spacing.edge) {
+        let titleCapHeight = self.titleCapHeight
+        return AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: AppDesign.Spacing.edge) {
             Image(systemName: entry.imageName)
                 .resizable()
                 .scaledToFit()
@@ -140,7 +141,7 @@ struct WhatsNewView: View {
                 .accessibilityHidden(true)
                 .frame(width: self.iconSize)
                 .alignmentGuide(.firstTextBaseline) { dimensions in
-                    dimensions[.top] + self.titleCapHeight
+                    dimensions[.top] + titleCapHeight
                 }
         } content: {
             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {

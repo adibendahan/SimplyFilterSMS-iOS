@@ -14,7 +14,7 @@ struct FilterRowView: View {
 
     var dotFilterID: UUID?
     var focusedFilterID: FocusState<UUID?>.Binding
-    @ObservedObject var model: ViewModel
+    let model: ViewModel
     var onOpenEditor: (() -> Void)? = nil
     @Environment(\.editMode) private var editMode
     @State private var isEditingText = false
@@ -171,7 +171,7 @@ struct FilterRowView: View {
 
     private var editableText: some View {
         return EditableText(
-            $model.text,
+            Binding(get: { self.model.text }, set: { self.model.text = $0 }),
             focusID: model.id,
             focusedID: focusedFilterID,
             minimumCharacters: kMinimumFilterLength,
@@ -201,17 +201,18 @@ struct FilterRowView: View {
 //MARK: - View Model -
 extension FilterRowView {
     
-    class ViewModel: BaseViewModel, ObservableObject, Identifiable {
+    @Observable
+    final class ViewModel: BaseViewModel, Identifiable {
         let id: UUID
-        @Published private(set) var filter: Filter
-        @Published private(set) var onUpdate: ((Bool) -> ())?
-        @Published var text: String
-        @Published private(set) var committedText: String
-        @Published private(set) var filterType: FilterType
-        @Published private(set) var filterTarget: FilterTarget
-        @Published private(set) var filterMatching: FilterMatching
-        @Published private(set) var filterCase: FilterCase
-        @Published private(set) var messageFolder: MessageFolder
+        private(set) var filter: Filter
+        private let onUpdate: ((Bool) -> ())?
+        var text: String
+        private(set) var committedText: String
+        private(set) var filterType: FilterType
+        private(set) var filterTarget: FilterTarget
+        private(set) var filterMatching: FilterMatching
+        private(set) var filterCase: FilterCase
+        private(set) var messageFolder: MessageFolder
 
         init(filter: Filter,
              onUpdate: ((Bool) -> ())? = nil,

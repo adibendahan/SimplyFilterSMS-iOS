@@ -13,14 +13,20 @@ struct AddCommunityListView: View {
 
     @Environment(\.dismiss) var dismiss
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
     @FocusState private var isURLFieldFocused: Bool
     @State private var isPreviewRevealed = false
     @State private var areCountsShown = false
     @State private var shakeTrigger = 0
 
+    private let focusDelay: Duration = .milliseconds(700)
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
+
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 if !self.isPreviewRevealed {
                     Section {
@@ -114,9 +120,10 @@ struct AddCommunityListView: View {
                     .accessibilityIdentifier(TestIdentifier.subscribeCommunityListButton.rawValue)
                 }
             }
-        } // NavigationView
+        } // NavigationStack
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            Task {
+                try? await Task.sleep(for: self.focusDelay)
                 self.isURLFieldFocused = true
             }
         }
@@ -161,14 +168,14 @@ struct AddCommunityListView: View {
     private func revealPreview() {
         let countsDelay = PreviewMotion.countsBaseDelay + Stagger.delay(for: self.model.filterTypes.count, step: PreviewMotion.step)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + PreviewMotion.fieldDelay) {
+        Task {
+            try? await Task.sleep(for: .seconds(PreviewMotion.fieldDelay))
             withMotionAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
                 self.isPreviewRevealed = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + countsDelay) {
-                withMotionAnimation(.snappy) {
-                    self.areCountsShown = true
-                }
+            try? await Task.sleep(for: .seconds(countsDelay))
+            withMotionAnimation(.snappy) {
+                self.areCountsShown = true
             }
         }
     }
@@ -198,26 +205,27 @@ extension AddCommunityListView {
         case empty, loading, loaded(CommunityListItem), failed(CommunityListPreviewError)
     }
 
-    class ViewModel: BaseViewModel, ObservableObject, Identifiable {
+    @Observable
+    final class ViewModel: BaseViewModel, Identifiable {
         let id = UUID()
-        @Published var urlText = "" {
+        var urlText = "" {
             didSet {
                 guard oldValue != self.urlText else { return }
                 self.schedulePreview()
             }
         }
-        @Published private(set) var previewState: PreviewState = .empty {
+        private(set) var previewState: PreviewState = .empty {
             didSet {
                 guard oldValue != self.previewState else { return }
                 Log.debug("community list preview, state: \(oldValue.logName) → \(self.previewState.logName)")
             }
         }
-        @Published private(set) var filterCandidates: [FilterTransferCandidate] = []
-        @Published private(set) var isSubscribing = false
-        @Published private(set) var didFailToSubscribe = false
+        private(set) var filterCandidates: [FilterTransferCandidate] = []
+        private(set) var isSubscribing = false
+        private(set) var didFailToSubscribe = false
 
         private let previewDelay: Duration
-        private var previewTask: Task<Void, Never>?
+        @ObservationIgnored private var previewTask: Task<Void, Never>?
 
         var isLoaded: Bool {
             guard case .loaded = self.previewState else { return false }
@@ -244,7 +252,6 @@ extension AddCommunityListView {
             super.init(appManager: appManager)
         }
 
-        @MainActor
         func subscribe() async -> Bool {
             guard case .loaded(let communityList) = self.previewState, !self.isSubscribing else {
                 Log.debug("nothing to subscribe, state: \(self.previewState.logName), subscribing: \(self.isSubscribing) → skipped")

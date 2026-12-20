@@ -20,14 +20,16 @@ struct ReportMessageView: View {
     private var voiceOverEnabled
 
     @FocusState private var focusedField: Field?
-    @StateObject private var model: ViewModel
+    @State private var model: ViewModel
+
+    private let focusDelay: Duration = .milliseconds(700)
 
     init(model: ViewModel = ViewModel()) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section {
                     ZStack (alignment: .top) {
@@ -102,8 +104,9 @@ struct ReportMessageView: View {
             .disabled(self.model.state != .userInput)
             .onAppear {
                 if self.model.state == .userInput {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                        focusedField = .sender
+                    Task {
+                        try? await Task.sleep(for: self.focusDelay)
+                        self.focusedField = .sender
                     }
                 }
             }
@@ -127,9 +130,10 @@ struct ReportMessageView: View {
             .onChange(of: self.model.state) { _, newState in
                 if case .result(let text) = newState {
                     UIAccessibility.post(notification: .announcement, argument: text)
-                    let delay: TimeInterval = voiceOverEnabled ? 3 : 2.5
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        dismiss()
+                    let delay: Duration = self.voiceOverEnabled ? .seconds(3) : .milliseconds(2500)
+                    Task {
+                        try? await Task.sleep(for: delay)
+                        self.dismiss()
                     }
                 }
             }
@@ -192,11 +196,12 @@ extension ReportMessageView {
         }
     }
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var text: String = ""
-        @Published var sender: String = ""
-        @Published var state: ViewState = .userInput
-        @Published var selectedReport = ReportType.junk
+    @Observable
+    final class ViewModel: BaseViewModel {
+        var text: String = ""
+        var sender: String = ""
+        var state: ViewState = .userInput
+        var selectedReport = ReportType.junk
 
         private let minimumLoadingTime: Duration
 
@@ -213,15 +218,14 @@ extension ReportMessageView {
                 let requestBody = ReportMessageRequestBody(sender: self.sender,
                                                            body: self.text,
                                                            type: self.selectedReport.type)
-                async let apiCall = self.appManager.reportMessageService.reportMessage(reportMessageRequestBody: requestBody)
-                async let minDelay: Void = Task.sleep(for: self.minimumLoadingTime)
-                let didSend = await apiCall
-                try? await minDelay
+                let clock = ContinuousClock()
+                let start = clock.now
+                let didSend = await self.appManager.reportMessageService.reportMessage(reportMessageRequestBody: requestBody)
+                let elapsed = clock.now - start
+                try? await Task.sleep(for: self.minimumLoadingTime - elapsed)
                 Log.debug("report finished, sent: \(didSend) → thank you shown")
-                DispatchQueue.main.async {
-                    withAnimation {
-                        self.state = .result("reportMessage_thankYou"~)
-                    }
+                withAnimation {
+                    self.state = .result("reportMessage_thankYou"~)
                 }
             }
         }

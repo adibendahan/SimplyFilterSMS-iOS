@@ -12,14 +12,14 @@ import SwiftUI
 struct CommunityListsView: View {
 
     @AppDesign.Scaled(.chevronColumn) private var detailsIndent: CGFloat
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
     @State private var emptyStatePresence = ListEmptyStateView.Presence()
     @State private var headerCollapse: CGFloat = 0
 
     private let subscribeIconName = "link.badge.plus"
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
         _emptyStatePresence = State(initialValue: ListEmptyStateView.Presence(isShown: model.userRowViewModels.isEmpty))
     }
 
@@ -74,12 +74,8 @@ struct CommunityListsView: View {
                     Button {
                         self.model.presentAddCommunityList()
                     } label: {
-                        Label {
-                            Text("communityLists_subscribeFromURL"~)
-                        } icon: {
-                            Image(systemName: self.subscribeIconName)
-                                .foregroundStyle(.tint)
-                        }
+                        AddRowLabel(title: "communityLists_subscribeFromURL"~,
+                                    systemImage: self.subscribeIconName)
                     }
                     .foregroundStyle(Color.text)
                     .accessibilityIdentifier(TestIdentifier.addCommunityListButton.rawValue)
@@ -96,19 +92,18 @@ struct CommunityListsView: View {
                 communityListsTrailingMenu
             }
         }
-        .refreshable(action: self.model.refreshCommunityLists)
+        .refreshable {
+            await self.model.refreshCommunityLists()
+        }
         .environment(\.editMode, $model.editMode)
-        .sheet(item: $model.addCommunityListViewModel) { vm in
+        .sheet(item: $model.addCommunityListViewModel, onDismiss: {
+            self.model.refresh()
+        }) { vm in
             AddCommunityListView(model: vm)
                 .inAppBrowser()
         }
-        .onReceive(self.model.$addCommunityListViewModel) { vm in
-            if vm == nil {
-                self.model.refresh()
-            }
-        }
         .onAppear {
-            self.model.startMonitoring()
+            self.model.startIfNeeded()
             self.model.revealSearchFocus()
         }
         .persistentStoreReload(self.model)
@@ -198,12 +193,13 @@ struct CommunityListsView: View {
 //MARK: - ViewModel -
 extension CommunityListsView {
 
-    class ViewModel: BaseViewModel, ObservableObject, PersistentStoreReloadRefreshing {
-        @Published private(set) var rowViewModels: [CommunityListRowView.ViewModel] = []
-        @Published var editMode: EditMode = .inactive
-        @Published var expandedCommunityListID: String?
-        @Published private(set) var revealedCommunityListID: String?
-        @Published var addCommunityListViewModel: AddCommunityListView.ViewModel? = nil {
+    @Observable
+    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+        private(set) var rowViewModels: [CommunityListRowView.ViewModel] = []
+        var editMode: EditMode = .inactive
+        var expandedCommunityListID: String?
+        private(set) var revealedCommunityListID: String?
+        var addCommunityListViewModel: AddCommunityListView.ViewModel? = nil {
             didSet {
                 let wasShown = oldValue != nil
                 let isShown = self.addCommunityListViewModel != nil
@@ -211,18 +207,21 @@ extension CommunityListsView {
                 Log.debug("add community list sheet, shown: \(wasShown) → \(isShown)")
             }
         }
-        private var didAddObservers = false
+        @ObservationIgnored private var filterListsObserver: NSObjectProtocol?
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             super.init(appManager: appManager)
             self.updateRowViewModels()
         }
 
-        func startMonitoring() {
-            guard !self.didAddObservers else { return }
-            self.didAddObservers = true
+        isolated deinit {
+            if let filterListsObserver = self.filterListsObserver {
+                NotificationCenter.default.removeObserver(filterListsObserver)
+            }
+        }
 
-            NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
+        override func start() {
+            self.filterListsObserver = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     withAnimation {
                         self?.refresh()
@@ -314,15 +313,10 @@ extension CommunityListsView {
             }
         }
 
-        @Sendable func refreshCommunityLists() async {
+        func refreshCommunityLists() async {
             Log.debug("pull to refresh")
             await self.appManager.filterListManager.refreshFilterLists()
-
-            Task {
-                DispatchQueue.main.async {
-                    self.refresh()
-                }
-            }
+            self.refresh()
         }
 
         func revealSearchFocus() {
@@ -334,10 +328,10 @@ extension CommunityListsView {
             Log.debug("search focus revealed, list: \(id)")
             self.expandedCommunityListID = id
             self.revealedCommunityListID = id
-            DispatchQueue.main.asyncAfter(deadline: .now() + kSearchRevealDuration) { [weak self] in
-                if self?.revealedCommunityListID == id {
-                    self?.revealedCommunityListID = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                guard let self, self.revealedCommunityListID == id else { return }
+                self.revealedCommunityListID = nil
             }
         }
 
@@ -369,7 +363,7 @@ extension CommunityListsView {
 
 //MARK: - Preview -
 #Preview {
-    NavigationView {
+    NavigationStack {
         CommunityListsView(model: CommunityListsView.ViewModel(appManager: AppManager.previews))
     }
 }

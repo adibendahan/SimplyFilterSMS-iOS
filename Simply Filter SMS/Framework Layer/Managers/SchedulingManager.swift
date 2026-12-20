@@ -32,7 +32,7 @@ class SchedulingManager: SchedulingManagerProtocol {
         }
     }
     
-    deinit {
+    isolated deinit {
         if let filtersStateObserver = self.filtersStateObserver {
             NotificationCenter.default.removeObserver(filtersStateObserver)
         }
@@ -90,7 +90,7 @@ class SchedulingManager: SchedulingManagerProtocol {
                 return
             }
             
-            await self.userNotificationCenterService.schedule(self.inactivityReminderRequest)
+            await self.userNotificationCenterService.schedule(Self.makeInactivityReminderRequest())
         }
     }
     
@@ -138,11 +138,11 @@ class SchedulingManager: SchedulingManagerProtocol {
     }
 
     func scheduleInactivityReminderSoon() {
-        let reminder = self.inactivityReminderRequest
-        let soon = UNNotificationRequest(identifier: reminder.identifier,
-                                         content: reminder.content,
-                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 30, repeats: false))
         Task {
+            let reminder = Self.makeInactivityReminderRequest()
+            let soon = UNNotificationRequest(identifier: reminder.identifier,
+                                             content: reminder.content,
+                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 30, repeats: false))
             await self.userNotificationCenterService.schedule(soon)
         }
     }
@@ -185,7 +185,7 @@ class SchedulingManager: SchedulingManagerProtocol {
         return sessionsSinceDecline >= kInactivityNotificationMinSessionsBetweenAsks
     }
     
-    private var inactivityReminderRequest: UNNotificationRequest {
+    nonisolated private static func makeInactivityReminderRequest() -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = "inactivityNotification_reminder_title"~
         content.body = "inactivityNotification_reminder_body"~
@@ -195,7 +195,7 @@ class SchedulingManager: SchedulingManagerProtocol {
                                      trigger: Self.monthlyTrigger)
     }
     
-    private static var monthlyTrigger: UNNotificationTrigger {
+    nonisolated private static var monthlyTrigger: UNNotificationTrigger {
         let calendar = Calendar.current
         let yesterday = calendar.date(byAdding: .day, value: -1, to: Date()) ?? Date()
         let yesterdayDay = calendar.component(.day, from: yesterday)

@@ -130,6 +130,7 @@ private struct SearchFieldSelectionApplier: ViewModifier {
 
 
 //MARK: - Motion -
+@MainActor
 private enum HomeSearchMotion {
     static let reveal = Animation.easeOut(duration: 0.22)
     static let closeAfterDrillDown: TimeInterval = 0.5

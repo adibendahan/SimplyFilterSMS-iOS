@@ -14,14 +14,14 @@ struct FilterTransferPreviewView: View {
     @Environment(\.dismiss)
     var dismiss
 
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
                     ForEach(FilterType.allCases
@@ -83,7 +83,7 @@ struct FilterTransferPreviewView: View {
                 }
             }
         }
-        .sheet(item: self.$model.exportFile) {
+        .sheet(item: $model.exportFile) {
             self.dismiss()
         } content: { file in
             ShareSheet(items: [file.url])
@@ -159,10 +159,12 @@ struct FilterTransferCandidateListView: View {
 
     private struct SelectableList: View {
         let listView: FilterTransferCandidateListView
-        @ObservedObject var model: FilterTransferPreviewView.ViewModel
+        let model: FilterTransferPreviewView.ViewModel
 
         var body: some View {
-            self.listView.list(selectedIDs: self.$model.selectedIDs)
+            let selectedIDs = Binding(get: { self.model.selectedIDs },
+                                      set: { self.model.selectedIDs = $0 })
+            self.listView.list(selectedIDs: selectedIDs)
         }
     }
 
@@ -294,11 +296,12 @@ extension FilterTransferPreviewView {
         case none, some, all
     }
 
-    class ViewModel: BaseViewModel, ObservableObject {
+    @Observable
+    final class ViewModel: BaseViewModel {
         let preview: FilterTransferPreview
         let kind: FilterTransferKind
-        @Published var selectedIDs: Set<UUID>
-        @Published var exportFile: ExportFile?
+        var selectedIDs: Set<UUID>
+        var exportFile: ExportFile?
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             self.preview = appManager.filterTransferManager.pendingPreview

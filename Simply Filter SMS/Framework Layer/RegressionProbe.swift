@@ -55,7 +55,7 @@ final class RegressionProbe {
         }
     }
 
-    nonisolated static func subject(for type: Any.Type) -> String {
+    static func subject(for type: Any.Type) -> String {
         let fullName = String(reflecting: type)
         let parts = fullName.split(separator: ".")
         let name = parts.dropFirst().joined(separator: ".")

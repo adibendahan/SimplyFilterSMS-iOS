@@ -23,16 +23,18 @@ struct StayReachableView: View {
     @ScaledMetric(relativeTo: .body)
     private var labelWidth: CGFloat = 104
 
-    @StateObject private var model: ViewModel
+    @State private var model: ViewModel
     @FocusState private var focusedField: FieldFocus?
     @State private var headerCollapse: CGFloat = 0
 
+    private let focusDelay: Duration = .milliseconds(700)
+
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
                     FeatureStatusHeader(feature: .stayReachable,
@@ -101,9 +103,10 @@ struct StayReachableView: View {
                     .contentShape(Rectangle())
                 }
             }
-        } // NavigationView
+        } // NavigationStack
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            Task {
+                try? await Task.sleep(for: self.focusDelay)
                 guard let firstSection = self.model.sections.first, firstSection.trimmedText(.firstName).isEmpty else { return }
                 self.focusedField = FieldFocus(sectionID: firstSection.id, field: .firstName)
             }
@@ -179,7 +182,8 @@ struct StayReachableView: View {
                 }
             }
         } label: {
-            Label("stayReachable_addLanguage"~, systemImage: "plus.circle.fill")
+            AddRowLabel(title: "stayReachable_addLanguage"~,
+                        systemImage: "plus.circle.fill")
                 .foregroundStyle(.tint)
         }
     }
@@ -250,8 +254,9 @@ extension StayReachableView {
     typealias LanguageSection = StayReachableSection
     typealias Field = StayReachableField
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var sections: [LanguageSection]
+    @Observable
+    final class ViewModel: BaseViewModel {
+        var sections: [LanguageSection]
         let appLanguage: Locale.LanguageCode
         let phoneLanguages: [Locale.LanguageCode]
         let otherLanguages: [Locale.LanguageCode]

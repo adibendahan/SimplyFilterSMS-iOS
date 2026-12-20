@@ -43,7 +43,8 @@ struct ShieldGlintIcon: View {
             }
     }
 
-    private class GlintModel: ObservableObject {
+    @MainActor
+    private final class GlintModel: ObservableObject {
         @Published var trigger = false
         private var task: Task<Void, Never>?
 
