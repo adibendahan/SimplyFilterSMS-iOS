@@ -218,6 +218,25 @@ final class StayReachableManagerTests {
         #expect(testSubject.rememberedSections(in: allowFilters).map(\.texts) == [after])
     }
 
+    @Test
+    func `Deleting a language deletes its filters but keeps one another language uses`() {
+        // Prepare
+        let persistenceManager = PersistenceManager(inMemory: true)
+        let testSubject = StayReachableManager(persistenceManager: persistenceManager, defaultsManager: self.defaultsManager)
+        let english = self.fill(StayReachableSection(language: .english), with: ["Dana", "", ""])
+        let french = self.fill(StayReachableSection(language: Locale.LanguageCode("fr")), with: ["Dana", "Levi", ""])
+        testSubject.save([english, french])
+        let sections = testSubject.rememberedSections(in: persistenceManager.fetchFilterRecords(for: .allow))
+
+        // Act
+        testSubject.delete(sections[1], keepingFiltersOf: [sections[0]])
+
+        // Verify
+        let allowFilters = persistenceManager.fetchFilterRecords(for: .allow)
+        #expect(allowFilters.compactMap(\.text) == ["Dana"])
+        #expect(testSubject.rememberedSections(in: allowFilters).map(\.language) == [.english])
+    }
+
     //MARK: Private
     private func fill(_ section: StayReachableSection, with texts: [String]) -> StayReachableSection {
         var filledSection = section

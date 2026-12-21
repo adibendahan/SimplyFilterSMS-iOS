@@ -33,8 +33,9 @@ struct FilterListScreen: Screen {
              matching: Matching = .contains,
              letterCase: LetterCase = .insensitive) throws {
         try self.step("Add \(self.kind.rawValue) filter \"\(text)\"") {
-            try self.open(self.kind.link)
+            try self.openList()
             try self.tap(self.app.buttons[.addFilterButton], opening: self.app.textFields[.filterText])
+            self.recordOpening(of: Self.editorViewModel)
             self.showAllOptions(probe: target.element)
 
             let caseOption = matching == .regex ? nil : letterCase
@@ -57,13 +58,14 @@ struct FilterListScreen: Screen {
               matching: Matching? = nil,
               letterCase: LetterCase? = nil) throws {
         try self.step("Edit \(self.kind.rawValue) filter \"\(text)\" to \"\(newText)\"") {
-            try self.open(self.kind.link)
+            try self.openList()
             let cell = self.cell(text)
             try #require(cell.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
             cell.buttons[.editFilterButton].tap()
 
             let textField = self.app.textFields[.filterText]
             try #require(textField.waitForExistence(timeout: 5), "The filter editor did not open")
+            self.recordOpening(of: Self.editorViewModel)
             try self.select(folder: folder, target: target, matching: matching, letterCase: letterCase)
             try self.clear(textField)
             try self.type(newText + "\n", into: textField)
@@ -79,7 +81,7 @@ struct FilterListScreen: Screen {
 
     func delete(_ text: String) throws {
         try self.step("Delete \(self.kind.rawValue) filter \"\(text)\"") {
-            try self.open(self.kind.link)
+            try self.openList()
             let cell = self.cell(text)
             try #require(cell.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
             self.swipeToDelete(cell)
@@ -92,8 +94,9 @@ struct FilterListScreen: Screen {
 
     func openAddFilter() throws {
         try self.step("Open Add Filter on the \(self.kind.rawValue) list") {
-            try self.open(self.kind.link)
+            try self.openList()
             try self.tap(self.app.buttons[.addFilterButton], opening: self.app.textFields[.filterText])
+            self.recordOpening(of: Self.editorViewModel)
         }
     }
 
@@ -143,11 +146,12 @@ struct FilterListScreen: Screen {
 
     func expectNoMatchingChoiceWhenEditing(_ text: String) throws {
         try self.step("Editing \(text) offers no matching choice") {
-            try self.open(self.kind.link)
+            try self.openList()
             let cell = self.cell(text)
             try #require(cell.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
             cell.buttons[.editFilterButton].tap()
             try #require(self.app.segmentedControls.buttons[.targetAllOption].waitForExistence(timeout: 5), "The filter editor did not open")
+            self.recordOpening(of: Self.editorViewModel)
             try #require(!self.app.segmentedControls.buttons[.matchingContainsOption].exists, "A pattern can be switched to another matching")
             self.app.navigationBars.buttons["BackButton"].firstMatch.tap()
             try #require(self.app.textFields[.filterText].waitForNonExistence(timeout: 5), "The filter editor did not close")
@@ -159,7 +163,7 @@ struct FilterListScreen: Screen {
 
     func editInPlace(_ text: String, to newText: String) throws {
         try self.step("Change \(self.kind.rawValue) filter \"\(text)\" to \"\(newText)\" in its row") {
-            try self.open(self.kind.link)
+            try self.openList()
             let field = self.row(text)
             try #require(field.waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
             try self.clear(field)
@@ -171,7 +175,7 @@ struct FilterListScreen: Screen {
 
     func deleteWithEdit(_ texts: [String]) throws {
         try self.step("Select \(texts) with Edit and delete them") {
-            try self.open(self.kind.link)
+            try self.openList()
             let listMenu = NSPredicate(format: "label == %@ AND identifier != %@", "More options", TestIdentifier.appMenuButton.rawValue)
             let menu = self.app.navigationBars.buttons.matching(listMenu).firstMatch
             try #require(menu.waitForExistence(timeout: 5), "The list has no menu")
@@ -195,18 +199,19 @@ struct FilterListScreen: Screen {
 
     func leave() throws {
         try self.step("Leave the \(self.kind.rawValue) list") {
-            try self.open(self.kind.link)
+            try self.openList()
             guard self.usesSplitLayout else {
                 self.backToHome()
                 return
             }
             try self.open(.communityListsLink)
+            self.recordOpening(of: CommunityListsScreen.viewModel)
         }
     }
 
     func expectInList(_ text: String, notIn oldText: String) throws {
         try self.step("The \(self.kind.rawValue) list shows \"\(text)\" and not \"\(oldText)\" when reopened") {
-            try self.open(self.kind.link)
+            try self.openList()
             try #require(self.row(text).waitForExistence(timeout: 5), "\"\(text)\" is not in the \(self.kind.rawValue) list")
             try #require(!self.row(oldText).exists, "\"\(oldText)\" is still in the \(self.kind.rawValue) list")
             self.backToHome()
@@ -219,6 +224,11 @@ struct FilterListScreen: Screen {
     }
 
     //MARK: - Private -
+    private func openList() throws {
+        try self.open(self.kind.link)
+        self.recordOpening(of: Self.viewModel)
+    }
+
     private func row(_ text: String) -> XCUIElement {
         return self.app.collectionViews.textFields[text].firstMatch
     }

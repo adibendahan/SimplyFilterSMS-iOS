@@ -34,6 +34,7 @@ struct FilterTesterScreen: Screen {
         try self.step("Open Test Your Filters") {
             try self.openFilterTool(.testYourFilters)
             try #require(self.bodyInput.waitForExistence(timeout: 5), "Test Your Filters did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

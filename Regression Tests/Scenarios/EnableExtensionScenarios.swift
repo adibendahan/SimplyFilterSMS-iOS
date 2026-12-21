@@ -23,6 +23,6 @@ struct EnableExtensionScenarios {
         try app.probe.expect(.alive(Self.viewModel), toBe: 1)
         try app.help.openSettingsFromEnableFiltering()
         try app.probe.expect(.alive(Self.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

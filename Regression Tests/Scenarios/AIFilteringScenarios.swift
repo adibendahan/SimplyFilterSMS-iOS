@@ -21,7 +21,8 @@ struct AIFilteringScenarios {
 
         try app.aiFiltering.open()
         try app.aiFiltering.expect(.english, isOn: true)
-        try app.probe.expectNoErrorsLogged()
+        try app.aiFiltering.leave()
+        try app.finish()
     }
 
     @Test
@@ -30,13 +31,11 @@ struct AIFilteringScenarios {
         try app.aiFiltering.open()
         try app.probe.expect(.started(AIFilteringScreen.viewModel), toBe: 1)
         try app.aiFiltering.leave()
-        let aliveAfterLeaving = try app.probe.settledCount(of: .alive(AIFilteringScreen.viewModel))
 
         try app.aiFiltering.open()
         try app.probe.expect(.started(AIFilteringScreen.viewModel), toBe: 2)
         try app.aiFiltering.leave()
-        try app.probe.expect(.alive(AIFilteringScreen.viewModel), toBe: aliveAfterLeaving)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -47,7 +46,7 @@ struct AIFilteringScenarios {
         try app.aiFiltering.pullToRefreshUpdatesTheTime()
 
         try app.aiFiltering.leave()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -56,7 +55,8 @@ struct AIFilteringScenarios {
 
         try app.aiFiltering.expectOfflineWithoutLists()
         try app.probe.expect(.started(AIFilteringScreen.viewModel), toBe: 1)
-        try app.probe.expectNoErrorsLogged()
+        try app.aiFiltering.leave()
+        try app.finish()
     }
 
     @Test
@@ -68,6 +68,7 @@ struct AIFilteringScenarios {
         try app.probe.expect(.alive(AIFilteringScreen.improveViewModel), toBe: 1)
         try app.aiFiltering.closeImproveAIFiltering()
         try app.probe.expect(.alive(AIFilteringScreen.improveViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.aiFiltering.leave()
+        try app.finish()
     }
 }

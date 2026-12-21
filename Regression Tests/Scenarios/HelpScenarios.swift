@@ -22,7 +22,7 @@ struct HelpScenarios {
         try app.probe.expect(.alive(HelpScreen.faqViewModel), toBe: 0)
 
         try app.help.closeEnableFiltering()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -36,7 +36,7 @@ struct HelpScenarios {
         try app.probe.expect(.toastDropped(.onClipboardSet), toBe: 0)
 
         try app.help.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -48,7 +48,7 @@ struct HelpScenarios {
 
         try app.help.close()
         try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -62,6 +62,6 @@ struct HelpScenarios {
         try app.help.open()
         try app.help.expectNoSiriTips()
         try app.help.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

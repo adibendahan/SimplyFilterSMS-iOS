@@ -10,6 +10,10 @@ import XCTest
 import XCUIAutomation
 
 extension Screen {
+    func recordOpening(of viewModel: String) {
+        Openings.record(viewModel)
+    }
+
     func swipeToDelete(_ row: XCUIElement) {
         row.swipeLeft()
         self.app.collectionViews.buttons["Delete"].firstMatch.tap()

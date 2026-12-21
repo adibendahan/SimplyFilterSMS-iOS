@@ -27,7 +27,7 @@ struct FilterTransferPreviewScenarios {
         try app.filterTransfer.openExport()
         try app.filterTransfer.exportThenCloseTheShareSheet()
         try app.probe.expect(.alive(FilterTransferScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -44,6 +44,6 @@ struct FilterTransferPreviewScenarios {
             try tester.expect(Message(from: "Store", "Buy Bitcoin today"), toBe: .transaction)
             try tester.expect(Message(from: "Apple", "Buy Bitcoin today"), toBe: .transaction)
         }
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

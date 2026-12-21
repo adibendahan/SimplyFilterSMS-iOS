@@ -32,6 +32,7 @@ struct AIFilteringScreen: Screen {
     func open() throws {
         try self.step("Open AI Filtering") {
             try self.open(.filterListsLink)
+            self.recordOpening(of: Self.viewModel)
             try #require(self.app.switches[Language.english.element].firstMatch.waitForExistence(timeout: self.downloadTimeout), "AI Filtering has no languages")
         }
     }
@@ -39,6 +40,7 @@ struct AIFilteringScreen: Screen {
     func expectOfflineWithoutLists() throws {
         try self.step("Open AI Filtering offline, before any list was downloaded") {
             try self.open(.filterListsLink)
+            self.recordOpening(of: Self.viewModel)
             let offlineTitle = self.app.staticTexts["You're Offline"].firstMatch
             try #require(offlineTitle.waitForExistence(timeout: 10), "AI Filtering does not say it's offline")
             try #require(!self.app.switches[Language.english.element].firstMatch.exists, "AI Filtering shows languages without lists")
@@ -72,6 +74,7 @@ struct AIFilteringScreen: Screen {
                 return
             }
             try self.open(.denyFiltersLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             try #require(self.app.switches[Language.english.element].firstMatch.waitForNonExistence(timeout: 5), "AI Filtering is still shown")
         }
     }
@@ -82,6 +85,7 @@ struct AIFilteringScreen: Screen {
             try self.swipe(self.app.collectionViews.firstMatch, .up, until: row)
             row.tap()
             try #require(self.improveCancelButton.waitForExistence(timeout: 5), "Improve AI Filtering did not open")
+            self.recordOpening(of: Self.improveViewModel)
         }
     }
 
@@ -100,6 +104,7 @@ struct AIFilteringScreen: Screen {
 
     private func setLanguage(_ language: Language, isOn: Bool) throws {
         try self.open(.filterListsLink)
+        self.recordOpening(of: Self.viewModel)
         try self.setSwitch(self.app.switches[language.element].firstMatch, isOn: isOn, timeout: self.downloadTimeout)
         self.backToHome()
     }

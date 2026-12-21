@@ -16,7 +16,7 @@ struct FiltersScenarios {
         let app = try SimplyFilterApp(.sampleFilters)
         try app.denyList.editInPlace("Loan", to: "Lottery")
         try app.denyList.expectInList("Lottery", notIn: "Loan")
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -28,7 +28,7 @@ struct FiltersScenarios {
         try app.denyList.deleteWithEdit(["Bitcoin", "Cash", "Loan", "Mortgage"])
         try app.denyList.expectEmptyState()
         try app.home.expectCount(.denyFiltersLink, "No filters")
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -41,6 +41,6 @@ struct FiltersScenarios {
 
         try app.blockedLanguages.delete("Arabic")
         try app.home.expectCount(.denyLanguageLink, "No filters")
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

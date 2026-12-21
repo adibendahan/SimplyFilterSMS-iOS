@@ -40,6 +40,7 @@ struct WhatsNewScreen: Screen {
             try #require(self.menuItem.waitForExistence(timeout: 5), "What's New is not in the app menu")
             self.menuItem.tap()
             try #require(self.continueButton.waitForExistence(timeout: 5), "What's New did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 
@@ -56,6 +57,7 @@ struct WhatsNewScreen: Screen {
             self.leaveATipButton.tap()
             try #require(self.continueButton.waitForNonExistence(timeout: 5), "What's New did not close")
             try #require(self.tipJarCloseButton.waitForExistence(timeout: 5), "Tip Jar did not open after What's New closed")
+            self.recordOpening(of: Self.tipJarViewModel)
         }
     }
 

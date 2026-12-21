@@ -13,6 +13,7 @@ struct HelpScreen: Screen {
 
     static let viewModel = "HelpView.ViewModel"
     static let faqViewModel = "FAQView.ViewModel"
+    static let enableFilteringViewModel = "EnableExtensionView.ViewModel"
 
     private var menuItem: XCUIElement {
         return self.app.images["questionmark.circle"].firstMatch
@@ -55,6 +56,7 @@ struct HelpScreen: Screen {
             try #require(self.menuItem.waitForExistence(timeout: 5), "Help is not in the app menu")
             self.menuItem.tap()
             try #require(self.navigationBar.waitForExistence(timeout: 5), "Help did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 
@@ -64,6 +66,7 @@ struct HelpScreen: Screen {
             self.enableFilteringRow.tap()
             try #require(self.navigationBar.waitForNonExistence(timeout: 5), "Help did not close")
             try #require(self.setupCancelButton.waitForExistence(timeout: 5), "Enable Filtering did not open after Help closed")
+            self.recordOpening(of: Self.enableFilteringViewModel)
         }
     }
 

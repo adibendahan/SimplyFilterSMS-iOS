@@ -14,6 +14,7 @@ struct BlockedLanguagesScreen: Screen {
     func move(_ language: String, to folder: String) throws {
         try self.step("Move \(language) to \(folder)") {
             try self.open(.denyLanguageLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             try self.swipeOpen(language)
             self.app.collectionViews.buttons["Folder"].firstMatch.tap()
             let folderButton = self.app.buttons[folder].firstMatch
@@ -27,6 +28,7 @@ struct BlockedLanguagesScreen: Screen {
     func expect(_ language: String, in folder: String) throws {
         try self.step("\(language) is in \(folder) when Blocked Languages reopens") {
             try self.open(.denyLanguageLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             let cell = self.cell(language)
             try #require(cell.waitForExistence(timeout: 5), "\(language) is not blocked")
             let folderLabel = cell.images["Folder: \(folder)"].firstMatch
@@ -38,6 +40,7 @@ struct BlockedLanguagesScreen: Screen {
     func delete(_ language: String) throws {
         try self.step("Delete the \(language) filter") {
             try self.open(.denyLanguageLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             try self.swipeOpen(language)
             self.app.collectionViews.buttons["Delete"].firstMatch.tap()
             try #require(self.cell(language).waitForNonExistence(timeout: 5), "\(language) is still blocked")

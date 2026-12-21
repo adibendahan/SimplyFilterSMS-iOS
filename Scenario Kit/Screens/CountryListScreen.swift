@@ -35,6 +35,7 @@ struct CountryListScreen: Screen {
             try #require(self.changeButton.waitForExistence(timeout: 5), "Allow by Country has no Change button")
             self.changeButton.tap()
             try #require(self.closeButton.waitForExistence(timeout: 5), "The country list did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

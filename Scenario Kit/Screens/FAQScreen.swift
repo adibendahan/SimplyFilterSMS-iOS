@@ -61,9 +61,11 @@ struct FAQScreen: Screen {
             try #require(self.helpMenuItem.waitForExistence(timeout: 5), "Help is not in the app menu")
             self.helpMenuItem.tap()
             try #require(self.helpNavigationBar.waitForExistence(timeout: 5), "Help did not open")
+            self.recordOpening(of: Self.helpViewModel)
             try self.swipe(self.helpList, .up, until: self.allQuestionsRow)
             self.allQuestionsRow.tap()
             try #require(self.navigationBar.waitForExistence(timeout: 5), "FAQ did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

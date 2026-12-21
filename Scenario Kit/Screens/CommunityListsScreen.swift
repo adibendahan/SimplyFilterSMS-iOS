@@ -17,6 +17,7 @@ struct CommunityListsScreen: Screen {
     func turnOn(_ name: String) throws {
         try self.step("Turn on Community List \(name)") {
             try self.open(.communityListsLink)
+            self.recordOpening(of: Self.viewModel)
             try self.setSwitch(self.app.switches[name].firstMatch, isOn: true, timeout: self.downloadTimeout)
             self.backToHome()
         }
@@ -39,6 +40,7 @@ struct CommunityListsScreen: Screen {
     func remove(_ name: String) throws {
         try self.step("Remove Community List \(name)") {
             try self.open(.communityListsLink)
+            self.recordOpening(of: Self.viewModel)
             let cell = self.app.collectionViews.cells.containing(.switch, identifier: name).firstMatch
             try #require(cell.waitForExistence(timeout: 5), "\(name) is not in Community Lists")
             self.swipeToDelete(cell)
@@ -49,6 +51,7 @@ struct CommunityListsScreen: Screen {
 
     func openSubscribeFromURL() throws -> SubscribeSheet {
         try self.open(.communityListsLink)
+        self.recordOpening(of: Self.viewModel)
         return try self.openSubscribeFromURLHere()
     }
 
@@ -60,6 +63,7 @@ struct CommunityListsScreen: Screen {
     func open() throws {
         try self.step("Open Community Lists") {
             try self.open(.communityListsLink)
+            self.recordOpening(of: Self.viewModel)
             try #require(self.app.switches[TestLists.curatedPromotions].firstMatch.waitForExistence(timeout: self.downloadTimeout), "Community Lists has no featured lists")
         }
     }
@@ -71,6 +75,7 @@ struct CommunityListsScreen: Screen {
                 return
             }
             try self.open(.denyFiltersLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             try #require(self.app.switches[TestLists.curatedPromotions].firstMatch.waitForNonExistence(timeout: 5), "Community Lists is still shown")
         }
     }
@@ -128,6 +133,7 @@ struct CommunityListsScreen: Screen {
     func openSubscribeFromURLHere() throws -> SubscribeSheet {
         let sheet = SubscribeSheet(app: self.app)
         try self.tap(self.app.buttons[.addCommunityListButton].firstMatch, opening: sheet.urlField)
+        self.recordOpening(of: Self.subscribeViewModel)
         return sheet
     }
 

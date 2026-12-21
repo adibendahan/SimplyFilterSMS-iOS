@@ -26,7 +26,7 @@ struct FilterEditorScenarios {
         try app.denyList.typeFilterText("SALE")
         try app.denyList.expectDuplicate()
         try app.denyList.closeEditor()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -42,7 +42,7 @@ struct FilterEditorScenarios {
 
         try app.allowList.addRegex("^Pharm", matching: "Pharmacy")
         try app.allowList.expectNoMatchingChoiceWhenEditing("^Pharm")
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -52,6 +52,6 @@ struct FilterEditorScenarios {
         try app.denyList.add("Casino", target: .sender, matching: .exact)
 
         try app.probe.expect(.alive(FilterListScreen.editorViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

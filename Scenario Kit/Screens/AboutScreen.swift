@@ -65,6 +65,7 @@ struct AboutScreen: Screen {
             try #require(self.menuItem.waitForExistence(timeout: 5), "About is not in the app menu")
             self.menuItem.tap()
             try #require(self.closeButton.waitForExistence(timeout: 5), "About did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 
@@ -125,6 +126,7 @@ struct AboutScreen: Screen {
             try self.swipe(self.aboutList, .up, until: self.tipJarRow)
             self.tipJarRow.tap()
             try #require(self.tipJarCloseButton.waitForExistence(timeout: 5), "Tip Jar did not open")
+            self.recordOpening(of: Self.tipJarViewModel)
         }
     }
 

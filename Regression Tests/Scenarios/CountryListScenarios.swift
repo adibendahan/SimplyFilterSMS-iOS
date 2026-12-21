@@ -25,7 +25,7 @@ struct CountryListScenarios {
         try app.countryList.toggle("Israel", toBeAllowed: false)
         try app.countryList.close()
         try app.probe.expect(.alive(CountryListScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -36,6 +36,6 @@ struct CountryListScenarios {
         try app.countryList.search("Germ", finds: "Germany", notFinding: "France")
 
         try app.countryList.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

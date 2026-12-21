@@ -12,6 +12,7 @@ protocol StayReachableManagerProtocol: AnyObject {
     func rememberedSections(in filters: [Filter]) -> [StayReachableSection]
     func isAlreadyAllowed(_ text: String, excluding ownFilter: Filter?, in filters: [Filter]) -> Bool
     func save(_ sections: [StayReachableSection])
+    func delete(_ section: StayReachableSection, keepingFiltersOf otherSections: [StayReachableSection])
 }
 
 
@@ -23,6 +24,7 @@ struct StayReachableSection: Identifiable {
     var surname = ""
     var street = ""
     var restoredFilters: [StayReachableField: Filter] = [:]
+    var rememberedLanguage: Locale.LanguageCode?
 
     var texts: [String] {
         return StayReachableField.allCases.map { self[keyPath: $0.keyPath] }

@@ -37,6 +37,7 @@ struct AccentColorScreen: Screen {
             try #require(self.menuItem.waitForExistence(timeout: 5), "Accent Color is not in the app menu")
             self.menuItem.tap()
             try #require(self.closeButton.waitForExistence(timeout: 5), "Accent Color did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

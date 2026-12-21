@@ -28,8 +28,10 @@ struct BlockLanguageScreen: Screen {
     func openFromLanguageList() throws {
         try self.step("Open the language picker from Blocked Languages") {
             try self.open(.denyLanguageLink)
+            self.recordOpening(of: FilterListScreen.viewModel)
             self.app.buttons[.addFilterButton].tap()
             try #require(self.picker.waitForExistence(timeout: 5), "The language picker did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 
@@ -40,6 +42,7 @@ struct BlockLanguageScreen: Screen {
             try #require(self.addLanguageMenuItem.waitForExistence(timeout: 5), "The Add menu has no Add Blocked Language")
             self.addLanguageMenuItem.tap()
             try #require(self.picker.waitForExistence(timeout: 5), "The language picker did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 
@@ -65,6 +68,12 @@ struct BlockLanguageScreen: Screen {
     func expectListed(_ language: String) throws {
         let row = self.app.collectionViews.staticTexts[language]
         try #require(row.waitForExistence(timeout: 5), "\(language) is not in Blocked Languages")
+    }
+
+    func leaveBlockedLanguages() throws {
+        try self.step("Leave Blocked Languages") {
+            self.backToHome()
+        }
     }
 
     func close() throws {

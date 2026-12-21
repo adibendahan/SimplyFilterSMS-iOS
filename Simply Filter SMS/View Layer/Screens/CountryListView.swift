@@ -37,8 +37,8 @@ struct CountryListView: View {
             if !selected.isEmpty {
                 Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_allowed"~, selected.count))
                     .accessibilityAddTraits(.isHeader)) {
-                    ForEach(selected, id: \.callingCode) { entry in
-                        rowView(entry)
+                    ForEach(selected, id: \.callingCode) { [weak model = self.model] entry in
+                        Self.rowView(entry, in: model)
                     }
                 }
             }
@@ -46,8 +46,8 @@ struct CountryListView: View {
             if !unselected.isEmpty {
                 Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_blocked"~, unselected.count))
                     .accessibilityAddTraits(.isHeader)) {
-                    ForEach(unselected, id: \.callingCode) { entry in
-                        rowView(entry)
+                    ForEach(unselected, id: \.callingCode) { [weak model = self.model] entry in
+                        Self.rowView(entry, in: model)
                     }
                 }
             }
@@ -62,12 +62,12 @@ struct CountryListView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("autoFilter_countryAllowlist"~)
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $model.searchQuery, prompt: "general_search"~)
+        .searchable(text: $model.weak(\.searchQuery), prompt: "general_search"~)
         .animation(.default, value: model.selectedEntries.map(\.callingCode))
         .animation(.default, value: model.unselectedEntries.map(\.callingCode))
         .toolbar {
             ToolbarItem {
-                Button {
+                Button { [dismiss] in
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
@@ -83,9 +83,10 @@ struct CountryListView: View {
     }
 
     @ViewBuilder
-    private func rowView(_ entry: CallingCodeEntry) -> some View {
-        Button {
-            model.toggleSelection(entry)
+    private static func rowView(_ entry: CallingCodeEntry, in model: ViewModel?) -> some View {
+        let isSelected = model?.isSelected(entry) ?? false
+        Button { [weak model] in
+            model?.toggleSelection(entry)
         } label: {
             AdaptiveRow(stackedTrailingAlignment: .trailing) {
                 Text(entry.flagEmoji)
@@ -101,7 +102,7 @@ struct CountryListView: View {
                         .foregroundStyle(Color.textSecondary)
                 }
             } trailing: {
-                if model.isSelected(entry) {
+                if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                         .font(.plain.bold())
@@ -109,7 +110,7 @@ struct CountryListView: View {
             }
         }
         .accessibilityIdentifier(TestIdentifier.countryRow.rawValue)
-        .accessibilityAddTraits(model.isSelected(entry) ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

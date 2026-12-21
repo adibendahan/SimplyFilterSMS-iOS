@@ -20,7 +20,7 @@ struct AccentColorScenarios {
 
         try app.accentColor.close()
         try app.probe.expect(.alive(AccentColorScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -38,6 +38,6 @@ struct AccentColorScenarios {
         try app.accentColor.close()
 
         try app.probe.expect(.alive(AccentColorScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

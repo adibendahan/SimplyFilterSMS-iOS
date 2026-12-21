@@ -46,6 +46,7 @@ struct StayReachableScreen: Screen {
     private func sheet() throws -> StayReachableSheet {
         let sheet = StayReachableSheet(app: self.app, phoneLanguages: self.phoneLanguages)
         try sheet.expectOpen()
+        self.recordOpening(of: Self.viewModel)
         return sheet
     }
 
@@ -195,6 +196,33 @@ struct StayReachableSheet: Screen {
         }
     }
 
+    func removeSection(headed header: String) throws {
+        try self.step("Remove the \(header) section") {
+            try self.hideKeyboard()
+            let headerButton = self.sectionHeader(header)
+            let isRemove = NSPredicate(format: "label == %@ AND value CONTAINS %@", "Remove Language", header)
+            let remove = self.app.buttons.matching(isRemove).firstMatch
+            try self.reveal(headerButton)
+            try #require(remove.isHittable, "The \(header) section has no remove button")
+            remove.tap()
+            try #require(headerButton.waitForNonExistence(timeout: 5), "The \(header) section is still there")
+        }
+    }
+
+    func addSection(_ languageName: String, headed header: String) throws {
+        try self.step("Add a \(languageName) section from Add Language") {
+            try self.hideKeyboard()
+            let addLanguage = self.app.buttons["Add Language"].firstMatch
+            try self.reveal(addLanguage)
+            addLanguage.tap()
+            let isLanguage = NSPredicate(format: "label BEGINSWITH %@", languageName)
+            let item = self.app.buttons.matching(isLanguage).firstMatch
+            try #require(item.waitForExistence(timeout: 5), "Add Language did not offer \(languageName)")
+            item.tap()
+            try #require(self.sectionHeader(header).waitForExistence(timeout: 5), "No \(header) section after adding \(languageName)")
+        }
+    }
+
     func close() throws {
         try self.step("Close Stay Reachable") {
             self.app.buttons[.closeButton].tap()
@@ -211,6 +239,11 @@ struct StayReachableSheet: Screen {
         try #require(keyboard.waitForNonExistence(timeout: 5), "The keyboard did not close")
     }
 
+    private func sectionHeader(_ header: String) -> XCUIElement {
+        let isHeader = NSPredicate(format: "label CONTAINS %@", header)
+        return self.app.buttons.matching(isHeader).firstMatch
+    }
+
     private func field(_ field: Field, in language: Language) -> XCUIElement {
         let index = self.sections.firstIndex(of: language) ?? 0
         let fields = self.app.textFields.matching(identifier: field.element.rawValue)
@@ -218,6 +251,9 @@ struct StayReachableSheet: Screen {
     }
 
     private func reveal(_ element: XCUIElement) throws {
+        if self.app.keyboards.firstMatch.exists {
+            try self.hideKeyboard()
+        }
         let list = self.app.collectionViews.firstMatch
         var swipes = 0
         while !(element.exists && element.isHittable) && swipes < self.maxRevealSwipes {

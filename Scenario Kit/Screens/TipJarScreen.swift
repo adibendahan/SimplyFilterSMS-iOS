@@ -18,6 +18,8 @@ struct TipJarScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "TipJarView.ViewModel"
+    static let enableFilteringViewModel = "EnableExtensionView.ViewModel"
+    private let tipJarLink = URL(string: "simplyfiltersms://tip-jar")!
 
     private var menuItem: XCUIElement {
         return self.app.buttons["Tip Jar"].firstMatch
@@ -38,6 +40,21 @@ struct TipJarScreen: Screen {
             try #require(self.menuItem.waitForExistence(timeout: 5), "Tip Jar is not in the app menu")
             self.menuItem.tap()
             try #require(self.closeButton.waitForExistence(timeout: 5), "Tip Jar did not open")
+            self.recordOpening(of: Self.viewModel)
+        }
+    }
+
+    func openFromLinkAtLaunch() throws {
+        try self.step("Quit, then open the app from the Tip Jar link") {
+            self.app.terminate()
+            self.app.open(self.tipJarLink)
+            let setupCancel = self.app.buttons[.cancelButton].firstMatch
+            try #require(setupCancel.waitForExistence(timeout: 15), "First-run setup did not open before Tip Jar")
+            self.recordOpening(of: Self.enableFilteringViewModel)
+            try #require(!self.option(.coffee).exists, "Tip Jar opened over first-run setup")
+            setupCancel.tap()
+            try #require(self.option(.coffee).waitForExistence(timeout: 10), "Tip Jar did not open after first-run setup closed")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

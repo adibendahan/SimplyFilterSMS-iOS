@@ -53,6 +53,7 @@ final class SimplyFilterApp {
     let blockedLanguages: BlockedLanguagesScreen
     let probe: Probe
     private let filterTester: FilterTesterScreen
+    private let startedAtLaunch: [String: Int]
 
     init(_ settings: Setting...) throws {
         if UIDevice.current.userInterfaceIdiom == .pad {
@@ -87,6 +88,16 @@ final class SimplyFilterApp {
         self.filterTester = FilterTesterScreen(app: app)
         self.reportMessage = ReportMessageScreen(app: app)
         self.blockedLanguages = BlockedLanguagesScreen(app: app)
+        self.startedAtLaunch = try self.probe.settledCounts()
+        Openings.reset()
+    }
+
+    func finish(allowingErrorsFrom allowed: Set<String> = Probe.simulatorLaunchErrors) throws {
+        try self.home.expectShown()
+        try self.probe.expectNothingLeftBehind(startedAtLaunch: self.startedAtLaunch,
+                                               openings: Openings.counts,
+                                               isSplitLayout: self.home.usesSplitLayout)
+        try self.probe.expectNoErrorsLogged(except: allowed)
     }
 
     func expect(_ message: Message, toBe verdict: Verdict) throws {

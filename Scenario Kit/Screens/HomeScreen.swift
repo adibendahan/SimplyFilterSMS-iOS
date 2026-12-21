@@ -66,6 +66,11 @@ struct HomeScreen: Screen {
         try #require(result == .completed, "\(link.rawValue) reads \"\(row.label)\", not \"\(countText)\"")
     }
 
+    func expectShown() throws {
+        let menu = self.app.buttons[.appMenuButton]
+        try #require(menu.waitUntil(\.isHittable, timeout: 5), "Home is not showing at the end of the test")
+    }
+
     func addFromMenu(_ menuItem: String, text: String) throws {
         try self.step("Add \"\(text)\" with \(menuItem) from the Add Filter menu") {
             let menu = self.app.buttons[.addFilterMenuButton]
@@ -76,6 +81,7 @@ struct HomeScreen: Screen {
             item.tap()
             let field = self.app.textFields[.filterText]
             try #require(field.waitForExistence(timeout: 5), "\(menuItem) did not open")
+            self.recordOpening(of: FilterListScreen.editorViewModel)
             try self.type(text + "\n", into: field)
             try self.dismissKeyboard()
             let confirm = self.app.buttons[.addFilterConfirmButton]

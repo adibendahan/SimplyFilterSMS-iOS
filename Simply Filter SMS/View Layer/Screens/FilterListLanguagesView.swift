@@ -30,22 +30,26 @@ struct FilterListLanguagesView: View {
             }
 
             Section {
-                ForEach (self.model.languages.indices, id: \.self) { index in
-                    let language = model.languages[index].item
+                let languages = self.model.languages
+                let nativeNames = self.model.nativeNames
+                let ruleCountTexts = self.model.ruleCountTexts
+                let revealedLanguage = self.model.revealedLanguage
+                ForEach (languages.indices, id: \.self) { [weak model = self.model] index in
+                    let language = languages[index].item
 
                     if let localizedName = language.localizedName {
-                        let nativeName = self.model.nativeNames[language]
-                        let ruleCountText = self.model.ruleCountTexts[language]
+                        let nativeName = nativeNames[language]
+                        let ruleCountText = ruleCountTexts[language]
                         let spokenParts = [localizedName, nativeName, ruleCountText].compactMap { $0 }
 
-                        let isOn = Binding(get: { self.model.languages[index].state },
-                                           set: { self.model.setLanguage(at: index, isOn: $0) })
+                        let isOn = Binding(get: { model?.languages[index].state ?? false },
+                                           set: { model?.setLanguage(at: index, isOn: $0) })
                         AdaptiveToggle(isOn: isOn) {
-                            self.languageLabel(name: localizedName, nativeName: nativeName, ruleCountText: ruleCountText)
+                            Self.languageLabel(name: localizedName, nativeName: nativeName, ruleCountText: ruleCountText)
                                 .accessibilityLabel(spokenParts.joined(separator: ", "))
                         }
                         .accessibilityIdentifier("\(TestIdentifier.filterListLanguageToggle.rawValue)-\(language.rawValue)")
-                        .revealHighlight(isRevealed: self.model.revealedLanguage == language)
+                        .revealHighlight(isRevealed: revealedLanguage == language)
                     }
                 }
 
@@ -74,8 +78,8 @@ struct FilterListLanguagesView: View {
             } // Section
 
             Section {
-                Button {
-                    self.model.sheetScreen = .enableReportingExtension
+                Button { [weak model = self.model] in
+                    model?.sheetScreen = .enableReportingExtension
                 } label: {
                     Label {
                         Text("autoFilter_improveAIFiltering"~)
@@ -97,8 +101,8 @@ struct FilterListLanguagesView: View {
         .toolbar {
             ToolbarItem(placement: .pinnedTrailing) {
                 Menu {
-                    Button {
-                        self.model.sheetScreen = .enableReportingExtension
+                    Button { [weak model = self.model] in
+                        model?.sheetScreen = .enableReportingExtension
                     } label: {
                         Label("autoFilter_improveAIFiltering"~, systemImage: "wand.and.stars")
                     }
@@ -110,8 +114,8 @@ struct FilterListLanguagesView: View {
             }
         }
         .sheet(item: $model.sheetScreen) { $0.build() }
-        .refreshable {
-            await self.model.updateFilters()
+        .refreshable { [weak model = self.model] in
+            await model?.updateFilters()
         }
         .onAppear {
             self.model.startIfNeeded()
@@ -122,7 +126,7 @@ struct FilterListLanguagesView: View {
 
 
     //MARK: - Private -
-    private func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
+    private static func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
         var label = Text(name)
         if let nativeName {
             let separator = Text(UntranslatedText.languageSeparator)

@@ -33,8 +33,22 @@ final class HomeSearchViewModelTests {
         testSubject.query = "ph"
 
         // Verify
-        #expect(testSubject.query == "pharmacy")
-        #expect(testSubject.selectionRequest.start == 2)
+        #expect(testSubject.fieldRequest?.action == .complete(typed: "ph", addition: "armacy"))
+    }
+
+    @Test
+    func `A completion is not completed again`() {
+        // Prepare
+        self.searchManager.recentQueries = ["pharmacy", "pharmacy sale"]
+        let testSubject = self.makeViewModel()
+        testSubject.query = "ph"
+        let completionRequest = testSubject.fieldRequest
+
+        // Act
+        testSubject.query = "pharmacy"
+
+        // Verify
+        #expect(testSubject.fieldRequest == completionRequest)
     }
 
     @Test
@@ -43,12 +57,15 @@ final class HomeSearchViewModelTests {
         self.searchManager.recentQueries = ["pharmacy"]
         let testSubject = self.makeViewModel()
         testSubject.query = "pha"
+        testSubject.query = "pharmacy"
+        let completionRequest = testSubject.fieldRequest
 
         // Act
+        testSubject.query = "pha"
         testSubject.query = "ph"
 
         // Verify
-        #expect(testSubject.query == "ph")
+        #expect(testSubject.fieldRequest == completionRequest)
     }
 
     @Test
@@ -77,7 +94,7 @@ final class HomeSearchViewModelTests {
 
         // Verify
         #expect(didRestore)
-        #expect(testSubject.selectionRequest.start == 0)
+        #expect(testSubject.fieldRequest?.action == .selectAll)
         #expect(testSubject.results.query == "loan")
     }
 

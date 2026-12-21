@@ -33,6 +33,7 @@ struct ReportMessageScreen: Screen {
         try self.step("Open Report Message") {
             try self.openFilterTool(.reportMessage)
             try #require(self.reportButton.waitForExistence(timeout: 5), "Report Message did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

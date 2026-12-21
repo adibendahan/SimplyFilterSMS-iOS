@@ -20,7 +20,7 @@ struct WhatsNewScenarios {
 
         try app.whatsNew.tapContinue()
         try app.probe.expect(.alive(WhatsNewScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -34,6 +34,6 @@ struct WhatsNewScenarios {
 
         try app.whatsNew.closeTipJar()
         try app.probe.expect(.alive(WhatsNewScreen.tipJarViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

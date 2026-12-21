@@ -23,7 +23,7 @@ open class BaseViewModel {
     isolated deinit {
         #if DEBUG
         let subject = RegressionProbe.subject(for: type(of: self))
-        RegressionProbe.shared.record(.viewModelAlive, subject: subject, change: -1)
+        RegressionProbe.recordFromAnyThread(.viewModelAlive, subject: subject, change: -1)
         #endif // DEBUG
     }
 

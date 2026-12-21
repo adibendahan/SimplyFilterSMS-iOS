@@ -21,6 +21,7 @@ struct FilterTransferScreen: Screen {
     func exportToFiles(named fileName: String) throws {
         try self.step("Export all filters to \(fileName)") {
             try self.openFilterTool(.exportFilters)
+            self.recordOpening(of: Self.viewModel)
             self.confirmButton.tap()
             let saveToFiles = self.app.cells[self.saveToFiles].firstMatch
             let fileNameField = self.app.textFields["DOCPicker.filenameTextField"].firstMatch
@@ -54,6 +55,7 @@ struct FilterTransferScreen: Screen {
 
     func chooseImportFile(named fileName: String) throws {
         try self.openFilterTool(.importFilters)
+        self.recordOpening(of: Self.viewModel)
         let file = self.app.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", fileName)).firstMatch
         try #require(file.waitForExistence(timeout: 10), "\(fileName) is not in the file picker")
         file.tap()
@@ -67,6 +69,7 @@ struct FilterTransferScreen: Screen {
     func openExport() throws {
         try self.step("Open Export Filters") {
             try self.openFilterTool(.exportFilters)
+            self.recordOpening(of: Self.viewModel)
             try #require(self.confirmButton.waitUntil(\.isEnabled, timeout: 5), "Export Filters did not open with filters selected")
         }
     }

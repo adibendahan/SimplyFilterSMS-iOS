@@ -20,7 +20,7 @@ struct AboutScenarios {
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -34,7 +34,7 @@ struct AboutScenarios {
         try app.probe.expect(.toastDropped(.onClipboardSet), toBe: 0)
 
         try app.about.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -47,7 +47,7 @@ struct AboutScenarios {
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -60,7 +60,7 @@ struct AboutScenarios {
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -72,7 +72,7 @@ struct AboutScenarios {
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -88,6 +88,6 @@ struct AboutScenarios {
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

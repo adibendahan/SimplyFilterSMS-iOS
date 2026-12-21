@@ -22,7 +22,7 @@ struct TipJarScenarios {
 
         try app.tipJar.close()
         try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -35,7 +35,7 @@ struct TipJarScenarios {
         try app.tipJar.choose(.coffee)
 
         try app.tipJar.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -49,6 +49,15 @@ struct TipJarScenarios {
 
         try app.probe.expect(.toastShown(.tipSuccessful), toBe: 1)
         try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
+    }
+
+    @Test
+    func `A Tip Jar link that opens the app shows first-run setup first, then Tip Jar`() throws {
+        let app = try SimplyFilterApp(.fakeStore)
+        try app.tipJar.openFromLinkAtLaunch()
+        try app.tipJar.expectTipsLoaded()
+        try app.tipJar.close()
+        try app.finish()
     }
 }

@@ -104,6 +104,13 @@ struct StayReachableView: View {
                 }
             }
         } // NavigationStack
+        .sheet(item: $model.weak(\.sectionToConfirm)) { section in
+            RemoveLanguageSheet(onRemove: { [weak model = self.model] in
+                withAnimation {
+                    model?.confirmRemoval(of: section)
+                }
+            })
+        }
         .onAppear {
             Task {
                 try? await Task.sleep(for: self.focusDelay)
@@ -118,47 +125,63 @@ struct StayReachableView: View {
         if section.language == self.model.appLanguage {
             Text(self.model.title(for: section))
         } else {
-            Menu {
-                Picker(selection: Binding(
-                    get: { section.language },
-                    set: { self.model.setLanguage($0, for: section) }
-                )) {
-                    Section("stayReachable_phoneLanguages"~) {
-                        ForEach(self.model.languageChoices(in: self.model.phoneLanguages, for: section), id: \.self) { language in
-                            Text(language.displayName)
-                                .tag(language)
-                        }
+            HStack {
+                self.languageMenu(for: section)
+                Spacer()
+                self.removeButton(for: section)
+            }
+        }
+    }
+
+    private func languageMenu(for section: LanguageSection) -> some View {
+        Menu {
+            Picker(selection: Binding(
+                get: { section.language },
+                set: { self.model.setLanguage($0, for: section) }
+            )) {
+                Section("stayReachable_phoneLanguages"~) {
+                    ForEach(self.model.languageChoices(in: self.model.phoneLanguages, for: section), id: \.self) { language in
+                        Text(language.displayName)
+                            .tag(language)
                     }
-                    Section("stayReachable_allLanguages"~) {
-                        ForEach(self.model.languageChoices(in: self.model.otherLanguages, for: section), id: \.self) { language in
-                            Text(language.displayName)
-                                .tag(language)
-                        }
-                    }
-                } label: {
-                    EmptyView()
                 }
-
-                Divider()
-
-                Button(role: .destructive) {
-                    withAnimation {
-                        self.model.removeSection(section)
+                Section("stayReachable_allLanguages"~) {
+                    ForEach(self.model.languageChoices(in: self.model.otherLanguages, for: section), id: \.self) { language in
+                        Text(language.displayName)
+                            .tag(language)
                     }
-                } label: {
-                    Label("stayReachable_removeLanguage"~, systemImage: "trash")
                 }
             } label: {
-                HStack(spacing: AppDesign.Spacing.tight) {
-                    Text(self.model.title(for: section))
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.mark)
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(.tint)
+                EmptyView()
             }
-            .accessibilityHint("a11y_stayReachable_languageHint"~)
+        } label: {
+            HStack(spacing: AppDesign.Spacing.tight) {
+                Text(self.model.title(for: section))
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.mark)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(.tint)
         }
+        .accessibilityHint("a11y_stayReachable_languageHint"~)
+    }
+
+    private func removeButton(for section: LanguageSection) -> some View {
+        Button { [weak model = self.model] in
+            withAnimation {
+                model?.requestRemoval(of: section)
+            }
+        } label: {
+            Image(systemName: "trash")
+                .font(.small)
+                .foregroundStyle(Color.destructive)
+                .padding(AppDesign.Spacing.item)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(-AppDesign.Spacing.item)
+        .accessibilityLabel("stayReachable_removeLanguage"~)
+        .accessibilityValue(self.model.title(for: section))
     }
 
     private var addLanguageMenu: some View {
@@ -257,10 +280,11 @@ extension StayReachableView {
     @Observable
     final class ViewModel: BaseViewModel {
         var sections: [LanguageSection]
+        var sectionToConfirm: LanguageSection?
         let appLanguage: Locale.LanguageCode
         let phoneLanguages: [Locale.LanguageCode]
         let otherLanguages: [Locale.LanguageCode]
-        private let existingFilters: [Filter]
+        private var existingFilters: [Filter]
 
         private static let extraLocalizations: [String: [String: String]] = {
             guard let url = Bundle.main.url(forResource: "StayReachableLocalizations", withExtension: "json") else {
@@ -458,6 +482,21 @@ extension StayReachableView {
             self.sections.removeAll { $0.id == section.id }
         }
 
+        func confirmRemoval(of section: LanguageSection) {
+            self.sectionToConfirm = nil
+            self.removeSection(section)
+            self.appManager.stayReachableManager.delete(section, keepingFiltersOf: self.sections)
+            self.existingFilters = self.appManager.persistenceManager.fetchFilterRecords()
+        }
+
+        func requestRemoval(of section: LanguageSection) {
+            if self.hasSavedFilters(section) {
+                self.sectionToConfirm = section
+            } else {
+                self.removeSection(section)
+            }
+        }
+
         func addFilters() {
             Log.debug("saving, new: \(self.newFilterTexts), edited: \(self.editedTexts), cleared: \(self.clearedFieldCount), languages: \(self.sections.map(\.language.identifier))")
             self.appManager.stayReachableManager.save(self.sections)
@@ -465,6 +504,10 @@ extension StayReachableView {
 
 
         //MARK: Private
+        private func hasSavedFilters(_ section: LanguageSection) -> Bool {
+            return Field.allCases.contains { section.hasRestoredFilter($0) }
+        }
+
         private func hasLabels(for language: Locale.LanguageCode) -> Bool {
             return language.appLocalization != nil || Self.extraLocalizations[language.identifier] != nil
         }

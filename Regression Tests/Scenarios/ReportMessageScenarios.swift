@@ -23,6 +23,6 @@ struct ReportMessageScenarios {
         try app.reportMessage.report(Message(from: "Shop", "Get a quick loan"), as: "Not Junk")
         try app.reportMessage.expectThanksThenClosed()
         try app.probe.expect(.alive(ReportMessageScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

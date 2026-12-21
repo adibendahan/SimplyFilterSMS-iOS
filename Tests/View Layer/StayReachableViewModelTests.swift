@@ -412,6 +412,50 @@ final class StayReachableViewModelTests {
     }
 
     @Test
+    func `Removing a language without saved texts does not ask first`() {
+        // Prepare
+        let french = Locale.LanguageCode("fr")
+        self.testSubject.sections = [StayReachableView.LanguageSection(language: .english),
+                                     StayReachableView.LanguageSection(language: french)]
+
+        // Act
+        self.testSubject.requestRemoval(of: self.testSubject.sections[1])
+
+        // Verify
+        #expect(self.testSubject.sectionToConfirm == nil)
+        #expect(self.testSubject.sections.map(\.language) == [.english])
+        #expect(self.testSubject.changeCount == 0)
+    }
+
+    @Test
+    func `Removing a language with saved texts asks first, then deletes them at once`() throws {
+        // Prepare
+        let filters = self.allowFilters(["Dana"])
+        self.persistenceManager.fetchFilterRecordsClosure = { filters }
+        self.defaultsManager.stayReachableFilterIDs = [["language": "fr",
+                                                        "firstName": filters[0].uuid!.uuidString]]
+        var deletedFilters: Set<Filter> = []
+        self.persistenceManager.deleteFiltersClosure = { deletedFilters = $0 }
+        self.testSubject = StayReachableView.ViewModel(appManager: self.appManager,
+                                                       appLanguage: .english,
+                                                       phoneLanguages: [.english])
+
+        // Act
+        self.testSubject.requestRemoval(of: self.testSubject.sections[1])
+        let section = try #require(self.testSubject.sectionToConfirm)
+        let sectionCountBeforeConfirming = self.testSubject.sections.count
+        self.testSubject.confirmRemoval(of: section)
+
+        // Verify
+        #expect(sectionCountBeforeConfirming == 2)
+        #expect(self.testSubject.sectionToConfirm == nil)
+        #expect(self.testSubject.sections.map(\.language) == [.english])
+        #expect(self.testSubject.changeCount == 0)
+        #expect(deletedFilters == Set(filters))
+        #expect(self.defaultsManager.stayReachableFilterIDs.isEmpty)
+    }
+
+    @Test
     func `A section can keep its language but not take another section's`() {
         // Prepare
         let french = Locale.LanguageCode("fr")

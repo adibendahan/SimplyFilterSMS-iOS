@@ -25,6 +25,6 @@ struct FilterTesterScenarios {
         }
 
         try app.probe.expect(.alive(FilterTesterScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

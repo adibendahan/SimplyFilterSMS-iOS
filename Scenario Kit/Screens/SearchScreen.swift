@@ -44,6 +44,9 @@ struct SearchScreen: Screen {
 
             try #require(self.element(of: destination).waitForExistence(timeout: self.landingTimeout),
                           "Opening \"\(title)\" did not land on \(destination)")
+            if let viewModel = self.viewModel(of: destination) {
+                self.recordOpening(of: viewModel)
+            }
             self.leave(destination)
             try self.expectSearchClosed()
         }
@@ -55,6 +58,26 @@ struct SearchScreen: Screen {
             field.tap()
             try #require(field.waitForValue(query), "Search reopened with \"\(field.value as? String ?? "")\" instead of \"\(query)\"")
             try #require(self.anyResult.waitForExistence(timeout: 5), "The restored search shows no results")
+        }
+    }
+
+    func retype(_ letters: String, completingTo completion: String) throws {
+        try self.step("Clear search, type \"\(letters)\" and get \"\(completion)\" after every letter") {
+            let field = self.searchField
+            let clearButton = field.buttons.firstMatch
+            clearButton.tap()
+            try #require(clearButton.waitForNonExistence(timeout: 5), "Search did not clear")
+            for letter in letters {
+                field.typeText(String(letter))
+                try #require(field.waitForValue(completion),
+                             "After \"\(letter)\" of \"\(letters)\" search shows \"\(field.value as? String ?? "")\" instead of \"\(completion)\"")
+            }
+        }
+    }
+
+    func close() throws {
+        try self.step("Close search") {
+            try self.endSheetSearch(revealing: self.app.buttons[.appMenuButton])
         }
     }
 
@@ -93,6 +116,25 @@ struct SearchScreen: Screen {
             element = self.app.switches[smartFilter.element]
         }
         return element
+    }
+
+    private func viewModel(of destination: Destination) -> String? {
+        let viewModel: String?
+        switch destination {
+        case .filter:
+            viewModel = FilterListScreen.viewModel
+        case .expandedCommunityList:
+            viewModel = CommunityListsScreen.viewModel
+        case .faqAnswer:
+            viewModel = FAQScreen.viewModel
+        case .aiFiltering:
+            viewModel = AIFilteringScreen.viewModel
+        case .filterTester:
+            viewModel = FilterTesterScreen.viewModel
+        case .screenTitled, .home:
+            viewModel = nil
+        }
+        return viewModel
     }
 
     private func leave(_ destination: Destination) {

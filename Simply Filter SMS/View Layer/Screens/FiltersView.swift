@@ -98,7 +98,7 @@ struct FiltersView: View {
         .navigationDestination(item: $model.filterEditorViewModel) { vm in
             FilterEditorView(model: vm)
         }
-        .sheet(item: $model.addFilterViewModel, onDismiss: {
+        .sheet(item: $model.weak(\.addFilterViewModel), onDismiss: {
             self.model.refresh()
         }) { vm in
             FilterEditorView(model: vm)
@@ -116,7 +116,7 @@ struct FiltersView: View {
                 self.model.moveFilter(rowModel, to: folder)
             })
         }
-        .environment(\.editMode, $model.editMode)
+        .environment(\.editMode, $model.weak(\.editMode))
         .onTapGesture {
             focusedFilterID = nil
             hideKeyboard()
@@ -184,7 +184,7 @@ struct FiltersView: View {
             model: rowModel,
             onOpenEditor: { self.model.showFilterEditor(for: rowModel) })
         .revealHighlight(isRevealed: self.model.revealedFilterID == rowModel.id)
-        .environment(\.editMode, $model.editMode)
+        .environment(\.editMode, $model.weak(\.editMode))
         .id(rowModel.id)
         .tag(rowModel.filter)
     }
@@ -218,16 +218,16 @@ struct FiltersView: View {
             EditButton()
         } else {
             Menu {
-                Button(action: {
+                Button(action: { [weak model = self.model] in
                     withAnimation {
-                        self.model.editMode = .active
+                        model?.editMode = .active
                     }
                 }) {
                     Label("general_edit"~, systemImage: "pencil")
                 }
 
-                Button(action: {
-                    self.model.showAddFilter()
+                Button(action: { [weak model = self.model] in
+                    model?.showAddFilter()
                 }) {
                     Label(self.model.filterType.addFilterTitle, systemImage: self.model.filterType.addFilterIconName)
                 }

@@ -23,7 +23,7 @@ struct FAQScenarios {
         try app.faq.close()
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
         try app.probe.expect(.alive(FAQScreen.helpViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -35,7 +35,7 @@ struct FAQScenarios {
         try app.faq.cancelSearch()
 
         try app.faq.close()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -48,7 +48,7 @@ struct FAQScenarios {
                                  landsOn: .faqAnswer("communityLists"))
 
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -60,6 +60,6 @@ struct FAQScenarios {
         try app.faq.closeDuringSearch()
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
         try app.probe.expect(.alive(FAQScreen.helpViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 }

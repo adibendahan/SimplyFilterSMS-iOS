@@ -154,6 +154,21 @@ final class CommunityListsViewModelTests {
     }
 
     @Test
+    func `A new list appears as soon as the sheet starts closing`() {
+        // Prepare
+        self.filterListManager.communityListsClosure = { [] }
+        let viewModel = CommunityListsView.ViewModel(appManager: self.appManager)
+        viewModel.presentAddCommunityList()
+        self.filterListManager.communityListsClosure = { [self.userList] }
+
+        // Act
+        viewModel.addCommunityListViewModel = nil
+
+        // Verify
+        #expect(viewModel.userRowViewModels.map(\.id) == [self.userList.url])
+    }
+
+    @Test
     func `Entering an address previews its list`() async {
         // Prepare
         let viewModel = self.makeAddListViewModel()

@@ -20,15 +20,11 @@ struct CommunityListsScenarios {
         try app.communityLists.setDetails(of: TestLists.curatedPromotions, isOpen: true)
         try app.communityLists.setDetails(of: TestLists.curatedPromotions, isOpen: false)
         try app.communityLists.leave()
-        let aliveAfterLeaving = try app.probe.settledCount(of: .alive(CommunityListsScreen.viewModel))
-        let rowsAliveAfterLeaving = try app.probe.settledCount(of: .alive(CommunityListsScreen.rowViewModel))
 
         try app.communityLists.open()
         try app.communityLists.expect(TestLists.curatedPromotions, isOn: true)
         try app.communityLists.leave()
-        try app.probe.expect(.alive(CommunityListsScreen.viewModel), toBe: aliveAfterLeaving)
-        try app.probe.expect(.alive(CommunityListsScreen.rowViewModel), toBe: rowsAliveAfterLeaving)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -51,7 +47,8 @@ struct CommunityListsScenarios {
 
         try app.communityLists.removeWithEdit(TestLists.subscriptionName)
         try app.communityLists.expectEditingEndedWithNoOwnLists()
-        try app.probe.expectNoErrorsLogged(except: Probe.simulatorLaunchErrors.union([CommunityListsScreen.refusedLinkError]))
+        try app.communityLists.leave()
+        try app.finish(allowingErrorsFrom: Probe.simulatorLaunchErrors.union([CommunityListsScreen.refusedLinkError]))
     }
 
     @Test
@@ -61,7 +58,8 @@ struct CommunityListsScenarios {
 
         try app.communityLists.openGuideFromMenu()
         try app.communityLists.closeGuide()
-        try app.probe.expectNoErrorsLogged()
+        try app.communityLists.leave()
+        try app.finish()
     }
 
     @Test
@@ -70,6 +68,7 @@ struct CommunityListsScenarios {
         try app.communityLists.open()
 
         try app.communityLists.pullToRefreshUpdatesTheTime()
-        try app.probe.expectNoErrorsLogged()
+        try app.communityLists.leave()
+        try app.finish()
     }
 }

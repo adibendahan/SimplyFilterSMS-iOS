@@ -28,7 +28,7 @@ struct HomeScenarios {
 
         try app.denyList.leave()
         try app.home.expect(.links, isOn: true)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -41,7 +41,7 @@ struct HomeScenarios {
             try tester.expect(Message(from: "Bnk", "Your code is 1234"), toBe: .junk)
             try tester.expect(Message(from: "Bank1", "Your code is 1234"), toBe: .allowed)
         }
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -52,7 +52,7 @@ struct HomeScenarios {
         try app.home.addFromMenu("Add Blocked Text", text: "Lottery")
         try app.home.expectCount(.denyFiltersLink, "6 filters")
         try app.probe.expect(.alive(FilterListScreen.editorViewModel), toBe: 0)
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -63,7 +63,7 @@ struct HomeScenarios {
 
         try app.filterTransfer.chooseImportFile(named: fileName)
         try app.home.expectNothingNewToImportAlert()
-        try app.probe.expectNoErrorsLogged()
+        try app.finish()
     }
 
     @Test
@@ -71,6 +71,17 @@ struct HomeScenarios {
         let app = try SimplyFilterApp(.sampleFilters)
         try app.search.drillDown(searching: "Bitcoin", to: "Bitcoin", kind: .denyFilter, landsOn: .filter("Bitcoin"))
         try app.search.reopen(expecting: "Bitcoin")
-        try app.probe.expectNoErrorsLogged()
+        try app.search.close()
+        try app.finish()
+    }
+
+    @Test
+    func `Typing the start of a recent search completes it`() throws {
+        let app = try SimplyFilterApp(.sampleFilters)
+        try app.search.drillDown(searching: "Bitcoin", to: "Bitcoin", kind: .denyFilter, landsOn: .filter("Bitcoin"))
+        try app.search.reopen(expecting: "Bitcoin")
+        try app.search.retype("Bit", completingTo: "Bitcoin")
+        try app.search.close()
+        try app.finish()
     }
 }
