@@ -115,8 +115,8 @@ private struct HeartBeatModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .keyframeAnimator(initialValue: CGFloat(1), trigger: self.tap) { view, scale in
-                view.scaleEffect(self.reduceMotion ? 1 : scale)
+            .keyframeAnimator(initialValue: CGFloat(1), trigger: self.tap) { [reduceMotion] view, scale in
+                view.scaleEffect(reduceMotion ? 1 : scale)
             } keyframes: { _ in
                 KeyframeTrack {
                     CubicKeyframe(HeartMotion.squeezedScale, duration: HeartMotion.squeezeTime)
