@@ -8,7 +8,7 @@
 import Foundation
 import NaturalLanguage
 
-protocol DefaultsManagerProtocol {
+protocol DefaultsManagerProtocol: AnyObject {
     // Stored:
     var isAppFirstRun: Bool { get set }
     var isAddFilterExpanded: Bool { get set }

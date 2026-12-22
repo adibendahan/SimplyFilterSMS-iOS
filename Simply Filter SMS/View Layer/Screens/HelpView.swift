@@ -264,8 +264,9 @@ private extension View {
             }
         } else {
             self.onChange(of: value) { _, _ in
+                let settleDelay: Duration = .milliseconds(400)
                 Task {
-                    try? await Task.sleep(for: .seconds(0.4))
+                    try? await Task.sleep(for: settleDelay)
                     action()
                 }
             }
@@ -287,7 +288,7 @@ extension HelpView {
     }
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var siriTipSlot: Int?
         let siriTipLanguage: LanguageEntity?
         var showsSiriTips: Bool {

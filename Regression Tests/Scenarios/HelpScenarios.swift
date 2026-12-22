@@ -19,7 +19,7 @@ struct HelpScenarios {
 
         try app.help.openEnableFiltering()
         try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 0)
-        try app.probe.expect(.alive(HelpScreen.faqViewModel), toBe: 0)
+        try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
 
         try app.help.closeEnableFiltering()
         try app.finish()

@@ -6,9 +6,13 @@
 import SwiftUI
 
 struct ReportingConfirmationView: View {
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
 
     private let reportTypes: [ReportType] = [.junk, .junkAndBlockSender, .notJunk]
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -89,10 +93,21 @@ struct ReportingConfirmationView: View {
 }
 
 extension ReportingConfirmationView {
-    class ViewModel: ObservableObject {
-        @Published var selectedReportType: ReportType?
-        @Published var sender: String = ""
-        @Published var bodies: [String] = []
-        @Published var isCall: Bool = false
+    @MainActor
+    @Observable
+    class ViewModel {
+        var selectedReportType: ReportType? {
+            didSet {
+                self.onSelectionChanged(self.selectedReportType)
+            }
+        }
+        var sender: String = ""
+        var bodies: [String] = []
+        var isCall: Bool = false
+        private let onSelectionChanged: (ReportType?) -> Void
+
+        init(onSelectionChanged: @escaping (ReportType?) -> Void) {
+            self.onSelectionChanged = onSelectionChanged
+        }
     }
 }

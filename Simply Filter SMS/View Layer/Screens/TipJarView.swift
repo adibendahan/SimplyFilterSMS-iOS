@@ -230,7 +230,7 @@ private extension View {
 extension TipJarView {
 
     @Observable
-    final class ViewModel: BaseViewModel, Identifiable {
+    class ViewModel: BaseViewModel, Identifiable {
         let id = UUID()
         var products: [Product] = []
         var isLoading: Bool = true
@@ -279,7 +279,7 @@ extension TipJarView {
 
                 if manager.isLoadingProducts {
                     while self.appManager.tipJarManager.isLoadingProducts {
-                        try? await Task.sleep(for: .milliseconds(100))
+                        try? await Task.sleep(for: self.productsCheckInterval)
                     }
                     self.products = self.appManager.tipJarManager.products
                     self.isLoading = false
@@ -288,7 +288,6 @@ extension TipJarView {
             }
         }
 
-        @MainActor
         func purchaseSelectedTier() async {
             guard !self.isPurchasing else { return }
             let tier = self.selectedTier
@@ -302,6 +301,9 @@ extension TipJarView {
 
 
         //MARK: - Private -
+        private let productsCheckInterval: Duration = .milliseconds(100)
+        private let errorDuration: Duration = .seconds(3)
+
         private var placeholderOptions: [TipTierPicker.Option] {
             var result: [TipTierPicker.Option] = []
             for tier in TipTier.allCases {
@@ -319,7 +321,6 @@ extension TipJarView {
             return result
         }
 
-        @MainActor
         private func selectAvailableTier() {
             let availableTiers = self.options.map { $0.tier }
             guard let firstTier = availableTiers.first, !availableTiers.contains(self.selectedTier) else { return }
@@ -327,7 +328,6 @@ extension TipJarView {
             self.selectedTier = firstTier
         }
 
-        @MainActor
         private func purchase(_ product: Product) async {
             guard let tier = TipTier(rawValue: product.id) else {
                 Log.fault("product has no tip tier, product: \(product.id) → error shown")
@@ -349,8 +349,9 @@ extension TipJarView {
 
             case .failure:
                 self.purchaseState = .error
+                let errorDuration = self.errorDuration
                 Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(3))
+                    try? await Task.sleep(for: errorDuration)
                     if case .error = self?.purchaseState {
                         self?.purchaseState = .idle
                     }

@@ -59,7 +59,7 @@ Changes nothing in the user's filters, so it's the safe first one.
 
 - Run `xcrun sirimetadataanalyzer` on the built app after each step, and once per language with `--language`. It reports unclear or missing descriptions.
 - Unit tests in `SiriIntentsTests`: the filter lookup returns every filter, including language filters.
-- Siri itself is checked by hand on the owner's iPhone, with a build run from Xcode: each action with the app open, then from the Home Screen naming the app, in English and one other language Siri AI supports.
+- Siri itself is checked by hand on a real iPhone, with a build run from Xcode: each action with the app open, then from the Home Screen naming the app, in English and one other language Siri AI supports.
 
 ## Release
 

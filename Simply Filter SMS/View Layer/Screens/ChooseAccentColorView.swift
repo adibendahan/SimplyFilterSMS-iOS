@@ -119,11 +119,11 @@ private struct AccentUIColorPicker: UIViewControllerRepresentable {
 extension ChooseAccentColorView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var pickerColor: UIColor
         var hasCustomColor: Bool
 
-        @ObservationIgnored private var defaultsManager: DefaultsManagerProtocol
+        private let defaultsManager: DefaultsManagerProtocol
         private let onAccentChanged: ((Color?) -> Void)?
 
         init(appManager: AppManagerProtocol = AppManager.shared,

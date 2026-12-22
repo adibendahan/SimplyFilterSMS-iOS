@@ -28,7 +28,6 @@ struct FAQScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "FAQView.ViewModel"
-    static let helpViewModel = "HelpView.ViewModel"
 
     private var helpMenuItem: XCUIElement {
         return self.app.images["questionmark.circle"].firstMatch
@@ -61,7 +60,7 @@ struct FAQScreen: Screen {
             try #require(self.helpMenuItem.waitForExistence(timeout: 5), "Help is not in the app menu")
             self.helpMenuItem.tap()
             try #require(self.helpNavigationBar.waitForExistence(timeout: 5), "Help did not open")
-            self.recordOpening(of: Self.helpViewModel)
+            self.recordOpening(of: HelpScreen.viewModel)
             try self.swipe(self.helpList, .up, until: self.allQuestionsRow)
             self.allQuestionsRow.tap()
             try #require(self.navigationBar.waitForExistence(timeout: 5), "FAQ did not open")

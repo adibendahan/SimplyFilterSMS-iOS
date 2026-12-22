@@ -22,8 +22,6 @@ struct ReportMessageView: View {
     @FocusState private var focusedField: Field?
     @State private var model: ViewModel
 
-    private let focusDelay: Duration = .milliseconds(700)
-
     init(model: ViewModel = ViewModel()) {
         _model = State(initialValue: model)
     }
@@ -105,7 +103,7 @@ struct ReportMessageView: View {
             .onAppear {
                 if self.model.state == .userInput {
                     Task {
-                        try? await Task.sleep(for: self.focusDelay)
+                        try? await Task.sleep(for: kKeyboardFocusDelay)
                         self.focusedField = .sender
                     }
                 }
@@ -197,7 +195,7 @@ extension ReportMessageView {
     }
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var text: String = ""
         var sender: String = ""
         var state: ViewState = .userInput

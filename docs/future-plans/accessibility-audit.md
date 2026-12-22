@@ -1,6 +1,6 @@
 # Accessibility audit fixes
 
-Its own branch, after the screen-by-screen modernization (owner, 2026-12-22). Not started.
+Its own branch, after the screen-by-screen modernization (2026-12-22). Not started.
 
 `performAccessibilityAudit()` ran on every screen on iPhone on 2026-12-21, after the rewrite: 124 findings. It has not run on iPad. The audit didn't run on the code before the branch, but the branch changed no design-system colors, fonts or sizes, so these are taken as older issues.
 
@@ -10,6 +10,8 @@ Its own branch, after the screen-by-screen modernization (owner, 2026-12-22). No
 - **No description, 7:** Filter Editor's text field, Filter Tester's and Report Message's sender and message fields (they have identifiers but no label), one on Home. Fixable with existing strings; the wording needs agreeing on.
 - **Hit area too small, 5:** the close (xmark) button on Filter Editor and Help, two in Community Lists, one in What's New.
 
-Contrast fixes change the design system's colors, so they need the owner's approval first, with before and after renders.
+Contrast fixes change the design system's colors, so they need approval first, with before and after renders.
+
+Keep the toast window at `.normal`: any visible window above the main one blinds the audit's Dynamic Type and clipped-text checks.
 
 Once every finding is fixed or listed by name as a known exception, the audit goes into each Regression scenario.

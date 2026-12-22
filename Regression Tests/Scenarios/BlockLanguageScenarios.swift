@@ -21,7 +21,7 @@ struct BlockLanguageScenarios {
 
         try app.blockLanguage.expectListed("Hebrew")
         try app.probe.expect(.alive(BlockLanguageScreen.viewModel), toBe: 0)
-        try app.blockLanguage.leaveBlockedLanguages()
+        app.blockLanguage.leaveBlockedLanguages()
         try app.finish()
     }
 

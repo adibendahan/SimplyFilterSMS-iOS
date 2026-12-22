@@ -82,7 +82,7 @@ class StayReachableManager: StayReachableManagerProtocol {
 
     //MARK: - Private -
     private let persistenceManager: PersistenceManagerProtocol
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
 
     private static let languageKey = "language"
 

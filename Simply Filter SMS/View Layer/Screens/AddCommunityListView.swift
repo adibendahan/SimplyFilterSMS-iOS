@@ -19,8 +19,6 @@ struct AddCommunityListView: View {
     @State private var areCountsShown = false
     @State private var shakeTrigger = 0
 
-    private let focusDelay: Duration = .milliseconds(700)
-
     init(model: ViewModel) {
         _model = State(initialValue: model)
     }
@@ -123,7 +121,7 @@ struct AddCommunityListView: View {
         } // NavigationStack
         .onAppear {
             Task {
-                try? await Task.sleep(for: self.focusDelay)
+                try? await Task.sleep(for: kKeyboardFocusDelay)
                 self.isURLFieldFocused = true
             }
         }
@@ -206,7 +204,7 @@ extension AddCommunityListView {
     }
 
     @Observable
-    final class ViewModel: BaseViewModel, Identifiable {
+    class ViewModel: BaseViewModel, Identifiable {
         let id = UUID()
         var urlText = "" {
             didSet {
@@ -282,7 +280,7 @@ extension AddCommunityListView {
             }
 
             let previewDelay = self.previewDelay
-            self.previewTask = Task { @MainActor [weak self] in
+            self.previewTask = Task { [weak self] in
                 try? await Task.sleep(for: previewDelay)
                 guard !Task.isCancelled, let self else { return }
                 self.previewState = .loading

@@ -172,7 +172,8 @@ struct ListEmptyStateView: View {
             withAnimation(.easeOut(duration: Motion.footerFadeDuration)) {
                 self.presence = Presence(isShown: false, pendingArrival: arrival)
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Motion.arrivalDelay) {
+            Task {
+                try? await Task.sleep(for: Motion.arrivalDelay)
                 guard self.presence.pendingArrival == arrival else { return }
                 withAnimation {
                     self.presence = Presence(isShown: true)
@@ -281,7 +282,8 @@ struct ListEmptyStateView: View {
     }
 
     private func playEntrance() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + Motion.entranceDelay) {
+        Task {
+            try? await Task.sleep(for: Motion.entranceDelay)
             self.hasAppeared = true
         }
     }
@@ -290,8 +292,8 @@ struct ListEmptyStateView: View {
 
 //MARK: - Motion -
 private enum Motion {
-    static let entranceDelay: TimeInterval = 0.1
-    static let arrivalDelay: TimeInterval = 0.35
+    static let entranceDelay: Duration = .milliseconds(100)
+    static let arrivalDelay: Duration = .milliseconds(350)
     static let footerFadeDuration: TimeInterval = 0.15
     static let titleDelay: TimeInterval = 0.15
     static let captionDelay: TimeInterval = 0.21

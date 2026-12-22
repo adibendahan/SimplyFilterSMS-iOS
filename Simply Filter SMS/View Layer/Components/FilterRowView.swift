@@ -22,6 +22,8 @@ struct FilterRowView: View {
     @State private var showInvalidRegexError = false
     @State private var dotOpacity: Double = 0
 
+    private let dotDuration: Duration = .seconds(5)
+
     var body: some View {
         if self.model.filterType.supportsAdvancedOptions {
             self.editableRow
@@ -129,22 +131,22 @@ struct FilterRowView: View {
             .opacity(dotOpacity)
             .onAppear {
                 guard dotFilterID == model.id, dotOpacity == 0 else { return }
-                dotOpacity = 1.0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                    withAnimation(.easeOut(duration: 1.0)) {
-                        dotOpacity = 0.0
-                    }
-                }
+                self.flashDot()
             }
             .onChange(of: dotFilterID) { _, newID in
                 guard newID == model.id, dotOpacity == 0 else { return }
-                dotOpacity = 1.0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                    withAnimation(.easeOut(duration: 1.0)) {
-                        dotOpacity = 0.0
-                    }
-                }
+                self.flashDot()
             }
+    }
+
+    private func flashDot() {
+        self.dotOpacity = 1.0
+        Task {
+            try? await Task.sleep(for: self.dotDuration)
+            withAnimation(.easeOut(duration: 1.0)) {
+                self.dotOpacity = 0.0
+            }
+        }
     }
 
     private var filterText: some View {
@@ -202,7 +204,7 @@ struct FilterRowView: View {
 extension FilterRowView {
     
     @Observable
-    final class ViewModel: BaseViewModel, Identifiable {
+    class ViewModel: BaseViewModel, Identifiable {
         let id: UUID
         private(set) var filter: Filter
         private let onUpdate: ((Bool) -> ())?
@@ -347,7 +349,7 @@ extension FilterRowView {
 
 //MARK: - Preview -
 #Preview {
-    NavigationView {
+    NavigationStack {
         FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
     }
 }

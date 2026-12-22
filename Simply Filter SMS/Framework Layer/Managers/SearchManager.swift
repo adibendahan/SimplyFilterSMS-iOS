@@ -129,8 +129,8 @@ class SearchManager: SearchManagerProtocol {
         }
         Task {
             let index = CSSearchableIndex.default()
+            try? await index.deleteSearchableItems(withDomainIdentifiers: [Self.spotlightDomain])
             do {
-                try await index.deleteSearchableItems(withDomainIdentifiers: [Self.spotlightDomain])
                 try await index.indexSearchableItems(items)
                 Log.debug("spotlight indexed, items: \(items.count)")
             } catch {
@@ -146,7 +146,7 @@ class SearchManager: SearchManagerProtocol {
 
     //MARK: - Private -
     private weak var persistenceManager: PersistenceManagerProtocol?
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private var sessionRecentQueries: [String] = []
     private let smartFilterManager: SmartFilterManagerProtocol
     private let filterListManager: FilterListManagerProtocol

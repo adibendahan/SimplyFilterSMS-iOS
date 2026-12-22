@@ -291,7 +291,7 @@ class FlowManager: FlowManagerProtocol {
 
 
     //MARK: - Private -
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private let networkSyncManager: NetworkSyncManagerProtocol
     private let filterListManager: FilterListManagerProtocol
     private var startedAsFirstRun: Bool

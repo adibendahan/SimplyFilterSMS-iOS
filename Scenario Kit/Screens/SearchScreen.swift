@@ -34,6 +34,7 @@ struct SearchScreen: Screen {
     let app: XCUIApplication
 
     private let landingTimeout: TimeInterval = 8
+    private let reopenTimeout: TimeInterval = 2
 
     func drillDown(searching query: String, to title: String, kind: ResultKind, landsOn destination: Destination) throws {
         try self.step("Search \"\(query)\" and open the \(kind.rawValue) result \"\(title)\"") {
@@ -65,7 +66,13 @@ struct SearchScreen: Screen {
         try self.step("Clear search, type \"\(letters)\" and get \"\(completion)\" after every letter") {
             let field = self.searchField
             let clearButton = field.buttons.firstMatch
-            clearButton.tap()
+            let clearButtonClosesSearch = self.usesSplitLayout
+            if clearButtonClosesSearch {
+                field.typeText(XCUIKeyboardKey.delete.rawValue)
+            }
+            else {
+                clearButton.tap()
+            }
             try #require(clearButton.waitForNonExistence(timeout: 5), "Search did not clear")
             for letter in letters {
                 field.typeText(String(letter))
@@ -150,5 +157,6 @@ struct SearchScreen: Screen {
 
     private func expectSearchClosed() throws {
         try #require(self.anyResult.waitForNonExistence(timeout: 5), "Search results are still showing after the drill-down")
+        try #require(!self.anyResult.waitForExistence(timeout: self.reopenTimeout), "Search opened again after going back to Home")
     }
 }

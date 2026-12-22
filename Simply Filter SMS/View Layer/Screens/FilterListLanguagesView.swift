@@ -152,7 +152,7 @@ struct FilterListLanguagesView: View {
 extension FilterListLanguagesView {
 
     @Observable
-    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
         private(set) var lastUpdated: String
         private var ruleCounts: [NLLanguage: Int]
         private(set) var nativeNames: [NLLanguage: String] = [:]
@@ -167,6 +167,7 @@ extension FilterListLanguagesView {
                 Log.debug("sheet changed, screen: \(oldValue) → \(self.sheetScreen)")
             }
         }
+        private let refreshDelay: Duration = .seconds(1)
         @ObservationIgnored private var networkStatusObserver: NSObjectProtocol?
         @ObservationIgnored private var filterListsObserver: NSObjectProtocol?
 
@@ -255,7 +256,7 @@ extension FilterListLanguagesView {
                         self?.isLoading = isOnline
                         if isOnline {
                             Log.debug("back online → refreshing")
-                            Task { @MainActor in
+                            Task {
                                 await self?.appManager.filterListManager.refreshFilterLists()
                                 self?.refresh()
                                 self?.isLoading = false
@@ -268,7 +269,7 @@ extension FilterListLanguagesView {
             self.filterListsObserver = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {
                     withAnimation {
-                        guard let self = self else { return }
+                        guard let self else { return }
                         self.refresh()
                         self.isLoading = false
                     }
@@ -294,7 +295,7 @@ extension FilterListLanguagesView {
 
         func updateFilters() async {
             Log.debug("pull to refresh")
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: self.refreshDelay)
             await self.appManager.filterListManager.refreshFilterLists()
             self.refresh()
         }
@@ -308,7 +309,7 @@ extension FilterListLanguagesView {
             Log.debug("search focus revealed, language: \(language.rawValue)")
             self.revealedLanguage = language
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                try? await Task.sleep(for: kSearchRevealDuration)
                 guard let self, self.revealedLanguage == language else { return }
                 self.revealedLanguage = nil
             }
@@ -316,16 +317,14 @@ extension FilterListLanguagesView {
 
         private func makeLanguages() -> [StatefulItem<NLLanguage>] {
             let filterListManager = self.appManager.filterListManager
-            var languages: [StatefulItem<NLLanguage>] = []
-            for language in filterListManager.filterListLanguages {
-                let statefulLanguage = StatefulItem<NLLanguage>(item: language,
-                                                                getter: filterListManager.isFilterListActive,
-                                                                setter: { [weak self] language, value in
-                    self?.setFilterListActive(for: language, value: value)
-                })
-                languages.append(statefulLanguage)
+            let setter: (NLLanguage, Bool) -> Void = { [weak self] language, value in
+                self?.setFilterListActive(for: language, value: value)
             }
-            return languages
+            return filterListManager.filterListLanguages.map { language in
+                return StatefulItem<NLLanguage>(item: language,
+                                                getter: filterListManager.isFilterListActive,
+                                                setter: setter)
+            }
         }
 
         private func makeNativeNames() -> [NLLanguage: String] {

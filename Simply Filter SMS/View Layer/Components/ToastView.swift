@@ -13,7 +13,7 @@ struct ToastView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.needsStackedLayout) private var needsStackedLayout
-    @ObservedObject var model: ViewModel
+    let model: ViewModel
     @State private var offset: CGFloat = -200
     @State private var isVisible = false
 
@@ -55,7 +55,7 @@ struct ToastView: View {
         .onTapGesture {
             self.performTap()
         }
-        .onReceive(model.$show) { show in
+        .onChange(of: self.model.show, initial: true) { _, show in
             withAnimation {
                 self.setShow(show)
             }
@@ -113,9 +113,6 @@ struct ToastView: View {
             } completion: {
                 self.hideAfterSlideOut()
             }
-            let callback = self.model.onHide
-            self.model.onHide = nil
-            callback?()
         }
     }
 
@@ -196,30 +193,34 @@ struct ToastView: View {
     }
 
     @MainActor
-    final class ViewModel: ObservableObject {
-        @Published var icon: String
-        @Published var iconColor: Color
-        @Published var title: String
-        @Published var subtitle: String
-        @Published var buttonTitle: String
-        @Published var onButtonTap: (() -> ())?
+    @Observable
+    class ViewModel {
+        private(set) var icon: String
+        private(set) var iconColor: Color
+        private(set) var title: String
+        private(set) var subtitle: String
+        private(set) var buttonTitle: String
+        private(set) var onButtonTap: (() -> ())?
         var onTap: (() -> Void)?
         private(set) var hasSeparateButtonAction: Bool
-        @Published var show: Bool {
+        var show: Bool {
+            willSet {
+                self.reportHiding(willShow: newValue)
+            }
             didSet {
-                if show {
-                    scheduleAutoHide()
+                if self.show {
+                    self.scheduleAutoHide()
                 } else {
-                    autoHideWork?.cancel()
-                    autoHideWork = nil
+                    self.autoHideTask?.cancel()
+                    self.autoHideTask = nil
                 }
             }
         }
-        var onHide: (() -> Void)?
-        var visibleFrame: CGRect = .zero
+        @ObservationIgnored var onHide: (() -> Void)?
+        @ObservationIgnored var visibleFrame: CGRect = .zero
 
-        private var currentTimeout: TimeInterval?
-        private var autoHideWork: DispatchWorkItem?
+        @ObservationIgnored private var currentTimeout: TimeInterval?
+        @ObservationIgnored private var autoHideTask: Task<Void, Never>?
 
         init(toast: Toast) {
             self.icon = toast.icon
@@ -257,17 +258,24 @@ struct ToastView: View {
             }
         }
 
+        private func reportHiding(willShow: Bool) {
+            guard self.show && !willShow else { return }
+            let onHide = self.onHide
+            self.onHide = nil
+            onHide?()
+        }
+
         private func scheduleAutoHide() {
-            autoHideWork?.cancel()
-            guard let timeout = currentTimeout else { return }
-            let work = DispatchWorkItem { [weak self] in
+            self.autoHideTask?.cancel()
+            guard let timeout = self.currentTimeout else { return }
+            self.autoHideTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(timeout))
+                guard !Task.isCancelled else { return }
                 Log.debug("toast timed out, timeout: \(duration: timeout) → hiding")
                 withAnimation {
                     self?.show = false
                 }
             }
-            autoHideWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + timeout, execute: work)
         }
     }
 
@@ -579,7 +587,7 @@ private struct ToastActionButtonStyle: ViewModifier {
 
 #Preview {
     let model = ToastView.ViewModel(toast: .filterListsUpdated(.aiFilteringLanguage))
-    NavigationView {
+    NavigationStack {
         List {
             Button("Tap me") {
                 model.show = true

@@ -10,3 +10,7 @@ Real messages always have a sender, so skipping sender checks for an empty sende
 2. Make the sender required in Filter Tester, and have Siri ask for one.
 
 Found by Filter Tester's regression test; meanwhile that test checks the blank-sender path with the Links rule, which looks only at the message.
+
+## Block List can stop responding after typing on a Mac keyboard
+
+Seen twice on the iPhone 18 Pro simulator (2026-12-22): after a letter typed on the Mac keyboard in a row, Return and taps did nothing until leaving the screen. Not reproduced since, by tests or by hand, on 4.0.6 or the rewrite. If it happens again, leave the app stuck and inspect it.

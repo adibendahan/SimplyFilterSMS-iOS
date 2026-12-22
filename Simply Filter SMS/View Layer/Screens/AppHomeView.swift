@@ -36,8 +36,6 @@ struct AppHomeView: View {
     @State private var dynamicEmojis: [String: String] = [:]
     @State private var selectedScreen: Screen? = nil
 
-    private let pendingScreenDelay: Duration = .milliseconds(100)
-
     init(model: ViewModel) {
         _model = State(initialValue: model)
     }
@@ -208,7 +206,7 @@ struct AppHomeView: View {
             }
             if let pending {
                 Task {
-                    try? await Task.sleep(for: self.pendingScreenDelay)
+                    try? await Task.sleep(for: kNextScreenDelay)
                     guard self.model.pendingScreenAfterDismiss == pending else { return }
                     self.model.pendingScreenAfterDismiss = nil
                     if pending.opensFromHomeList {
@@ -667,7 +665,7 @@ private enum SearchMotion {
 extension AppHomeView {
     
     @Observable
-    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
         private(set) var filters: [Filter]
         private(set) var title: String
         private(set) var hasActiveFilterLists: Bool
@@ -731,9 +729,9 @@ extension AppHomeView {
         private(set) var searchDetailID = UUID()
         private(set) var revealedSmartFilter: SmartFilterType?
         @ObservationIgnored lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
-                                                       onOpen: { [weak self] result in
-                                                           self?.openSearchResult(result)
-                                                       })
+                                                                           onOpen: { [weak self] result in
+                                                                               self?.openSearchResult(result)
+                                                                           })
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             let hasActiveFilterLists = appManager.filterListManager.hasActiveFilterLists
@@ -905,7 +903,7 @@ extension AppHomeView {
             Log.debug("search focus revealed, smart filter: \(rule)")
             self.revealedSmartFilter = rule
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                try? await Task.sleep(for: kSearchRevealDuration)
                 guard let self, self.revealedSmartFilter == rule else { return }
                 self.revealedSmartFilter = nil
             }
@@ -984,7 +982,6 @@ extension AppHomeView {
             self.presentNextScreen()
         }
 
-        @MainActor
         func appBecameActive() {
             self.startIfNeeded()
             self.appManager.schedulingManager.refreshInactivityReminder()
@@ -1005,7 +1002,7 @@ extension AppHomeView {
         }
 
         private func markWhatsNewSeen() {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
             defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
@@ -1027,7 +1024,7 @@ extension AppHomeView {
             guard self.isReplacingSheetForLaunch else { return false }
             self.isReplacingSheetForLaunch = false
             Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await Task.sleep(for: kNextScreenDelay)
                 self?.presentNextScreen()
             }
             return true
@@ -1110,7 +1107,7 @@ extension AppHomeView {
         }
 
         func tryShowInactivityNotification() {
-            Task { @MainActor [weak self] in
+            Task { [weak self] in
                 guard let self,
                       await self.appManager.schedulingManager.shouldShowInactivityNotificationAlert() else { return }
                 guard self.isHomeIdle else {
@@ -1134,7 +1131,7 @@ extension AppHomeView {
         }
 
         func tryRequestReview() -> Bool {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let didPrompt = defaultsManager.didPromptForReview
             let daysSinceInstall = defaultsManager.installDate.daysBetween(date: Date())
             let session = defaultsManager.sessionCounter
@@ -1191,12 +1188,13 @@ extension AppHomeView {
         
         private func makeRules() -> [StatefulItem<SmartFilterType>] {
             let smartFilterManager = self.appManager.smartFilterManager
+            let setter: (SmartFilterType, Bool) -> Void = { [weak self] rule, value in
+                self?.setSmartFilterActive(for: rule, value: value)
+            }
             let rules = smartFilterManager.smartFilterTypes.map { rule in
-                StatefulItem<SmartFilterType>(item: rule,
-                                              getter: smartFilterManager.isSmartFilterActive,
-                                              setter: { [weak self] rule, value in
-                    self?.setSmartFilterActive(for: rule, value: value)
-                })
+                return StatefulItem<SmartFilterType>(item: rule,
+                                                     getter: smartFilterManager.isSmartFilterActive,
+                                                     setter: setter)
             }
             return rules.sorted(by: { $0.id.sortIndex < $1.id.sortIndex })
         }

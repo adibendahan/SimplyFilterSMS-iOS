@@ -8,6 +8,22 @@
 import Foundation
 import OSLog
 
+protocol LogWriter: Sendable {
+    func write(_ text: String, level: OSLogType, source: String)
+}
+
+struct SystemLogWriter: LogWriter {
+
+    func write(_ text: String, level: OSLogType, source: String) {
+        self.logger.log(level: level, "\(text, privacy: .public)")
+    }
+
+
+    //MARK: - Private -
+    private let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
+                                category: ProcessInfo.processInfo.processName)
+}
+
 enum Log {
 
     
@@ -17,8 +33,9 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().text, file: file, function: function, line: line)
-        self.logger.debug("\(text, privacy: .public)")
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().text, source: source, line: line)
+        self.write(text, level: .debug, source: source)
     }
 
     static func error(_ message: @autoclosure () -> Message,
@@ -27,11 +44,9 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
-        self.logger.error("\(text, privacy: .public)")
-        #if DEBUG
-        self.notifyPersistedLine(source: self.source(file: file, function: function))
-        #endif // DEBUG
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().persistedText, error: error, source: source, line: line)
+        self.write(text, level: .error, source: source)
     }
 
     static func fault(_ message: @autoclosure () -> Message,
@@ -40,20 +55,16 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
-        self.logger.fault("\(text, privacy: .public)")
-        #if DEBUG
-        self.notifyPersistedLine(source: self.source(file: file, function: function))
-        #endif // DEBUG
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().persistedText, error: error, source: source, line: line)
+        self.write(text, level: .fault, source: source)
     }
 
-    #if DEBUG
-    static func observePersistedLines(_ observer: @escaping @Sendable (String) -> Void) {
-        self.persistedLineObserver.withLock { storedObserver in
-            storedObserver = observer
+    static func use(_ writer: LogWriter) {
+        self.currentWriter.withLock { currentWriter in
+            currentWriter = writer
         }
     }
-    #endif // DEBUG
 
 
     //MARK: - Message -
@@ -176,19 +187,14 @@ enum Log {
 
 
     //MARK: - Private -
-    #if DEBUG
-    private static let persistedLineObserver = OSAllocatedUnfairLock<(@Sendable (String) -> Void)?>(initialState: nil)
+    private static let currentWriter = OSAllocatedUnfairLock<LogWriter>(initialState: SystemLogWriter())
 
-    private static func notifyPersistedLine(source: String) {
-        let observer = self.persistedLineObserver.withLock { storedObserver in
-            return storedObserver
+    private static func write(_ text: String, level: OSLogType, source: String) {
+        let writer = self.currentWriter.withLock { currentWriter in
+            return currentWriter
         }
-        observer?(source)
+        writer.write(text, level: level, source: source)
     }
-    #endif // DEBUG
-
-    private static let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
-                                       category: ProcessInfo.processInfo.processName)
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -237,11 +243,9 @@ enum Log {
 
     private static func text(_ message: String,
                              error: Error? = nil,
-                             file: String,
-                             function: String,
+                             source: String,
                              line: Int) -> String {
 
-        let source = self.source(file: file, function: function)
         let text = "[\(source):\(line)] \(message)"
 
         guard let error else { return text }

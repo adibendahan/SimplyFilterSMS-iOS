@@ -12,6 +12,11 @@ import XCUIAutomation
 struct CommunityListsScreen: Screen {
     let app: XCUIApplication
 
+    static let viewModel = "CommunityListsView.ViewModel"
+    static let rowViewModel = "CommunityListRowView.ViewModel"
+    static let subscribeViewModel = "AddCommunityListView.ViewModel"
+    static let refusedLinkError = "FilterListService.fetch"
+
     private let downloadTimeout: TimeInterval = 20
 
     func turnOn(_ name: String) throws {
@@ -54,11 +59,6 @@ struct CommunityListsScreen: Screen {
         self.recordOpening(of: Self.viewModel)
         return try self.openSubscribeFromURLHere()
     }
-
-    static let viewModel = "CommunityListsView.ViewModel"
-    static let rowViewModel = "CommunityListRowView.ViewModel"
-    static let subscribeViewModel = "AddCommunityListView.ViewModel"
-    static let refusedLinkError = "FilterListService.fetch"
 
     func open() throws {
         try self.step("Open Community Lists") {

@@ -11,7 +11,7 @@ import Observation
 
 @MainActor
 @Observable
-final class RegressionProbe {
+class RegressionProbe {
     static let shared = RegressionProbe()
 
     let isEnabled: Bool
@@ -35,9 +35,7 @@ final class RegressionProbe {
     //MARK: - Public API -
     func start() {
         guard self.isEnabled else { return }
-        Log.observePersistedLines { source in
-            RegressionProbe.recordFromAnyThread(.loggedError, subject: source, change: 1)
-        }
+        Log.use(ProbeLogWriter())
         Log.debug("regression probe on")
     }
 

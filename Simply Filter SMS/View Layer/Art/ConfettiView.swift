@@ -18,7 +18,7 @@ struct ConfettiView: UIViewRepresentable {
     func updateUIView(_ uiView: ConfettiUIView, context: Context) {}
 }
 
-final class ConfettiUIView: UIView {
+class ConfettiUIView: UIView {
     private let emitter = CAEmitterLayer()
     private let birthRate: Float
     private let lifetime: Float
@@ -58,8 +58,9 @@ final class ConfettiUIView: UIView {
         emitter.emitterCells = colors.map { makeCell(color: $0) }
         layer.addSublayer(emitter)
 
-        let stopDelay = Double(lifetime) + 0.5
-        DispatchQueue.main.asyncAfter(deadline: .now() + stopDelay) { [weak self] in
+        let stopDelay: Duration = .seconds(Double(lifetime) + 0.5)
+        Task { [weak self] in
+            try? await Task.sleep(for: stopDelay)
             self?.emitter.birthRate = 0
         }
     }

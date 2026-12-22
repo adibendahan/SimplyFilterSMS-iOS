@@ -11,7 +11,7 @@ class TipJarManager: TipJarManagerProtocol {
     private(set) var products: [Product] = []
     private(set) var isLoadingProducts: Bool = true
 
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private let updatesTask: Task<Void, Never>
 
     init(defaultsManager: DefaultsManagerProtocol) {

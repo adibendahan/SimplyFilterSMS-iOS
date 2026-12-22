@@ -27,8 +27,6 @@ struct StayReachableView: View {
     @FocusState private var focusedField: FieldFocus?
     @State private var headerCollapse: CGFloat = 0
 
-    private let focusDelay: Duration = .milliseconds(700)
-
     init(model: ViewModel) {
         _model = State(initialValue: model)
     }
@@ -113,7 +111,7 @@ struct StayReachableView: View {
         }
         .onAppear {
             Task {
-                try? await Task.sleep(for: self.focusDelay)
+                try? await Task.sleep(for: kKeyboardFocusDelay)
                 guard let firstSection = self.model.sections.first, firstSection.trimmedText(.firstName).isEmpty else { return }
                 self.focusedField = FieldFocus(sectionID: firstSection.id, field: .firstName)
             }
@@ -278,7 +276,7 @@ extension StayReachableView {
     typealias Field = StayReachableField
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var sections: [LanguageSection]
         var sectionToConfirm: LanguageSection?
         let appLanguage: Locale.LanguageCode
@@ -482,19 +480,19 @@ extension StayReachableView {
             self.sections.removeAll { $0.id == section.id }
         }
 
-        func confirmRemoval(of section: LanguageSection) {
-            self.sectionToConfirm = nil
-            self.removeSection(section)
-            self.appManager.stayReachableManager.delete(section, keepingFiltersOf: self.sections)
-            self.existingFilters = self.appManager.persistenceManager.fetchFilterRecords()
-        }
-
         func requestRemoval(of section: LanguageSection) {
             if self.hasSavedFilters(section) {
                 self.sectionToConfirm = section
             } else {
                 self.removeSection(section)
             }
+        }
+
+        func confirmRemoval(of section: LanguageSection) {
+            self.sectionToConfirm = nil
+            self.removeSection(section)
+            self.appManager.stayReachableManager.delete(section, keepingFiltersOf: self.sections)
+            self.existingFilters = self.appManager.persistenceManager.fetchFilterRecords()
         }
 
         func addFilters() {

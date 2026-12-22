@@ -134,7 +134,7 @@ struct EnableExtensionView: View {
 extension EnableExtensionView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         let steps: [any EnableExtensionStepProtocol]
         let title: String
         let description: String

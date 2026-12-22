@@ -229,7 +229,8 @@ private struct StrokeRippleOnTapModifier: ViewModifier {
         let ripple = UUID()
         self.tapCount += 1
         self.ripples.append(ripple)
-        DispatchQueue.main.asyncAfter(deadline: .now() + RippleMotion.lifetime) {
+        Task {
+            try? await Task.sleep(for: .seconds(RippleMotion.lifetime))
             self.ripples.removeAll { $0 == ripple }
         }
     }
@@ -250,7 +251,8 @@ private struct BounceOnAppearModifier: ViewModifier {
             .symbolEffect(.bounce, value: self.bounceTrigger)
             .onChange(of: self.isShown) { _, isShown in
                 guard isShown, !self.reduceMotion else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + self.delay) {
+                Task {
+                    try? await Task.sleep(for: .seconds(self.delay))
                     self.bounceTrigger += 1
                 }
             }

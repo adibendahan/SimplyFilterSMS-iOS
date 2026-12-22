@@ -107,9 +107,9 @@ private struct SearchFieldRequestApplier: ViewModifier {
 @MainActor
 private enum HomeSearchMotion {
     static let reveal = Animation.easeOut(duration: 0.22)
-    static let closeAfterDrillDown: TimeInterval = 0.5
-    static let suggestionsTapHold: TimeInterval = 0.5
-    static let typingDebounce: TimeInterval = 0.25
+    static let resultsHoldAfterDrillDown: Duration = .milliseconds(500)
+    static let suggestionsTapHold: Duration = .milliseconds(500)
+    static let typingDebounce: Duration = .milliseconds(250)
     static let resultsTransition = AnyTransition.asymmetric(insertion: .motion(.opacity.combined(with: .offset(y: 6))),
                                                             removal: .identity)
 }
@@ -119,7 +119,7 @@ private enum HomeSearchMotion {
 extension HomeSearchModifier {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var query: String = "" {
             didSet {
                 guard oldValue != self.query, !self.isHoldingResults else { return }
@@ -142,7 +142,7 @@ extension HomeSearchModifier {
         @ObservationIgnored private var typedQuery = ""
         @ObservationIgnored private var awaitedCompletion: String?
         @ObservationIgnored private var isSettingQuery = false
-        @ObservationIgnored private var pendingResultsUpdate: DispatchWorkItem?
+        @ObservationIgnored private var pendingResultsUpdate: Task<Void, Never>?
         private let onOpen: (SearchResult) -> Void
         @ObservationIgnored lazy var results = SearchResultsView.ViewModel(appManager: self.appManager,
                                                                            onSelect: { [weak self] result in
@@ -236,11 +236,11 @@ extension HomeSearchModifier {
                 self.results.update(query: query)
                 return
             }
-            let update = DispatchWorkItem { [weak self] in
+            self.pendingResultsUpdate = Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.typingDebounce)
+                guard !Task.isCancelled else { return }
                 self?.results.update(query: query)
             }
-            self.pendingResultsUpdate = update
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.typingDebounce, execute: update)
         }
 
         private func completionForTyping(_ typed: String) -> String? {
@@ -279,7 +279,8 @@ extension HomeSearchModifier {
             guard self.query.isEmpty else { return }
             let hold = UUID()
             self.suggestionsHold = hold
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.suggestionsTapHold) { [weak self] in
+            Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.suggestionsTapHold)
                 guard let self, self.suggestionsHold == hold else { return }
                 Log.debug("search suggestions released after losing focus")
                 self.suggestionsHold = nil
@@ -288,11 +289,13 @@ extension HomeSearchModifier {
 
         private func closeAfterDrillDown() {
             self.isHoldingResults = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.closeAfterDrillDown) { [weak self] in
+            self.close()
+            Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.resultsHoldAfterDrillDown)
                 guard let self, self.isHoldingResults else { return }
-                Log.debug("search closed behind drill-down, query: \(self.results.query)")
+                Log.debug("search results released behind drill-down, query: \(self.results.query)")
                 self.isHoldingResults = false
-                self.close()
+                self.results.update(query: "")
             }
         }
     }

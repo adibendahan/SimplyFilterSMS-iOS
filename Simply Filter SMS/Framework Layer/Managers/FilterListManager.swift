@@ -255,7 +255,7 @@ class FilterListManager: FilterListManagerProtocol {
                     self.updateFilterListsOnNextOnline()
                     return
                 }
-                Task(priority: .background) { @MainActor in
+                Task(priority: .background) {
                     await self.refreshFilterLists()
                     self.finishFilterListsUpdate()
                 }
@@ -290,7 +290,7 @@ class FilterListManager: FilterListManagerProtocol {
     private func updateFilterListsOnNextOnline() {
         guard self.networkStatusTask == nil else { return }
         let networkStatusChanges = NotificationCenter.default.notifications(named: .networkStatusChange)
-        self.networkStatusTask = Task { @MainActor [weak self] in
+        self.networkStatusTask = Task { [weak self] in
             for await notification in networkStatusChanges {
                 guard let networkStatus = notification.object as? NetworkStatus, networkStatus == .online else { continue }
                 guard let self else { return }

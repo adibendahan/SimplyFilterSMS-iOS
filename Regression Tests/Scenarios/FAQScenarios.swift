@@ -22,7 +22,7 @@ struct FAQScenarios {
 
         try app.faq.close()
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
-        try app.probe.expect(.alive(FAQScreen.helpViewModel), toBe: 0)
+        try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 0)
         try app.finish()
     }
 
@@ -59,7 +59,7 @@ struct FAQScenarios {
 
         try app.faq.closeDuringSearch()
         try app.probe.expect(.alive(FAQScreen.viewModel), toBe: 0)
-        try app.probe.expect(.alive(FAQScreen.helpViewModel), toBe: 0)
+        try app.probe.expect(.alive(HelpScreen.viewModel), toBe: 0)
         try app.finish()
     }
 }

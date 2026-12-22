@@ -231,7 +231,7 @@ struct AboutView: View {
 extension AboutView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var composeMailScreen: Bool = false {
             didSet {
                 guard oldValue != self.composeMailScreen else { return }

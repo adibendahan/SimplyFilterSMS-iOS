@@ -119,7 +119,7 @@ struct CountryListView: View {
 extension CountryListView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var searchQuery: String = "" {
             didSet { updateFilteredEntries() }
         }
@@ -128,9 +128,9 @@ extension CountryListView {
 
         private let rule: SmartFilterType
         private var selectedCodes: Set<String> = []
-        private var allEntries: [CallingCodeEntry] = []
-        private var localizedNames: [String: [String]] = [:]
-        private var localeLanguageRegions: Set<String> = []
+        @ObservationIgnored private var allEntries: [CallingCodeEntry] = []
+        @ObservationIgnored private var localizedNames: [String: [String]] = [:]
+        @ObservationIgnored private var localeLanguageRegions: Set<String> = []
 
         init(rule: SmartFilterType = .countryAllowlist,
              appManager: AppManagerProtocol = AppManager.shared) {

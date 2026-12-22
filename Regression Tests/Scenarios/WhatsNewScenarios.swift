@@ -30,10 +30,10 @@ struct WhatsNewScenarios {
 
         try app.whatsNew.leaveATip()
         try app.probe.expect(.alive(WhatsNewScreen.viewModel), toBe: 0)
-        try app.probe.expect(.alive(WhatsNewScreen.tipJarViewModel), toBe: 1)
+        try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 1)
 
         try app.whatsNew.closeTipJar()
-        try app.probe.expect(.alive(WhatsNewScreen.tipJarViewModel), toBe: 0)
+        try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 0)
         try app.finish()
     }
 }

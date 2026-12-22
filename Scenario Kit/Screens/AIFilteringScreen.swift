@@ -12,6 +12,8 @@ import XCTest
 struct AIFilteringScreen: Screen {
     let app: XCUIApplication
 
+    static let viewModel = "FilterListLanguagesView.ViewModel"
+
     private let downloadTimeout: TimeInterval = 20
 
     func turnOn(_ language: Language) throws {
@@ -25,9 +27,6 @@ struct AIFilteringScreen: Screen {
             try self.setLanguage(language, isOn: false)
         }
     }
-
-    static let viewModel = "FilterListLanguagesView.ViewModel"
-    static let improveViewModel = "EnableExtensionView.ViewModel"
 
     func open() throws {
         try self.step("Open AI Filtering") {
@@ -85,7 +84,7 @@ struct AIFilteringScreen: Screen {
             try self.swipe(self.app.collectionViews.firstMatch, .up, until: row)
             row.tap()
             try #require(self.improveCancelButton.waitForExistence(timeout: 5), "Improve AI Filtering did not open")
-            self.recordOpening(of: Self.improveViewModel)
+            self.recordOpening(of: HelpScreen.enableFilteringViewModel)
         }
     }
 
@@ -96,6 +95,7 @@ struct AIFilteringScreen: Screen {
             try #require(self.app.navigationBars["AI Filtering"].waitForExistence(timeout: 5), "AI Filtering is not shown after Improve AI Filtering closed")
         }
     }
+
 
     //MARK: - Private -
     private var improveCancelButton: XCUIElement {

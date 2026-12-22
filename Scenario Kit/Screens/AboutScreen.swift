@@ -12,7 +12,6 @@ struct AboutScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "AboutView.ViewModel"
-    static let tipJarViewModel = "TipJarView.ViewModel"
 
     private var closeButton: XCUIElement {
         return self.app.buttons["AboutView.closeButton"].firstMatch
@@ -126,7 +125,7 @@ struct AboutScreen: Screen {
             try self.swipe(self.aboutList, .up, until: self.tipJarRow)
             self.tipJarRow.tap()
             try #require(self.tipJarCloseButton.waitForExistence(timeout: 5), "Tip Jar did not open")
-            self.recordOpening(of: Self.tipJarViewModel)
+            self.recordOpening(of: TipJarScreen.viewModel)
         }
     }
 

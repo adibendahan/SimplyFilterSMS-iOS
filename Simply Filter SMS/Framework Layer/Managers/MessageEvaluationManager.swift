@@ -10,7 +10,7 @@ import CoreData
 import IdentityLookup
 import NaturalLanguage
 
-final class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sendable {
+class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sendable {
 
     //MARK: - Initialization -
 

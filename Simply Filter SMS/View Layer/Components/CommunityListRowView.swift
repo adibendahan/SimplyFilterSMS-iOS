@@ -167,7 +167,7 @@ struct CommunityListDetails: View {
 extension CommunityListRowView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         let id: String
         private(set) var communityList: CommunityListItem
         private(set) var isActive: Bool

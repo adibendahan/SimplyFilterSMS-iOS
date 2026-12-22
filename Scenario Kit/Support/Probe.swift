@@ -46,8 +46,8 @@ struct Probe {
 
     static let simulatorLaunchErrors: Set<String> = ["SchedulingManager.scheduleFilterListsProcessing", "NetworkSyncManager.init"]
     static let appLifetimeViewModels: Set<String> = ["AppHomeView.ViewModel", "HomeSearchModifier.ViewModel", "SearchResultsView.ViewModel", "OverlayWindowModifier.ViewModel"]
-    static let detailColumnViewModels: Set<String> = ["FiltersView.ViewModel", "CommunityListsView.ViewModel", "FilterListLanguagesView.ViewModel"]
-    static let rowViewModels: Set<String> = ["FilterRowView.ViewModel", "CommunityListRowView.ViewModel"]
+    static let detailColumnViewModels: Set<String> = [FilterListScreen.viewModel, CommunityListsScreen.viewModel, AIFilteringScreen.viewModel]
+    static let rowViewModels: Set<String> = ["FilterRowView.ViewModel", CommunityListsScreen.rowViewModel]
 
     private let settleTimeout: TimeInterval = 5
     private let loggedErrorPrefix = "loggedErrors."
@@ -65,14 +65,12 @@ struct Probe {
 
     func expect(_ counter: ProbeCounter, toBe expected: Int) throws {
         let element = try self.probeElement()
-        let reachedExpected = NSPredicate { _, _ in
+        let reachedExpected = XCTWaiter.isMet(within: self.settleTimeout) {
             let counts = Probe.counts(in: element.value as? String)
             return counts[counter.key, default: 0] == expected
         }
-        let expectation = XCTNSPredicateExpectation(predicate: reachedExpected, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: self.settleTimeout)
         let report = element.value as? String ?? ""
-        try #require(result == .completed, "Probe \(counter) is not \(expected); the probe reads \"\(report)\"")
+        try #require(reachedExpected, "Probe \(counter) is not \(expected); the probe reads \"\(report)\"")
     }
 
     func settledCount(of counter: ProbeCounter) throws -> Int {
@@ -103,15 +101,13 @@ struct Probe {
     func expectNothingLeftBehind(startedAtLaunch: [String: Int], openings: [String: Int], isSplitLayout: Bool) throws {
         let element = try self.probeElement()
         var problems: [String] = []
-        let isClean = NSPredicate { _, _ in
+        let isClean = XCTWaiter.isMet(within: self.finishTimeout) {
             let counts = Probe.counts(in: element.value as? String)
             problems = self.leftovers(in: counts, isSplitLayout: isSplitLayout) + self.extraStarts(in: counts, since: startedAtLaunch, openings: openings)
             return problems.isEmpty
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isClean, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: self.finishTimeout)
         let report = element.value as? String ?? ""
-        try #require(result == .completed, "Back on Home: \(problems.sorted()); test openings \(openings); the probe reads \"\(report)\"")
+        try #require(isClean, "Back on Home: \(problems.sorted()); test openings \(openings); the probe reads \"\(report)\"")
     }
 
     func expectNoErrorsLogged(except allowed: Set<String> = Probe.simulatorLaunchErrors) throws {

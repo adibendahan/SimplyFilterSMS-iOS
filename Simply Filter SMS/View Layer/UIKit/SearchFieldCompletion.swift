@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class SearchFieldCompletion: NSObject {
+class SearchFieldCompletion: NSObject {
     let typed: String
     let addition: String
 

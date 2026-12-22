@@ -27,6 +27,9 @@ struct FilterListScreen: Screen {
     let app: XCUIApplication
     let kind: Kind
 
+    static let viewModel = "FiltersView.ViewModel"
+    static let editorViewModel = "FilterEditorView.ViewModel"
+
     func add(_ text: String,
              folder: Folder? = nil,
              target: Target = .all,
@@ -89,8 +92,6 @@ struct FilterListScreen: Screen {
             self.backToHome()
         }
     }
-
-    static let editorViewModel = "FilterEditorView.ViewModel"
 
     func openAddFilter() throws {
         try self.step("Open Add Filter on the \(self.kind.rawValue) list") {
@@ -159,8 +160,6 @@ struct FilterListScreen: Screen {
         }
     }
 
-    static let viewModel = "FiltersView.ViewModel"
-
     func editInPlace(_ text: String, to newText: String) throws {
         try self.step("Change \(self.kind.rawValue) filter \"\(text)\" to \"\(newText)\" in its row") {
             try self.openList()
@@ -222,6 +221,7 @@ struct FilterListScreen: Screen {
         try #require(self.app.buttons[.addFilterButton].firstMatch.waitForExistence(timeout: 5), "The empty state did not come back")
         self.backToHome()
     }
+
 
     //MARK: - Private -
     private func openList() throws {

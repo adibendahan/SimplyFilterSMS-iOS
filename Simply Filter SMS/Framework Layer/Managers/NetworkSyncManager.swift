@@ -30,7 +30,8 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         }
         networkMonitor.start(queue: queue)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
             guard let self, !self.firstStatusHandlers.isEmpty else { return }
             Log.debug("first network status timed out, handlers: \(self.firstStatusHandlers.count) → drained")
             let handlers = self.firstStatusHandlers

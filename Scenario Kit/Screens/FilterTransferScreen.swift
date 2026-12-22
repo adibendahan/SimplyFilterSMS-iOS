@@ -12,6 +12,8 @@ import XCUIAutomation
 struct FilterTransferScreen: Screen {
     let app: XCUIApplication
 
+    static let viewModel = "FilterTransferPreviewView.ViewModel"
+
     private let saveToFiles = "Save to Files"
 
     private var confirmButton: XCUIElement {
@@ -50,8 +52,6 @@ struct FilterTransferScreen: Screen {
             try #require(self.confirmButton.waitForNonExistence(timeout: 8), "Import Filters did not close")
         }
     }
-
-    static let viewModel = "FilterTransferPreviewView.ViewModel"
 
     func chooseImportFile(named fileName: String) throws {
         try self.openFilterTool(.importFilters)

@@ -244,7 +244,7 @@ private struct BottomActionBar<Bar: View>: ViewModifier {
 extension WhatsNewView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         struct ReleaseSection: Identifiable {
             let release: String
             let title: String
@@ -273,7 +273,7 @@ extension WhatsNewView {
         }
 
         func markAsSeen() {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
             defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion

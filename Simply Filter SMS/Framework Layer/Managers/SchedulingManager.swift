@@ -78,7 +78,7 @@ class SchedulingManager: SchedulingManagerProtocol {
     }
     
     func refreshInactivityReminder() {
-        Task { @MainActor in
+        Task {
             await self.cancelInactivityReminder()
             
             let alertsAreAllowed = await self.alertsAreAllowed
@@ -165,7 +165,7 @@ class SchedulingManager: SchedulingManagerProtocol {
     //MARK: - Private -
     private let filterListManager: FilterListManagerProtocol
     private let userNotificationCenterService: UserNotificationCenterServiceProtocol
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private var filtersStateObserver: NSObjectProtocol?
     
     private var alertsAreAllowed: Bool {

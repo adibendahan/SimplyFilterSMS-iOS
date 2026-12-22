@@ -13,7 +13,7 @@ protocol UserNotificationCenterServiceProtocol: AnyObject, Sendable {
     func cancelPendingNotification(withIdentifier identifier: String) async
 }
 
-final class UserNotificationCenterService: UserNotificationCenterServiceProtocol, @unchecked Sendable {
+class UserNotificationCenterService: UserNotificationCenterServiceProtocol, @unchecked Sendable {
     
     //MARK: - Initialization -
     init(notificationCenter: UNUserNotificationCenter = .current()) {

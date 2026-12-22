@@ -73,11 +73,9 @@ struct AccentColorScreen: Screen {
     //MARK: - Private -
     private func expectReset(isEnabled: Bool) throws {
         let resetButton = self.resetButton
-        let isInState = NSPredicate { _, _ in
+        let isInState = XCTWaiter.isMet(within: 5) {
             return resetButton.exists && resetButton.isEnabled == isEnabled
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isInState, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "Reset to Default is not \(isEnabled ? "enabled" : "disabled")")
+        try #require(isInState, "Reset to Default is not \(isEnabled ? "enabled" : "disabled")")
     }
 }

@@ -18,7 +18,6 @@ struct TipJarScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "TipJarView.ViewModel"
-    static let enableFilteringViewModel = "EnableExtensionView.ViewModel"
     private let tipJarLink = URL(string: "simplyfiltersms://tip-jar")!
 
     private var menuItem: XCUIElement {
@@ -50,7 +49,7 @@ struct TipJarScreen: Screen {
             self.app.open(self.tipJarLink)
             let setupCancel = self.app.buttons[.cancelButton].firstMatch
             try #require(setupCancel.waitForExistence(timeout: 15), "First-run setup did not open before Tip Jar")
-            self.recordOpening(of: Self.enableFilteringViewModel)
+            self.recordOpening(of: HelpScreen.enableFilteringViewModel)
             try #require(!self.option(.coffee).exists, "Tip Jar opened over first-run setup")
             setupCancel.tap()
             try #require(self.option(.coffee).waitForExistence(timeout: 10), "Tip Jar did not open after first-run setup closed")
@@ -61,12 +60,10 @@ struct TipJarScreen: Screen {
     func expectTipsLoaded() throws {
         try self.step("Expect the tips to load") {
             let option = self.option(.coffee)
-            let isLoaded = NSPredicate { _, _ in
+            let isLoaded = XCTWaiter.isMet(within: 10) {
                 return option.exists && option.isEnabled
             }
-            let expectation = XCTNSPredicateExpectation(predicate: isLoaded, object: nil)
-            let result = XCTWaiter.wait(for: [expectation], timeout: 10)
-            try #require(result == .completed, "The tips did not finish loading")
+            try #require(isLoaded, "The tips did not finish loading")
         }
     }
 
@@ -81,12 +78,10 @@ struct TipJarScreen: Screen {
             let caption = self.app.staticTexts.matching(isCaption).firstMatch
             try #require(caption.waitForExistence(timeout: 5), "The caption did not change to \(tip.rawValue)")
             let tipButton = self.tipButton
-            let showsPrice = NSPredicate { _, _ in
+            let showsPrice = XCTWaiter.isMet(within: 5) {
                 return tipButton.exists && tipButton.label == "Tip \(price)"
             }
-            let expectation = XCTNSPredicateExpectation(predicate: showsPrice, object: nil)
-            let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-            try #require(result == .completed, "The tip button reads \"\(tipButton.label)\" instead of \"Tip \(price)\"")
+            try #require(showsPrice, "The tip button reads \"\(tipButton.label)\" instead of \"Tip \(price)\"")
         }
     }
 

@@ -161,7 +161,7 @@ enum HelpFAQ: String, CaseIterable, Hashable {
 extension FAQView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         private(set) var expandedFAQs: Set<HelpFAQ> = []
         var searchQuery: String = "" {
             didSet {
@@ -191,7 +191,7 @@ extension FAQView {
             self.setExpanded(item, open: true)
             self.revealedFAQ = item
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                try? await Task.sleep(for: kSearchRevealDuration)
                 guard let self, self.revealedFAQ == item else { return }
                 self.revealedFAQ = nil
             }

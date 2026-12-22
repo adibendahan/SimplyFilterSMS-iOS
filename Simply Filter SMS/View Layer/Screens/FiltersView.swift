@@ -258,7 +258,7 @@ struct FiltersView: View {
 extension FiltersView {
     
     @Observable
-    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
         private(set) var filters: [Filter]
         private(set) var rowViewModels: [FilterRowView.ViewModel] = []
         let filterType: FilterType
@@ -305,9 +305,10 @@ extension FiltersView {
                 Log.debug("folder picker, shown: \(wasShown) → \(isShown)")
             }
         }
-        @ObservationIgnored private var filtersObserver: NSObjectProtocol?
         private(set) var newlyAddedFilter: Filter? = nil
         private(set) var revealedFilterID: UUID? = nil
+        private let newFilterDuration: Duration = .seconds(3)
+        @ObservationIgnored private var filtersObserver: NSObjectProtocol?
 
         var folderSections: [MessageFolder] {
             guard self.filterType == .deny else { return [] }
@@ -442,8 +443,9 @@ extension FiltersView {
 
         private func highlight(_ filter: Filter) {
             self.newlyAddedFilter = filter
+            let newFilterDuration = self.newFilterDuration
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(3))
+                try? await Task.sleep(for: newFilterDuration)
                 guard let self, self.newlyAddedFilter == filter else { return }
                 self.newlyAddedFilter = nil
             }
@@ -458,7 +460,7 @@ extension FiltersView {
             Log.debug("search focus revealed, filter: \(uuid)")
             self.revealedFilterID = uuid
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                try? await Task.sleep(for: kSearchRevealDuration)
                 guard let self, self.revealedFilterID == uuid else { return }
                 self.revealedFilterID = nil
             }

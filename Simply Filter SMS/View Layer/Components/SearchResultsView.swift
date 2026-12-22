@@ -95,7 +95,7 @@ struct SearchResultsView: View {
 
 private enum SearchResultsMotion {
     static let update = Animation.smooth(duration: 0.3)
-    static let selectionHold: Double = 1.0
+    static let selectionHold: Duration = .seconds(1)
 }
 
 
@@ -116,7 +116,7 @@ extension SearchResultsView {
 extension SearchResultsView {
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         private(set) var query: String = ""
         private(set) var sections: [ResultSection] = []
         private(set) var recentQueries: [String] = []
@@ -182,10 +182,10 @@ extension SearchResultsView {
             Log.debug("result selected, kind: \(row.kind), title: \(row.title)")
             let rowID = row.id
             self.selectedRowID = rowID
-            DispatchQueue.main.asyncAfter(deadline: .now() + SearchResultsMotion.selectionHold) { [weak self] in
-                if self?.selectedRowID == rowID {
-                    self?.selectedRowID = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: SearchResultsMotion.selectionHold)
+                guard let self, self.selectedRowID == rowID else { return }
+                self.selectedRowID = nil
             }
             self.onSelect(row.result)
         }

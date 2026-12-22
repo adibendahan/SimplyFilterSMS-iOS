@@ -50,12 +50,10 @@ struct CountryListScreen: Screen {
 
     func expect(_ country: String, isAllowed: Bool) throws {
         let row = self.row(country)
-        let isInState = NSPredicate { _, _ in
+        let isInState = XCTWaiter.isMet(within: 5) {
             return row.exists && row.isSelected == isAllowed
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isInState, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "\(country) is \(isAllowed ? "not " : "")allowed")
+        try #require(isInState, "\(country) is \(isAllowed ? "not " : "")allowed")
     }
 
     func search(_ query: String, finds country: String, notFinding other: String) throws {

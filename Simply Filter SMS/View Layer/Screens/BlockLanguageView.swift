@@ -69,7 +69,7 @@ struct BlockLanguageView: View {
 extension BlockLanguageView {
 
     @Observable
-    final class ViewModel: BaseViewModel, Identifiable, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, Identifiable, PersistentStoreReloadRefreshing {
         let id = UUID()
         private(set) var languages: [NLLanguage]
         private let onAdded: ((Filter) -> Void)?

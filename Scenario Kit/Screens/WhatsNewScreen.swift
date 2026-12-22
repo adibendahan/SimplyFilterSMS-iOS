@@ -12,7 +12,6 @@ struct WhatsNewScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "WhatsNewView.ViewModel"
-    static let tipJarViewModel = "TipJarView.ViewModel"
 
     private var menuItem: XCUIElement {
         return self.app.images["sparkles"].firstMatch
@@ -57,7 +56,7 @@ struct WhatsNewScreen: Screen {
             self.leaveATipButton.tap()
             try #require(self.continueButton.waitForNonExistence(timeout: 5), "What's New did not close")
             try #require(self.tipJarCloseButton.waitForExistence(timeout: 5), "Tip Jar did not open after What's New closed")
-            self.recordOpening(of: Self.tipJarViewModel)
+            self.recordOpening(of: TipJarScreen.viewModel)
         }
     }
 

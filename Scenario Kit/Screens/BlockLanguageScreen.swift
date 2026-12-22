@@ -57,12 +57,10 @@ struct BlockLanguageScreen: Screen {
 
     func expectOffered(_ language: String, isOffered: Bool) throws {
         let option = self.option(language)
-        let isInState = NSPredicate { _, _ in
+        let isInState = XCTWaiter.isMet(within: 5) {
             return option.exists == isOffered
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isInState, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "\(language) is \(isOffered ? "not " : "")offered")
+        try #require(isInState, "\(language) is \(isOffered ? "not " : "")offered")
     }
 
     func expectListed(_ language: String) throws {
@@ -70,8 +68,8 @@ struct BlockLanguageScreen: Screen {
         try #require(row.waitForExistence(timeout: 5), "\(language) is not in Blocked Languages")
     }
 
-    func leaveBlockedLanguages() throws {
-        try self.step("Leave Blocked Languages") {
+    func leaveBlockedLanguages() {
+        self.step("Leave Blocked Languages") {
             self.backToHome()
         }
     }

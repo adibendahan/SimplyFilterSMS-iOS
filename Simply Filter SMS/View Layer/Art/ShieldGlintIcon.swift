@@ -23,11 +23,13 @@ struct AIFilteringShieldIcon: View {
 }
 
 struct ShieldGlintIcon: View {
-    @StateObject private var glintModel = GlintModel()
+    @State private var glintTrigger = false
+
+    private let glintInterval: Duration = .milliseconds(1500)
 
     var body: some View {
         Image(systemName: "bolt.shield.fill")
-            .phaseAnimator([0, 1, 2, 1, 0], trigger: glintModel.trigger) { view, phase in
+            .phaseAnimator([0, 1, 2, 1, 0], trigger: self.glintTrigger) { view, phase in
                 view
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(
@@ -41,23 +43,17 @@ struct ShieldGlintIcon: View {
             } animation: { phase in
                 phase == 0 ? .linear(duration: 0.3) : .easeInOut(duration: 0.08)
             }
+            .task {
+                await self.glintRepeatedly()
+            }
     }
 
-    @MainActor
-    private final class GlintModel: ObservableObject {
-        @Published var trigger = false
-        private var task: Task<Void, Never>?
-
-        init() {
-            guard !ProcessInfo.processInfo.arguments.contains("-Testing") else { return }
-            task = Task { @MainActor [weak self] in
-                while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 1_500_000_000)
-                    self?.trigger.toggle()
-                }
-            }
+    private func glintRepeatedly() async {
+        guard !ProcessInfo.processInfo.isInTestingMode else { return }
+        while true {
+            try? await Task.sleep(for: self.glintInterval)
+            guard !Task.isCancelled else { return }
+            self.glintTrigger.toggle()
         }
-
-        deinit { task?.cancel() }
     }
 }

@@ -58,12 +58,10 @@ struct HomeScreen: Screen {
     func expectCount(_ link: TestIdentifier, _ countText: String) throws {
         let row = self.app.buttons[link]
         try self.reveal(row)
-        let hasCount = NSPredicate { _, _ in
+        let hasCount = XCTWaiter.isMet(within: 5) {
             return row.label.contains(countText)
         }
-        let expectation = XCTNSPredicateExpectation(predicate: hasCount, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "\(link.rawValue) reads \"\(row.label)\", not \"\(countText)\"")
+        try #require(hasCount, "\(link.rawValue) reads \"\(row.label)\", not \"\(countText)\"")
     }
 
     func expectShown() throws {

@@ -65,9 +65,9 @@ struct AIFilteringScenarios {
         try app.aiFiltering.open()
 
         try app.aiFiltering.openImproveAIFiltering()
-        try app.probe.expect(.alive(AIFilteringScreen.improveViewModel), toBe: 1)
+        try app.probe.expect(.alive(HelpScreen.enableFilteringViewModel), toBe: 1)
         try app.aiFiltering.closeImproveAIFiltering()
-        try app.probe.expect(.alive(AIFilteringScreen.improveViewModel), toBe: 0)
+        try app.probe.expect(.alive(HelpScreen.enableFilteringViewModel), toBe: 0)
         try app.aiFiltering.leave()
         try app.finish()
     }

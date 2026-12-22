@@ -297,7 +297,7 @@ extension FilterTransferPreviewView {
     }
 
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         let preview: FilterTransferPreview
         let kind: FilterTransferKind
         var selectedIDs: Set<UUID>

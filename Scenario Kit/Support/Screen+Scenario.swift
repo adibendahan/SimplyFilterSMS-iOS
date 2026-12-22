@@ -36,14 +36,12 @@ extension Screen {
         let toast = self.app.descendants(matching: .any)[.toast]
         let window = self.app.windows.firstMatch
         let copiedText = "Copied to clipboard"
-        let isShowing = NSPredicate { _, _ in
+        let isShowing = XCTWaiter.isMet(within: 5) {
             guard toast.exists else { return false }
             let isOnScreen = window.frame.contains(toast.frame)
             return isOnScreen && toast.label.contains(copiedText)
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isShowing, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 5)
-        try #require(result == .completed, "The copied toast did not show over \(screenName); the toast reads \"\(toast.label)\"")
+        try #require(isShowing, "The copied toast did not show over \(screenName); the toast reads \"\(toast.label)\"")
         try #require(screen.exists, "\(screenName) closed when the toast showed")
     }
 
@@ -73,12 +71,10 @@ extension Screen {
         let bottom = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
         top.press(forDuration: 0.1, thenDragTo: bottom)
 
-        let hasNewTime = NSPredicate { _, _ in
+        let hasNewTime = XCTWaiter.isMet(within: 20) {
             return footer.exists && footer.label != timeBefore
         }
-        let expectation = XCTNSPredicateExpectation(predicate: hasNewTime, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 20)
-        try #require(result == .completed, "The update time did not change after pull to refresh")
+        try #require(hasNewTime, "The update time did not change after pull to refresh")
     }
 
     var sheetSearchField: XCUIElement {
@@ -100,11 +96,9 @@ extension Screen {
     //MARK: - Private -
     private func waitForTheNextMinute() throws {
         let minuteNow = Calendar.current.component(.minute, from: Date())
-        let isNextMinute = NSPredicate { _, _ in
+        let isNextMinute = XCTWaiter.isMet(within: 65) {
             return Calendar.current.component(.minute, from: Date()) != minuteNow
         }
-        let expectation = XCTNSPredicateExpectation(predicate: isNextMinute, object: nil)
-        let result = XCTWaiter.wait(for: [expectation], timeout: 65)
-        try #require(result == .completed, "The clock did not reach the next minute")
+        try #require(isNextMinute, "The clock did not reach the next minute")
     }
 }

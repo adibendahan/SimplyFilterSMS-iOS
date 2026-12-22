@@ -12,7 +12,6 @@ struct HelpScreen: Screen {
     let app: XCUIApplication
 
     static let viewModel = "HelpView.ViewModel"
-    static let faqViewModel = "FAQView.ViewModel"
     static let enableFilteringViewModel = "EnableExtensionView.ViewModel"
 
     private var menuItem: XCUIElement {

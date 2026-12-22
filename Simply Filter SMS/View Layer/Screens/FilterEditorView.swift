@@ -21,7 +21,6 @@ struct FilterEditorView: View {
     @State private var regexTestVisible = false
     private let layoutAnimationDelay: Duration = .milliseconds(350)
     private let collapseDelay: Duration = .milliseconds(300)
-    private let focusDelay: Duration = .milliseconds(700)
 
     init(model: ViewModel) {
         _model = State(initialValue: model)
@@ -44,7 +43,7 @@ struct FilterEditorView: View {
         .onAppear {
             guard !self.model.isEditing else { return }
             Task {
-                try? await Task.sleep(for: self.focusDelay)
+                try? await Task.sleep(for: kKeyboardFocusDelay)
                 self.focusedField = .text
             }
         }
@@ -315,7 +314,7 @@ extension FilterEditorView {
     }
 
     @Observable
-    final class ViewModel: BaseViewModel, Identifiable, @MainActor Hashable {
+    class ViewModel: BaseViewModel, Identifiable, @MainActor Hashable {
         let id = UUID()
         let mode: Mode
         let title: String

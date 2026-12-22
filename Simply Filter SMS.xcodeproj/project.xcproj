@@ -47,9 +47,10 @@
             "Framework Layer/Shared with Extension/FilterMatcher.swift",
             "Framework Layer/Shared with Extension/Log.swift",
             "Framework Layer/Shared with Extension/SharedExtensions.swift",
-            "Framework Layer/SharedUITestsHelpers.swift",
             "Resources/Simply-Filter-SMS.xcdatamodeld",
             "Services Layer/Responses/FilterListCatalogResponse.swift",
+            "UI Test Support/LaunchArguments.swift",
+            "UI Test Support/TestIdentifier.swift",
           ],
         }, {
           "target": "Reporting Extension",
@@ -58,25 +59,26 @@
             "Framework Layer/Shared with Extension/FilterMatcher.swift",
             "Framework Layer/Shared with Extension/Log.swift",
             "Framework Layer/Shared with Extension/SharedExtensions.swift",
-            "Framework Layer/SharedUITestsHelpers.swift",
             "Resources/Localizable.xcstrings",
+            "UI Test Support/LaunchArguments.swift",
+            "UI Test Support/TestIdentifier.swift",
             "View Layer/Components/FooterView.swift",
             "View Layer/Design/AppDesign.swift",
           ],
         }, {
           "target": "Screenshots Automation",
           "inclusions": [
-            "Framework Layer/SharedUITestsHelpers.swift",
+            "UI Test Support/TestIdentifier.swift",
           ],
         }, {
           "target": "Scenario Tests",
           "inclusions": [
-            "Framework Layer/SharedUITestsHelpers.swift",
+            "UI Test Support/TestIdentifier.swift",
           ],
         }, {
           "target": "Regression Tests",
           "inclusions": [
-            "Framework Layer/SharedUITestsHelpers.swift",
+            "UI Test Support/TestIdentifier.swift",
           ],
         },
       ],

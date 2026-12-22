@@ -81,10 +81,10 @@ struct AboutScenarios {
         try app.about.open()
 
         try app.about.openTipJar()
-        try app.probe.expect(.alive(AboutScreen.tipJarViewModel), toBe: 1)
+        try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 1)
 
         try app.about.closeTipJar()
-        try app.probe.expect(.alive(AboutScreen.tipJarViewModel), toBe: 0)
+        try app.probe.expect(.alive(TipJarScreen.viewModel), toBe: 0)
 
         try app.about.close()
         try app.probe.expect(.alive(AboutScreen.viewModel), toBe: 0)

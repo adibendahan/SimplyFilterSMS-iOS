@@ -15,15 +15,13 @@ open class BaseViewModel {
     init(appManager: AppManagerProtocol = AppManager.shared) {
         self.appManager = appManager
         #if DEBUG
-        let subject = RegressionProbe.subject(for: type(of: self))
-        RegressionProbe.shared.record(.viewModelAlive, subject: subject, change: 1)
+        RegressionProbe.shared.record(.viewModelAlive, subject: self.probeSubject, change: 1)
         #endif // DEBUG
     }
 
     isolated deinit {
         #if DEBUG
-        let subject = RegressionProbe.subject(for: type(of: self))
-        RegressionProbe.recordFromAnyThread(.viewModelAlive, subject: subject, change: -1)
+        RegressionProbe.recordFromAnyThread(.viewModelAlive, subject: self.probeSubject, change: -1)
         #endif // DEBUG
     }
 
@@ -33,8 +31,7 @@ open class BaseViewModel {
         guard !self.hasStarted else { return }
         self.hasStarted = true
         #if DEBUG
-        let subject = RegressionProbe.subject(for: type(of: self))
-        RegressionProbe.shared.record(.viewModelStarted, subject: subject, change: 1)
+        RegressionProbe.shared.record(.viewModelStarted, subject: self.probeSubject, change: 1)
         #endif // DEBUG
         self.start()
     }
@@ -45,4 +42,10 @@ open class BaseViewModel {
 
     //MARK: - Private -
     private var hasStarted = false
+
+    #if DEBUG
+    private var probeSubject: String {
+        return RegressionProbe.subject(for: type(of: self))
+    }
+    #endif // DEBUG
 }

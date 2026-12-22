@@ -22,7 +22,6 @@ struct FilterTesterView: View {
     @State private var model: ViewModel
 
     private let messageMinHeight: CGFloat = 80
-    private let focusDelay: Duration = .milliseconds(700)
 
     init(model: ViewModel = ViewModel()) {
         _model = State(initialValue: model)
@@ -108,7 +107,7 @@ struct FilterTesterView: View {
             .onAppear {
                 guard self.model.result == nil else { return }
                 Task {
-                    try? await Task.sleep(for: self.focusDelay)
+                    try? await Task.sleep(for: kKeyboardFocusDelay)
                     self.focusedField = .text
                 }
             }
@@ -140,7 +139,7 @@ extension FilterTesterView {
     }
     
     @Observable
-    final class ViewModel: BaseViewModel {
+    class ViewModel: BaseViewModel {
         var text: String = "" {
             didSet {
                 guard oldValue != self.text else { return }
@@ -155,6 +154,8 @@ extension FilterTesterView {
         }
         var result: MessageEvaluationResult?
 
+
+        //MARK: - Private -
         private let evaluationDelay: Duration = .seconds(1)
         @ObservationIgnored private var evaluationTask: Task<Void, Never>?
 

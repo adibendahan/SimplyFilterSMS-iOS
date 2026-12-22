@@ -35,9 +35,8 @@ struct CommunityListsView: View {
 
             if !self.model.curatedRowViewModels.isEmpty {
                 Section {
-                    let rowState = self.rowState
-                    ForEach(self.model.curatedRowViewModels, id: \.id) { [weak model = self.model] rowModel in
-                        Self.rows(for: rowModel, in: model, state: rowState)
+                    ForEach(self.model.curatedRowViewModels, id: \.id) { [weak model = self.model, detailsIndent = self.detailsIndent] rowModel in
+                        Self.rows(for: rowModel, in: model, detailsIndent: detailsIndent)
                     }
                 } header: {
                     Text("communityLists_featured"~)
@@ -50,9 +49,8 @@ struct CommunityListsView: View {
             }
 
             Section {
-                let rowState = self.rowState
-                ForEach(self.model.userRowViewModels, id: \.id) { [weak model = self.model] rowModel in
-                    Self.rows(for: rowModel, in: model, state: rowState)
+                ForEach(self.model.userRowViewModels, id: \.id) { [weak model = self.model, detailsIndent = self.detailsIndent] rowModel in
+                    Self.rows(for: rowModel, in: model, detailsIndent: detailsIndent)
                 }
                 .onDelete { [weak model = self.model] offsets in
                     model?.removeCommunityLists(at: offsets)
@@ -121,28 +119,18 @@ struct CommunityListsView: View {
             .frame(maxWidth: .infinity)
     }
 
-    private struct RowState {
-        let revealedID: String?
-        let expandedID: String?
-        let detailsIndent: CGFloat
-    }
-
-    private var rowState: RowState {
-        return RowState(revealedID: self.model.revealedCommunityListID,
-                        expandedID: self.model.expandedCommunityListID,
-                        detailsIndent: self.detailsIndent)
-    }
-
     @ViewBuilder
-    private static func rows(for rowModel: CommunityListRowView.ViewModel, in model: ViewModel?, state: RowState) -> some View {
+    private static func rows(for rowModel: CommunityListRowView.ViewModel, in model: ViewModel?, detailsIndent: CGFloat) -> some View {
+        let isRevealed = model?.revealedCommunityListID == rowModel.id
         CommunityListRowView(model: rowModel, isExpanded: Self.expansion(rowModel, in: model))
-            .revealHighlight(isRevealed: state.revealedID == rowModel.id)
+            .revealHighlight(isRevealed: isRevealed)
 
-        if state.expandedID == rowModel.id {
+        if model?.expandedCommunityListID == rowModel.id {
             CommunityListDetails(communityList: rowModel.communityList)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(TestIdentifier.communityListDetails.rawValue)
-                .padding(.leading, state.detailsIndent)
+                .padding(.leading, detailsIndent)
+                .revealHighlight(isRevealed: isRevealed)
                 .listRowInsets(EdgeInsets(top: 0, leading: AppDesign.Spacing.rowMargin, bottom: AppDesign.Spacing.edge, trailing: AppDesign.Spacing.rowMargin))
                 .listRowSeparator(.hidden)
                 .deleteDisabled(true)
@@ -210,7 +198,7 @@ struct CommunityListsView: View {
 extension CommunityListsView {
 
     @Observable
-    final class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
         private(set) var rowViewModels: [CommunityListRowView.ViewModel] = []
         var editMode: EditMode = .inactive
         var expandedCommunityListID: String?
@@ -348,7 +336,7 @@ extension CommunityListsView {
             self.expandedCommunityListID = id
             self.revealedCommunityListID = id
             Task { [weak self] in
-                try? await Task.sleep(for: .seconds(kSearchRevealDuration))
+                try? await Task.sleep(for: kSearchRevealDuration)
                 guard let self, self.revealedCommunityListID == id else { return }
                 self.revealedCommunityListID = nil
             }

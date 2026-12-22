@@ -70,6 +70,43 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
+    func `Hiding a toast makes room for a less urgent one`() {
+        // Prepare
+        let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
+        self.appManager.flowManager.requestToast(.saveFailed)
+        testSubject.toastViewModel.show = true
+
+        // Act
+        testSubject.toastViewModel.show = false
+        self.appManager.flowManager.requestToast(.tipPromotion)
+
+        // Verify
+        #expect(testSubject.toastViewModel.title == ToastView.Toast.tipPromotion.title)
+        #expect(self.appManager.flowManager.isToastShowing)
+    }
+
+    @Test
+    func `The offline toast waits for the toast before it to slide out`() async {
+        // Prepare
+        let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
+        let offlineDelay = ToastView.Toast.offline.showDelay
+        self.appManager.flowManager.requestToast(.saveFailed)
+        testSubject.toastViewModel.show = true
+        self.networkSyncManager.networkStatusClosure = { .offline }
+        self.defaultsManager.lastOfflineToastDismissClosure = { Date.distantPast }
+
+        // Act
+        testSubject.toastViewModel.show = false
+        let titleDuringExit = testSubject.toastViewModel.title
+        let isOfflineShown = await waitUntil(timeout: offlineDelay * 0.8) { testSubject.toastViewModel.show }
+
+        // Verify
+        #expect(titleDuringExit == ToastView.Toast.saveFailed.title)
+        #expect(isOfflineShown)
+        #expect(testSubject.toastViewModel.title == ToastView.Toast.offline.title)
+    }
+
+    @Test
     func `Tapping the tip toast opens the Tip Jar`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
