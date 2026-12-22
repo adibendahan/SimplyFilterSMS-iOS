@@ -23,6 +23,8 @@ struct TipJarView: View {
     @State private var model: ViewModel
 
     @State private var hasAppeared = false
+    @State private var heartTap: HeartTap?
+    @State private var isTributeUnlocked = false
 
     init(model: ViewModel) {
         _model = State(initialValue: model)
@@ -49,6 +51,9 @@ struct TipJarView: View {
                     .padding(.horizontal, AppDesign.Spacing.rowMargin)
                     .frame(minHeight: geometry.size.height)
                 }
+            }
+            .overlay {
+                HeartBurstView(tap: self.heartTap)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,7 +88,11 @@ struct TipJarView: View {
                 .accessibilityHidden(true)
                 .breathe()
                 .bounceOnAppear(isShown: self.hasAppeared, delay: TipJarMotion.heartBounceDelay)
-                .strokeRippleOnTap(systemName: "heart", color: .red)
+                .heartBeat(tap: self.heartTap)
+                .contentShape(Rectangle())
+                .simultaneousGesture(SpatialTapGesture(coordinateSpace: .global).onEnded { tap in
+                    self.tapHeart(at: tap.location)
+                })
                 .padding(.vertical, self.isCompact ? AppDesign.Spacing.tight : AppDesign.Spacing.rowMargin)
                 .entrance(isShown: self.hasAppeared, delay: TipJarMotion.heartDelay, rise: 0, scale: TipJarMotion.heartStartScale, blur: TipJarMotion.heartBlur, animation: TipJarMotion.heartAnimation)
 
@@ -108,6 +117,11 @@ struct TipJarView: View {
                 .frame(height: self.signatureHeight)
                 .foregroundStyle(.tint)
                 .writeOn(isShown: self.hasAppeared, delay: TipJarMotion.signatureDelay, duration: TipJarMotion.signatureDuration)
+                .contentShape(Rectangle().inset(by: -AppDesign.Spacing.item))
+                .onTapGesture(count: 2) {
+                    self.isTributeUnlocked = true
+                    HeartTribute.prepare()
+                }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal, AppDesign.Spacing.rowMargin)
                 .accessibilityHidden(true)
@@ -196,6 +210,14 @@ struct TipJarView: View {
             .padding(.top, AppDesign.Spacing.item)
             .padding(.bottom, AppDesign.Spacing.edge)
             .settle(isShown: self.isTipContentRevealed, delay: TipJarMotion.footerDelay)
+    }
+
+    private func tapHeart(at location: CGPoint) {
+        let tap = HeartTap(location: location, after: self.heartTap, isTributeUnlocked: self.isTributeUnlocked)
+        self.heartTap = tap
+        if tap.isTribute {
+            self.isTributeUnlocked = false
+        }
     }
 }
 
