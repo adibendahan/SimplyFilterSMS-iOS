@@ -12,6 +12,8 @@ import XCUIAutomation
 struct FilterTesterScreen: Screen {
     let app: XCUIApplication
 
+    static let viewModel = "FilterTesterView.ViewModel"
+
     private let debounce: TimeInterval = 1.5
 
     private var bodyInput: XCUIElement {
@@ -32,6 +34,7 @@ struct FilterTesterScreen: Screen {
         try self.step("Open Test Your Filters") {
             try self.openFilterTool(.testYourFilters)
             try #require(self.bodyInput.waitForExistence(timeout: 5), "Test Your Filters did not open")
+            self.recordOpening(of: Self.viewModel)
         }
     }
 

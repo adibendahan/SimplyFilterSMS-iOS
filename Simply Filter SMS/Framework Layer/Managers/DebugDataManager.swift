@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 
+@MainActor
 class DebugDataManager: DebugDataManagerProtocol {
 
     struct FilterEntry {

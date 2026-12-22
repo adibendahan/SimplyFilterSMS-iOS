@@ -28,6 +28,7 @@ Setup shortcuts, Siri tips, the FAQ link and contact, as a sheet from the menu.
 The question list, pushed from Help.
 - It's a `List` with one `DisclosureGroup` open at a time. A custom accordion in a `ScrollView` made the scroll position jump when a question opened.
 - Help holds its ViewModel, so the open answer survives Help re-rendering.
+- The close button ends the search before closing; on iPad, closing during a search leaves both ViewModels in memory.
 
 ## AboutView
 App info, links and credits, as a sheet from the menu.
@@ -59,7 +60,6 @@ Type a sender and a message and see the verdict live, as a sheet from the menu.
 ## FilterListLanguagesView
 Pushed from Home; toggles AI Filtering per language.
 - The entrance uses `entranceOnAppear` per row: a `List` builds its rows after the screen's `onAppear`, so a shared "has appeared" flag sets them at rest and nothing animates.
-- The view model is `@unchecked Sendable` because `.refreshable` needs a `@Sendable` action.
 
 ## CommunityListsView
 Pushed from Home's first "Your lists" row; turns Community Lists on and off, removes the user's own lists, and opens Subscribe from URL.
@@ -70,7 +70,7 @@ The Subscribe from URL sheet: typing or pasting a link previews the list, and Su
 
 ## BlockLanguageView
 A sheet that adds a "deny language" filter.
-- It wraps itself in a `NavigationView`; the pushed `FilterListLanguagesView` uses Home's.
+- It wraps itself in a `NavigationStack`; the pushed `FilterListLanguagesView` uses Home's.
 
 ## FilterEditorView
 Adds an allow or deny filter as a sheet, or edits one pushed from its row in the list.
@@ -78,6 +78,7 @@ Adds an allow or deny filter as a sheet, or edits one pushed from its row in the
 - The "More/Less" state of the advanced options is remembered across launches. Editing always shows every option and leaves that state alone.
 - Editing can't switch a filter to or from Regex: a regex filter shows no matching picker, any other offers only Contains and Exact.
 - **The pickers' swipe-to-select (`HorizontalDragRecognizer`) is a UIKit pan installed on the picker's parent view,** so it gets the touch whichever option button was hit: taps still press the buttons and horizontal drags change the selection.
+- `GlassPicker`'s VoiceOver stand-in keeps its own `spokenSelection`: SwiftUI never frees that part, and a direct binding would keep the editor's ViewModel with it.
 
 ## FiltersView
 The list of one filter type (allow, deny or language), pushed from Home, with inline editing, swipe and bulk delete.
@@ -92,7 +93,6 @@ The list of one filter type (allow, deny or language), pushed from Home, with in
 
 ## ReportMessageView
 Reports a message as junk or not junk to the backend, as a sheet from the menu, and closes itself after the thank-you.
-- The view model is `@unchecked Sendable` for its async report `Task`.
 
 ## WhatsNewView
 The release notes sheet, shown automatically once per What's New version (never in the first session) or from the menu.

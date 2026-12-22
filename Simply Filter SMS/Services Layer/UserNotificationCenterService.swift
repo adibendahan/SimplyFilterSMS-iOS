@@ -6,14 +6,14 @@
 import Foundation
 import UserNotifications
 
-protocol UserNotificationCenterServiceProtocol: AnyObject {
+protocol UserNotificationCenterServiceProtocol: AnyObject, Sendable {
     func authorizationStatus() async -> UNAuthorizationStatus
     func requestAlertAuthorization() async -> Bool
     func schedule(_ request: UNNotificationRequest) async
     func cancelPendingNotification(withIdentifier identifier: String) async
 }
 
-class UserNotificationCenterService: UserNotificationCenterServiceProtocol {
+class UserNotificationCenterService: UserNotificationCenterServiceProtocol, @unchecked Sendable {
     
     //MARK: - Initialization -
     init(notificationCenter: UNUserNotificationCenter = .current()) {

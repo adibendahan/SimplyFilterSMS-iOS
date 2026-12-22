@@ -14,7 +14,7 @@ struct WhatsNewView: View {
     @Environment(\.dismiss)
     var dismiss
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
 
     @AppDesign.Scaled(.iconColumn) private var iconSize: CGFloat
     @AppDesign.Scaled(.strongCapHeight) private var titleCapHeight: CGFloat
@@ -23,8 +23,12 @@ struct WhatsNewView: View {
     @State private var hasAppeared = false
     @State private var heroCollapse: CGFloat = 0
 
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
+
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     WhatsNewOrbitView(entries: self.model.orbitEntries, hasAppeared: self.hasAppeared, collapse: self.heroCollapse, size: self.model.heroAnimationSize)
@@ -62,7 +66,7 @@ struct WhatsNewView: View {
             .modifier(AppNameSubtitle())
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         self.model.markAsSeen()
                         self.dismiss()
@@ -126,7 +130,8 @@ struct WhatsNewView: View {
     }
 
     private func entryRow(_ entry: WhatsNewEntry, index: Int) -> some View {
-        AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: AppDesign.Spacing.edge) {
+        let titleCapHeight = self.titleCapHeight
+        return AdaptiveRow(compactAlignment: .firstTextBaseline, compactSpacing: AppDesign.Spacing.edge) {
             Image(systemName: entry.imageName)
                 .resizable()
                 .scaledToFit()
@@ -136,7 +141,7 @@ struct WhatsNewView: View {
                 .accessibilityHidden(true)
                 .frame(width: self.iconSize)
                 .alignmentGuide(.firstTextBaseline) { dimensions in
-                    dimensions[.top] + self.titleCapHeight
+                    dimensions[.top] + titleCapHeight
                 }
         } content: {
             VStack(alignment: .leading, spacing: AppDesign.Spacing.tight) {
@@ -238,7 +243,8 @@ private struct BottomActionBar<Bar: View>: ViewModifier {
 //MARK: - ViewModel -
 extension WhatsNewView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
+    @Observable
+    class ViewModel: BaseViewModel {
         struct ReleaseSection: Identifiable {
             let release: String
             let title: String
@@ -253,7 +259,7 @@ extension WhatsNewView {
         let currentSection: ReleaseSection?
         let earlierSections: [ReleaseSection]
         let heroAnimationSize: UserInterfaceSizeClass
-        var onActionableEntryTapped: ((WhatsNewEntry) -> Void)?
+        let onActionableEntryTapped: ((WhatsNewEntry) -> Void)?
 
         init(appManager: AppManagerProtocol = AppManager.shared, heroAnimationSize: UserInterfaceSizeClass = .regular, onActionableEntryTapped: ((WhatsNewEntry) -> Void)? = nil) {
             let entries = WhatsNewEntry.allCases.sorted { $0.order < $1.order }
@@ -267,7 +273,7 @@ extension WhatsNewView {
         }
 
         func markAsSeen() {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
             defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion

@@ -10,15 +10,19 @@ import NaturalLanguage
 
 
 //MARK: - View -
-struct BlockLanguageView: View, ViewWithPersistentStoreReload {
+struct BlockLanguageView: View {
 
     @Environment(\.dismiss)
     var dismiss
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
                     ForEach(self.model.languages) { language in
@@ -55,8 +59,8 @@ struct BlockLanguageView: View, ViewWithPersistentStoreReload {
                     .accessibilityIdentifier(TestIdentifier.closeButton.rawValue)
                 }
             }
-            .modifier(persistentStoreReload)
-        } // NavigationView
+            .persistentStoreReload(self.model)
+        } // NavigationStack
     }
 }
 
@@ -64,9 +68,10 @@ struct BlockLanguageView: View, ViewWithPersistentStoreReload {
 //MARK: - ViewModel -
 extension BlockLanguageView {
 
-    class ViewModel: BaseViewModel, ObservableObject, Identifiable, PersistentStoreReloadRefreshing {
+    @Observable
+    class ViewModel: BaseViewModel, Identifiable, PersistentStoreReloadRefreshing {
         let id = UUID()
-        @Published private(set) var languages: [NLLanguage]
+        private(set) var languages: [NLLanguage]
         private let onAdded: ((Filter) -> Void)?
 
         init(onAdded: ((Filter) -> Void)? = nil,

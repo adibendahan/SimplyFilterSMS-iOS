@@ -11,7 +11,11 @@ import SwiftUI
 //MARK: - View -
 struct SearchResultsView: View {
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
         List {
@@ -91,7 +95,7 @@ struct SearchResultsView: View {
 
 private enum SearchResultsMotion {
     static let update = Animation.smooth(duration: 0.3)
-    static let selectionHold: Double = 1.0
+    static let selectionHold: Duration = .seconds(1)
 }
 
 
@@ -111,12 +115,13 @@ extension SearchResultsView {
 //MARK: - ViewModel -
 extension SearchResultsView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published private(set) var query: String = ""
-        @Published private(set) var sections: [ResultSection] = []
-        @Published private(set) var recentQueries: [String] = []
-        @Published private(set) var suggestionRows: [SearchResultRowView.Row] = []
-        @Published private(set) var selectedRowID: String?
+    @Observable
+    class ViewModel: BaseViewModel {
+        private(set) var query: String = ""
+        private(set) var sections: [ResultSection] = []
+        private(set) var recentQueries: [String] = []
+        private(set) var suggestionRows: [SearchResultRowView.Row] = []
+        private(set) var selectedRowID: String?
         private let onSelect: (SearchResult) -> Void
         private let onPickRecent: (String) -> Void
 
@@ -177,10 +182,10 @@ extension SearchResultsView {
             Log.debug("result selected, kind: \(row.kind), title: \(row.title)")
             let rowID = row.id
             self.selectedRowID = rowID
-            DispatchQueue.main.asyncAfter(deadline: .now() + SearchResultsMotion.selectionHold) { [weak self] in
-                if self?.selectedRowID == rowID {
-                    self?.selectedRowID = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: SearchResultsMotion.selectionHold)
+                guard let self, self.selectedRowID == rowID else { return }
+                self.selectedRowID = nil
             }
             self.onSelect(row.result)
         }

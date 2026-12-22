@@ -11,17 +11,17 @@ import SwiftUI
 //MARK: - View -
 struct CountryListView: View {
 
-    @StateObject private var model: ViewModel
+    @State private var model: ViewModel
 
     @Environment(\.dismiss)
     var dismiss
 
     init(model: ViewModel = ViewModel()) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
         List {
             Section {
                 Text(.init("autoFilter_countryAllowlist_explanation"~))
@@ -37,8 +37,8 @@ struct CountryListView: View {
             if !selected.isEmpty {
                 Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_allowed"~, selected.count))
                     .accessibilityAddTraits(.isHeader)) {
-                    ForEach(selected, id: \.callingCode) { entry in
-                        rowView(entry)
+                    ForEach(selected, id: \.callingCode) { [weak model = self.model] entry in
+                        Self.rowView(entry, in: model)
                     }
                 }
             }
@@ -46,8 +46,8 @@ struct CountryListView: View {
             if !unselected.isEmpty {
                 Section(header: Text(String.localizedStringWithFormat("autoFilter_countryAllowlist_section_blocked"~, unselected.count))
                     .accessibilityAddTraits(.isHeader)) {
-                    ForEach(unselected, id: \.callingCode) { entry in
-                        rowView(entry)
+                    ForEach(unselected, id: \.callingCode) { [weak model = self.model] entry in
+                        Self.rowView(entry, in: model)
                     }
                 }
             }
@@ -62,12 +62,12 @@ struct CountryListView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("autoFilter_countryAllowlist"~)
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $model.searchQuery, prompt: "general_search"~)
+        .searchable(text: $model.weak(\.searchQuery), prompt: "general_search"~)
         .animation(.default, value: model.selectedEntries.map(\.callingCode))
         .animation(.default, value: model.unselectedEntries.map(\.callingCode))
         .toolbar {
             ToolbarItem {
-                Button {
+                Button { [dismiss] in
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
@@ -79,13 +79,14 @@ struct CountryListView: View {
                 .contentShape(Rectangle())
             }
         }
-        } // NavigationView
+        } // NavigationStack
     }
 
     @ViewBuilder
-    private func rowView(_ entry: CallingCodeEntry) -> some View {
-        Button {
-            model.toggleSelection(entry)
+    private static func rowView(_ entry: CallingCodeEntry, in model: ViewModel?) -> some View {
+        let isSelected = model?.isSelected(entry) ?? false
+        Button { [weak model] in
+            model?.toggleSelection(entry)
         } label: {
             AdaptiveRow(stackedTrailingAlignment: .trailing) {
                 Text(entry.flagEmoji)
@@ -101,7 +102,7 @@ struct CountryListView: View {
                         .foregroundStyle(Color.textSecondary)
                 }
             } trailing: {
-                if model.isSelected(entry) {
+                if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                         .font(.plain.bold())
@@ -109,7 +110,7 @@ struct CountryListView: View {
             }
         }
         .accessibilityIdentifier(TestIdentifier.countryRow.rawValue)
-        .accessibilityAddTraits(model.isSelected(entry) ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -117,18 +118,19 @@ struct CountryListView: View {
 //MARK: - ViewModel -
 extension CountryListView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var searchQuery: String = "" {
+    @Observable
+    class ViewModel: BaseViewModel {
+        var searchQuery: String = "" {
             didSet { updateFilteredEntries() }
         }
-        @Published private(set) var selectedEntries: [CallingCodeEntry] = []
-        @Published private(set) var unselectedEntries: [CallingCodeEntry] = []
+        private(set) var selectedEntries: [CallingCodeEntry] = []
+        private(set) var unselectedEntries: [CallingCodeEntry] = []
 
         private let rule: SmartFilterType
         private var selectedCodes: Set<String> = []
-        private var allEntries: [CallingCodeEntry] = []
-        private var localizedNames: [String: [String]] = [:]
-        private var localeLanguageRegions: Set<String> = []
+        @ObservationIgnored private var allEntries: [CallingCodeEntry] = []
+        @ObservationIgnored private var localizedNames: [String: [String]] = [:]
+        @ObservationIgnored private var localeLanguageRegions: Set<String> = []
 
         init(rule: SmartFilterType = .countryAllowlist,
              appManager: AppManagerProtocol = AppManager.shared) {

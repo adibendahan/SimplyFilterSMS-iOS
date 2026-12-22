@@ -8,7 +8,7 @@
 import Foundation
 @testable import Simply_Filter_SMS
 
-class mock_HTTPService: HTTPServiceProtocol {
+class mock_HTTPService: HTTPServiceProtocol, @unchecked Sendable {
     
     var executeCounter = 0
     var fetchIfModifiedCounter = 0

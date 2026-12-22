@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 class StayReachableManager: StayReachableManagerProtocol {
 
     //MARK: - Initialization -
@@ -23,6 +24,7 @@ class StayReachableManager: StayReachableManagerProtocol {
         for storedSection in self.defaultsManager.stayReachableFilterIDs {
             guard let identifier = storedSection[Self.languageKey] else { continue }
             var section = StayReachableSection(language: Locale.LanguageCode(identifier))
+            section.rememberedLanguage = section.language
             for field in StayReachableField.allCases {
                 guard let filterID = storedSection[field.rawValue],
                       let filter = filters.first(where: { $0.uuid?.uuidString == filterID }) else { continue }
@@ -67,10 +69,20 @@ class StayReachableManager: StayReachableManagerProtocol {
         self.rememberFilterIDs(for: claimedSections)
     }
 
+    func delete(_ section: StayReachableSection, keepingFiltersOf otherSections: [StayReachableSection]) {
+        let sharedFilters = Set(Self.restoredFilters(of: otherSections))
+        let unsharedFilters = Set(Self.restoredFilters(of: [section])).subtracting(sharedFilters)
+        let identifier = section.rememberedLanguage?.identifier
+        Log.debug("language deleted, language: \(section.language.identifier), remembered: \(identifier), filters: \(unsharedFilters.count), kept for other languages: \(section.restoredFilters.count - unsharedFilters.count)")
+        self.defaultsManager.stayReachableFilterIDs.removeAll { $0[Self.languageKey] == identifier }
+        guard !unsharedFilters.isEmpty else { return }
+        self.persistenceManager.deleteFilters(unsharedFilters)
+    }
+
 
     //MARK: - Private -
     private let persistenceManager: PersistenceManagerProtocol
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
 
     private static let languageKey = "language"
 

@@ -190,7 +190,8 @@ struct WhatsNewOrbitView: View {
             self.spinBoost += 2 * .pi
         }
         self.logoBounce = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(180))
             self.logoBounce = false
         }
     }

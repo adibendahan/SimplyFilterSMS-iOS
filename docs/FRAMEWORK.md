@@ -69,11 +69,11 @@ It must cover everything the user can change and deliberately **excludes** `Filt
 
 `reloadContainer()` runs only on a genuine reconnection: `NetworkStatus.isReconnection(from:)`, which is `.offline` → `.online` and nothing else. A failed setup is recorded as `syncStatus = .failed` for the UI and otherwise left alone.
 
-**`.unknown` is not a network state.** It means the path monitor hasn't reported yet, so leaving it is a first report, never a reconnection. Treating it as one called `reloadContainer()` during CloudKit setup on a fresh install, tore down the store and aborted the initial import: no filters for the whole first session, and duplicates after relaunch. Present from 2022-02-09 until `dc22149`; pinned by `NetworkStatusTests`.
+**`.unknown` is not a network state.** It means the path monitor hasn't reported yet, so leaving it is a first report, never a reconnection. Treating it as one called `reloadContainer()` during CloudKit setup on a fresh install, tore down the store and aborted the initial import: no filters for the whole first session, and duplicates after relaunch. Pinned by `NetworkStatusTests`.
 
-**Never retry a failed setup with `reloadContainer()`.** It destroys the `NSCloudKitMirroringDelegate` that is already running Core Data's own backoff, and **one** teardown is enough to lose the initial import on a fresh install. A setup retry was tried (`0ac0579`), disabled, then deleted. Core Data retries setup itself.
+**Never retry a failed setup with `reloadContainer()`.** It destroys the `NSCloudKitMirroringDelegate` that is already running Core Data's own backoff, and **one** teardown is enough to lose the initial import on a fresh install. Core Data retries setup itself.
 
-`reloadContainer()` resets the view context, which invalidates every managed object, then posts `.persistentStoreReloaded`. Any screen that holds Core Data objects applies `.modifier(persistentStoreReload)`.
+`reloadContainer()` resets the view context, which invalidates every managed object, then posts `.persistentStoreReloaded`. Any screen that holds Core Data objects applies `.persistentStoreReload(self.model)`.
 
 ---
 

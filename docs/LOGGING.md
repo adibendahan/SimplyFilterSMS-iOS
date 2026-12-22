@@ -19,7 +19,7 @@ The log alone must tell the whole story of what happened, with no value or decis
 - A lowercase fragment, no trailing period.
 - Every interpolated value is a value: text, enums, numbers, bools and dates alike. `Log` quotes and escapes it (`'abc'`, `'3'`, `'true'`). `nil` prints bare. A list is one value: `'[en, he]'`.
 - An interpolated value is a `String`, integer, `Bool`, `Double`, `Date` (local time), `URL`, `UUID` or `CaseIterable` enum, or an array or set of `String` or `CaseIterable` values. Anything else doesn't compile: log the field that matters, never the object, and never wrap it in `String(describing:)`. A `TimeInterval` goes through `\(duration: …)`.
-- Never hand-write a quoted value. Approved exceptions, fixed words in a value position: `FlowManager.nextScreen`'s `reason:`, `TipJarManager`'s transaction `source:`, and the evaluator's `allowed: '[]'`. Any new exception needs the owner's explicit approval.
+- Never hand-write a quoted value. Approved exceptions, fixed words in a value position: `FlowManager.nextScreen`'s `reason:`, `TipJarManager`'s transaction `source:`, and the evaluator's `allowed: '[]'`. Any new exception needs the maintainer's explicit approval.
 - Pairs are `key: value`, separated by `, `. Never `=`, `|` or brackets between pairs.
 - Outcome after ` → `: fixed words bare (`→ no match`, `→ skipped`), values interpolated (`→ \(action)`). Use `\(matched: Bool)` for `match` / `no match`. A change reads `\(old) → \(new)`.
 - An error line says what failed. `Log` appends `error domain: …, code: …, description: …, userInfo: …`.

@@ -7,7 +7,7 @@ import Foundation
 import UserNotifications
 @testable import Simply_Filter_SMS
 
-class mock_UserNotificationCenterService: UserNotificationCenterServiceProtocol {
+class mock_UserNotificationCenterService: UserNotificationCenterServiceProtocol, @unchecked Sendable {
 
     var authorizationStatusCounter = 0
     var requestAlertAuthorizationCounter = 0

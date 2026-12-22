@@ -5,17 +5,18 @@
 
 import StoreKit
 
+@MainActor
 class TipJarManager: TipJarManagerProtocol {
 
-    @MainActor private(set) var products: [Product] = []
-    @MainActor private(set) var isLoadingProducts: Bool = true
+    private(set) var products: [Product] = []
+    private(set) var isLoadingProducts: Bool = true
 
-    private var defaultsManager: DefaultsManagerProtocol
-    private var updatesTask: Task<Void, Never>?
+    private let defaultsManager: DefaultsManagerProtocol
+    private let updatesTask: Task<Void, Never>
 
-    init(defaultsManager: DefaultsManagerProtocol = AppManager.shared.defaultsManager) {
+    init(defaultsManager: DefaultsManagerProtocol) {
         self.defaultsManager = defaultsManager
-        updatesTask = Task(priority: .background) {
+        self.updatesTask = Task(priority: .background) {
             for await verificationResult in Transaction.updates {
                 guard case .verified(let transaction) = verificationResult else {
                     Log.debug("unverified transaction update, product: \(verificationResult.unsafePayloadValue.productID) → skipped")
@@ -27,17 +28,25 @@ class TipJarManager: TipJarManagerProtocol {
         }
 
         Task {
-            await finishUnfinishedTransactions()
-            await fetchProducts()
+            await self.finishUnfinishedTransactions()
+            await self.fetchProducts()
         }
     }
 
     deinit {
-        updatesTask?.cancel()
+        self.updatesTask.cancel()
     }
 
     func purchase(_ product: Product) async -> TipPurchaseResult {
         Log.debug("purchase started, product: \(product.id)")
+        #if DEBUG
+        guard !ProcessInfo.processInfo.isUsingFakeStore else {
+            let tier = TipTier(rawValue: product.id) ?? .small
+            self.defaultsManager.didTip = true
+            Log.debug("fake store, product: \(product.id) → bought without the App Store")
+            return .success(tier)
+        }
+        #endif // DEBUG
         do {
             let result = try await product.purchase()
             switch result {
@@ -84,15 +93,11 @@ class TipJarManager: TipJarManagerProtocol {
         do {
             let fetched = try await Product.products(for: TipTier.allCases.map { $0.rawValue })
             let sorted = fetched.sorted { ($0.price as Decimal) < ($1.price as Decimal) }
-            await MainActor.run {
-                products = sorted
-            }
+            self.products = sorted
             Log.debug("products fetched, products: \(sorted.map(\.id))")
         } catch {
             Log.error("products fetch failed", error: error)
         }
-        await MainActor.run {
-            isLoadingProducts = false
-        }
+        self.isLoadingProducts = false
     }
 }

@@ -14,8 +14,13 @@ struct HomeSearchModifier: ViewModifier {
     @Environment(\.colorScheme)
     private var colorScheme
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
     let title: String
+
+    init(model: ViewModel, title: String) {
+        _model = State(initialValue: model)
+        self.title = title
+    }
 
     func body(content: Content) -> some View {
         content
@@ -36,7 +41,7 @@ struct HomeSearchModifier: ViewModifier {
             .onSubmit(of: .search) {
                 self.model.submit()
             }
-            .modifier(SearchFieldSelection(request: self.model.selectionRequest, text: self.model.query))
+            .modifier(SearchFieldRequestApplier(request: self.model.fieldRequest))
             .navigationTitle(self.navigationTitle)
     }
 
@@ -60,81 +65,51 @@ extension View {
 }
 
 
-//MARK: - Search Selection -
-struct SearchSelectionRequest: Equatable {
-    let id: Int
-    let start: Int
-}
-
-private struct SearchFieldSelection: ViewModifier {
-    let request: SearchSelectionRequest
-    let text: String
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .modifier(SearchFieldSelectionApplier(request: self.request, text: self.text))
-        } else {
-            content
-        }
+//MARK: - Search Field Request -
+struct SearchFieldRequest: Equatable {
+    enum Action: Equatable {
+        case selectAll
+        case complete(typed: String, addition: String)
     }
+
+    let id: Int
+    let action: Action
 }
 
-@available(iOS 26.0, *)
-private struct SearchFieldSelectionApplier: ViewModifier {
-    let request: SearchSelectionRequest
-    let text: String
-
-    @State private var selection: TextSelection?
+private struct SearchFieldRequestApplier: ViewModifier {
+    let request: SearchFieldRequest?
 
     func body(content: Content) -> some View {
         content
-            .searchSelection(self.fittingSelection)
             .onChange(of: self.request) { _, request in
-                let text = self.text
+                guard let request else { return }
                 DispatchQueue.main.async {
-                    self.select(from: request.start, in: text)
+                    self.apply(request.action)
                 }
             }
     }
 
-    private func select(from start: Int, in text: String) {
-        guard start > 0 else {
+    private func apply(_ action: SearchFieldRequest.Action) {
+        switch action {
+        case .selectAll:
             let didSelectAll = UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
             Log.debug("search selected the restored query, handled: \(didSelectAll)")
-            return
+        case .complete(let typed, let addition):
+            let completion = SearchFieldCompletion(typed: typed, addition: addition)
+            let didReachField = completion.applyToFocusedField()
+            Log.debug("search completion sent to the field, typed: \(typed), addition: \(addition), handled: \(didReachField)")
         }
-        guard let startIndex = text.index(text.startIndex, offsetBy: start, limitedBy: text.endIndex) else { return }
-        self.selection = TextSelection(range: startIndex..<text.endIndex)
-    }
-
-    private var fittingSelection: Binding<TextSelection?> {
-        return Binding(
-            get: {
-                guard let selection = self.selection,
-                      case .selection(let range) = selection.indices,
-                      self.isBoundary(range.lowerBound),
-                      self.isBoundary(range.upperBound) else { return nil }
-                return selection
-            },
-            set: { newSelection in
-                self.selection = newSelection
-            }
-        )
-    }
-
-    private func isBoundary(_ index: String.Index) -> Bool {
-        return index == self.text.endIndex || self.text.indices.contains(index)
     }
 }
 
 
 //MARK: - Motion -
+@MainActor
 private enum HomeSearchMotion {
     static let reveal = Animation.easeOut(duration: 0.22)
-    static let closeAfterDrillDown: TimeInterval = 0.5
-    static let suggestionsTapHold: TimeInterval = 0.5
-    static let typingDebounce: TimeInterval = 0.25
+    static let resultsHoldAfterDrillDown: Duration = .milliseconds(500)
+    static let suggestionsTapHold: Duration = .milliseconds(500)
+    static let typingDebounce: Duration = .milliseconds(250)
     static let resultsTransition = AnyTransition.asymmetric(insertion: .motion(.opacity.combined(with: .offset(y: 6))),
                                                             removal: .identity)
 }
@@ -143,14 +118,15 @@ private enum HomeSearchMotion {
 //MARK: - ViewModel -
 extension HomeSearchModifier {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var query: String = "" {
+    @Observable
+    class ViewModel: BaseViewModel {
+        var query: String = "" {
             didSet {
                 guard oldValue != self.query, !self.isHoldingResults else { return }
                 self.queryChanged()
             }
         }
-        @Published var isPresented = false {
+        var isPresented = false {
             didSet {
                 guard oldValue != self.isPresented else { return }
                 if self.isPresented {
@@ -160,20 +136,21 @@ extension HomeSearchModifier {
                 }
             }
         }
-        @Published private(set) var selectionRequest = SearchSelectionRequest(id: 0, start: 0)
-        @Published private(set) var isHoldingResults = false
-        @Published private(set) var suggestionsHold: UUID?
-        private var typedQuery = ""
-        private var isSettingQuery = false
-        private var pendingResultsUpdate: DispatchWorkItem?
+        private(set) var fieldRequest: SearchFieldRequest?
+        private(set) var isHoldingResults = false
+        private(set) var suggestionsHold: UUID?
+        @ObservationIgnored private var typedQuery = ""
+        @ObservationIgnored private var awaitedCompletion: String?
+        @ObservationIgnored private var isSettingQuery = false
+        @ObservationIgnored private var pendingResultsUpdate: Task<Void, Never>?
         private let onOpen: (SearchResult) -> Void
-        lazy var results = SearchResultsView.ViewModel(appManager: self.appManager,
-                                                       onSelect: { [weak self] result in
-                                                           self?.open(result)
-                                                       },
-                                                       onPickRecent: { [weak self] query in
-                                                           self?.setQuery(query)
-                                                       })
+        @ObservationIgnored lazy var results = SearchResultsView.ViewModel(appManager: self.appManager,
+                                                                           onSelect: { [weak self] result in
+                                                                               self?.open(result)
+                                                                           },
+                                                                           onPickRecent: { [weak self] query in
+                                                                               self?.setQuery(query)
+                                                                           })
 
         init(appManager: AppManagerProtocol = AppManager.shared,
              onOpen: @escaping (SearchResult) -> Void) {
@@ -219,26 +196,31 @@ extension HomeSearchModifier {
                 Log.debug("search reopened, restored: \(lastQuery)")
                 self.setQuery(lastQuery)
                 self.pendingResultsUpdate?.cancel()
-                self.requestSelection(from: 0)
+                self.requestFieldAction(.selectAll)
             }
         }
 
         private func queryChanged() {
             let typed = self.query
-            let completion = self.isSettingQuery ? nil : self.completionForTyping(typed)
-            if let completion {
-                Log.debug("search completed from history, typed: \(typed), completion: \(completion)")
-                self.setQuery(completion)
-                self.typedQuery = typed
-                self.requestSelection(from: typed.count)
-            } else {
-                self.scheduleResultsUpdate(for: typed)
+            let isCompletionLanding = typed == self.awaitedCompletion
+            self.awaitedCompletion = nil
+            if !self.isSettingQuery && !isCompletionLanding {
+                self.requestCompletion(for: typed)
             }
+            self.scheduleResultsUpdate(for: typed)
 
             let isClearedByUser = typed.isEmpty && !self.isSettingQuery
             if isClearedByUser {
                 self.forgetLastQueryIfStillCleared()
             }
+        }
+
+        private func requestCompletion(for typed: String) {
+            guard let completion = self.completionForTyping(typed) else { return }
+            Log.debug("search completed from history, typed: \(typed), completion: \(completion)")
+            self.awaitedCompletion = completion
+            let addition = String(completion.dropFirst(typed.count))
+            self.requestFieldAction(.complete(typed: typed, addition: addition))
         }
 
         private func forgetLastQueryIfStillCleared() {
@@ -254,11 +236,11 @@ extension HomeSearchModifier {
                 self.results.update(query: query)
                 return
             }
-            let update = DispatchWorkItem { [weak self] in
+            self.pendingResultsUpdate = Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.typingDebounce)
+                guard !Task.isCancelled else { return }
                 self?.results.update(query: query)
             }
-            self.pendingResultsUpdate = update
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.typingDebounce, execute: update)
         }
 
         private func completionForTyping(_ typed: String) -> String? {
@@ -282,8 +264,9 @@ extension HomeSearchModifier {
             self.typedQuery = query
         }
 
-        private func requestSelection(from start: Int) {
-            self.selectionRequest = SearchSelectionRequest(id: self.selectionRequest.id + 1, start: start)
+        private func requestFieldAction(_ action: SearchFieldRequest.Action) {
+            let previousID = self.fieldRequest?.id ?? 0
+            self.fieldRequest = SearchFieldRequest(id: previousID + 1, action: action)
         }
 
         private func close() {
@@ -296,7 +279,8 @@ extension HomeSearchModifier {
             guard self.query.isEmpty else { return }
             let hold = UUID()
             self.suggestionsHold = hold
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.suggestionsTapHold) { [weak self] in
+            Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.suggestionsTapHold)
                 guard let self, self.suggestionsHold == hold else { return }
                 Log.debug("search suggestions released after losing focus")
                 self.suggestionsHold = nil
@@ -305,11 +289,13 @@ extension HomeSearchModifier {
 
         private func closeAfterDrillDown() {
             self.isHoldingResults = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + HomeSearchMotion.closeAfterDrillDown) { [weak self] in
+            self.close()
+            Task { [weak self] in
+                try? await Task.sleep(for: HomeSearchMotion.resultsHoldAfterDrillDown)
                 guard let self, self.isHoldingResults else { return }
-                Log.debug("search closed behind drill-down, query: \(self.results.query)")
+                Log.debug("search results released behind drill-down, query: \(self.results.query)")
                 self.isHoldingResults = false
-                self.close()
+                self.results.update(query: "")
             }
         }
     }

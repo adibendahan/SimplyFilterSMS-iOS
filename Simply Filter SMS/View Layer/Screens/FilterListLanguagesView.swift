@@ -10,11 +10,15 @@ import NaturalLanguage
 
 
 //MARK: - View -
-struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
+struct FilterListLanguagesView: View {
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
 
     @State private var headerCollapse: CGFloat = 0
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
         List {
@@ -26,20 +30,26 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             }
 
             Section {
-                ForEach (self.model.languages.indices, id: \.self) { index in
-                    let language = model.languages[index].item
+                let languages = self.model.languages
+                let nativeNames = self.model.nativeNames
+                let ruleCountTexts = self.model.ruleCountTexts
+                let revealedLanguage = self.model.revealedLanguage
+                ForEach (languages.indices, id: \.self) { [weak model = self.model] index in
+                    let language = languages[index].item
 
                     if let localizedName = language.localizedName {
-                        let nativeName = self.model.nativeNames[language]
-                        let ruleCountText = self.model.ruleCountTexts[language]
+                        let nativeName = nativeNames[language]
+                        let ruleCountText = ruleCountTexts[language]
                         let spokenParts = [localizedName, nativeName, ruleCountText].compactMap { $0 }
 
-                        AdaptiveToggle(isOn: $model.languages[index].state) {
-                            self.languageLabel(name: localizedName, nativeName: nativeName, ruleCountText: ruleCountText)
+                        let isOn = Binding(get: { model?.languages[index].state ?? false },
+                                           set: { model?.setLanguage(at: index, isOn: $0) })
+                        AdaptiveToggle(isOn: isOn) {
+                            Self.languageLabel(name: localizedName, nativeName: nativeName, ruleCountText: ruleCountText)
                                 .accessibilityLabel(spokenParts.joined(separator: ", "))
                         }
                         .accessibilityIdentifier("\(TestIdentifier.filterListLanguageToggle.rawValue)-\(language.rawValue)")
-                        .revealHighlight(isRevealed: self.model.revealedLanguage == language)
+                        .revealHighlight(isRevealed: revealedLanguage == language)
                     }
                 }
 
@@ -68,8 +78,8 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             } // Section
 
             Section {
-                Button {
-                    self.model.sheetScreen = .enableReportingExtension
+                Button { [weak model = self.model] in
+                    model?.sheetScreen = .enableReportingExtension
                 } label: {
                     Label {
                         Text("autoFilter_improveAIFiltering"~)
@@ -91,8 +101,8 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
         .toolbar {
             ToolbarItem(placement: .pinnedTrailing) {
                 Menu {
-                    Button {
-                        self.model.sheetScreen = .enableReportingExtension
+                    Button { [weak model = self.model] in
+                        model?.sheetScreen = .enableReportingExtension
                     } label: {
                         Label("autoFilter_improveAIFiltering"~, systemImage: "wand.and.stars")
                     }
@@ -104,17 +114,19 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
             }
         }
         .sheet(item: $model.sheetScreen) { $0.build() }
-        .refreshable(action: self.model.updateFilters)
+        .refreshable { [weak model = self.model] in
+            await model?.updateFilters()
+        }
         .onAppear {
-            self.model.startMonitoring()
+            self.model.startIfNeeded()
             self.model.revealSearchFocus()
         }
-        .modifier(persistentStoreReload)
+        .persistentStoreReload(self.model)
     }
 
 
     //MARK: - Private -
-    private func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
+    private static func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
         var label = Text(name)
         if let nativeName {
             let separator = Text(UntranslatedText.languageSeparator)
@@ -139,22 +151,25 @@ struct FilterListLanguagesView: View, ViewWithPersistentStoreReload {
 //MARK: - ViewModel -
 extension FilterListLanguagesView {
 
-    class ViewModel: BaseViewModel, @unchecked Sendable, ObservableObject, PersistentStoreReloadRefreshing {
-        @Published private(set) var lastUpdated: String
+    @Observable
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+        private(set) var lastUpdated: String
         private var ruleCounts: [NLLanguage: Int]
-        @Published private(set) var nativeNames: [NLLanguage: String] = [:]
-        @Published private(set) var ruleCountTexts: [NLLanguage: String] = [:]
-        @Published private(set) var isLoading: Bool
-        @Published private(set) var isOnline: Bool
-        @Published var languages: [StatefulItem<NLLanguage>] = []
-        @Published private(set) var revealedLanguage: NLLanguage?
-        @Published var sheetScreen: Screen? = nil {
+        private(set) var nativeNames: [NLLanguage: String] = [:]
+        private(set) var ruleCountTexts: [NLLanguage: String] = [:]
+        private(set) var isLoading: Bool
+        private(set) var isOnline: Bool
+        var languages: [StatefulItem<NLLanguage>] = []
+        private(set) var revealedLanguage: NLLanguage?
+        var sheetScreen: Screen? = nil {
             didSet {
                 guard oldValue != self.sheetScreen else { return }
                 Log.debug("sheet changed, screen: \(oldValue) → \(self.sheetScreen)")
             }
         }
-        private var didAddObservers = false
+        private let refreshDelay: Duration = .seconds(1)
+        @ObservationIgnored private var networkStatusObserver: NSObjectProtocol?
+        @ObservationIgnored private var filterListsObserver: NSObjectProtocol?
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             let lastUpdated = appManager.filterListManager.filterListsLastUpdated
@@ -168,6 +183,15 @@ extension FilterListLanguagesView {
             self.languages = self.makeLanguages()
             self.nativeNames = self.makeNativeNames()
             self.ruleCountTexts = self.makeRuleCountTexts()
+        }
+
+        isolated deinit {
+            if let networkStatusObserver = self.networkStatusObserver {
+                NotificationCenter.default.removeObserver(networkStatusObserver)
+            }
+            if let filterListsObserver = self.filterListsObserver {
+                NotificationCenter.default.removeObserver(filterListsObserver)
+            }
         }
 
         var activeLanguagesCount: Int {
@@ -220,36 +244,43 @@ extension FilterListLanguagesView {
             return parts.joined(separator: ". ")
         }
 
-        func startMonitoring() {
-            guard !didAddObservers else { return }
-            didAddObservers = true
-
-            if !isOnline && self.languages.isEmpty {
+        override func start() {
+            if !self.isOnline && self.languages.isEmpty {
                 Log.debug("offline with no languages → refresh when back online")
-                NotificationCenter.default.addObserver(forName: .networkStatusChange, object: nil, queue: .main) { [weak self] notification in
+                self.networkStatusObserver = NotificationCenter.default.addObserver(forName: .networkStatusChange, object: nil, queue: .main) { [weak self] notification in
                     guard let networkStatus = notification.object as? NetworkStatus else { return }
 
                     let isOnline = networkStatus == .online
-                    self?.isOnline = isOnline
-                    self?.isLoading = isOnline
-                    if isOnline {
-                        Log.debug("back online → refreshing")
-                        Task { @MainActor in
-                            await self?.appManager.filterListManager.refreshFilterLists()
-                            self?.refresh()
-                            self?.isLoading = false
+                    MainActor.assumeIsolated {
+                        self?.isOnline = isOnline
+                        self?.isLoading = isOnline
+                        if isOnline {
+                            Log.debug("back online → refreshing")
+                            Task {
+                                await self?.appManager.filterListManager.refreshFilterLists()
+                                self?.refresh()
+                                self?.isLoading = false
+                            }
                         }
                     }
                 }
             }
 
-            NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
-                withAnimation {
-                    guard let self = self else { return }
-                    self.refresh()
-                    self.isLoading = false
+            self.filterListsObserver = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    withAnimation {
+                        guard let self else { return }
+                        self.refresh()
+                        self.isLoading = false
+                    }
                 }
             }
+        }
+
+        func setLanguage(at index: Int, isOn: Bool) {
+            var language = self.languages[index]
+            language.state = isOn
+            self.languages[index] = language
         }
 
         func refresh() {
@@ -262,17 +293,11 @@ extension FilterListLanguagesView {
             self.ruleCountTexts = self.makeRuleCountTexts()
         }
 
-        @Sendable func updateFilters() async {
+        func updateFilters() async {
             Log.debug("pull to refresh")
-            try? await Task.sleep(nanoseconds: UInt64(1 * Double(NSEC_PER_SEC)))
+            try? await Task.sleep(for: self.refreshDelay)
             await self.appManager.filterListManager.refreshFilterLists()
-
-            Task {
-                DispatchQueue.main.async {
-                    self.refresh()
-                }
-            }
-
+            self.refresh()
         }
 
         func revealSearchFocus() {
@@ -283,19 +308,23 @@ extension FilterListLanguagesView {
             }
             Log.debug("search focus revealed, language: \(language.rawValue)")
             self.revealedLanguage = language
-            DispatchQueue.main.asyncAfter(deadline: .now() + kSearchRevealDuration) { [weak self] in
-                if self?.revealedLanguage == language {
-                    self?.revealedLanguage = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: kSearchRevealDuration)
+                guard let self, self.revealedLanguage == language else { return }
+                self.revealedLanguage = nil
             }
         }
 
         private func makeLanguages() -> [StatefulItem<NLLanguage>] {
             let filterListManager = self.appManager.filterListManager
-            return filterListManager.filterListLanguages
-                .map({ StatefulItem<NLLanguage>(item: $0,
+            let setter: (NLLanguage, Bool) -> Void = { [weak self] language, value in
+                self?.setFilterListActive(for: language, value: value)
+            }
+            return filterListManager.filterListLanguages.map { language in
+                return StatefulItem<NLLanguage>(item: language,
                                                 getter: filterListManager.isFilterListActive,
-                                                setter: self.setFilterListActive) })
+                                                setter: setter)
+            }
         }
 
         private func makeNativeNames() -> [NLLanguage: String] {
@@ -334,7 +363,7 @@ extension FilterListLanguagesView {
 
 //MARK: - Preview -
 #Preview {
-    NavigationView {
+    NavigationStack {
         FilterListLanguagesView(model: FilterListLanguagesView.ViewModel(appManager: AppManager.previews))
     }
 }

@@ -8,6 +8,7 @@
 import Foundation
 import NaturalLanguage
 
+@MainActor
 class FilterListManager: FilterListManagerProtocol {
     
     //MARK: - Initialization -
@@ -179,7 +180,7 @@ class FilterListManager: FilterListManagerProtocol {
         _ = persistenceManager.commitAndAnnounce()
     }
 
-    @MainActor func previewCommunityList(at url: URL) async -> Result<CommunityListItem, CommunityListPreviewError> {
+    func previewCommunityList(at url: URL) async -> Result<CommunityListItem, CommunityListPreviewError> {
         guard url.scheme?.lowercased() == "https", url.host != nil else {
             Log.debug("community list link isn't https, url: \(url.absoluteString) → refused")
             return .failure(.invalidURL)
@@ -209,7 +210,6 @@ class FilterListManager: FilterListManagerProtocol {
         return .success(communityList)
     }
 
-    @MainActor
     func subscribeCommunityList(_ communityList: CommunityListItem) async -> Bool {
         if let refreshTask = self.refreshTask {
             Log.debug("refresh in progress → waiting, url: \(communityList.url)")
@@ -236,7 +236,6 @@ class FilterListManager: FilterListManagerProtocol {
         self.updateFinishedHandlers.append(handler)
     }
 
-    @MainActor
     func updateFilterListsWhenOnline() {
         guard !ProcessInfo.processInfo.shouldSkipFilterListsUpdate else {
             Log.debug("testing mode → skipped")
@@ -256,7 +255,7 @@ class FilterListManager: FilterListManagerProtocol {
                     self.updateFilterListsOnNextOnline()
                     return
                 }
-                Task(priority: .background) { @MainActor in
+                Task(priority: .background) {
                     await self.refreshFilterLists()
                     self.finishFilterListsUpdate()
                 }
@@ -274,7 +273,6 @@ class FilterListManager: FilterListManagerProtocol {
     private var updateFinishedHandlers: [() -> Void] = []
     private var networkStatusTask: Task<Void, Never>?
 
-    @MainActor
     private var didCheckFilterListsToday: Bool {
         guard let cachedCatalog = self.persistenceManager?.cachedFilterListCatalog() else { return false }
         guard cachedCatalog.version >= FilterListCatalogResponse.currentVersion else {
@@ -289,11 +287,10 @@ class FilterListManager: FilterListManagerProtocol {
         return lastCheckDate.daysBetween(date: Date()) == 0
     }
 
-    @MainActor
     private func updateFilterListsOnNextOnline() {
         guard self.networkStatusTask == nil else { return }
         let networkStatusChanges = NotificationCenter.default.notifications(named: .networkStatusChange)
-        self.networkStatusTask = Task { @MainActor [weak self] in
+        self.networkStatusTask = Task { [weak self] in
             for await notification in networkStatusChanges {
                 guard let networkStatus = notification.object as? NetworkStatus, networkStatus == .online else { continue }
                 guard let self else { return }
@@ -305,7 +302,6 @@ class FilterListManager: FilterListManagerProtocol {
         }
     }
 
-    @MainActor
     private func finishFilterListsUpdate() {
         guard self.isFilterListsUpdateInProgress else { return }
         self.isFilterListsUpdateInProgress = false
@@ -314,14 +310,12 @@ class FilterListManager: FilterListManagerProtocol {
         handlers.forEach { $0() }
     }
 
-    @MainActor
     private func updateFilterListsInBackground() {
         Task(priority: .background) {
             await self.refreshFilterLists()
         }
     }
     
-    @MainActor
     func refreshFilterLists() async {
         if let refreshTask = self.refreshTask {
             Log.debug("refresh in progress → joining")
@@ -336,7 +330,6 @@ class FilterListManager: FilterListManagerProtocol {
         self.refreshTask = nil
     }
 
-    @MainActor
     private func performRefresh() async {
         guard let persistenceManager = self.persistenceManager,
               let filterListService = self.filterListService else { return }

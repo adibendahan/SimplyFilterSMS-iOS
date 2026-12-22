@@ -6,12 +6,12 @@
 import UIKit
 import SwiftUI
 import IdentityLookupUI
-import Combine
 
 class ReportingExtensionViewController: ILClassificationUIExtensionViewController {
 
-    private let confirmationViewModel = ReportingConfirmationView.ViewModel()
-    private var cancellables = Set<AnyCancellable>()
+    private lazy var confirmationViewModel = ReportingConfirmationView.ViewModel(onSelectionChanged: { [weak self] reportType in
+        self?.extensionContext.isReadyForClassificationResponse = reportType != nil
+    })
     private var pendingSender: String = ""
     private var pendingBodies: [String] = []
 
@@ -29,14 +29,6 @@ class ReportingExtensionViewController: ILClassificationUIExtensionViewControlle
             hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         hostingController.didMove(toParent: self)
-
-        confirmationViewModel.$selectedReportType
-            .map { $0 != nil }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] isReady in
-                self?.extensionContext.isReadyForClassificationResponse = isReady
-            }
-            .store(in: &cancellables)
     }
 
     override func prepare(for classificationRequest: ILClassificationRequest) {

@@ -8,6 +8,22 @@
 import Foundation
 import OSLog
 
+protocol LogWriter: Sendable {
+    func write(_ text: String, level: OSLogType, source: String)
+}
+
+struct SystemLogWriter: LogWriter {
+
+    func write(_ text: String, level: OSLogType, source: String) {
+        self.logger.log(level: level, "\(text, privacy: .public)")
+    }
+
+
+    //MARK: - Private -
+    private let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
+                                category: ProcessInfo.processInfo.processName)
+}
+
 enum Log {
 
     
@@ -17,8 +33,9 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().text, file: file, function: function, line: line)
-        self.logger.debug("\(text, privacy: .public)")
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().text, source: source, line: line)
+        self.write(text, level: .debug, source: source)
     }
 
     static func error(_ message: @autoclosure () -> Message,
@@ -27,8 +44,9 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
-        self.logger.error("\(text, privacy: .public)")
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().persistedText, error: error, source: source, line: line)
+        self.write(text, level: .error, source: source)
     }
 
     static func fault(_ message: @autoclosure () -> Message,
@@ -37,8 +55,15 @@ enum Log {
                       function: String = #function,
                       line: Int = #line) {
 
-        let text = self.text(message().persistedText, error: error, file: file, function: function, line: line)
-        self.logger.fault("\(text, privacy: .public)")
+        let source = self.source(file: file, function: function)
+        let text = self.text(message().persistedText, error: error, source: source, line: line)
+        self.write(text, level: .fault, source: source)
+    }
+
+    static func use(_ writer: LogWriter) {
+        self.currentWriter.withLock { currentWriter in
+            currentWriter = writer
+        }
     }
 
 
@@ -162,8 +187,14 @@ enum Log {
 
 
     //MARK: - Private -
-    private static let logger = Logger(subsystem: "com.grizz.apps.dev.Simply-Filter-SMS",
-                                       category: ProcessInfo.processInfo.processName)
+    private static let currentWriter = OSAllocatedUnfairLock<LogWriter>(initialState: SystemLogWriter())
+
+    private static func write(_ text: String, level: OSLogType, source: String) {
+        let writer = self.currentWriter.withLock { currentWriter in
+            return currentWriter
+        }
+        writer.write(text, level: level, source: source)
+    }
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -195,6 +226,13 @@ enum Log {
         return "\(rounded)"
     }
 
+    private static func source(file: String, function: String) -> String {
+        let fileName = file.split(separator: "/").last.map(String.init) ?? file
+        let typeName = fileName.replacingOccurrences(of: ".swift", with: "")
+        let methodName = function.split(separator: "(").first.map(String.init) ?? function
+        return "\(typeName).\(methodName)"
+    }
+
     private static func quoted(_ value: String) -> String {
         let escapedValue = value
             .replacingOccurrences(of: "\\", with: "\\\\")
@@ -205,14 +243,10 @@ enum Log {
 
     private static func text(_ message: String,
                              error: Error? = nil,
-                             file: String,
-                             function: String,
+                             source: String,
                              line: Int) -> String {
 
-        let fileName = file.split(separator: "/").last.map(String.init) ?? file
-        let typeName = fileName.replacingOccurrences(of: ".swift", with: "")
-        let methodName = function.split(separator: "(").first.map(String.init) ?? function
-        let text = "[\(typeName).\(methodName):\(line)] \(message)"
+        let text = "[\(source):\(line)] \(message)"
 
         guard let error else { return text }
 

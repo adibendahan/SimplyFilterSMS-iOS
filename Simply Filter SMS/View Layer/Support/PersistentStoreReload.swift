@@ -8,13 +8,9 @@
 import SwiftUI
 
 
+@MainActor
 protocol PersistentStoreReloadRefreshing: AnyObject {
     func refresh()
-}
-
-protocol ViewWithPersistentStoreReload: View {
-    associatedtype RefreshModel: PersistentStoreReloadRefreshing
-    var model: RefreshModel { get }
 }
 
 struct PersistentStoreReloadModifier<Model: PersistentStoreReloadRefreshing>: ViewModifier {
@@ -27,8 +23,8 @@ struct PersistentStoreReloadModifier<Model: PersistentStoreReloadRefreshing>: Vi
     }
 }
 
-extension ViewWithPersistentStoreReload {
-    var persistentStoreReload: PersistentStoreReloadModifier<RefreshModel> {
-        PersistentStoreReloadModifier(model: model)
+extension View {
+    func persistentStoreReload<Model: PersistentStoreReloadRefreshing>(_ model: Model) -> some View {
+        return self.modifier(PersistentStoreReloadModifier(model: model))
     }
 }

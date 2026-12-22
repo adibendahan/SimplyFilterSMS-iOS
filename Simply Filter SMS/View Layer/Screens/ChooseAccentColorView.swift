@@ -15,14 +15,14 @@ struct ChooseAccentColorView: View {
     @Environment(\.dismiss)
     var dismiss
 
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             VStack(spacing: 0) {
                 AccentUIColorPicker(
                     color: Binding(
@@ -48,7 +48,7 @@ struct ChooseAccentColorView: View {
             .navigationTitle("accentColor_title"~)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {
@@ -60,7 +60,6 @@ struct ChooseAccentColorView: View {
                 }
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
         .optionalTint(model.hasCustomColor ? Color(uiColor: model.pickerColor) : nil)
     }
 }
@@ -119,12 +118,13 @@ private struct AccentUIColorPicker: UIViewControllerRepresentable {
 //MARK: - View Model -
 extension ChooseAccentColorView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var pickerColor: UIColor
-        @Published var hasCustomColor: Bool
+    @Observable
+    class ViewModel: BaseViewModel {
+        var pickerColor: UIColor
+        var hasCustomColor: Bool
 
-        private var defaultsManager: DefaultsManagerProtocol
-        private var onAccentChanged: ((Color?) -> Void)?
+        private let defaultsManager: DefaultsManagerProtocol
+        private let onAccentChanged: ((Color?) -> Void)?
 
         init(appManager: AppManagerProtocol = AppManager.shared,
              defaultsManager: DefaultsManagerProtocol? = nil,

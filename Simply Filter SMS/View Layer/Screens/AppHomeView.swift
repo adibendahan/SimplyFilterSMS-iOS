@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 import CoreSpotlight
 
 //MARK: - View -
-struct AppHomeView: View, ViewWithPersistentStoreReload {
+struct AppHomeView: View {
     
     @Environment(\.isPreview)
     var isPreview
@@ -25,7 +25,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     @Environment(\.verticalSizeClass)
     private var verticalSizeClass
 
-    @ObservedObject var model: ViewModel
+    @State private var model: ViewModel
 
     @AppDesign.Scaled(.featureMark) private var shieldIconSize: CGFloat
     @AppDesign.Scaled(.statusLineGap) private var statusLineGap: CGFloat
@@ -35,6 +35,10 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
 
     @State private var dynamicEmojis: [String: String] = [:]
     @State private var selectedScreen: Screen? = nil
+
+    init(model: ViewModel) {
+        _model = State(initialValue: model)
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -69,7 +73,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 
                 //MARK: Smart Filters
                 Section {
-                    ForEach($model.rules.indices, id: \.self) { index in
+                    ForEach(self.model.rules.indices, id: \.self) { index in
                         let rule = model.rules[index].item
                         let isDisabled = self.model.isAllUnknownFilteringOn && rule != .allUnknown
 
@@ -152,7 +156,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 if let screen = newScreen {
                     model.navigationScreen = screen
                     if horizontalSizeClass == .regular {
-                        DispatchQueue.main.async {
+                        Task {
                             selectedScreen = nil
                         }
                     }
@@ -160,12 +164,12 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                     model.navigationScreen = nil
                 }
             }
-            .onReceive(self.model.$searchPushRequest) { screen in
+            .onChange(of: self.model.searchPushRequest) { _, screen in
                 guard let screen else { return }
                 self.model.searchPushRequest = nil
                 selectedScreen = screen
             }
-            .onReceive(self.model.$navigationScreen) { navigationScreen in
+            .onChange(of: self.model.navigationScreen) { _, navigationScreen in
                 if navigationScreen == nil {
                     withAnimation {
                         self.model.refresh()
@@ -189,7 +193,7 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             }
         } // NavigationSplitView
         .modifier(OverlayWindowModifier(model: self.model.overlayWindow))
-        .modifier(persistentStoreReload)
+        .persistentStoreReload(self.model)
         .sheet(item: $model.sheetScreen) {
             self.model.refresh()
             let pending = self.model.pendingScreenAfterDismiss
@@ -201,7 +205,8 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
                 self.model.presentNextScreen()
             }
             if let pending {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                Task {
+                    try? await Task.sleep(for: kNextScreenDelay)
                     guard self.model.pendingScreenAfterDismiss == pending else { return }
                     self.model.pendingScreenAfterDismiss = nil
                     if pending.opensFromHomeList {
@@ -268,6 +273,9 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
             self.model.openSpotlightItem(identifier)
         }
         .optionalTint(model.customAccent)
+        .onAppear {
+            self.model.startIfNeeded()
+        }
     }
 
     private var filterListsTextColumn: some View {
@@ -284,7 +292,9 @@ struct AppHomeView: View, ViewWithPersistentStoreReload {
     
     @ViewBuilder
     private func smartFilterToggle(index: Int, rule: SmartFilterType, isDisabled: Bool) -> some View {
-        AdaptiveToggle(isOn: $model.rules[index].state) {
+        let isOn = Binding(get: { self.model.rules[index].state },
+                           set: { self.model.setRule(at: index, isOn: $0) })
+        AdaptiveToggle(isOn: isOn) {
             smartFilterLabel(index: index, rule: rule, isDisabled: isDisabled)
         }
         .accessibilityIdentifier(rule.testIdentifier.rawValue)
@@ -654,18 +664,19 @@ private enum SearchMotion {
 //MARK: - ViewModel -
 extension AppHomeView {
     
-    class ViewModel: BaseViewModel, ObservableObject, PersistentStoreReloadRefreshing {
-        @Published private(set) var filters: [Filter]
-        @Published private(set) var title: String
-        @Published private(set) var hasActiveFilterLists: Bool
-        @Published private(set) var activeCommunityListsCount: Int
-        @Published private(set) var isAllUnknownFilteringOn: Bool
-        @Published private(set) var shortSenderChoice: Int
-        @Published private(set) var subtitle: String
-        @Published private(set) var selectedCountriesSummary: String
-        @Published var rules: [StatefulItem<SmartFilterType>]
+    @Observable
+    class ViewModel: BaseViewModel, PersistentStoreReloadRefreshing {
+        private(set) var filters: [Filter]
+        private(set) var title: String
+        private(set) var hasActiveFilterLists: Bool
+        private(set) var activeCommunityListsCount: Int
+        private(set) var isAllUnknownFilteringOn: Bool
+        private(set) var shortSenderChoice: Int
+        private(set) var subtitle: String
+        private(set) var selectedCountriesSummary: String
+        var rules: [StatefulItem<SmartFilterType>]
         let overlayWindow: OverlayWindowModifier.ViewModel
-        @Published var navigationScreen: Screen? = nil {
+        var navigationScreen: Screen? = nil {
             didSet {
                 if oldValue != self.navigationScreen {
                     Log.debug("navigation changed, screen: \(oldValue) → \(self.navigationScreen)")
@@ -678,7 +689,7 @@ extension AppHomeView {
                 }
             }
         }
-        @Published var sheetScreen: Screen? = nil {
+        var sheetScreen: Screen? = nil {
             didSet {
                 if self.sheetScreen == nil, let dismissed = oldValue {
                     self.completeDismissedSheet(dismissed)
@@ -686,41 +697,41 @@ extension AppHomeView {
                 }
             }
         }
-        var pendingScreenAfterDismiss: Screen? {
+        @ObservationIgnored var pendingScreenAfterDismiss: Screen? {
             didSet {
                 guard oldValue != self.pendingScreenAfterDismiss else { return }
                 Log.debug("screen after dismiss, screen: \(oldValue) → \(self.pendingScreenAfterDismiss)")
             }
         }
-        @Published var showNothingToImportAlert = false {
+        var showNothingToImportAlert = false {
             didSet {
                 if oldValue && !self.showNothingToImportAlert {
                     self.appManager.flowManager.showWaitingToast()
                 }
             }
         }
-        @Published var showInactivityNotificationAlert = false {
+        var showInactivityNotificationAlert = false {
             didSet {
                 if oldValue && !self.showInactivityNotificationAlert {
                     self.appManager.flowManager.showWaitingToast()
                 }
             }
         }
-        @Published var isImportingFile = false
-        @Published var fileImporterID = UUID()
-        @Published var customAccent: Color? = nil
-        @Published var searchPushRequest: Screen? = nil {
+        var isImportingFile = false
+        var fileImporterID = UUID()
+        var customAccent: Color? = nil
+        var searchPushRequest: Screen? = nil {
             didSet {
                 guard self.searchPushRequest != nil else { return }
                 self.searchDetailID = UUID()
             }
         }
-        @Published private(set) var searchDetailID = UUID()
-        @Published private(set) var revealedSmartFilter: SmartFilterType?
-        lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
-                                                       onOpen: { [weak self] result in
-                                                           self?.openSearchResult(result)
-                                                       })
+        private(set) var searchDetailID = UUID()
+        private(set) var revealedSmartFilter: SmartFilterType?
+        @ObservationIgnored lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
+                                                                           onOpen: { [weak self] result in
+                                                                               self?.openSearchResult(result)
+                                                                           })
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             let hasActiveFilterLists = appManager.filterListManager.hasActiveFilterLists
@@ -736,24 +747,26 @@ extension AppHomeView {
             self.overlayWindow = OverlayWindowModifier.ViewModel(appManager: appManager)
             self.selectedCountriesSummary = Self.makeCountrySummary(appManager: appManager)
             super.init(appManager: appManager)
-            appManager.flowManager.setHomeIdleCheck { [weak self] in
-                return self?.isHomeIdle ?? false
-            }
-            appManager.flowManager.setScreenPresenter { [weak self] in
-                self?.presentNextScreen()
-            }
             self.customAccent = Color(accentRGB: appManager.defaultsManager.accentColorRGB)
             self.lastUIFingerprint = appManager.persistenceManager.fingerprint
+            self.rules = self.makeRules()
+        }
 
-            self.rules = appManager.smartFilterManager.smartFilterTypes
-                .map({
-                    StatefulItem<SmartFilterType>(item: $0,
-                                           getter: appManager.smartFilterManager.isSmartFilterActive,
-                                           setter: self.setSmartFilterActive) })
-                .sorted(by: { $0.id.sortIndex < $1.id.sortIndex })
-
+        override func start() {
+            self.appManager.flowManager.setHomeIdleCheck { [weak self] in
+                return self?.isHomeIdle ?? false
+            }
+            self.appManager.flowManager.setScreenPresenter { [weak self] in
+                self?.presentNextScreen()
+            }
             self.runLaunchFlowIfNeeded()
-            appManager.searchManager.indexSpotlightItems()
+            self.appManager.searchManager.indexSpotlightItems()
+        }
+
+        func setRule(at index: Int, isOn: Bool) {
+            var rule = self.rules[index]
+            rule.state = isOn
+            self.rules[index] = rule
         }
         
         func refresh() {
@@ -767,9 +780,7 @@ extension AppHomeView {
             self.shortSenderChoice = self.appManager.smartFilterManager.selectedChoice(for: .shortSender)
             self.filters = self.appManager.persistenceManager.fetchFilterRecords()
             self.selectedCountriesSummary = Self.makeCountrySummary(appManager: self.appManager)
-            self.rules = self.appManager.smartFilterManager.smartFilterTypes.map({ StatefulItem<SmartFilterType>(item: $0,
-                                                                                                   getter: self.appManager.smartFilterManager.isSmartFilterActive,
-                                                                                                   setter: self.setSmartFilterActive) }).sorted(by: { $0.id.sortIndex < $1.id.sortIndex })
+            self.rules = self.makeRules()
             self.lastUIFingerprint = self.appManager.persistenceManager.fingerprint
             if self.sheetScreen != .chooseAccentColor {
                 self.customAccent = Color(accentRGB: self.appManager.defaultsManager.accentColorRGB)
@@ -812,7 +823,7 @@ extension AppHomeView {
         func beginFileImport() {
             Log.debug("file picker opened")
             self.isImportingFile = false
-            DispatchQueue.main.async {
+            Task {
                 self.isImportingFile = true
             }
         }
@@ -891,10 +902,10 @@ extension AppHomeView {
         private func revealSmartFilter(_ rule: SmartFilterType) {
             Log.debug("search focus revealed, smart filter: \(rule)")
             self.revealedSmartFilter = rule
-            DispatchQueue.main.asyncAfter(deadline: .now() + kSearchRevealDuration) { [weak self] in
-                if self?.revealedSmartFilter == rule {
-                    self?.revealedSmartFilter = nil
-                }
+            Task { [weak self] in
+                try? await Task.sleep(for: kSearchRevealDuration)
+                guard let self, self.revealedSmartFilter == rule else { return }
+                self.revealedSmartFilter = nil
             }
         }
 
@@ -971,8 +982,8 @@ extension AppHomeView {
             self.presentNextScreen()
         }
 
-        @MainActor
         func appBecameActive() {
+            self.startIfNeeded()
             self.appManager.schedulingManager.refreshInactivityReminder()
             self.appManager.flowManager.appBecameActive()
             let didStartNewSession = self.appManager.onAppBecameActive()
@@ -991,7 +1002,7 @@ extension AppHomeView {
         }
 
         private func markWhatsNewSeen() {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
             defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
@@ -1012,7 +1023,8 @@ extension AppHomeView {
         func completeInterruptedSheet() -> Bool {
             guard self.isReplacingSheetForLaunch else { return false }
             self.isReplacingSheetForLaunch = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            Task { [weak self] in
+                try? await Task.sleep(for: kNextScreenDelay)
                 self?.presentNextScreen()
             }
             return true
@@ -1050,22 +1062,30 @@ extension AppHomeView {
             if !didAddObservers {
                 self.didAddObservers = true
 
-                NotificationCenter.default.addObserver(forName: .cloudSyncOperationComplete, object: nil, queue: .main) { _ in
-                    self.refresh()
-                }
-
-                NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { _ in
-                    self.refresh()
-                }
-
-                NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { _ in
-                    withAnimation {
-                        self.refresh()
+                NotificationCenter.default.addObserver(forName: .cloudSyncOperationComplete, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.refresh()
                     }
                 }
 
-                NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { _ in
-                    self.refresh()
+                NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.refresh()
+                    }
+                }
+
+                NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        withAnimation {
+                            self?.refresh()
+                        }
+                    }
+                }
+
+                NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.refresh()
+                    }
                 }
             }
 
@@ -1087,7 +1107,7 @@ extension AppHomeView {
         }
 
         func tryShowInactivityNotification() {
-            Task { @MainActor [weak self] in
+            Task { [weak self] in
                 guard let self,
                       await self.appManager.schedulingManager.shouldShowInactivityNotificationAlert() else { return }
                 guard self.isHomeIdle else {
@@ -1111,7 +1131,7 @@ extension AppHomeView {
         }
 
         func tryRequestReview() -> Bool {
-            var defaultsManager = self.appManager.defaultsManager
+            let defaultsManager = self.appManager.defaultsManager
             let didPrompt = defaultsManager.didPromptForReview
             let daysSinceInstall = defaultsManager.installDate.daysBetween(date: Date())
             let session = defaultsManager.sessionCounter
@@ -1159,13 +1179,26 @@ extension AppHomeView {
         }
         #endif // DEBUG
         
-        private var lastUIFingerprint: String = ""
-        private var didAddObservers = false
-        private var isReplacingSheetForLaunch = false
+        @ObservationIgnored private var lastUIFingerprint: String = ""
+        @ObservationIgnored private var didAddObservers = false
+        @ObservationIgnored private var isReplacingSheetForLaunch = false
         private var isAlertPresented: Bool {
             return self.showNothingToImportAlert || self.showInactivityNotificationAlert
         }
         
+        private func makeRules() -> [StatefulItem<SmartFilterType>] {
+            let smartFilterManager = self.appManager.smartFilterManager
+            let setter: (SmartFilterType, Bool) -> Void = { [weak self] rule, value in
+                self?.setSmartFilterActive(for: rule, value: value)
+            }
+            let rules = smartFilterManager.smartFilterTypes.map { rule in
+                return StatefulItem<SmartFilterType>(item: rule,
+                                                     getter: smartFilterManager.isSmartFilterActive,
+                                                     setter: setter)
+            }
+            return rules.sorted(by: { $0.id.sortIndex < $1.id.sortIndex })
+        }
+
         private func setSmartFilterActive(for rule: SmartFilterType, value: Bool) {
             self.appManager.smartFilterManager.setSmartFilterActive(for: rule, value: value)
             self.refresh()

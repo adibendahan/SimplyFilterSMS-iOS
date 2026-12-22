@@ -24,10 +24,10 @@ struct HelpView: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
@@ -216,7 +216,7 @@ struct HelpView: View {
             .navigationTitle("menu_help"~)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {
@@ -264,7 +264,9 @@ private extension View {
             }
         } else {
             self.onChange(of: value) { _, _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                let settleDelay: Duration = .milliseconds(400)
+                Task {
+                    try? await Task.sleep(for: settleDelay)
                     action()
                 }
             }
@@ -285,25 +287,26 @@ extension HelpView {
         case faq
     }
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var siriTipSlot: Int?
+    @Observable
+    class ViewModel: BaseViewModel {
+        var siriTipSlot: Int?
         let siriTipLanguage: LanguageEntity?
-        @Published var showsSiriTips: Bool {
+        var showsSiriTips: Bool {
             didSet {
                 guard !self.showsSiriTips else { return }
                 Log.debug("help siri tips, dismissed")
                 self.appManager.defaultsManager.didDismissHelpSiriTips = true
             }
         }
-        @Published var composeMailScreen: Bool = false {
+        var composeMailScreen: Bool = false {
             didSet {
                 guard oldValue != self.composeMailScreen else { return }
                 Log.debug("mail compose, shown: \(oldValue) → \(self.composeMailScreen)")
             }
         }
-        @Published var result: Result<MFMailComposeResult, Error>?
-        @Published var path: [Route] = []
-        var onRequestScreen: ((Screen) -> Void)?
+        var result: Result<MFMailComposeResult, Error>?
+        var path: [Route] = []
+        let onRequestScreen: ((Screen) -> Void)?
         let faqViewModel: FAQView.ViewModel
 
         init(appManager: AppManagerProtocol = AppManager.shared,

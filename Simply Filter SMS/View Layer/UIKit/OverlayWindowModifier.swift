@@ -22,9 +22,10 @@ struct OverlayWindowModifier: ViewModifier {
 //MARK: - ViewModel -
 extension OverlayWindowModifier {
 
-    class ViewModel: BaseViewModel, ObservableObject {
+    @Observable
+    class ViewModel: BaseViewModel {
         let toastViewModel: ToastView.ViewModel
-        @Published private(set) var confettiTier: TipTier?
+        private(set) var confettiTier: TipTier?
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             self.toastViewModel = ToastView.ViewModel(toast: .offline)
@@ -81,18 +82,21 @@ extension OverlayWindowModifier {
 
         private func showToast(after delay: TimeInterval, prepare: (() -> Void)? = nil) {
             self.delayedToastShow?.cancel()
-            let delayedToastShow = DispatchWorkItem { [weak self] in
+            self.delayedToastShow = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled else { return }
                 prepare?()
                 withAnimation {
                     self?.toastViewModel.show = true
                 }
             }
-            self.delayedToastShow = delayedToastShow
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: delayedToastShow)
         }
 
         private func configureToast(_ toast: ToastView.Toast) {
             Log.debug("toast shown, toast: \(toast.logName), delay: \(toast.showDelay)")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastShown, subject: toast.logName, change: 1)
+            #endif // DEBUG
             self.toastViewModel.onHide = { [weak self] in
                 Log.debug("toast hidden, toast: \(toast.logName)")
                 self?.confettiTier = nil
@@ -115,7 +119,7 @@ extension OverlayWindowModifier {
         }
 
         private let kToastReplaceDelay: TimeInterval = 0.35
-        private var delayedToastShow: DispatchWorkItem?
+        @ObservationIgnored private var delayedToastShow: Task<Void, Never>?
     }
 }
 
@@ -132,7 +136,7 @@ private struct OverlayWindowInstaller: UIViewRepresentable {
     }
 }
 
-private final class OverlayWindowAnchor: UIView {
+private class OverlayWindowAnchor: UIView {
     private let model: OverlayWindowModifier.ViewModel
     private var overlayWindow: PassthroughWindow?
 
@@ -156,13 +160,13 @@ private final class OverlayWindowAnchor: UIView {
 
         let overlayWindow = PassthroughWindow(windowScene: windowScene, toastViewModel: self.model.toastViewModel)
         overlayWindow.rootViewController = host
-        overlayWindow.windowLevel = UIWindow.Level(UIWindow.Level.normal.rawValue + 1)
+        overlayWindow.windowLevel = .normal
         overlayWindow.isHidden = false
         self.overlayWindow = overlayWindow
     }
 }
 
-private final class PassthroughWindow: UIWindow {
+private class PassthroughWindow: UIWindow {
     private let toastViewModel: ToastView.ViewModel
 
     init(windowScene: UIWindowScene, toastViewModel: ToastView.ViewModel) {
@@ -181,7 +185,7 @@ private final class PassthroughWindow: UIWindow {
 
 private struct OverlayWindowContent: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ObservedObject var model: OverlayWindowModifier.ViewModel
+    let model: OverlayWindowModifier.ViewModel
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -197,6 +201,11 @@ private struct OverlayWindowContent: View {
 
             ToastView(model: self.model.toastViewModel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            #if DEBUG
+            RegressionProbeView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            #endif // DEBUG
         }
         .adaptiveLayoutEnvironment()
     }

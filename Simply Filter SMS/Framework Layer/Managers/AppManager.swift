@@ -10,6 +10,7 @@ import NaturalLanguage
 import Network
 import UIKit
 
+@MainActor
 class AppManager: AppManagerProtocol {
     static let shared: AppManagerProtocol = AppManager()
     
@@ -98,14 +99,12 @@ class AppManager: AppManagerProtocol {
         #endif // DEBUG
     }
     
-    @MainActor
     func onAppLaunch() {
         let _ = self.defaultsManager.installDate // make sure it's initialized
         Log.debug("launched, version: \(appVersion), lastSession: \(self.defaultsManager.sessionCounter), installed: \(self.defaultsManager.installDate)")
         self.schedulingManager.scheduleFilterListsProcessing()
     }
 
-    @MainActor
     func onAppBecameActive() -> Bool {
         if let sessionStartDate = self.defaultsManager.sessionStartDate {
             if sessionStartDate.daysBetween(date: Date()) != 0 {
@@ -126,7 +125,6 @@ class AppManager: AppManagerProtocol {
         }
     }
 
-    @MainActor
     func onNewUserSession() {
         self.defaultsManager.sessionCounter += 1
         self.defaultsManager.sessionStartDate = Date()

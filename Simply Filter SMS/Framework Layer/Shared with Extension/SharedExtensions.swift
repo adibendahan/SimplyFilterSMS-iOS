@@ -124,7 +124,7 @@ extension NLLanguage: @retroactive Identifiable {
         self = language
     }
     
-    static var allSupportedCases: [NLLanguage] = [.english, .hebrew,
+    static let allSupportedCases: [NLLanguage] = [.english, .hebrew,
                                                          .arabic, .simplifiedChinese, .traditionalChinese, .french,
                                                          .german, .italian, .japanese, .persian, .portuguese, .russian,
                                                          .spanish, .turkish]

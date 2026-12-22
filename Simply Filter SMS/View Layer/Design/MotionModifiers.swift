@@ -17,11 +17,12 @@ enum Stagger {
 enum ReducedMotion {
     static let fade = Animation.easeOut(duration: 0.3)
 
-    static var isEnabled: Bool {
+    @MainActor static var isEnabled: Bool {
         return UIAccessibility.isReduceMotionEnabled
     }
 }
 
+@MainActor
 func withMotionAnimation<Result>(_ animation: Animation?, _ body: () throws -> Result) rethrows -> Result {
     let resolvedAnimation: Animation?
     if ReducedMotion.isEnabled {
@@ -48,11 +49,13 @@ private struct EntranceModifier: ViewModifier {
     func body(content: Content) -> some View {
         let isAtRest = self.isShown || self.reduceMotion
         content
-            .opacity(self.isShown ? 1 : 0)
-            .scaleEffect(isAtRest ? 1 : self.scale)
-            .offset(y: isAtRest ? 0 : self.rise)
-            .blur(radius: isAtRest ? 0 : self.blur)
-            .animation(self.resolvedAnimation, value: self.isShown)
+            .animation(self.resolvedAnimation) { content in
+                content
+                    .opacity(self.isShown ? 1 : 0)
+                    .scaleEffect(isAtRest ? 1 : self.scale)
+                    .offset(y: isAtRest ? 0 : self.rise)
+                    .blur(radius: isAtRest ? 0 : self.blur)
+            }
     }
 
     private var resolvedAnimation: Animation {
@@ -226,7 +229,8 @@ private struct StrokeRippleOnTapModifier: ViewModifier {
         let ripple = UUID()
         self.tapCount += 1
         self.ripples.append(ripple)
-        DispatchQueue.main.asyncAfter(deadline: .now() + RippleMotion.lifetime) {
+        Task {
+            try? await Task.sleep(for: .seconds(RippleMotion.lifetime))
             self.ripples.removeAll { $0 == ripple }
         }
     }
@@ -247,7 +251,8 @@ private struct BounceOnAppearModifier: ViewModifier {
             .symbolEffect(.bounce, value: self.bounceTrigger)
             .onChange(of: self.isShown) { _, isShown in
                 guard isShown, !self.reduceMotion else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + self.delay) {
+                Task {
+                    try? await Task.sleep(for: .seconds(self.delay))
                     self.bounceTrigger += 1
                 }
             }
@@ -654,17 +659,22 @@ private struct WriteOnModifier: ViewModifier {
     func body(content: Content) -> some View {
         if self.reduceMotion {
             content
-                .opacity(self.isShown ? 1 : 0)
-                .animation(ReducedMotion.fade.delay(self.delay), value: self.isShown)
+                .animation(ReducedMotion.fade.delay(self.delay)) { content in
+                    content
+                        .opacity(self.isShown ? 1 : 0)
+                }
         } else {
             content
                 .mask(alignment: .leading) {
                     GeometryReader { proxy in
                         Rectangle()
-                            .frame(width: self.isShown ? proxy.size.width : 0)
+                            .frame(width: proxy.size.width)
+                            .animation(.easeInOut(duration: self.duration).delay(self.delay)) { mask in
+                                mask
+                                    .scaleEffect(x: self.isShown ? 1 : 0, anchor: .leading)
+                            }
                     }
                 }
-                .animation(.easeInOut(duration: self.duration).delay(self.delay), value: self.isShown)
         }
     }
 }
@@ -815,7 +825,7 @@ private struct MotionTransactionModifier: ViewModifier {
 }
 
 extension AnyTransition {
-    static func motion(_ transition: AnyTransition) -> AnyTransition {
+    @MainActor static func motion(_ transition: AnyTransition) -> AnyTransition {
         let result: AnyTransition
         if ReducedMotion.isEnabled {
             result = .opacity

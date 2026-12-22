@@ -11,7 +11,7 @@ import SwiftUI
 //MARK: - View -
 struct CommunityListRowView: View {
 
-    @ObservedObject var model: ViewModel
+    let model: ViewModel
     let isExpanded: Binding<Bool>
 
     var body: some View {
@@ -166,10 +166,11 @@ struct CommunityListDetails: View {
 //MARK: - ViewModel -
 extension CommunityListRowView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
+    @Observable
+    class ViewModel: BaseViewModel {
         let id: String
-        @Published private(set) var communityList: CommunityListItem
-        @Published private(set) var isActive: Bool
+        private(set) var communityList: CommunityListItem
+        private(set) var isActive: Bool
         private let onUpdate: (() -> ())?
 
         init(communityList: CommunityListItem,

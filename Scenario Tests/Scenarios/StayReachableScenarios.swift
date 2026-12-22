@@ -13,7 +13,7 @@ struct StayReachableScenarios {
 
     @Test
     func `Stay Reachable allows name and street in every language, skips what's already allowed and remembers them`() throws {
-        let app = try SimplyFilterApp(phoneLanguages: [.english, .hebrew])
+        let app = try SimplyFilterApp(.phoneLanguages([.english, .hebrew]))
         let hebrewName = Message(from: "+15551234567", "דנה, החבילה שלך הגיעה")
         let surname = Message(from: "Courier", "Delivery for Levi")
         let street = Message(from: "+15551234567", "Package left on Herzl Street")

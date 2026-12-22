@@ -9,6 +9,7 @@ import Foundation
 import NaturalLanguage
 import CoreSpotlight
 
+@MainActor
 class SearchManager: SearchManagerProtocol {
 
     //MARK: - Initialization -
@@ -126,14 +127,14 @@ class SearchManager: SearchManagerProtocol {
             attributes.rankingHint = Self.spotlightRanking
             return CSSearchableItem(uniqueIdentifier: result.id, domainIdentifier: Self.spotlightDomain, attributeSet: attributes)
         }
-        let index = CSSearchableIndex.default()
-        index.deleteSearchableItems(withDomainIdentifiers: [Self.spotlightDomain]) { _ in
-            index.indexSearchableItems(items) { error in
-                if let error {
-                    Log.error("spotlight indexing failed, items: \(items.count)", error: error)
-                } else {
-                    Log.debug("spotlight indexed, items: \(items.count)")
-                }
+        Task {
+            let index = CSSearchableIndex.default()
+            try? await index.deleteSearchableItems(withDomainIdentifiers: [Self.spotlightDomain])
+            do {
+                try await index.indexSearchableItems(items)
+                Log.debug("spotlight indexed, items: \(items.count)")
+            } catch {
+                Log.error("spotlight indexing failed, items: \(items.count)", error: error)
             }
         }
     }
@@ -145,7 +146,7 @@ class SearchManager: SearchManagerProtocol {
 
     //MARK: - Private -
     private weak var persistenceManager: PersistenceManagerProtocol?
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private var sessionRecentQueries: [String] = []
     private let smartFilterManager: SmartFilterManagerProtocol
     private let filterListManager: FilterListManagerProtocol

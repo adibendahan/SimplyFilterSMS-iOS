@@ -11,6 +11,7 @@ import CoreData
 import Network
 
 
+@MainActor
 class NetworkSyncManager: NetworkSyncManagerProtocol {
     var networkStatus: NetworkStatus = .unknown
     var syncStatus: SyncStatus = .unknown
@@ -24,10 +25,13 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         self.preSyncFingerprint = persistenceManager.fingerprint
         self.networkMonitor = monitor
 
-        monitor.pathUpdateHandler = self.onNetworkChange
+        monitor.pathUpdateHandler = { [weak self] newPath in
+            self?.onNetworkChange(newPath)
+        }
         networkMonitor.start(queue: queue)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
             guard let self, !self.firstStatusHandlers.isEmpty else { return }
             Log.debug("first network status timed out, handlers: \(self.firstStatusHandlers.count) → drained")
             let handlers = self.firstStatusHandlers
@@ -103,8 +107,15 @@ class NetworkSyncManager: NetworkSyncManagerProtocol {
         }
     }
 
-    private func onNetworkChange(_ newPath: NWPath) {
-        let newStatus = newPath.status.networkStatus
+    nonisolated private static func reportedStatus(of path: NWPath) -> NetworkStatus {
+        #if DEBUG
+        guard !ProcessInfo.processInfo.isSimulatingOffline else { return .offline }
+        #endif // DEBUG
+        return path.status.networkStatus
+    }
+
+    nonisolated private func onNetworkChange(_ newPath: NWPath) {
+        let newStatus = Self.reportedStatus(of: newPath)
         DispatchQueue.main.async {
             guard self.networkStatus != newStatus else { return }
             Log.debug("network changed, status: \(self.networkStatus.name) → \(newStatus.name)")

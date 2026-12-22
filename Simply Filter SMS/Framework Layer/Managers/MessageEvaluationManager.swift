@@ -10,7 +10,7 @@ import CoreData
 import IdentityLookup
 import NaturalLanguage
 
-class MessageEvaluationManager: MessageEvaluationManagerProtocol {
+class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sendable {
 
     //MARK: - Initialization -
 
@@ -124,7 +124,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol {
     var context: NSManagedObjectContext {
         switch self.contextSource {
         case .persistence(let persistenceManager):
-            return persistenceManager.context
+            return MainActor.assumeIsolated { persistenceManager.context }
         case .owned(let container):
             return container.viewContext
         }

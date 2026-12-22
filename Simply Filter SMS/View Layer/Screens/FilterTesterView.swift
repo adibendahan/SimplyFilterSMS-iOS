@@ -7,7 +7,6 @@
 
 import SwiftUI
 import UIKit
-import Combine
 
 
 //MARK: - View -
@@ -20,16 +19,16 @@ struct FilterTesterView: View {
     private var reduceMotion
     
     @FocusState private var focusedField: Field?
-    @StateObject private var model: ViewModel
+    @State private var model: ViewModel
 
     private let messageMinHeight: CGFloat = 80
 
     init(model: ViewModel = ViewModel()) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -107,8 +106,9 @@ struct FilterTesterView: View {
             }
             .onAppear {
                 guard self.model.result == nil else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                    focusedField = .text
+                Task {
+                    try? await Task.sleep(for: kKeyboardFocusDelay)
+                    self.focusedField = .text
                 }
             }
             .navigationTitle("testFilters_title"~)
@@ -138,29 +138,42 @@ extension FilterTesterView {
         case text, sender
     }
     
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var text: String = ""
-        @Published var sender: String = ""
-        @Published var result: MessageEvaluationResult?
-
-        override init(appManager: AppManagerProtocol = AppManager.shared) {
-            super.init(appManager: appManager)
-            let input = Publishers.CombineLatest(self.$text, self.$sender)
-
-            input
-                .filter { text, sender in text.isEmpty && sender.isEmpty }
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _, _ in self?.clearResult() }
-                .store(in: &self.disposables)
-
-            input
-                .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
-                .filter { text, sender in !text.isEmpty || !sender.isEmpty }
-                .sink { [weak self] text, sender in self?.updateResult(text: text, sender: sender) }
-                .store(in: &self.disposables)
+    @Observable
+    class ViewModel: BaseViewModel {
+        var text: String = "" {
+            didSet {
+                guard oldValue != self.text else { return }
+                self.inputChanged()
+            }
         }
-        
-        private var disposables = Set<AnyCancellable>()
+        var sender: String = "" {
+            didSet {
+                guard oldValue != self.sender else { return }
+                self.inputChanged()
+            }
+        }
+        var result: MessageEvaluationResult?
+
+
+        //MARK: - Private -
+        private let evaluationDelay: Duration = .seconds(1)
+        @ObservationIgnored private var evaluationTask: Task<Void, Never>?
+
+        private func inputChanged() {
+            self.evaluationTask?.cancel()
+            let text = self.text
+            let sender = self.sender
+            guard !text.isEmpty || !sender.isEmpty else {
+                self.clearResult()
+                return
+            }
+            let evaluationDelay = self.evaluationDelay
+            self.evaluationTask = Task { [weak self] in
+                try? await Task.sleep(for: evaluationDelay)
+                guard !Task.isCancelled, let self else { return }
+                self.updateResult(text: text, sender: sender)
+            }
+        }
 
         private func clearResult() {
             guard self.result != nil else { return }

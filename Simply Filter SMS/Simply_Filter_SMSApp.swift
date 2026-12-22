@@ -11,10 +11,13 @@ import BackgroundTasks
 @main
 struct Simply_Filter_SMSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var homeModel = AppHomeView.ViewModel(appManager: AppManager.shared)
+    @State private var homeModel = AppHomeView.ViewModel(appManager: AppManager.shared)
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        #if DEBUG
+        RegressionProbe.shared.start()
+        #endif // DEBUG
         UIScrollView.appearance().delaysContentTouches = false
         SimplyFilterSMSShortcuts.updateAppShortcutParameters()
     }
@@ -40,7 +43,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
 
         BGTaskScheduler.shared.register(forTaskWithIdentifier: kFilterListsProcessingTaskIdentifier,
-                                        using: nil) { task in
+                                        using: .main) { task in
             guard let processingTask = task as? BGProcessingTask else {
                 Log.fault("unexpected background task type, identifier: \(task.identifier)")
                 task.setTaskCompleted(success: false)

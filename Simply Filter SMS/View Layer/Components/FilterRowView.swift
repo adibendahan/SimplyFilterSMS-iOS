@@ -14,13 +14,15 @@ struct FilterRowView: View {
 
     var dotFilterID: UUID?
     var focusedFilterID: FocusState<UUID?>.Binding
-    @ObservedObject var model: ViewModel
+    let model: ViewModel
     var onOpenEditor: (() -> Void)? = nil
     @Environment(\.editMode) private var editMode
     @State private var isEditingText = false
     @State private var showDuplicateError = false
     @State private var showInvalidRegexError = false
     @State private var dotOpacity: Double = 0
+
+    private let dotDuration: Duration = .seconds(5)
 
     var body: some View {
         if self.model.filterType.supportsAdvancedOptions {
@@ -129,22 +131,22 @@ struct FilterRowView: View {
             .opacity(dotOpacity)
             .onAppear {
                 guard dotFilterID == model.id, dotOpacity == 0 else { return }
-                dotOpacity = 1.0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                    withAnimation(.easeOut(duration: 1.0)) {
-                        dotOpacity = 0.0
-                    }
-                }
+                self.flashDot()
             }
             .onChange(of: dotFilterID) { _, newID in
                 guard newID == model.id, dotOpacity == 0 else { return }
-                dotOpacity = 1.0
-                DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                    withAnimation(.easeOut(duration: 1.0)) {
-                        dotOpacity = 0.0
-                    }
-                }
+                self.flashDot()
             }
+    }
+
+    private func flashDot() {
+        self.dotOpacity = 1.0
+        Task {
+            try? await Task.sleep(for: self.dotDuration)
+            withAnimation(.easeOut(duration: 1.0)) {
+                self.dotOpacity = 0.0
+            }
+        }
     }
 
     private var filterText: some View {
@@ -171,7 +173,7 @@ struct FilterRowView: View {
 
     private var editableText: some View {
         return EditableText(
-            $model.text,
+            Binding(get: { self.model.text }, set: { self.model.text = $0 }),
             focusID: model.id,
             focusedID: focusedFilterID,
             minimumCharacters: kMinimumFilterLength,
@@ -201,17 +203,18 @@ struct FilterRowView: View {
 //MARK: - View Model -
 extension FilterRowView {
     
-    class ViewModel: BaseViewModel, ObservableObject, Identifiable {
+    @Observable
+    class ViewModel: BaseViewModel, Identifiable {
         let id: UUID
-        @Published private(set) var filter: Filter
-        @Published private(set) var onUpdate: ((Bool) -> ())?
-        @Published var text: String
-        @Published private(set) var committedText: String
-        @Published private(set) var filterType: FilterType
-        @Published private(set) var filterTarget: FilterTarget
-        @Published private(set) var filterMatching: FilterMatching
-        @Published private(set) var filterCase: FilterCase
-        @Published private(set) var messageFolder: MessageFolder
+        private(set) var filter: Filter
+        private let onUpdate: ((Bool) -> ())?
+        var text: String
+        private(set) var committedText: String
+        private(set) var filterType: FilterType
+        private(set) var filterTarget: FilterTarget
+        private(set) var filterMatching: FilterMatching
+        private(set) var filterCase: FilterCase
+        private(set) var messageFolder: MessageFolder
 
         init(filter: Filter,
              onUpdate: ((Bool) -> ())? = nil,
@@ -346,7 +349,7 @@ extension FilterRowView {
 
 //MARK: - Preview -
 #Preview {
-    NavigationView {
+    NavigationStack {
         FiltersView(model: FiltersView.ViewModel(filterType: .deny, appManager: AppManager.previews))
     }
 }

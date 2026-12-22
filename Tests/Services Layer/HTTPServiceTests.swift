@@ -6,9 +6,11 @@
 //
 
 import Foundation
+import os
 import Testing
 @testable import Simply_Filter_SMS
 
+@Suite(.serialized)
 final class HTTPServiceTests {
 
     //MARK: Test Lifecycle
@@ -128,20 +130,31 @@ final class HTTPServiceTests {
 }
 
 private class StubURLProtocol: URLProtocol {
-    static var statusCode = 200
-    static var headers: [String: String] = [:]
-    static var data = Data()
-    static var lastRequest: URLRequest?
+    private struct Stub {
+        var statusCode = 200
+        var headers: [String: String] = [:]
+        var data = Data()
+        var lastRequest: URLRequest?
+    }
+
+    private static let stub = OSAllocatedUnfairLock(initialState: Stub())
+
+    static var lastRequest: URLRequest? {
+        return self.stub.withLock { $0.lastRequest }
+    }
 
     static func respond(statusCode: Int, headers: [String: String], data: Data) {
-        self.statusCode = statusCode
-        self.headers = headers
-        self.data = data
+        self.stub.withLock { stub in
+            stub.statusCode = statusCode
+            stub.headers = headers
+            stub.data = data
+        }
     }
 
     static func reset() {
-        self.respond(statusCode: 200, headers: [:], data: Data())
-        self.lastRequest = nil
+        self.stub.withLock { stub in
+            stub = Stub()
+        }
     }
 
     override class func canInit(with request: URLRequest) -> Bool {
@@ -153,19 +166,23 @@ private class StubURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        Self.lastRequest = self.request
+        let request = self.request
+        let stub = Self.stub.withLock { stub in
+            stub.lastRequest = request
+            return stub
+        }
 
-        guard let url = self.request.url,
+        guard let url = request.url,
               let response = HTTPURLResponse(url: url,
-                                             statusCode: Self.statusCode,
+                                             statusCode: stub.statusCode,
                                              httpVersion: "HTTP/1.1",
-                                             headerFields: Self.headers) else {
+                                             headerFields: stub.headers) else {
             self.client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
             return
         }
 
         self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        self.client?.urlProtocol(self, didLoad: Self.data)
+        self.client?.urlProtocol(self, didLoad: stub.data)
         self.client?.urlProtocolDidFinishLoading(self)
     }
 

@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 class FlowManager: FlowManagerProtocol {
 
     //MARK: - Initialization -
@@ -145,25 +146,34 @@ class FlowManager: FlowManagerProtocol {
         self.didAddObservers = true
 
         NotificationCenter.default.addObserver(forName: .cloudSyncOperationComplete, object: nil, queue: .main) { [weak self] _ in
-            self?.requestToast(.cloudSyncOperationComplete)
+            MainActor.assumeIsolated {
+                self?.requestToast(.cloudSyncOperationComplete)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .filtersSaveFailed, object: nil, queue: .main) { [weak self] _ in
-            self?.requestToast(.saveFailed)
+            MainActor.assumeIsolated {
+                self?.requestToast(.saveFailed)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .networkStatusChange, object: nil, queue: .main) { [weak self] notification in
             guard let networkStatus = notification.object as? NetworkStatus else { return }
-            self?.networkStatusChanged(to: networkStatus)
+            MainActor.assumeIsolated {
+                self?.networkStatusChanged(to: networkStatus)
+            }
         }
 
         NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] notification in
-            guard let self else { return }
-            guard let entryType = notification.object as? FilterListCatalogEntryType else {
-                Log.debug("filter lists updated, active lists updated: \(false) → no toast")
-                return
+            let entryType = notification.object as? FilterListCatalogEntryType
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                guard let entryType else {
+                    Log.debug("filter lists updated, active lists updated: \(false) → no toast")
+                    return
+                }
+                self.requestToast(.filterListsUpdated(entryType))
             }
-            self.requestToast(.filterListsUpdated(entryType))
         }
     }
 
@@ -177,6 +187,7 @@ class FlowManager: FlowManagerProtocol {
 
     func requestToast(_ toast: ToastView.Toast) {
         #if DEBUG
+        RegressionProbe.shared.record(.toastRequested, subject: toast.logName, change: 1)
         guard !ProcessInfo.processInfo.isUsingScreenshotData else {
             Log.debug("screenshot mode, toast: \(toast.logName) → dropped")
             return
@@ -189,6 +200,9 @@ class FlowManager: FlowManagerProtocol {
 
         guard !toast.isOutranked(by: self.waitingToast) else {
             Log.debug("must wait, toast: \(toast.logName), waiting: \(self.waitingToast?.logName) → dropped")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastDropped, subject: toast.logName, change: 1)
+            #endif // DEBUG
             return
         }
         Log.debug("must wait, toast: \(toast.logName), firstRun: \(self.defaultsManager.isAppFirstRun), awaitingSettingsReturn: \(self.isAwaitingReturnFromSettings) → waiting")
@@ -277,7 +291,7 @@ class FlowManager: FlowManagerProtocol {
 
 
     //MARK: - Private -
-    private var defaultsManager: DefaultsManagerProtocol
+    private let defaultsManager: DefaultsManagerProtocol
     private let networkSyncManager: NetworkSyncManagerProtocol
     private let filterListManager: FilterListManagerProtocol
     private var startedAsFirstRun: Bool
@@ -318,6 +332,9 @@ class FlowManager: FlowManagerProtocol {
     private func enqueue(_ toast: ToastView.Toast) {
         guard !toast.isOutranked(by: self.shownToast, self.pendingToast) else {
             Log.debug("outranked, toast: \(toast.logName), shown: \(self.shownToast?.logName), pending: \(self.pendingToast?.logName) → dropped")
+            #if DEBUG
+            RegressionProbe.shared.record(.toastDropped, subject: toast.logName, change: 1)
+            #endif // DEBUG
             return
         }
         self.pendingToast = toast

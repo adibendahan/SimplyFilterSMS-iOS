@@ -36,6 +36,7 @@ final class AppHomeViewModelTests {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         testSubject.sheetScreen = .about
 
         // Act
@@ -57,10 +58,11 @@ final class AppHomeViewModelTests {
         self.appManager.flowManager = flowManager
         self.appManager.smartFilterManager = smartFilterManager
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         flowManager.resetCounters()
 
         // Act
-        testSubject.rules[0].state = true
+        testSubject.setRule(at: 0, isOn: true)
 
         // Verify
         #expect(flowManager.offerStayReachableCounter == 1)
@@ -75,10 +77,11 @@ final class AppHomeViewModelTests {
         self.appManager.flowManager = flowManager
         self.appManager.smartFilterManager = smartFilterManager
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         flowManager.resetCounters()
 
         // Act
-        testSubject.rules[0].state = false
+        testSubject.setRule(at: 0, isOn: false)
 
         // Verify
         #expect(flowManager.offerStayReachableCounter == 0)
@@ -89,6 +92,7 @@ final class AppHomeViewModelTests {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         testSubject.sheetScreen = .about
 
         // Act
@@ -103,6 +107,7 @@ final class AppHomeViewModelTests {
         // Prepare
         self.networkSyncManager.networkStatusClosure = { .online }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         self.appManager.flowManager.requestScreen(.tipJar)
@@ -119,6 +124,7 @@ final class AppHomeViewModelTests {
 
         // Act
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Verify
         withExtendedLifetime(testSubject) {
@@ -134,6 +140,7 @@ final class AppHomeViewModelTests {
 
         // Act
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Verify
         withExtendedLifetime(testSubject) {
@@ -150,6 +157,7 @@ final class AppHomeViewModelTests {
     func `Links open only known screens`(link: String, expectedScreen: Screen?) throws {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.handleDeepLink(url: try #require(URL(string: link)))
@@ -162,6 +170,7 @@ final class AppHomeViewModelTests {
     func `A link replaces the open sheet`() async throws {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         testSubject.requestSheet(.about)
 
         // Act
@@ -181,6 +190,7 @@ final class AppHomeViewModelTests {
         // Prepare
         let filterTransferManager = self.useImportFile(candidates: [self.makeCandidate()])
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.handleDeepLink(url: self.importFileURL)
@@ -199,6 +209,7 @@ final class AppHomeViewModelTests {
         // Prepare
         _ = self.useImportFile(candidates: [])
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.handleDeepLink(url: self.importFileURL)
@@ -214,6 +225,7 @@ final class AppHomeViewModelTests {
         let filterTransferManager = self.useImportFile(candidates: [])
         filterTransferManager.readFileClosure = { _ in throw CocoaError(.fileReadNoPermission) }
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.handleDeepLink(url: self.importFileURL)
@@ -229,6 +241,7 @@ final class AppHomeViewModelTests {
         let flowManager = mock_FlowManager()
         self.appManager.flowManager = flowManager
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.handlePickedFiles(.failure(CocoaError(.userCancelled)))
@@ -253,6 +266,7 @@ final class AppHomeViewModelTests {
         filter.uuid = filterID
         filter.filterType = .allow
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.openSearchResult(.filter(filter))
@@ -272,6 +286,7 @@ final class AppHomeViewModelTests {
     func `A smart filter found in search is revealed on Home`() {
         // Prepare
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.openSearchResult(.smartFilter(.links))
@@ -294,6 +309,7 @@ final class AppHomeViewModelTests {
 
         // Act
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Verify
         #expect(testSubject.selectedCountriesSummary == expectedSummary)
@@ -305,6 +321,7 @@ final class AppHomeViewModelTests {
         let persistenceManager = mock_PersistenceManager()
         self.appManager.persistenceManager = persistenceManager
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
         let filter = Filter(context: persistenceManager.context)
         filter.filterType = .deny
         persistenceManager.fetchFilterRecordsClosure = { return [filter] }
@@ -327,6 +344,7 @@ final class AppHomeViewModelTests {
         schedulingManager.shouldShowInactivityNotificationAlertClosure = { return true }
         self.appManager.schedulingManager = schedulingManager
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.startIfNeeded()
 
         // Act
         testSubject.navigationScreen = .denyFilters

@@ -13,7 +13,7 @@ struct SearchScenarios {
 
     @Test
     func `Filter results open their screens and search reopens with the last query`() throws {
-        let app = try SimplyFilterApp(startingData: .debug)
+        let app = try SimplyFilterApp(.sampleFilters)
 
         try app.search.drillDown(searching: "Bitcoin", to: "Bitcoin", kind: .denyFilter, landsOn: .filter("Bitcoin"))
         try app.search.drillDown(searching: "Arabic", to: "Arabic", kind: .languageFilter, landsOn: .screenTitled("Blocked Languages"))
@@ -36,7 +36,7 @@ struct SearchScenarios {
 
     @Test
     func `Community List result opens the list expanded`() throws {
-        let app = try SimplyFilterApp(remoteLists: .testCatalog)
+        let app = try SimplyFilterApp(.testLists)
 
         try app.search.drillDown(searching: "UI Test",
                              to: TestLists.curatedPromotions,

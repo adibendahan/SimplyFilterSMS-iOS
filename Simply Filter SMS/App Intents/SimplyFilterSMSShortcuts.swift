@@ -8,7 +8,7 @@
 import AppIntents
 
 struct SimplyFilterSMSShortcuts: AppShortcutsProvider {
-    static var appManager: AppManagerProtocol = AppManager.shared
+    @MainActor static var appManager: AppManagerProtocol = AppManager.shared
 
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddFilterIntent(),

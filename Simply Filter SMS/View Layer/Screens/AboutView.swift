@@ -21,16 +21,16 @@ struct AboutView: View {
     @AppDesign.Scaled(.headerIconLandscape) private var cardLogoSizeCompact: CGFloat
     @State private var notesExpanded = false
 
-    @StateObject var model: ViewModel
+    @State private var model: ViewModel
 
     private let collapsedPeek: CGFloat = -20
 
     init(model: ViewModel) {
-        _model = StateObject(wrappedValue: model)
+        _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             List {
                 Section {
                     AdaptiveRow(compactSpacing: AppDesign.Spacing.edge) {
@@ -79,6 +79,7 @@ struct AboutView: View {
                         .foregroundStyle(Color.text)
                         .padding(.bottom, AppDesign.Spacing.tight)
                         .padding(.leading, AppDesign.LayoutOffset.disclosureFlush)
+                        .accessibilityIdentifier(TestIdentifier.aboutDeveloperNotes.rawValue)
                     } label: {
                         Label {
                             Text("aboutView_aboutSection"~)
@@ -162,7 +163,7 @@ struct AboutView: View {
 
                 Section("aboutView_supportSection"~) {
                     Button {
-                        model.showTipJar = true
+                        model.openTipJar()
                     } label: {
                         Label {
                             Text("tipJar_aboutRow"~)
@@ -188,7 +189,7 @@ struct AboutView: View {
             .navigationTitle("general_about"~)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {
@@ -204,8 +205,8 @@ struct AboutView: View {
                 MailView(isShowing: $model.composeMailScreen, result: $model.result)
                     .ignoresSafeArea(.container, edges: .bottom)
             }
-            .sheet(isPresented: $model.showTipJar) {
-                TipJarView(model: TipJarView.ViewModel())
+            .sheet(item: $model.tipJarViewModel) { tipJarViewModel in
+                TipJarView(model: tipJarViewModel)
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)
@@ -229,20 +230,27 @@ struct AboutView: View {
 //MARK: - ViewModel -
 extension AboutView {
 
-    class ViewModel: BaseViewModel, ObservableObject {
-        @Published var composeMailScreen: Bool = false {
+    @Observable
+    class ViewModel: BaseViewModel {
+        var composeMailScreen: Bool = false {
             didSet {
                 guard oldValue != self.composeMailScreen else { return }
                 Log.debug("mail compose, shown: \(oldValue) → \(self.composeMailScreen)")
             }
         }
-        @Published var showTipJar: Bool = false {
+        var tipJarViewModel: TipJarView.ViewModel? = nil {
             didSet {
-                guard oldValue != self.showTipJar else { return }
-                Log.debug("tip jar sheet, shown: \(oldValue) → \(self.showTipJar)")
+                let wasShown = oldValue != nil
+                let isShown = self.tipJarViewModel != nil
+                guard wasShown != isShown else { return }
+                Log.debug("tip jar sheet, shown: \(wasShown) → \(isShown)")
             }
         }
-        @Published var result: Result<MFMailComposeResult, Error>?
+        var result: Result<MFMailComposeResult, Error>?
+
+        func openTipJar() {
+            self.tipJarViewModel = TipJarView.ViewModel(appManager: self.appManager)
+        }
 
         func setClipboard(content: String, displayName: String) {
             UIPasteboard.general.setValue(content, forPasteboardType: UTType.plainText.identifier)

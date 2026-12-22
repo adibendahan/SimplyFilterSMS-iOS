@@ -69,17 +69,7 @@ struct FolderPickerSheet: View {
                 }
             }
         }
-        .presentationDetents(self.detents)
-    }
-
-    private var detents: Set<PresentationDetent> {
-        let detents: Set<PresentationDetent>
-        if let contentHeight {
-            detents = [.height(contentHeight)]
-        } else {
-            detents = [.medium]
-        }
-        return detents
+        .fittedSheetHeight(self.contentHeight)
     }
 }
 

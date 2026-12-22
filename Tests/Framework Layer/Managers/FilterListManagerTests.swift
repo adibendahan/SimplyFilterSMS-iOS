@@ -38,13 +38,10 @@ final class FilterListManagerTests {
         }
     }
     
-    deinit {
+    isolated deinit {
         if let observer = self.filterListsUpdatedObserver {
             NotificationCenter.default.removeObserver(observer)
         }
-
-        self.persistenceManager = mock_PersistenceManager()
-        self.filterListService = mock_FilterListService()
     }
     
     
