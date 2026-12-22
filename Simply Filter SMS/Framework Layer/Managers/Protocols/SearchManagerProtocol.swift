@@ -110,12 +110,12 @@ enum SearchResult: Identifiable {
         }
     }
 
-    var opensScreen: Bool {
+    var opensFromHomeList: Bool {
         switch self {
-        case .smartFilter:
-            return false
-        case .list, .aiLanguage, .communityList, .filter, .help, .action:
+        case .list, .aiLanguage, .communityList, .filter:
             return true
+        case .smartFilter, .help, .action:
+            return false
         }
     }
 }

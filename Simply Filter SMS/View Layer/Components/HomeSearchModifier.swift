@@ -15,11 +15,14 @@ struct HomeSearchModifier: ViewModifier {
     private var colorScheme
 
     @State private var model: ViewModel
+    @State private var openResultsTop: CGFloat = 0
     let title: String
+    let isCoveredByOpenedScreens: Bool
 
-    init(model: ViewModel, title: String) {
+    init(model: ViewModel, title: String, isCoveredByOpenedScreens: Bool) {
         _model = State(initialValue: model)
         self.title = title
+        self.isCoveredByOpenedScreens = isCoveredByOpenedScreens
     }
 
     func body(content: Content) -> some View {
@@ -27,15 +30,36 @@ struct HomeSearchModifier: ViewModifier {
             .accessibilityHidden(self.model.isShowingOverlay)
             .overlay {
                 ZStack {
-                    if self.model.isShowingOverlay {
+                    if self.model.isOverlayMounted {
                         Color.listBackgroundColor(for: self.colorScheme)
                             .ignoresSafeArea()
+                            .opacity(self.model.isShowingOverlay ? 1 : 0)
                             .transition(.identity)
                         SearchResultsView(model: self.model.results)
+                            .opacity(self.model.isShowingOverlay ? 1 : 0)
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                return proxy.frame(in: .global).minY
+                            } action: { top in
+                                guard self.model.isShowingOverlay else { return }
+                                self.openResultsTop = top
+                            }
+                            .visualEffect { [isClosing = !self.model.isShowingOverlay, openResultsTop = self.openResultsTop] content, proxy in
+                                return content
+                                    .offset(y: isClosing ? openResultsTop - proxy.frame(in: .global).minY : 0)
+                            }
                             .transition(HomeSearchMotion.resultsTransition)
                     }
                 }
                 .motionOrFadeAnimation(HomeSearchMotion.reveal, value: self.model.isShowingOverlay)
+            }
+            .background {
+                ScreenCoverObserver { [weak model = self.model] in
+                    model?.releaseCoveredResults()
+                }
+                .accessibilityHidden(true)
+            }
+            .onChange(of: self.isCoveredByOpenedScreens, initial: true) { _, isCoveredByOpenedScreens in
+                self.model.isCoveredByOpenedScreens = isCoveredByOpenedScreens
             }
             .searchable(text: self.$model.query, isPresented: self.$model.isPresented, prompt: "general_search"~)
             .onSubmit(of: .search) {
@@ -59,8 +83,8 @@ struct HomeSearchModifier: ViewModifier {
 }
 
 extension View {
-    func homeSearch(model: HomeSearchModifier.ViewModel, title: String) -> some View {
-        return self.modifier(HomeSearchModifier(model: model, title: title))
+    func homeSearch(model: HomeSearchModifier.ViewModel, title: String, isCoveredByOpenedScreens: Bool) -> some View {
+        return self.modifier(HomeSearchModifier(model: model, title: title, isCoveredByOpenedScreens: isCoveredByOpenedScreens))
     }
 }
 
@@ -107,8 +131,7 @@ private struct SearchFieldRequestApplier: ViewModifier {
 @MainActor
 private enum HomeSearchMotion {
     static let reveal = Animation.easeOut(duration: 0.22)
-    static let resultsHoldAfterDrillDown: Duration = .milliseconds(500)
-    static let suggestionsTapHold: Duration = .milliseconds(500)
+    static let closingTapHold: Duration = .milliseconds(500)
     static let typingDebounce: Duration = .milliseconds(250)
     static let resultsTransition = AnyTransition.asymmetric(insertion: .motion(.opacity.combined(with: .offset(y: 6))),
                                                             removal: .identity)
@@ -132,13 +155,14 @@ extension HomeSearchModifier {
                 if self.isPresented {
                     self.searchDidOpen()
                 } else {
-                    self.holdSuggestionsForTap()
+                    self.holdClosingOverlayForTap()
                 }
             }
         }
         private(set) var fieldRequest: SearchFieldRequest?
         private(set) var isHoldingResults = false
-        private(set) var suggestionsHold: UUID?
+        private(set) var closingHold: UUID?
+        @ObservationIgnored var isCoveredByOpenedScreens = false
         @ObservationIgnored private var typedQuery = ""
         @ObservationIgnored private var awaitedCompletion: String?
         @ObservationIgnored private var isSettingQuery = false
@@ -164,9 +188,19 @@ extension HomeSearchModifier {
         }
 
         var isShowingOverlay: Bool {
-            let isEmptyStateUp = self.isPresented || self.suggestionsHold != nil
-            let isShowingEmptyState = isEmptyStateUp && self.query.isEmpty
+            let isShowingEmptyState = self.isPresented && self.query.isEmpty
             return self.isShowingResults || isShowingEmptyState
+        }
+
+        var isOverlayMounted: Bool {
+            return self.isShowingOverlay || self.closingHold != nil
+        }
+
+        func releaseCoveredResults() {
+            guard self.isHoldingResults else { return }
+            Log.debug("search results released behind drill-down, query: \(self.results.query)")
+            self.isHoldingResults = false
+            self.results.update(query: "")
         }
 
         func submit() {
@@ -180,16 +214,18 @@ extension HomeSearchModifier {
             self.pendingResultsUpdate?.cancel()
             self.appManager.searchManager.recordSearch(self.query)
             self.onOpen(result)
-            if result.opensScreen {
-                self.closeAfterDrillDown()
-            } else {
-                self.close()
-            }
+            self.isHoldingResults = result.opensFromHomeList && self.isCoveredByOpenedScreens
+            self.close()
         }
 
         private func searchDidOpen() {
+            self.closingHold = nil
+            self.isHoldingResults = false
             self.results.reloadEmptyState()
-            guard let lastQuery = self.appManager.searchManager.lastQuery else { return }
+            guard let lastQuery = self.appManager.searchManager.lastQuery else {
+                self.results.update(query: self.query)
+                return
+            }
             self.results.update(query: lastQuery)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.isPresented, self.query.isEmpty else { return }
@@ -207,11 +243,25 @@ extension HomeSearchModifier {
             if !self.isSettingQuery && !isCompletionLanding {
                 self.requestCompletion(for: typed)
             }
-            self.scheduleResultsUpdate(for: typed)
+            if typed.isEmpty {
+                self.queryCleared(byUser: !self.isSettingQuery)
+            } else {
+                self.scheduleResultsUpdate(for: typed)
+            }
+        }
 
-            let isClearedByUser = typed.isEmpty && !self.isSettingQuery
-            if isClearedByUser {
-                self.forgetLastQueryIfStillCleared()
+        private func queryCleared(byUser isClearedByUser: Bool) {
+            self.pendingResultsUpdate?.cancel()
+            guard self.isPresented else {
+                self.holdClosingOverlayForTap()
+                return
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isPresented, self.query.isEmpty else { return }
+                self.results.update(query: "")
+                if isClearedByUser {
+                    self.appManager.searchManager.forgetLastQuery()
+                }
             }
         }
 
@@ -223,19 +273,8 @@ extension HomeSearchModifier {
             self.requestFieldAction(.complete(typed: typed, addition: addition))
         }
 
-        private func forgetLastQueryIfStillCleared() {
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.isPresented, self.query.isEmpty else { return }
-                self.appManager.searchManager.forgetLastQuery()
-            }
-        }
-
         private func scheduleResultsUpdate(for query: String) {
             self.pendingResultsUpdate?.cancel()
-            guard !query.isEmpty else {
-                self.results.update(query: query)
-                return
-            }
             self.pendingResultsUpdate = Task { [weak self] in
                 try? await Task.sleep(for: HomeSearchMotion.typingDebounce)
                 guard !Task.isCancelled else { return }
@@ -272,29 +311,17 @@ extension HomeSearchModifier {
         private func close() {
             self.setQuery("")
             self.isPresented = false
-            self.suggestionsHold = nil
         }
 
-        private func holdSuggestionsForTap() {
-            guard self.query.isEmpty else { return }
+        private func holdClosingOverlayForTap() {
+            guard self.query.isEmpty, !self.isHoldingResults else { return }
             let hold = UUID()
-            self.suggestionsHold = hold
+            self.closingHold = hold
             Task { [weak self] in
-                try? await Task.sleep(for: HomeSearchMotion.suggestionsTapHold)
-                guard let self, self.suggestionsHold == hold else { return }
-                Log.debug("search suggestions released after losing focus")
-                self.suggestionsHold = nil
-            }
-        }
-
-        private func closeAfterDrillDown() {
-            self.isHoldingResults = true
-            self.close()
-            Task { [weak self] in
-                try? await Task.sleep(for: HomeSearchMotion.resultsHoldAfterDrillDown)
-                guard let self, self.isHoldingResults else { return }
-                Log.debug("search results released behind drill-down, query: \(self.results.query)")
-                self.isHoldingResults = false
+                try? await Task.sleep(for: HomeSearchMotion.closingTapHold)
+                guard let self, self.closingHold == hold else { return }
+                Log.debug("search results released after closing")
+                self.closingHold = nil
                 self.results.update(query: "")
             }
         }

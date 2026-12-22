@@ -126,7 +126,9 @@ struct AppHomeView: View {
             } // List
             .listSectionSpacing(.compact)
             .background(horizontalSizeClass == .regular ? InstantTouchDisabler(delaysContentTouches: true) : nil)
-            .homeSearch(model: self.model.search, title: self.model.title)
+            .homeSearch(model: self.model.search,
+                        title: self.model.title,
+                        isCoveredByOpenedScreens: horizontalSizeClass == .compact)
             .listStyle(.insetGrouped)
             .scrollContentBackground(self.isPhoneSidebar ? .hidden : .automatic)
             .background {
