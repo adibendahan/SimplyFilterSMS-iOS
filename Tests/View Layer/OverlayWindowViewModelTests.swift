@@ -238,6 +238,23 @@ final class OverlayWindowViewModelTests {
     }
 
     @Test
+    func `A second tip during the first thank you restarts the confetti`() async {
+        // Prepare
+        let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)
+        self.appManager.flowManager.requestToast(.tipSuccessful(.small))
+        testSubject.toastViewModel.show = true
+
+        // Act
+        self.appManager.flowManager.requestToast(.tipSuccessful(.large))
+        let tierDuringExit = testSubject.confettiTier
+        let isRestarted = await waitUntil { testSubject.confettiTier == .large }
+
+        // Verify
+        #expect(tierDuringExit == nil)
+        #expect(isRestarted)
+    }
+
+    @Test
     func `Other toasts play no confetti`() {
         // Prepare
         let testSubject = OverlayWindowModifier.ViewModel(appManager: self.appManager)

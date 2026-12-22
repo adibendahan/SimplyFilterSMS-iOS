@@ -70,6 +70,7 @@ extension OverlayWindowModifier {
         private func replaceToast(with toast: ToastView.Toast) {
             Log.debug("toast replaced, toast: \(toast.logName)")
             self.toastViewModel.onHide = nil
+            self.confettiTier = nil
             withAnimation {
                 self.toastViewModel.show = false
             }
@@ -190,13 +191,8 @@ private struct OverlayWindowContent: View {
     var body: some View {
         ZStack(alignment: .top) {
             if !self.reduceMotion, let confettiTier = self.model.confettiTier {
-                ConfettiView(
-                    birthRate: confettiTier.confettiBirthRate,
-                    lifetime: confettiTier.confettiLifetime,
-                    velocity: confettiTier.confettiVelocity
-                )
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                ConfettiView(tier: confettiTier)
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.4))))
             }
 
             ToastView(model: self.model.toastViewModel)

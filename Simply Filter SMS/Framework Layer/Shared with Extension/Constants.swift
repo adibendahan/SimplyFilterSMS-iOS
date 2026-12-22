@@ -660,30 +660,6 @@ enum TipTier: String, CaseIterable {
         }
     }
 
-    var confettiBirthRate: Float {
-        switch self {
-        case .small: return 15
-        case .medium: return 40
-        case .large: return 100
-        }
-    }
-
-    var confettiLifetime: Float {
-        switch self {
-        case .small: return 1.5
-        case .medium: return 2.5
-        case .large: return 4.0
-        }
-    }
-
-    var confettiVelocity: CGFloat {
-        switch self {
-        case .small: return 200
-        case .medium: return 350
-        case .large: return 500
-        }
-    }
-
     var fallbackPrice: String {
         switch self {
         case .small: return "$1.99"
