@@ -45,6 +45,14 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
     //MARK: - Public API (MessageEvaluationManagerProtocol) -
 
     func evaluateMessage(body: String, sender: String) -> MessageEvaluationResult {
+        return self.evaluate(body: body, sender: sender)
+    }
+
+    func evaluateMessage(body: String) -> MessageEvaluationResult {
+        return self.evaluate(body: body, sender: nil)
+    }
+
+    private func evaluate(body: String, sender: String?) -> MessageEvaluationResult {
         if case .owned(let container) = self.contextSource,
            container.persistentStoreCoordinator.persistentStores.isEmpty {
             Log.error("owned store unavailable → allowed without evaluation")
@@ -56,13 +64,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
         }
     }
 
-    func evaluateMessage(body: String) -> MessageEvaluationResult {
-        let sender = self.bodyOnlySender()
-        Log.debug("evaluating body only, stand-in sender: \(sender)")
-        return self.evaluateMessage(body: body, sender: sender)
-    }
-
-    private func evaluateRules(body: String, sender: String) -> MessageEvaluationResult {
+    private func evaluateRules(body: String, sender: String?) -> MessageEvaluationResult {
         Log.debug("evaluating, sender: \(sender), body: \(body)")
         var result = MessageEvaluationResult(action: .none)
         defer {
@@ -139,12 +141,6 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
 
     private let contextSource: ContextSource
 
-    private func bodyOnlySender() -> String {
-        let candidates = (0...9).map { String(repeating: String($0), count: 12) }
-        let unmatchedSender = candidates.first(where: { self.evaluateMessage(body: "", sender: $0).action == .allow })
-        return unmatchedSender ?? candidates[0]
-    }
-
     private func runAllUnknownRule() -> MessageEvaluationResult {
         let ruleRequest: NSFetchRequest<AutomaticFiltersRule> = AutomaticFiltersRule.fetchRequest()
         ruleRequest.predicate = NSPredicate(format: "ruleId == %ld AND isActive == %@",
@@ -156,7 +152,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
         return MessageEvaluationResult(action: .junk, match: .smartFilter("testFilters_resultReason_unknownSender"~))
     }
 
-    private func runUserFilters(type: FilterType, body: String, sender: String) -> MessageEvaluationResult {
+    private func runUserFilters(type: FilterType, body: String, sender: String?) -> MessageEvaluationResult {
         var result = MessageEvaluationResult(action: .none)
         let fetchRequest = NSFetchRequest<NSManagedObject>(entityName: "Filter")
         fetchRequest.predicate = NSPredicate(format: "type == %ld", type.rawValue)
@@ -249,7 +245,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
         return FilterListsSnapshot(legacyEncoded: encodedLegacyCache)?.encoded
     }
 
-    private func runFilterLists(type: FilterType, activeFilterLists: ActiveFilterLists?, body: String, sender: String) -> MessageEvaluationResult {
+    private func runFilterLists(type: FilterType, activeFilterLists: ActiveFilterLists?, body: String, sender: String?) -> MessageEvaluationResult {
         var result = MessageEvaluationResult(action: .none)
         guard let activeFilterLists = activeFilterLists else { return result }
 
@@ -286,7 +282,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
         return result
     }
 
-    private func runSmartFilters(body: String, sender: String) -> MessageEvaluationResult {
+    private func runSmartFilters(body: String, sender: String?) -> MessageEvaluationResult {
         var result = MessageEvaluationResult(action: .none)
         let ruleRequest: NSFetchRequest<AutomaticFiltersRule> = AutomaticFiltersRule.fetchRequest()
         ruleRequest.predicate = NSPredicate(format: "isActive == %@", NSNumber(value: true))
@@ -307,6 +303,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
                     Log.debug("rule checked, rule: \(smartFilterType), bodyHasLink: \(false) → no match")
                 }
             case .numbersOnly:
+                guard let sender else { break }
                 if sender.rangeOfCharacter(from: .letters) != nil {
                     result = MessageEvaluationResult(action: .junk, match: .smartFilter(smartFilterType.shortTitle))
                     Log.debug("rule checked, rule: \(smartFilterType), sender: \(sender), senderHasLetters: \(true) → match")
@@ -315,6 +312,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
                     Log.debug("rule checked, rule: \(smartFilterType), sender: \(sender), senderHasLetters: \(false) → no match")
                 }
             case .shortSender:
+                guard let sender else { break }
                 let threshold = Int(activeRule.selectedChoice)
                 if sender.count <= threshold {
                     result = MessageEvaluationResult(action: .junk, match: .smartFilter(smartFilterType.shortTitle))
@@ -324,6 +322,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
                     Log.debug("rule checked, rule: \(smartFilterType), length: \(sender.count), threshold: \(threshold) → no match")
                 }
             case .email:
+                guard let sender else { break }
                 if sender.containsEmail {
                     result = MessageEvaluationResult(action: .junk, match: .smartFilter(smartFilterType.shortTitle))
                     Log.debug("rule checked, rule: \(smartFilterType), sender: \(sender), senderIsEmail: \(true) → match")
@@ -340,6 +339,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
                     Log.debug("rule checked, rule: \(smartFilterType), bodyHasEmojis: \(false) → no match")
                 }
             case .countryAllowlist:
+                guard let sender else { break }
                 let json = activeRule.selectedCountries ?? "[]"
                 let allowedCodes: [String]
                 do {
@@ -378,7 +378,7 @@ class MessageEvaluationManager: MessageEvaluationManagerProtocol, @unchecked Sen
         }
     }
 
-    private func isMatching(filter: Filter, body: String, sender: String) -> Bool {
+    private func isMatching(filter: Filter, body: String, sender: String?) -> Bool {
         return FilterMatcher.isMatching(text: filter.text ?? "",
                                         target: filter.filterTarget,
                                         matching: filter.filterMatching,
