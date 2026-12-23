@@ -76,22 +76,23 @@ struct BlockedLanguagesView: View {
 
 
     //MARK: - Private -
+    @ViewBuilder
     private static func rowView(_ row: Row, in model: ViewModel?) -> some View {
+        let isRevealed = model?.revealedLanguage == row.language
         let isOn = Binding(get: { [weak model] in model?.isBlocked(row.language) ?? row.isBlocked },
                            set: { [weak model] in model?.setBlocked(row.language, isOn: $0) })
-        return Group {
-            if let folder = row.folder {
-                Self.blockedRow(row, folder: folder, isOn: isOn) { [weak model] in
-                    model?.showFolderPicker(for: row)
-                }
-            } else {
-                AdaptiveToggle(isOn: isOn) {
-                    Self.label(row)
-                }
-                .accessibilityIdentifier(Self.identifier(.blockedLanguageToggle, of: row))
+        if let folder = row.folder {
+            Self.blockedRow(row, folder: folder, isOn: isOn) { [weak model] in
+                model?.showFolderPicker(for: row)
             }
+            .revealHighlight(isRevealed: isRevealed)
+        } else {
+            AdaptiveToggle(isOn: isOn) {
+                Self.label(row)
+            }
+            .accessibilityIdentifier(Self.identifier(.blockedLanguageToggle, of: row))
+            .revealHighlight(isRevealed: isRevealed)
         }
-        .revealHighlight(isRevealed: model?.revealedLanguage == row.language)
     }
 
     private static func blockedRow(_ row: Row, folder: MessageFolder, isOn: Binding<Bool>, onTap: @escaping () -> Void) -> some View {
@@ -282,11 +283,10 @@ extension BlockedLanguagesView {
         func revealSearchFocus() {
             guard let uuid = self.appManager.searchManager.takeFocus(\.filterID) else { return }
             let filters = self.appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage)
-            guard let filter = filters.first(where: { $0.uuid == uuid }) else {
+            guard let language = filters.first(where: { $0.uuid == uuid })?.blockedLanguage else {
                 Log.debug("search focus not found, uuid: \(uuid) → skipped")
                 return
             }
-            let language = NLLanguage(filterText: filter.text)
             Log.debug("search focus revealed, language: \(language.rawValue)")
             self.revealedLanguage = language
             Task { [weak self] in
@@ -327,7 +327,7 @@ extension BlockedLanguagesView {
 
         private func filters(of language: NLLanguage) -> [Filter] {
             let filters = self.appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage)
-            return filters.filter { $0.text == language.filterText }
+            return filters.filter { $0.blockedLanguage == language }
         }
 
         private func updateRows() {
