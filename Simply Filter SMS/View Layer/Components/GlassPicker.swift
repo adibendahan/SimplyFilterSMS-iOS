@@ -48,7 +48,7 @@ struct GlassPicker<T, Content: View>: View where T: CaseIterable & Identifiable 
         HStack(spacing: 0) {
             ForEach(self.options) { option in
                 Button {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    self.hideKeyboard()
                     withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72)) {
                         selection = option
                     }

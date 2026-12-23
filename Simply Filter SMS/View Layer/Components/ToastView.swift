@@ -60,6 +60,9 @@ struct ToastView: View {
                 self.setShow(show)
             }
         }
+        .sensoryFeedback(.success, trigger: self.offset) { _, offset in
+            return offset == self.kShowOffset
+        }
     }
 
     private func announce() {
@@ -102,7 +105,6 @@ struct ToastView: View {
             withAnimation(self.slideAnimation(initialVelocity: 25)) {
                 self.offset = kShowOffset
             }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
             if UIAccessibility.isVoiceOverRunning {
                 self.announce()
             }

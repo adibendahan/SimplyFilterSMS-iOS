@@ -25,6 +25,9 @@ struct AppHomeView: View {
     @Environment(\.verticalSizeClass)
     private var verticalSizeClass
 
+    @Environment(\.requestReview)
+    private var requestReview
+
     @State private var model: ViewModel
 
     @AppDesign.Scaled(.featureMark) private var shieldIconSize: CGFloat
@@ -196,6 +199,9 @@ struct AppHomeView: View {
             }
         } // NavigationSplitView
         .modifier(OverlayWindowModifier(model: self.model.overlayWindow))
+        .onChange(of: self.model.didRequestReview) {
+            self.requestReview()
+        }
         .persistentStoreReload(self.model)
         .sheet(item: $model.sheetScreen) {
             self.model.refresh()
@@ -547,6 +553,12 @@ struct AppHomeView: View {
                     Label("AI Refresh in 1m", systemImage: "arrow.clockwise")
                 }
 
+                Button {
+                    self.model.copyTestListURL()
+                } label: {
+                    Label("Copy Test List URL", systemImage: "doc.on.clipboard")
+                }
+
                 Menu {
                     ForEach(Array(ToastView.Toast.debugSamples.enumerated()), id: \.offset) { _, toast in
                         Button {
@@ -677,6 +689,7 @@ extension AppHomeView {
         private(set) var shortSenderChoice: Int
         private(set) var subtitle: String
         private(set) var selectedCountriesSummary: String
+        private(set) var didRequestReview = false
         var rules: [StatefulItem<SmartFilterType>]
         let overlayWindow: OverlayWindowModifier.ViewModel
         var navigationScreen: Screen? = nil {
@@ -1146,12 +1159,7 @@ extension AppHomeView {
                 return false
             }
 
-            guard let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else {
-                Log.debug("no active scene → skipped")
-                return false
-            }
-
-            SKStoreReviewController.requestReview(in: scene)
+            self.didRequestReview = true
             defaultsManager.didPromptForReview = true
             Log.debug("review requested, daysSinceInstall: \(daysSinceInstall), session: \(session)")
             return true
@@ -1180,6 +1188,13 @@ extension AppHomeView {
 
         func showDebugToast(_ toast: ToastView.Toast) {
             self.appManager.flowManager.requestToast(toast)
+        }
+
+        func copyTestListURL() {
+            let url = "https://grizz-apps-dev.s3.us-east-2.amazonaws.com/simply-filter-sms/ui-tests/subscribe.sfsfilters"
+            UIPasteboard.general.setValue(url, forPasteboardType: UTType.plainText.identifier)
+            Log.debug("copied to clipboard, item: test list URL, content: \(url)")
+            self.appManager.flowManager.requestToast(.onClipboardSet("Test List URL"))
         }
         #endif // DEBUG
         
