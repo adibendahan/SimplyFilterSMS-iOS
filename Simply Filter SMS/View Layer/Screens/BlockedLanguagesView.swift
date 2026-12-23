@@ -217,10 +217,10 @@ extension BlockedLanguagesView {
 
         func refresh() {
             let filters = self.appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage)
+                .sorted { $0.messageFolder.rawValue < $1.messageFolder.rawValue }
             var folders: [NLLanguage: MessageFolder] = [:]
             for filter in filters {
-                let language = NLLanguage(filterText: filter.text)
-                guard language != .undetermined else { continue }
+                guard let language = filter.blockedLanguage, folders[language] == nil else { continue }
                 folders[language] = filter.messageFolder
             }
             self.folders = folders

@@ -7,6 +7,7 @@
 
 import Foundation
 import Testing
+import NaturalLanguage
 @testable import Simply_Filter_SMS
 
 @MainActor
@@ -334,6 +335,34 @@ final class AppHomeViewModelTests {
         // Verify
         #expect(countBefore == 0)
         #expect(didRefresh)
+        #expect(testSubject.activeCount(for: .allow) == 0)
+    }
+
+    @Test
+    func `A language saved twice is counted once, and texts are counted one by one`() {
+        // Prepare
+        let persistenceManager = mock_PersistenceManager()
+        self.appManager.persistenceManager = persistenceManager
+        let stored: [(FilterType, String)] = [(.denyLanguage, NLLanguage.arabic.filterText),
+                                              (.denyLanguage, NLLanguage.arabic.filterText),
+                                              (.denyLanguage, NLLanguage.german.filterText),
+                                              (.denyLanguage, "$lang:unknown"),
+                                              (.deny, "loan"),
+                                              (.deny, "loan")]
+        let filters = stored.map { type, text in
+            let filter = Filter(context: persistenceManager.context)
+            filter.filterType = type
+            filter.text = text
+            return filter
+        }
+        persistenceManager.fetchFilterRecordsClosure = { return filters }
+
+        // Act
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Verify
+        #expect(testSubject.activeCount(for: .denyLanguage) == 2)
+        #expect(testSubject.activeCount(for: .deny) == 2)
         #expect(testSubject.activeCount(for: .allow) == 0)
     }
 

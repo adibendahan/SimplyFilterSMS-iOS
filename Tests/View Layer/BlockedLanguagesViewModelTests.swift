@@ -164,6 +164,26 @@ final class BlockedLanguagesViewModelTests {
     }
 
     @Test
+    func `A language saved twice shows the folder that filtering uses, and moving it leaves one filter`() throws {
+        // Prepare
+        self.stored = [self.makeFilter(.arabic, folder: .junk), self.makeFilter(.arabic, folder: .promotion)]
+        self.persistenceManager.updateFilterClosure = { filter, _, folder, _, _, _ in
+            filter.messageFolder = folder
+            return true
+        }
+        let testSubject = self.makeTestSubject()
+        let row = try #require(testSubject.blockedRows.first)
+
+        // Act
+        testSubject.move(row, to: .promotion)
+
+        // Verify
+        #expect(row.folder == .junk)
+        #expect(self.stored.map(\.messageFolder) == [.promotion])
+        #expect(testSubject.blockedRows.first?.folder == .promotion)
+    }
+
+    @Test
     func `The badge is off until a language is blocked`() {
         // Prepare
         let testSubject = self.makeTestSubject()

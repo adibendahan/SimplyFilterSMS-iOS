@@ -809,7 +809,15 @@ extension AppHomeView {
         }
         
         func activeCount(for filterType: FilterType) -> Int {
-            return self.filters.filter({ $0.filterType == filterType }).count
+            let filters = self.filters.filter { $0.filterType == filterType }
+            let count: Int
+            switch filterType {
+            case .allow, .deny:
+                count = filters.count
+            case .denyLanguage:
+                count = Set(filters.compactMap(\.blockedLanguage)).count
+            }
+            return count
         }
 
         func activeCountText(for filterType: FilterType) -> String {
