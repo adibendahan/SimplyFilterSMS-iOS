@@ -11,20 +11,20 @@ enum FilterMatcher {
 
     //MARK: - Public API -
 
-    static func isMatching(text: String, target: FilterTarget, matching: FilterMatching, filterCase: FilterCase, body: String, sender: String) -> Bool {
+    static func isMatching(text: String, target: FilterTarget, matching: FilterMatching, filterCase: FilterCase, body: String, sender: String?) -> Bool {
         let messages: [String]
         switch target {
         case .all:
-            messages = [body, sender]
+            messages = [body, sender].compactMap { $0 }
         case .sender:
-            messages = [sender]
+            messages = [sender].compactMap { $0 }
         case .body:
             messages = [body]
         }
         let isMatching: Bool
         if matching == .regex {
             let regexMessages: [String]
-            if target == .all {
+            if target == .all, let sender {
                 let joinedMessage = body + " " + sender
                 regexMessages = messages + [joinedMessage]
             } else {

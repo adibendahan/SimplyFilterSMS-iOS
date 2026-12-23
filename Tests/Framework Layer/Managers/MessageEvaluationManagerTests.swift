@@ -856,6 +856,70 @@ final class MessageEvaluationManagerTests {
         #expect(self.testSubject.evaluateMessage(body: "fast loan").action == .promotion)
     }
 
+    @Test(arguments: [FilterTarget.sender, .all])
+    func `An allow filter for phone numbers does not allow a message checked without a sender`(target: FilterTarget) {
+        // Prepare
+        self.flushPersistenceManager()
+        let phoneNumbers = Filter(context: self.testSubject.context)
+        phoneNumbers.uuid = UUID()
+        phoneNumbers.filterType = .allow
+        phoneNumbers.filterTarget = target
+        phoneNumbers.filterMatching = .regex
+        phoneNumbers.filterCase = .caseInsensitive
+        phoneNumbers.text = "^\\+?[0-9]{7,15}$"
+        let loan = Filter(context: self.testSubject.context)
+        loan.uuid = UUID()
+        loan.filterType = .deny
+        loan.messageFolder = .junk
+        loan.filterTarget = .body
+        loan.filterMatching = .contains
+        loan.filterCase = .caseInsensitive
+        loan.text = "loan"
+        try? self.testSubject.context.save()
+
+        // Act
+        let withoutSender = self.testSubject.evaluateMessage(body: "Get a quick loan")
+        let fromPhoneNumber = self.testSubject.evaluateMessage(body: "Get a quick loan", sender: "+972541234567")
+
+        // Verify
+        #expect(withoutSender.action == .junk)
+        #expect(fromPhoneNumber.action == .allow)
+    }
+
+    @Test(arguments: [SmartFilterType.numbersOnly, .shortSender, .email, .countryAllowlist])
+    func `A smart filter that checks the sender is skipped without one`(smartFilterType: SmartFilterType) {
+        // Prepare
+        self.flushPersistenceManager()
+        let rule = AutomaticFiltersRule(context: self.testSubject.context)
+        rule.ruleId = smartFilterType.rawValue
+        rule.isActive = true
+        rule.selectedChoice = 6
+        rule.selectedCountries = "[\"+972\"]"
+        try? self.testSubject.context.save()
+
+        // Act
+        let result = self.testSubject.evaluateMessage(body: "See you at dinner")
+
+        // Verify
+        #expect(result == MessageEvaluationResult(action: .allow, match: .noMatch))
+    }
+
+    @Test
+    func `Blocking all unknown senders also blocks a message checked without a sender`() {
+        // Prepare
+        self.flushPersistenceManager()
+        let rule = AutomaticFiltersRule(context: self.testSubject.context)
+        rule.ruleId = SmartFilterType.allUnknown.rawValue
+        rule.isActive = true
+        try? self.testSubject.context.save()
+
+        // Act
+        let result = self.testSubject.evaluateMessage(body: "See you at dinner")
+
+        // Verify
+        #expect(result.action == .junk)
+    }
+
     @Test
     func `Messages pass when AI Filtering has no saved lists`() {
         self.flushPersistenceManager()
