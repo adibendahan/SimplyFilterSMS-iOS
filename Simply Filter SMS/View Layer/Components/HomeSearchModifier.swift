@@ -52,11 +52,8 @@ struct HomeSearchModifier: ViewModifier {
                 }
                 .motionOrFadeAnimation(HomeSearchMotion.reveal, value: self.model.isShowingOverlay)
             }
-            .background {
-                ScreenCoverObserver { [weak model = self.model] in
-                    model?.releaseCoveredResults()
-                }
-                .accessibilityHidden(true)
+            .onDisappear {
+                self.model.releaseHeldResults()
             }
             .onChange(of: self.isCoveredByOpenedScreens, initial: true) { _, isCoveredByOpenedScreens in
                 self.model.isCoveredByOpenedScreens = isCoveredByOpenedScreens
@@ -162,7 +159,12 @@ extension HomeSearchModifier {
         private(set) var fieldRequest: SearchFieldRequest?
         private(set) var isHoldingResults = false
         private(set) var closingHold: UUID?
-        @ObservationIgnored var isCoveredByOpenedScreens = false
+        @ObservationIgnored var isCoveredByOpenedScreens = false {
+            didSet {
+                guard !self.isCoveredByOpenedScreens else { return }
+                self.releaseHeldResults()
+            }
+        }
         @ObservationIgnored private var typedQuery = ""
         @ObservationIgnored private var awaitedCompletion: String?
         @ObservationIgnored private var isSettingQuery = false
@@ -196,9 +198,9 @@ extension HomeSearchModifier {
             return self.isShowingOverlay || self.closingHold != nil
         }
 
-        func releaseCoveredResults() {
+        func releaseHeldResults() {
             guard self.isHoldingResults else { return }
-            Log.debug("search results released behind drill-down, query: \(self.results.query)")
+            Log.debug("search results released after drill-down, query: \(self.results.query)")
             self.isHoldingResults = false
             self.results.update(query: "")
         }

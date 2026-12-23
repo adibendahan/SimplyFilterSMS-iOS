@@ -157,9 +157,30 @@ final class HomeSearchViewModelTests {
         #expect(testSubject.isShowingResults)
         #expect(!testSubject.results.sections.isEmpty)
 
-        testSubject.releaseCoveredResults()
+        testSubject.releaseHeldResults()
         #expect(!testSubject.isOverlayMounted)
         #expect(testSubject.results.sections.isEmpty)
+    }
+
+    @Test
+    func `Widening the window while a result opens releases the results`() async throws {
+        // Prepare
+        self.searchManager.sectionsClosure = { query in
+            return query.isEmpty ? [] : [SearchResultSection(kind: .list, results: [.list(.deny)])]
+        }
+        let testSubject = self.makeViewModel()
+        testSubject.isCoveredByOpenedScreens = true
+        testSubject.isPresented = true
+        testSubject.query = "block"
+        _ = await waitUntil { !testSubject.results.sections.isEmpty }
+        let row = try #require(testSubject.results.sections.first?.rows.first)
+        testSubject.results.select(row)
+
+        // Act
+        testSubject.isCoveredByOpenedScreens = false
+
+        // Verify
+        #expect(!testSubject.isOverlayMounted)
     }
 
     @Test

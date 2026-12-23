@@ -68,7 +68,7 @@ struct HeartBurstView: View {
     //MARK: - Private -
     private func play(_ tap: HeartTap, in frame: CGRect) {
         let origin = CGPoint(x: tap.location.x - frame.minX, y: tap.location.y - frame.minY)
-        if tap.isTribute {
+        if tap.isTribute && self.tribute == nil {
             self.playTribute(from: origin, in: frame.size)
         } else if !self.reduceMotion {
             self.addBurst(HeartBurst(tap: tap, origin: origin, size: frame.size))
@@ -84,7 +84,6 @@ struct HeartBurstView: View {
     }
 
     private func playTribute(from origin: CGPoint, in size: CGSize) {
-        guard self.tribute == nil else { return }
         self.tribute = HeartTribute(origin: origin, size: size, isStill: self.reduceMotion)
         Task {
             var elapsed: TimeInterval = 0

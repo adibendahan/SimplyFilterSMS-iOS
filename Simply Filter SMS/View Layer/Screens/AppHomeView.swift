@@ -186,6 +186,7 @@ struct AppHomeView: View {
             if let screen = selectedScreen ?? model.navigationScreen {
                 NavigationStack {
                     screen.build()
+                        .navigationBarBackButtonHidden(self.model.search.isHoldingResults)
                 }
                 .id(self.model.searchDetailID)
             } else {
@@ -685,6 +686,7 @@ extension AppHomeView {
                 }
                 if oldValue != nil,
                    self.navigationScreen == nil {
+                    self.search.releaseHeldResults()
                     if !self.tryRequestReview() {
                         self.tryShowInactivityNotification()
                     }
