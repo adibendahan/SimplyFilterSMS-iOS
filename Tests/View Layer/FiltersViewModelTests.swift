@@ -41,7 +41,7 @@ final class FiltersViewModelTests {
     //MARK: Tests
     
     @Test
-    func `Refreshing reloads the filters, Block All Unknown and the languages left`() {
+    func `Refreshing reloads the filters and Block All Unknown`() {
         // Prepare
         self.defaultsManager.isAppFirstRunClosure = { return false }
         self.smartFilterManager.isSmartFilterActiveClosure = { smartFilterType in
@@ -53,46 +53,13 @@ final class FiltersViewModelTests {
             }
         }
         
-        self.persistenceManager.blockableLanguagesClosure = {
-            return [.hebrew, .english]
-        }
-        
         // Act
         self.testSubject.refresh()
         
         // Verify
         #expect(self.persistenceManager.fetchFilterRecordsForTypeCounter == 1)
         #expect(self.smartFilterManager.isSmartFilterActiveCounter == 1)
-        #expect(self.persistenceManager.blockableLanguagesCounter == 1)
         #expect(self.testSubject.isAllUnknownFilteringOn == true)
-        #expect(self.testSubject.canBlockAnotherLanguage == true)
-    }
-
-    @Test
-    func `A text filter can be added even with no languages left`() {
-        // Prepare
-        self.persistenceManager.blockableLanguagesClosure = { return [] }
-
-        // Act
-        let testSubject = FiltersView.ViewModel(filterType: .deny, appManager: self.appManager)
-
-        // Verify
-        #expect(testSubject.canAddFilter)
-    }
-
-    @Test
-    func `A language can be added only while some are left`() {
-        // Prepare
-        self.persistenceManager.blockableLanguagesClosure = { return [] }
-        let testSubject = FiltersView.ViewModel(filterType: .denyLanguage, appManager: self.appManager)
-        #expect(!testSubject.canAddFilter)
-        self.persistenceManager.blockableLanguagesClosure = { return [.hebrew] }
-
-        // Act
-        testSubject.refresh()
-
-        // Verify
-        #expect(testSubject.canAddFilter)
     }
 
     @Test
@@ -168,64 +135,6 @@ final class FiltersViewModelTests {
         #expect(self.testSubject.folderSections == [.junk, .transaction, .promotion])
         #expect(self.testSubject.rowViewModels(in: .promotion).map(\.filter.text) == ["Bet"])
         #expect(self.testSubject.rowViewModels(in: .transaction).map(\.filter.text) == ["^[0-9]+$"])
-    }
-
-    @Test
-    func `A language row shows the icon of its folder`() {
-        // Prepare
-        let filter = self.makeFilter()
-        filter.filterType = .denyLanguage
-        filter.messageFolder = .promotion
-
-        // Act
-        let rowModel = FilterRowView.ViewModel(filter: filter, appManager: self.appManager)
-
-        // Verify
-        #expect(rowModel.leadingIconName == MessageFolder.promotion.iconName)
-    }
-
-    @Test
-    func `Moving a filter to its own folder saves nothing`() {
-        // Prepare
-        let filter = self.makeFilter()
-        filter.filterType = .denyLanguage
-        filter.messageFolder = .transaction
-        let rowModel = FilterRowView.ViewModel(filter: filter, appManager: self.appManager)
-        self.testSubject.showFolderPicker(for: rowModel)
-
-        // Act
-        self.testSubject.moveFilter(rowModel, to: .transaction)
-
-        // Verify
-        #expect(self.testSubject.folderPickerRowViewModel == nil)
-        #expect(self.persistenceManager.updateFilterCounter == 0)
-    }
-
-    @Test
-    func `Moving a filter changes only its folder`() {
-        // Prepare
-        let filter = self.makeFilter()
-        filter.filterType = .denyLanguage
-        filter.text = "ar"
-        filter.filterTarget = .body
-        let rowModel = FilterRowView.ViewModel(filter: filter, appManager: self.appManager)
-        var saved: (String, MessageFolder, FilterTarget)? = nil
-        self.persistenceManager.updateFilterClosure = { _, text, folder, target, _, _ in
-            saved = (text, folder, target)
-            return true
-        }
-        self.testSubject.showFolderPicker(for: rowModel)
-        #expect(self.testSubject.folderPickerRowViewModel != nil)
-
-        // Act
-        self.testSubject.moveFilter(rowModel, to: .promotion)
-
-        // Verify
-        #expect(self.persistenceManager.updateFilterCounter == 1)
-        #expect(saved?.0 == "ar")
-        #expect(saved?.1 == .promotion)
-        #expect(saved?.2 == .body)
-        #expect(self.testSubject.folderPickerRowViewModel == nil)
     }
 
     @Test

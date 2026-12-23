@@ -11,7 +11,7 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
     var id: Self { self }
 
     case appHome, onboarding, help, about, enableExtension, filterTester,
-         addLanguageFilter, addAllowFilter, addDenyFilter, filterLists,
+         addAllowFilter, addDenyFilter, filterLists,
          denyFilters, allowFilters, denyLanguageFilters, reportMessage,
          whatsNew, tipJar, countryList, enableReportingExtension, filterImport,
          chooseAccentColor, filterExport, communityLists, stayReachable
@@ -44,9 +44,6 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
             case .filterTester:
                 FilterTesterView(model: FilterTesterView.ViewModel())
 
-            case .addLanguageFilter:
-                BlockLanguageView(model: BlockLanguageView.ViewModel())
-
             case .addAllowFilter:
                 FilterEditorView(model: FilterEditorView.ViewModel(mode: .add(.allow)))
 
@@ -63,7 +60,7 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
                 FiltersView(model: FiltersView.ViewModel(filterType: .allow))
 
             case .denyLanguageFilters:
-                FiltersView(model: FiltersView.ViewModel(filterType: .denyLanguage))
+                BlockedLanguagesView(model: BlockedLanguagesView.ViewModel())
 
             case .reportMessage:
                 ReportMessageView(model: ReportMessageView.ViewModel())
@@ -112,7 +109,7 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
         case .filterLists, .communityLists, .denyFilters, .allowFilters, .denyLanguageFilters:
             return true
         case .appHome, .onboarding, .help, .about, .enableExtension, .filterTester,
-             .addLanguageFilter, .addAllowFilter, .addDenyFilter, .reportMessage,
+             .addAllowFilter, .addDenyFilter, .reportMessage,
              .whatsNew, .tipJar, .countryList, .enableReportingExtension, .filterImport,
              .chooseAccentColor, .filterExport, .stayReachable:
             return false
@@ -133,8 +130,6 @@ enum Screen: Int, CaseIterable, Identifiable, Hashable {
             return "enableExtension"
         case .filterTester:
             return "filterTester"
-        case .addLanguageFilter:
-            return "addLanguageFilter"
         case .addAllowFilter:
             return "addAllowFilter"
         case .addDenyFilter:

@@ -28,11 +28,7 @@ struct FiltersView: View {
         List (selection: $model.selectedFilters) {
             if self.model.folderSections.isEmpty {
                 Section {
-                    if self.model.filterType == .denyLanguage {
-                        self.languageRows(self.model.rowViewModels)
-                    } else {
-                        self.filterRows(self.model.rowViewModels)
-                    }
+                    self.filterRows(self.model.rowViewModels)
                 } footer: {
                     if !self.emptyStatePresence.isActive {
                         listFooter
@@ -59,7 +55,7 @@ struct FiltersView: View {
                 }
             }
 
-            if !self.emptyStatePresence.isActive && self.model.canAddFilter {
+            if !self.emptyStatePresence.isActive {
                 Section {
                     Button {
                         self.model.showAddFilter()
@@ -103,19 +99,6 @@ struct FiltersView: View {
         }) { vm in
             FilterEditorView(model: vm)
         }
-        .sheet(item: $model.addLanguageViewModel, onDismiss: {
-            self.model.refresh()
-        }) { vm in
-            BlockLanguageView(model: vm)
-        }
-        .sheet(item: $model.folderPickerRowViewModel) { rowModel in
-            FolderPickerSheet(title: rowModel.languageName,
-                              selectedFolder: rowModel.messageFolder,
-                              iconColor: rowModel.leadingIconColor,
-                              onPick: { folder in
-                self.model.moveFilter(rowModel, to: folder)
-            })
-        }
         .environment(\.editMode, $model.weak(\.editMode))
         .onTapGesture {
             focusedFilterID = nil
@@ -156,25 +139,6 @@ struct FiltersView: View {
             self.model.deleteFilters(withOffsets: $0, rowViewModels: rowModels)
         }
         .deleteDisabled(self.model.editMode.isEditing)
-    }
-
-    private func languageRows(_ rowModels: [FilterRowView.ViewModel]) -> some View {
-        return ForEach(rowModels, id: \.id) { rowModel in
-            self.filterRow(rowModel)
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) {
-                        self.model.deleteFilters([rowModel.filter])
-                    } label: {
-                        Label("filterList_delete"~, systemImage: "trash")
-                    }
-                    .tint(Color.destructive)
-                    Button {
-                        self.model.showFolderPicker(for: rowModel)
-                    } label: {
-                        Label("filterList_folder"~, systemImage: "folder")
-                    }
-                }
-        }
     }
 
     private func filterRow(_ rowModel: FilterRowView.ViewModel) -> some View {
@@ -240,11 +204,11 @@ struct FiltersView: View {
     }
     
     private var emptyState: some View {
-        return ListEmptyStateView(kind: .filterList(self.model.filterType), action: self.emptyStateAction)
+        let kind: ListEmptyStateView.Kind = self.model.filterType == .allow ? .allowedTexts : .blockedTexts
+        return ListEmptyStateView(kind: kind, action: self.emptyStateAction)
     }
 
-    private var emptyStateAction: ListEmptyStateView.Action? {
-        guard self.model.canAddFilter else { return nil }
+    private var emptyStateAction: ListEmptyStateView.Action {
         return ListEmptyStateView.Action(
             title: self.model.filterType.addFilterTitle,
             iconName: self.model.filterType.addFilterIconName,
@@ -263,7 +227,6 @@ extension FiltersView {
         private(set) var rowViewModels: [FilterRowView.ViewModel] = []
         let filterType: FilterType
         private(set) var isAllUnknownFilteringOn: Bool
-        private(set) var canBlockAnotherLanguage: Bool
         let footer: String
         var selectedFilters: Set<Filter> = Set()
         var editMode: EditMode = .inactive
@@ -289,22 +252,6 @@ extension FiltersView {
                 Log.debug("filter editor, shown: \(wasShown) → \(isShown)")
             }
         }
-        var addLanguageViewModel: BlockLanguageView.ViewModel? = nil {
-            didSet {
-                let wasShown = oldValue != nil
-                let isShown = self.addLanguageViewModel != nil
-                guard wasShown != isShown else { return }
-                Log.debug("add language sheet, shown: \(wasShown) → \(isShown)")
-            }
-        }
-        var folderPickerRowViewModel: FilterRowView.ViewModel? = nil {
-            didSet {
-                let wasShown = oldValue != nil
-                let isShown = self.folderPickerRowViewModel != nil
-                guard wasShown != isShown else { return }
-                Log.debug("folder picker, shown: \(wasShown) → \(isShown)")
-            }
-        }
         private(set) var newlyAddedFilter: Filter? = nil
         private(set) var revealedFilterID: UUID? = nil
         private let newFilterDuration: Duration = .seconds(3)
@@ -328,7 +275,6 @@ extension FiltersView {
             self.filterType = filterType
             
             self.isAllUnknownFilteringOn = appManager.smartFilterManager.isSmartFilterActive(for: .allUnknown)
-            self.canBlockAnotherLanguage = !appManager.persistenceManager.blockableLanguages().isEmpty
             
             switch filterType {
             case .deny:
@@ -365,7 +311,6 @@ extension FiltersView {
 
             self.filters = fetchedFilters.filter({ $0.filterType == self.filterType })
             self.isAllUnknownFilteringOn = self.appManager.smartFilterManager.isSmartFilterActive(for: .allUnknown)
-            self.canBlockAnotherLanguage = !self.appManager.persistenceManager.blockableLanguages().isEmpty
             self.updateRowViewModels()
         }
 
@@ -381,13 +326,8 @@ extension FiltersView {
                 else {
                     let vm = FilterRowView.ViewModel(
                         filter: filter,
-                        onUpdate: { [weak self] animated in
-                            if animated {
-                                withAnimation { self?.refresh() }
-                            }
-                            else {
-                                self?.refresh()
-                            }
+                        onUpdate: { [weak self] in
+                            self?.refresh()
                         },
                         appManager: self.appManager)
                     updatedViewModels.append(vm)
@@ -397,22 +337,11 @@ extension FiltersView {
             self.rowViewModels = updatedViewModels
         }
 
-        var canAddFilter: Bool {
-            return self.filterType != .denyLanguage || self.canBlockAnotherLanguage
-        }
-
         func showAddFilter() {
-            if self.filterType == .denyLanguage {
-                let vm = BlockLanguageView.ViewModel(onAdded: { [weak self] filter in
-                    self?.filterWasAdded(filter)
-                }, appManager: self.appManager)
-                self.addLanguageViewModel = vm
-            } else {
-                let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
-                    self?.filterWasAdded(filter)
-                }, appManager: self.appManager)
-                self.addFilterViewModel = vm
-            }
+            let vm = FilterEditorView.ViewModel(mode: .add(self.filterType), onSaved: { [weak self] filter in
+                self?.filterWasAdded(filter)
+            }, appManager: self.appManager)
+            self.addFilterViewModel = vm
         }
 
         func showFilterEditor(for rowModel: FilterRowView.ViewModel) {
@@ -420,20 +349,6 @@ extension FiltersView {
                 self?.refresh()
             }, appManager: self.appManager)
             self.filterEditorViewModel = vm
-        }
-
-        func showFolderPicker(for rowModel: FilterRowView.ViewModel) {
-            self.folderPickerRowViewModel = rowModel
-        }
-
-        func moveFilter(_ rowModel: FilterRowView.ViewModel, to folder: MessageFolder) {
-            self.folderPickerRowViewModel = nil
-            guard folder != rowModel.messageFolder else {
-                Log.debug("move filter, filter: \(rowModel.id), folder: \(folder) → unchanged")
-                return
-            }
-            Log.debug("move filter, filter: \(rowModel.id), folder: \(rowModel.messageFolder) → \(folder)")
-            rowModel.updateFilter(denyFolder: folder)
         }
 
         private func filterWasAdded(_ filter: Filter) {

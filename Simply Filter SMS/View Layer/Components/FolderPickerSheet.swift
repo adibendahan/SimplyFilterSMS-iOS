@@ -95,13 +95,8 @@ private struct ContentHeightReader: ViewModifier {
 
 //MARK: - Preview -
 #Preview {
-    let appManager = AppManager.previews
-    let filter = appManager.persistenceManager.fetchFilterRecords(for: .denyLanguage).first
-    if let filter {
-        let rowModel = FilterRowView.ViewModel(filter: filter, appManager: appManager)
-        FolderPickerSheet(title: rowModel.languageName,
-                          selectedFolder: rowModel.messageFolder,
-                          iconColor: rowModel.leadingIconColor,
-                          onPick: { _ in })
-    }
+    FolderPickerSheet(title: "Arabic",
+                      selectedFolder: .junk,
+                      iconColor: FilterType.denyLanguage.iconColor,
+                      onPick: { _ in })
 }

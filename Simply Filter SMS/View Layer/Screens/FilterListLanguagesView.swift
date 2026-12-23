@@ -126,7 +126,7 @@ struct FilterListLanguagesView: View {
 
 
     //MARK: - Private -
-    private static func languageLabel(name: String, nativeName: String?, ruleCountText: String?) -> Text {
+    static func languageLabel(name: String, nativeName: String?, ruleCountText: String? = nil) -> Text {
         var label = Text(name)
         if let nativeName {
             let separator = Text(UntranslatedText.languageSeparator)

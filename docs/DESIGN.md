@@ -41,4 +41,4 @@ The user can pick the app's tint (`ChooseAccentColorView`). Getting this wrong m
 
 ## Smaller rules
 
-- **Filter rows show only what differs from the default:** grey icons for exact match and case sensitive, nothing for contains or case insensitive. The leading icon says where the filter looks (on Blocked Languages, its folder). The list rows and the import/export preview rows follow the same rule.
+- **Filter rows show only what differs from the default:** grey icons for exact match and case sensitive, nothing for contains or case insensitive. The leading icon says where the filter looks. The list rows and the import/export preview rows follow the same rule.

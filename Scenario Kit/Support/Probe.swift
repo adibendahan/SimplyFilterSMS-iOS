@@ -46,7 +46,7 @@ struct Probe {
 
     static let simulatorLaunchErrors: Set<String> = ["SchedulingManager.scheduleFilterListsProcessing", "NetworkSyncManager.init"]
     static let appLifetimeViewModels: Set<String> = ["AppHomeView.ViewModel", "HomeSearchModifier.ViewModel", "SearchResultsView.ViewModel", "OverlayWindowModifier.ViewModel"]
-    static let detailColumnViewModels: Set<String> = [FilterListScreen.viewModel, CommunityListsScreen.viewModel, AIFilteringScreen.viewModel]
+    static let detailColumnViewModels: Set<String> = [FilterListScreen.viewModel, CommunityListsScreen.viewModel, AIFilteringScreen.viewModel, BlockedLanguagesScreen.viewModel]
     static let rowViewModels: Set<String> = ["FilterRowView.ViewModel", CommunityListsScreen.rowViewModel]
 
     private let settleTimeout: TimeInterval = 5

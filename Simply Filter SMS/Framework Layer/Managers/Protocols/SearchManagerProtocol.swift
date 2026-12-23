@@ -179,7 +179,7 @@ enum SearchList: CaseIterable {
 }
 
 enum SearchAction: CaseIterable {
-    case addAllowFilter, addDenyFilter, addLanguageFilter, stayReachable,
+    case addAllowFilter, addDenyFilter, stayReachable,
          testFilters, reportMessage, improveAIFiltering, exportFilters, importFilters,
          help, whatsNew, about, accentColor, tipJar
 
@@ -189,8 +189,6 @@ enum SearchAction: CaseIterable {
             return "addFilter_addFilter_allow"~
         case .addDenyFilter:
             return "addFilter_addFilter_deny"~
-        case .addLanguageFilter:
-            return "addFilter_addLanguage"~
         case .stayReachable:
             return "stayReachable_title"~
         case .testFilters:
@@ -222,8 +220,6 @@ enum SearchAction: CaseIterable {
             return FilterType.allow.iconName
         case .addDenyFilter:
             return FilterType.deny.iconName
-        case .addLanguageFilter:
-            return "globe"
         case .stayReachable:
             return "person.badge.shield.checkmark"
         case .testFilters:
@@ -255,8 +251,6 @@ enum SearchAction: CaseIterable {
             return .addAllowFilter
         case .addDenyFilter:
             return .addDenyFilter
-        case .addLanguageFilter:
-            return .addLanguageFilter
         case .stayReachable:
             return .stayReachable
         case .testFilters:

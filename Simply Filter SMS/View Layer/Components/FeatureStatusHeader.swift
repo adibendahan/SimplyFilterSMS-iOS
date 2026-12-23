@@ -69,6 +69,8 @@ struct FeatureStatusHeader: View {
             RippleIcon(systemName: "person.2.fill", color: .indigo, size: self.iconSize, isRippling: self.isOn)
         case .stayReachable:
             RippleIcon(systemName: "person.badge.shield.checkmark.fill", color: .green, size: self.iconSize, isRippling: self.isOn)
+        case .blockedLanguages:
+            RippleIcon(systemName: FilterType.denyLanguage.iconName, color: FilterType.denyLanguage.iconColor, size: self.iconSize, isRippling: self.isOn)
         }
     }
 }
@@ -77,7 +79,7 @@ struct FeatureStatusHeader: View {
 //MARK: - Feature -
 extension FeatureStatusHeader {
     enum Feature {
-        case aiFiltering, communityLists, stayReachable
+        case aiFiltering, communityLists, stayReachable, blockedLanguages
 
         var description: String {
             switch self {
@@ -87,6 +89,8 @@ extension FeatureStatusHeader {
                 return "communityLists_description"~
             case .stayReachable:
                 return "stayReachable_description"~
+            case .blockedLanguages:
+                return "lang_how"~
             }
         }
     }

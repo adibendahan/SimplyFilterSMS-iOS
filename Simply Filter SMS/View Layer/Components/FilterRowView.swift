@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import NaturalLanguage
 
 
 //MARK: - View -
@@ -25,19 +24,7 @@ struct FilterRowView: View {
     private let dotDuration: Duration = .seconds(5)
 
     var body: some View {
-        if self.model.filterType.supportsAdvancedOptions {
-            self.editableRow
-        } else {
-            self.languageRow
-        }
-    }
-
-    private var isListEditing: Bool {
-        return self.editMode?.wrappedValue.isEditing ?? false
-    }
-
-    private var editableRow: some View {
-        return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
+        HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
             self.leadingIcon
                 .accessibilityHidden(true)
 
@@ -73,19 +60,8 @@ struct FilterRowView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var languageRow: some View {
-        return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
-            self.leadingIcon
-                .accessibilityLabel(String.localizedStringWithFormat("a11y_filterRow_folderLabel"~, self.model.messageFolder.name))
-
-            Text(self.model.languageName)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilitySortPriority(1)
-        }
-        .overlay(alignment: .leading) {
-            self.marginDot
-        }
-        .accessibilityElement(children: .combine)
+    private var isListEditing: Bool {
+        return self.editMode?.wrappedValue.isEditing ?? false
     }
 
     private var leadingIcon: some View {
@@ -207,7 +183,7 @@ extension FilterRowView {
     class ViewModel: BaseViewModel, Identifiable {
         let id: UUID
         private(set) var filter: Filter
-        private let onUpdate: ((Bool) -> ())?
+        private let onUpdate: (() -> ())?
         var text: String
         private(set) var committedText: String
         private(set) var filterType: FilterType
@@ -217,7 +193,7 @@ extension FilterRowView {
         private(set) var messageFolder: MessageFolder
 
         init(filter: Filter,
-             onUpdate: ((Bool) -> ())? = nil,
+             onUpdate: (() -> ())? = nil,
              appManager: AppManagerProtocol = AppManager.shared) {
 
             if let uuid = filter.uuid {
@@ -261,35 +237,13 @@ extension FilterRowView {
         }
 
         var leadingIconName: String {
-            return FilterRowContent.leadingIconName(type: self.filterType,
-                                                    target: self.filterTarget,
-                                                    folder: self.messageFolder)
+            return self.filterTarget.icon
         }
 
         var leadingIconColor: Color {
             return self.filterType.iconColor
         }
 
-        var languageName: String {
-            let language = NLLanguage(filterText: self.committedText)
-            guard language != .undetermined, let localizedName = language.localizedName else { return self.committedText }
-            return localizedName
-        }
-
-        func updateFilter(denyFolder: MessageFolder) {
-            let saved = self.appManager.persistenceManager.updateFilter(self.filter,
-                                                                        text: self.committedText,
-                                                                        denyFolder: denyFolder,
-                                                                        filterTarget: self.filterTarget,
-                                                                        filterMatching: self.filterMatching,
-                                                                        filterCase: self.filterCase)
-            guard saved else {
-                Log.debug("folder not saved, filter: \(self.id), folder: \(denyFolder) → skipped")
-                return
-            }
-            self.onUpdate?(true)
-        }
-        
         func isLiveDuplicate(text: String) -> Bool {
             return self.appManager.persistenceManager.isDuplicateFilter(
                 text: text,
@@ -333,7 +287,7 @@ extension FilterRowView {
             }
 
             self.committedText = filterText
-            self.onUpdate?(false)
+            self.onUpdate?()
         }
 
         private func cacheOptions() {

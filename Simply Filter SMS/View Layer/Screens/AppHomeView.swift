@@ -476,8 +476,6 @@ struct AppHomeView: View {
 
     @ViewBuilder
     private func userFilterRow(filterType: FilterType) -> some View {
-        let activeCount = String.localizedStringWithFormat("general_active_count"~, self.model.activeCount(for: filterType))
-
         AdaptiveRow {
             Image(systemName: filterType.iconName)
                 .foregroundStyle(filterType.iconColor)
@@ -486,7 +484,7 @@ struct AppHomeView: View {
             Text(filterType.name)
                 .fixedSize(horizontal: false, vertical: true)
         } trailing: {
-            Text(activeCount)
+            Text(self.model.activeCountText(for: filterType))
                 .textCase(.uppercase)
                 .foregroundStyle(Color.textSecondary)
                 .font(.tiny)
@@ -509,7 +507,7 @@ struct AppHomeView: View {
             }
 
             Button {
-                self.model.requestSheet(.addLanguageFilter)
+                self.selectedScreen = FilterType.denyLanguage.screen
             } label: {
                 Label("addFilter_addLanguage"~, systemImage: "globe")
             }
@@ -812,6 +810,19 @@ extension AppHomeView {
         
         func activeCount(for filterType: FilterType) -> Int {
             return self.filters.filter({ $0.filterType == filterType }).count
+        }
+
+        var blockedLanguagesCount: Int {
+            return Set(self.filters.compactMap(\.blockedLanguage)).count
+        }
+
+        func activeCountText(for filterType: FilterType) -> String {
+            switch filterType {
+            case .allow, .deny:
+                return String.localizedStringWithFormat("general_active_count"~, self.activeCount(for: filterType))
+            case .denyLanguage:
+                return String.localizedStringWithFormat("blockedLanguages_active_count"~, self.blockedLanguagesCount)
+            }
         }
 
         func handleDeepLink(url: URL) {

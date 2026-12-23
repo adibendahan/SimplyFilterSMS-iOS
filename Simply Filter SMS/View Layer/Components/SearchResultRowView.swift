@@ -256,8 +256,6 @@ extension SearchAction {
             return FilterType.allow.iconColor
         case .addDenyFilter:
             return FilterType.deny.iconColor
-        case .addLanguageFilter:
-            return FilterType.denyLanguage.iconColor
         case .stayReachable:
             return .green
         case .testFilters, .exportFilters, .importFilters:

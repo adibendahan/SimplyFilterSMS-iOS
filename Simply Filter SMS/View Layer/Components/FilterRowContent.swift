@@ -11,16 +11,6 @@ import Foundation
 //MARK: - Public API -
 enum FilterRowContent {
 
-    static func leadingIconName(type: FilterType, target: FilterTarget, folder: MessageFolder) -> String {
-        let iconName: String
-        if type == .denyLanguage {
-            iconName = folder.iconName
-        } else {
-            iconName = target.icon
-        }
-        return iconName
-    }
-
     static func optionIconNames(matching: FilterMatching, filterCase: FilterCase) -> [String] {
         var names: [String] = []
         if matching == .exact {

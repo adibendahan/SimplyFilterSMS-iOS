@@ -65,6 +65,8 @@ enum TestIdentifier: String {
     case caseInsensitiveOption = "caseInsensitiveOption"
     case caseSensitiveOption = "caseSensitiveOption"
     case filterListLanguageToggle = "filterListLanguageToggle"
+    case blockedLanguageToggle = "blockedLanguageToggle"
+    case blockedLanguageFolderButton = "blockedLanguageFolderButton"
     case communityListExpandButton = "communityListExpandButton"
     case communityListToggle = "communityListToggle"
     case addFilterMenuButton = "addFilterMenuButton"

@@ -69,9 +69,9 @@ Pushed from Home's first "Your lists" row; turns Community Lists on and off, rem
 ## AddCommunityListView
 The Subscribe from URL sheet: typing or pasting a link previews the list, and Subscribe saves the previewed file and turns it on.
 
-## BlockLanguageView
-A sheet that adds a "deny language" filter.
-- It wraps itself in a `NavigationStack`; the pushed `FilterListLanguagesView` uses Home's.
+## BlockedLanguagesView
+Pushed from Home; blocks languages with toggles and picks each blocked language's folder.
+- A toggled row moves to its new section only after a short pause: moving it while the toggle still slides makes the toggle flicker.
 
 ## FilterEditorView
 Adds an allow or deny filter as a sheet, or edits one pushed from its row in the list.
@@ -82,11 +82,10 @@ Adds an allow or deny filter as a sheet, or edits one pushed from its row in the
 - `GlassPicker`'s VoiceOver stand-in keeps its own `spokenSelection`: SwiftUI never frees that part, and a direct binding would keep the editor's ViewModel with it.
 
 ## FiltersView
-The list of one filter type (allow, deny or language), pushed from Home, with inline editing, swipe and bulk delete.
+The list of one filter type (allow or deny), pushed from Home, with inline editing, swipe and bulk delete.
 - **A row has two tap targets:** the text edits in place, the rest of the row opens the filter editor. The text's tap area is sized by a hidden copy of the text, because `EditableText` fills whatever width it's given. While a text is being edited, a tap elsewhere in the row only ends the editing.
 - **The list-wide tap that closes the keyboard swallows taps on plain row buttons;** the Add button gets its own `highPriorityGesture` for that.
 - The Blocked list has one section per folder; regex filters sit with the others.
-- **Blocked Languages rows have their own swipe actions** (Delete and Folder). Adding any swipe action stops SwiftUI from synthesizing `onDelete`'s swipe-to-delete, so Delete there is a button of its own.
 - **Reload trap:** section membership, row text and row options come from the row ViewModel's cached values, never the live `Filter`. Right after `reloadContainer()` resets the context, a `Filter` reads default values, so a row would jump to the Junk section.
 - **`EditableText` crash trap:** after Return, ending the session, clearing focus and the business `onCommit` are deferred to the next main-loop turn. Return's `triggerPrimaryAction` still writes to the text field after `onCommit` returns, so rebuilding the `List` inside that callback crashes with `EXC_BAD_ACCESS`.
 - In `EditableText`, the idle `TextField` stays in the layout at opacity 0, which keeps right-to-left text from shifting.

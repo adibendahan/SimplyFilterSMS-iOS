@@ -477,33 +477,6 @@ final class PersistenceManagerTests {
     }
 
     @Test
-    func `A blocked language is no longer offered`() {
-        // Act
-        let allLanguages = self.testSubject.blockableLanguages()
-
-        // Verify
-        #expect(allLanguages.count == NLLanguage.allSupportedCases.count)
-        let currentLocale = Locale.current.language.languageCode.map { NLLanguage(rawValue: $0.identifier) }
-        let isCurrentLocaleSpecial = currentLocale == .english || currentLocale == .hebrew
-        if isCurrentLocaleSpecial {
-            #expect(allLanguages[0] == .english, "English locale should place English first")
-        } else if let current = currentLocale {
-            #expect(allLanguages[0] == current, "Non-English/Hebrew locale should appear first")
-            #expect(allLanguages[1] == .english, "English should appear second after current locale")
-        }
-
-        // Prepare
-        self.testSubject.addFilter(text: NLLanguage.english.filterText, type: .denyLanguage, denyFolder: .junk, filterTarget: .body, filterMatching: .contains, filterCase: .caseInsensitive)
-
-        // Act
-        let remainingLanguages = self.testSubject.blockableLanguages()
-
-        // Verify
-        #expect(remainingLanguages.count == NLLanguage.allSupportedCases.count - 1)
-        #expect(!remainingLanguages.contains(.english))
-    }
-
-    @Test
     func `Selected countries are read back`() async {
         // Prepare + Act
         self.expectingSaveContext()

@@ -10,7 +10,7 @@ How tests are written here and the traps around them. The test names say what ea
 
 - Unit tests: the `Tests` target, through the app scheme with Xcode's MCP.
 - From the command line, use the `Tests` scheme. Running the app scheme's test action can fail to load an unsigned `Tests.xctest`.
-- UI scenarios: the `Scenario Tests` scheme, only before a release or when asked. Every screen's functionality: the `Regression Tests` scheme, only when asked.
+- UI tests are two schemes: `Scenario Tests` for the main flows, `Regression Tests` for every screen's functionality. Both take long, so ask before running either.
 - App Store screenshots: `Extras/screenshots.sh` captures to `Extras/screenshots/<version>/captures/`, `Extras/store-screenshots.sh` frames it into `<version>/store/` (`--set-latest` on either points `Extras/screenshots/latest` at that version), and `cd Extras && fastlane upload_screenshots` uploads `latest/store` (fastlane runs from `Extras/`, where its folder is). Upload `store/`, never the raw captures.
 - **Apple's device frames are never committed.** Their license forbids redistributing them and the repo is public: they live in the git-ignored `Extras/local/bezels/` (`store-screenshots.sh --list` names the files). Apple's marketing guidelines require them as-is: no added shadow, reflection or tint.
 - Each frame's screen opening is exactly the capture's size, and `frame.html`'s `screenOrigin` and `screenRadii` are measured from the frame's transparent pixels. A new frame is measured the same way; a guessed radius lets the background or the capture's corners show around the screen.
@@ -41,6 +41,15 @@ How tests are written here and the traps around them. The test names say what ea
 - **iOS 27 drops identifiers on submenu items:** `openFilterTool` taps the item's SF Symbol (`FilterTool`), which keeps its identifier and works in every language.
 - A SwiftUI `Toggle` is a `Switch` containing an unlabeled `Switch`: count switches by identifier, never with `app.switches.count`.
 - SwiftUI lists don't create off-screen rows; an element below the fold doesn't exist until it's scrolled to.
+
+## Adding or changing a screen's regression tests
+
+- **Same change as the screen.** A new screen gets a type in `Scenario Kit/Screens/` and scenarios in `Regression Tests/Scenarios/`. A changed one also needs a search for its old identifiers and texts in every UI target, including its App Store shot.
+- **Register its ViewModel for `finish()`:** the helper that opens it calls `recordOpening(of:)`. If it opens beside Home on iPad, add it to `Probe.detailColumnViewModels`; if its rows have their own ViewModel, add that to `Probe.rowViewModels`. A missed detail screen fails on iPad only.
+- **Cover what a person does there:** each action, every way in (Home, menu, search), and the empty state. After a change, leave, reopen and check it stuck, and check what Home says about it.
+- **Check the result, not the tap.** A step that only taps passes even when nothing happened.
+- **Find elements by identifier,** and give a row's toggle and button separate ones.
+- **Ask to run the new or changed scenarios on iPhone and iPad.** Until they've run, report them as "compiles, not run".
 
 ## Screenshots (`Screenshots Automation`)
 
