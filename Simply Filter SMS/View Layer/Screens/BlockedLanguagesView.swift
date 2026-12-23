@@ -108,6 +108,7 @@ struct BlockedLanguagesView: View {
                     Self.label(row)
                 }
             }
+            .accessibilityHint("a11y_blockedLanguages_folderHint"~)
             .accessibilityIdentifier(Self.identifier(.blockedLanguageFolderButton, of: row))
         } trailing: {
             Toggle(row.name, isOn: isOn)
@@ -117,7 +118,8 @@ struct BlockedLanguagesView: View {
     }
 
     private static func label(_ row: Row) -> some View {
-        let spokenParts = [row.name, row.nativeName, row.folder?.name].compactMap { $0 }
+        let spokenFolder = row.folder.map { String.localizedStringWithFormat("a11y_blockedLanguages_folderLabel"~, $0.name) }
+        let spokenParts = [row.name, row.nativeName, spokenFolder].compactMap { $0 }
         return FilterListLanguagesView.languageLabel(name: row.name, nativeName: row.nativeName)
             .foregroundStyle(Color.text)
             .accessibilityLabel(spokenParts.joined(separator: ", "))

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import NaturalLanguage
 
 
 //MARK: - View -
@@ -96,7 +95,7 @@ private struct ContentHeightReader: ViewModifier {
 
 //MARK: - Preview -
 #Preview {
-    FolderPickerSheet(title: NLLanguage.arabic.localizedName ?? "",
+    FolderPickerSheet(title: "Arabic",
                       selectedFolder: .junk,
                       iconColor: FilterType.denyLanguage.iconColor,
                       onPick: { _ in })
