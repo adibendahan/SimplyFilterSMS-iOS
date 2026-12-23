@@ -124,10 +124,15 @@ extension NLLanguage: @retroactive Identifiable {
         self = language
     }
     
-    static let allSupportedCases: [NLLanguage] = [.english, .hebrew,
-                                                         .arabic, .simplifiedChinese, .traditionalChinese, .french,
-                                                         .german, .italian, .japanese, .persian, .portuguese, .russian,
-                                                         .spanish, .turkish]
+    static let allSupportedCases: [NLLanguage] = [.arabic, .armenian, .bengali, .bulgarian, .burmese, .catalan,
+                                                  .cherokee, .croatian, .czech, .danish, .dutch, .english, .finnish,
+                                                  .french, .georgian, .german, .greek, .gujarati, .hebrew, .hindi,
+                                                  .hungarian, .icelandic, .indonesian, .italian, .japanese, .kannada,
+                                                  .kazakh, .khmer, .korean, .lao, .malayalam, .marathi, .norwegian,
+                                                  .oriya, .persian, .polish, .portuguese, .punjabi, .romanian,
+                                                  .russian, .simplifiedChinese, .sinhalese, .slovak, .spanish,
+                                                  .swedish, .tamil, .telugu, .thai, .tibetan, .traditionalChinese,
+                                                  .turkish, .ukrainian, .urdu, .vietnamese]
     static func dominantLanguage(for string: String) -> NLLanguage? {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(string)

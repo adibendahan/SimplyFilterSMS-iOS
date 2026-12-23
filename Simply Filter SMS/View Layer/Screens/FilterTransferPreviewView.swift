@@ -242,13 +242,10 @@ struct FilterTransferCandidateListView: View {
     }
 
     private func candidateRow(_ candidate: FilterTransferCandidate) -> some View {
-        let iconName = FilterRowContent.leadingIconName(type: candidate.type,
-                                                        target: candidate.filterTarget,
-                                                        folder: candidate.denyFolder)
         let optionIconNames = FilterRowContent.optionIconNames(matching: candidate.filterMatching,
                                                                filterCase: candidate.filterCase)
         return HStack(alignment: .center, spacing: AppDesign.Spacing.item) {
-            Image(systemName: iconName)
+            Image(systemName: candidate.filterTarget.icon)
                 .font(.plain)
                 .foregroundStyle(candidate.type.iconColor)
                 .adaptiveIconColumn()

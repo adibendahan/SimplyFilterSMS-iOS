@@ -30,17 +30,4 @@ struct FiltersScenarios {
         try app.home.expectCount(.denyFiltersLink, "No filters")
         try app.finish()
     }
-
-    @Test
-    func `A blocked language moves to another folder, and deleting it unblocks it`() throws {
-        let app = try SimplyFilterApp(.sampleFilters)
-        try app.blockedLanguages.expect("Arabic", in: "Junk")
-
-        try app.blockedLanguages.move("Arabic", to: "Promotions")
-        try app.blockedLanguages.expect("Arabic", in: "Promotions")
-
-        try app.blockedLanguages.delete("Arabic")
-        try app.home.expectCount(.denyLanguageLink, "No filters")
-        try app.finish()
-    }
 }

@@ -48,7 +48,6 @@ final class SimplyFilterApp {
     let whatsNew: WhatsNewScreen
     let tipJar: TipJarScreen
     let countryList: CountryListScreen
-    let blockLanguage: BlockLanguageScreen
     let reportMessage: ReportMessageScreen
     let blockedLanguages: BlockedLanguagesScreen
     let probe: Probe
@@ -83,7 +82,6 @@ final class SimplyFilterApp {
         self.whatsNew = WhatsNewScreen(app: app)
         self.tipJar = TipJarScreen(app: app)
         self.countryList = CountryListScreen(app: app)
-        self.blockLanguage = BlockLanguageScreen(app: app)
         self.probe = Probe(app: app)
         self.filterTester = FilterTesterScreen(app: app)
         self.reportMessage = ReportMessageScreen(app: app)

@@ -54,9 +54,10 @@ struct BlockedLanguagesScreen: Screen {
         let link = self.app.buttons[.denyLanguageLink]
         try self.reveal(link)
         link.tap()
+        let isLanguageToggle = NSPredicate(format: "identifier BEGINSWITH %@", TestIdentifier.blockedLanguageToggle.rawValue)
+        let toggle = self.app.switches.matching(isLanguageToggle).firstMatch
+        try #require(toggle.waitForExistence(timeout: 5), "Blocked Languages did not open")
         try self.revealTopOfHome()
-        self.app.buttons[.addFilterButton].tap()
-        try #require(self.app.buttons[.closeButton].waitForExistence(timeout: 5), "The language picker did not open")
     }
 }
 

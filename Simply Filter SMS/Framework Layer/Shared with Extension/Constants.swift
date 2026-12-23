@@ -132,15 +132,6 @@ enum FilterType: Int64, CaseIterable, Identifiable {
         }
     }
 
-    var supportsAdvancedOptions: Bool {
-        switch self {
-        case .deny, .allow:
-            return true
-        case .denyLanguage:
-            return false
-        }
-    }
-    
     var iconName: String {
         switch self {
         case .deny:

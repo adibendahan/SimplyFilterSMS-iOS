@@ -12,21 +12,16 @@ import SwiftUI
 struct ListEmptyStateView: View {
 
     enum Kind: Hashable, CaseIterable {
-        case filterList(FilterType)
+        case allowedTexts
+        case blockedTexts
         case communityLists
-
-        static var allCases: [Kind] {
-            return FilterType.allCases.map { .filterList($0) } + [.communityLists]
-        }
 
         var title: String {
             switch self {
-            case .filterList(.deny):
+            case .blockedTexts:
                 return "filterList_empty_denied"~
-            case .filterList(.allow):
+            case .allowedTexts:
                 return "filterList_empty_allowed"~
-            case .filterList(.denyLanguage):
-                return "filterList_empty_deniedLanguage"~
             case .communityLists:
                 return "communityLists_empty"~
             }
@@ -34,12 +29,10 @@ struct ListEmptyStateView: View {
 
         var caption: String {
             switch self {
-            case .filterList(.deny):
+            case .blockedTexts:
                 return "filterList_empty_denied_caption"~
-            case .filterList(.allow):
+            case .allowedTexts:
                 return "filterList_empty_allowed_caption"~
-            case .filterList(.denyLanguage):
-                return "filterList_empty_deniedLanguage_caption"~
             case .communityLists:
                 return "communityLists_empty_caption"~
             }
@@ -47,12 +40,10 @@ struct ListEmptyStateView: View {
 
         var illustration: Illustration {
             switch self {
-            case .filterList(.deny):
+            case .blockedTexts:
                 return .message("filterList_empty_denied_sample"~)
-            case .filterList(.allow):
+            case .allowedTexts:
                 return .message("filterList_empty_allowed_sample"~)
-            case .filterList(.denyLanguage):
-                return .message("filterList_empty_deniedLanguage_sample"~)
             case .communityLists:
                 return .lists
             }
@@ -60,12 +51,10 @@ struct ListEmptyStateView: View {
 
         var badgeIconName: String {
             switch self {
-            case .filterList(.deny):
+            case .blockedTexts:
                 return "xmark"
-            case .filterList(.allow):
+            case .allowedTexts:
                 return "checkmark"
-            case .filterList(.denyLanguage):
-                return "globe"
             case .communityLists:
                 return "person.2.fill"
             }
@@ -73,8 +62,10 @@ struct ListEmptyStateView: View {
 
         var color: Color {
             switch self {
-            case .filterList(let filterType):
-                return filterType.iconColor
+            case .allowedTexts:
+                return FilterType.allow.iconColor
+            case .blockedTexts:
+                return FilterType.deny.iconColor
             case .communityLists:
                 return .indigo
             }
@@ -82,7 +73,7 @@ struct ListEmptyStateView: View {
 
         var style: Style {
             switch self {
-            case .filterList:
+            case .allowedTexts, .blockedTexts:
                 return .regular
             case .communityLists:
                 return .compact
