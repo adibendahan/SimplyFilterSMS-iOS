@@ -809,26 +809,20 @@ extension AppHomeView {
         }
         
         func activeCount(for filterType: FilterType) -> Int {
-            let filters = self.filters.filter { $0.filterType == filterType }
-            let count: Int
-            switch filterType {
-            case .allow, .deny:
-                count = filters.count
-            case .denyLanguage:
-                count = Set(filters.compactMap(\.blockedLanguage)).count
-            }
-            return count
+            return self.filters.filter({ $0.filterType == filterType }).count
+        }
+
+        var blockedLanguagesCount: Int {
+            return Set(self.filters.compactMap(\.blockedLanguage)).count
         }
 
         func activeCountText(for filterType: FilterType) -> String {
-            let format: String
             switch filterType {
             case .allow, .deny:
-                format = "general_active_count"~
+                return String.localizedStringWithFormat("general_active_count"~, self.activeCount(for: filterType))
             case .denyLanguage:
-                format = "blockedLanguages_active_count"~
+                return String.localizedStringWithFormat("blockedLanguages_active_count"~, self.blockedLanguagesCount)
             }
-            return String.localizedStringWithFormat(format, self.activeCount(for: filterType))
         }
 
         func handleDeepLink(url: URL) {

@@ -361,7 +361,7 @@ final class AppHomeViewModelTests {
         let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
 
         // Verify
-        #expect(testSubject.activeCount(for: .denyLanguage) == 2)
+        #expect(testSubject.blockedLanguagesCount == 2)
         #expect(testSubject.activeCount(for: .deny) == 2)
         #expect(testSubject.activeCount(for: .allow) == 0)
     }
