@@ -42,9 +42,11 @@ struct EnableExtensionView: View {
                             EnableExtensionStepView(step: model.steps[index], isActive: activeStep >= model.steps[index].stepNumber)
                         }
                     }
-                    .background(
-                        PressDetector { isPressing = $0 }
-                    )
+                    .contentShape(Rectangle())
+                    .onLongPressGesture(minimumDuration: .infinity, maximumDistance: .infinity) {
+                    } onPressingChanged: { isPressing in
+                        self.isPressing = isPressing
+                    }
                     .task {
                         guard !voiceOverEnabled else {
                             activeStep = model.steps.last?.stepNumber ?? 0

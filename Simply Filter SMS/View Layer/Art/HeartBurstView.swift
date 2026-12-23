@@ -208,7 +208,7 @@ private struct HeartBurst: Identifiable {
         self.hearts = hearts.sorted(by: { $0.size < $1.size })
     }
 
-    func draw(at date: Date, in context: GraphicsContext) {
+    @MainActor func draw(at date: Date, in context: GraphicsContext) {
         let elapsed = date.timeIntervalSince(self.start)
         var artist = HeartArtist(context: context)
         for heart in self.hearts {
@@ -275,7 +275,7 @@ struct HeartTribute {
         self.petals = petals
     }
 
-    func draw(at date: Date, in context: GraphicsContext) {
+    @MainActor func draw(at date: Date, in context: GraphicsContext) {
         let elapsed = date.timeIntervalSince(self.start)
         var artist = HeartArtist(context: context)
         if self.isStill {
@@ -453,45 +453,43 @@ private enum HeartLook {
 }
 
 private struct PetalTone {
-    let light: UIColor
-    let dark: UIColor
+    let light: Color
+    let dark: Color
 
     static let imageScale: CGFloat = 1.5
-    static let all: [PetalTone] = [PetalTone(light: UIColor(red: 1.0, green: 0.42, blue: 0.51, alpha: 1), dark: UIColor(red: 0.88, green: 0.06, blue: 0.23, alpha: 1)),
-                                   PetalTone(light: UIColor(red: 1.0, green: 0.56, blue: 0.64, alpha: 1), dark: UIColor(red: 0.94, green: 0.21, blue: 0.35, alpha: 1)),
-                                   PetalTone(light: UIColor(red: 0.95, green: 0.23, blue: 0.34, alpha: 1), dark: UIColor(red: 0.70, green: 0.02, blue: 0.17, alpha: 1)),
-                                   PetalTone(light: UIColor(red: 1.0, green: 0.70, blue: 0.76, alpha: 1), dark: UIColor(red: 1.0, green: 0.42, blue: 0.54, alpha: 1)),
-                                   PetalTone(light: UIColor(red: 0.91, green: 0.15, blue: 0.29, alpha: 1), dark: UIColor(red: 0.60, green: 0.02, blue: 0.16, alpha: 1))]
-    static let images: [Image] = Self.all.map { Image(uiImage: $0.render()) }
+    static let all: [PetalTone] = [PetalTone(light: Color(red: 1.0, green: 0.42, blue: 0.51), dark: Color(red: 0.88, green: 0.06, blue: 0.23)),
+                                   PetalTone(light: Color(red: 1.0, green: 0.56, blue: 0.64), dark: Color(red: 0.94, green: 0.21, blue: 0.35)),
+                                   PetalTone(light: Color(red: 0.95, green: 0.23, blue: 0.34), dark: Color(red: 0.70, green: 0.02, blue: 0.17)),
+                                   PetalTone(light: Color(red: 1.0, green: 0.70, blue: 0.76), dark: Color(red: 1.0, green: 0.42, blue: 0.54)),
+                                   PetalTone(light: Color(red: 0.91, green: 0.15, blue: 0.29), dark: Color(red: 0.60, green: 0.02, blue: 0.16))]
+    @MainActor static let images: [Image] = Self.all.map { $0.render() }
 
 
     //MARK: - Private -
     private static let canvasSize: CGFloat = 48
-    private static let shadowOffset = CGSize(width: 0, height: 2.5)
-    private static let shadowBlur: CGFloat = 4.5
-    private static let shadowColor = UIColor(red: 0.5, green: 0, blue: 0.1, alpha: 0.32)
+    private static let displayScale: CGFloat = 3
+    private static let lightPoint = UnitPoint(x: 0.33, y: 0.17)
+    private static let darkPoint = UnitPoint(x: 0.63, y: 0.83)
+    private static let shadowDrop: CGFloat = 2.5
+    private static let shadowRadius: CGFloat = 2.25
+    private static let shadowColor = Color(red: 0.5, green: 0, blue: 0.1, opacity: 0.32)
 
-    private func render() -> UIImage {
+    @MainActor private func render() -> Image {
+        let renderer = ImageRenderer(content: self.petal)
+        renderer.scale = Self.displayScale
+        guard let image = renderer.cgImage else { return Image(systemName: "heart.fill") }
+        return Image(decorative: image, scale: Self.displayScale)
+    }
+
+    private var petal: some View {
         let side = Self.canvasSize
         let heartWidth = side / Self.imageScale
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
-        return renderer.image { renderContext in
-            let context = renderContext.cgContext
-            let transform = CGAffineTransform(translationX: side / 2, y: side / 2).scaledBy(x: heartWidth, y: heartWidth)
-            let heart = Self.heart.applying(transform).cgPath
-            let colors = [self.light.cgColor, self.dark.cgColor] as CFArray
-            context.setShadow(offset: Self.shadowOffset, blur: Self.shadowBlur, color: Self.shadowColor.cgColor)
-            context.beginTransparencyLayer(auxiliaryInfo: nil)
-            context.addPath(heart)
-            context.clip()
-            if let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: nil) {
-                context.drawLinearGradient(gradient,
-                                           start: CGPoint(x: side * 0.33, y: side * 0.17),
-                                           end: CGPoint(x: side * 0.63, y: side * 0.83),
-                                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-            }
-            context.endTransparencyLayer()
-        }
+        let transform = CGAffineTransform(translationX: side / 2, y: side / 2).scaledBy(x: heartWidth, y: heartWidth)
+        let gradient = LinearGradient(colors: [self.light, self.dark], startPoint: Self.lightPoint, endPoint: Self.darkPoint)
+        return Self.heart.applying(transform)
+            .fill(gradient)
+            .frame(width: side, height: side)
+            .shadow(color: Self.shadowColor, radius: Self.shadowRadius, y: Self.shadowDrop)
     }
 
     private static let heart = Path { path in
@@ -508,7 +506,7 @@ private struct HeartArtist {
     private var flat: GraphicsContext.ResolvedImage
     private let petals: [GraphicsContext.ResolvedImage]
 
-    init(context: GraphicsContext) {
+    @MainActor init(context: GraphicsContext) {
         self.flat = context.resolve(Image(systemName: "heart.fill"))
         self.petals = PetalTone.images.map { context.resolve($0) }
     }

@@ -363,6 +363,22 @@ final class AppHomeViewModelTests {
     }
 
     @Test
+    func `Returning Home asks for a review once the app has been used long enough`() {
+        // Prepare
+        self.defaultsManager.installDateClosure = { return Date().addingTimeInterval(-10 * 24 * 60 * 60) }
+        self.defaultsManager.sessionCounterClosure = { return 6 }
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.navigationScreen = .denyFilters
+        testSubject.navigationScreen = nil
+
+        // Verify
+        #expect(testSubject.didRequestReview)
+        #expect(self.defaultsManager.didPromptForReviewSetCounter == 1)
+    }
+
+    @Test
     func `Returning Home offers the reminder`() async {
         // Prepare
         let schedulingManager = mock_SchedulingManager()

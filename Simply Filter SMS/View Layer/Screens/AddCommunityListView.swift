@@ -90,6 +90,9 @@ struct AddCommunityListView: View {
             .onChange(of: self.model.previewState) { oldState, newState in
                 self.previewStateChanged(from: oldState, to: newState)
             }
+            .sensoryFeedback(trigger: self.model.previewState) { oldState, newState in
+                return self.previewFeedback(from: oldState, to: newState)
+            }
             .navigationTitle("communityLists_subscribeFromURL"~)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -153,13 +156,24 @@ struct AddCommunityListView: View {
 
         switch newState {
         case .loaded:
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
             self.revealPreview()
         case .failed:
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
             self.shakeTrigger += 1
         case .empty, .loading:
             break
+        }
+    }
+
+    private func previewFeedback(from oldState: PreviewState, to newState: PreviewState) -> SensoryFeedback? {
+        guard oldState == .loading else { return nil }
+
+        switch newState {
+        case .loaded:
+            return .success
+        case .failed:
+            return .error
+        case .empty, .loading:
+            return nil
         }
     }
 
