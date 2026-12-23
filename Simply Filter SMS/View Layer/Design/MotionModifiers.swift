@@ -168,74 +168,6 @@ private struct ShakeModifier: ViewModifier {
     }
 }
 
-private enum RippleMotion {
-    static let endScale: CGFloat = 1.45
-    static let startOpacity: Double = 0.5
-    static let duration: Double = 0.6
-    static let lifetime: Double = 0.7
-}
-
-private struct StrokeRipple: View {
-    let systemName: String
-    let color: Color
-    let reduceMotion: Bool
-
-    @State private var isExpanded = false
-
-    var body: some View {
-        Image(systemName: self.systemName)
-            .resizable()
-            .scaledToFit()
-            .fontWeight(.ultraLight)
-            .foregroundStyle(self.color)
-            .scaleEffect(self.isExpanded && !self.reduceMotion ? RippleMotion.endScale : 1)
-            .opacity(self.isExpanded ? 0 : RippleMotion.startOpacity)
-            .onAppear {
-                withAnimation(.easeOut(duration: RippleMotion.duration)) {
-                    self.isExpanded = true
-                }
-            }
-    }
-}
-
-private struct StrokeRippleOnTapModifier: ViewModifier {
-    let systemName: String
-    let color: Color
-
-    @Environment(\.accessibilityReduceMotion)
-    private var reduceMotion
-
-    @State private var ripples: [UUID] = []
-    @State private var tapCount = 0
-
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                ZStack {
-                    ForEach(self.ripples, id: \.self) { _ in
-                        StrokeRipple(systemName: self.systemName, color: self.color, reduceMotion: self.reduceMotion)
-                    }
-                }
-                .allowsHitTesting(false)
-            }
-            .sensoryFeedback(.impact(weight: .light), trigger: self.tapCount)
-            .contentShape(Rectangle())
-            .simultaneousGesture(TapGesture().onEnded {
-                self.addRipple()
-            })
-    }
-
-    private func addRipple() {
-        let ripple = UUID()
-        self.tapCount += 1
-        self.ripples.append(ripple)
-        Task {
-            try? await Task.sleep(for: .seconds(RippleMotion.lifetime))
-            self.ripples.removeAll { $0 == ripple }
-        }
-    }
-}
-
 private struct BounceOnAppearModifier: ViewModifier {
     let isShown: Bool
     let delay: Double
@@ -861,10 +793,6 @@ extension View {
 
     func shake(trigger: Int) -> some View {
         return self.modifier(ShakeModifier(trigger: trigger))
-    }
-
-    func strokeRippleOnTap(systemName: String, color: Color) -> some View {
-        return self.modifier(StrokeRippleOnTapModifier(systemName: systemName, color: color))
     }
 
     func bounceOnAppear(isShown: Bool, delay: Double, bouncesOnTap: Bool = false) -> some View {

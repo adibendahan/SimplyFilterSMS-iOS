@@ -126,7 +126,9 @@ struct AppHomeView: View {
             } // List
             .listSectionSpacing(.compact)
             .background(horizontalSizeClass == .regular ? InstantTouchDisabler(delaysContentTouches: true) : nil)
-            .homeSearch(model: self.model.search, title: self.model.title)
+            .homeSearch(model: self.model.search,
+                        title: self.model.title,
+                        isCoveredByOpenedScreens: horizontalSizeClass == .compact)
             .listStyle(.insetGrouped)
             .scrollContentBackground(self.isPhoneSidebar ? .hidden : .automatic)
             .background {
@@ -184,6 +186,7 @@ struct AppHomeView: View {
             if let screen = selectedScreen ?? model.navigationScreen {
                 NavigationStack {
                     screen.build()
+                        .navigationBarBackButtonHidden(self.model.search.isHoldingResults)
                 }
                 .id(self.model.searchDetailID)
             } else {
@@ -683,6 +686,7 @@ extension AppHomeView {
                 }
                 if oldValue != nil,
                    self.navigationScreen == nil {
+                    self.search.releaseHeldResults()
                     if !self.tryRequestReview() {
                         self.tryShowInactivityNotification()
                     }

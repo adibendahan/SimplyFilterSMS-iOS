@@ -338,6 +338,31 @@ final class AppHomeViewModelTests {
     }
 
     @Test
+    func `Going back before the opened screen covers Home releases the search results`() async throws {
+        // Prepare
+        let searchManager = mock_SearchManager()
+        searchManager.sectionsClosure = { query in
+            return query.isEmpty ? [] : [SearchResultSection(kind: .list, results: [.list(.deny)])]
+        }
+        self.appManager.searchManager = searchManager
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.search.isCoveredByOpenedScreens = true
+        testSubject.search.isPresented = true
+        testSubject.search.query = "block"
+        _ = await waitUntil { !testSubject.search.results.sections.isEmpty }
+        let row = try #require(testSubject.search.results.sections.first?.rows.first)
+        testSubject.search.results.select(row)
+        testSubject.navigationScreen = .denyFilters
+        #expect(testSubject.search.isShowingResults)
+
+        // Act
+        testSubject.navigationScreen = nil
+
+        // Verify
+        #expect(!testSubject.search.isOverlayMounted)
+    }
+
+    @Test
     func `Returning Home offers the reminder`() async {
         // Prepare
         let schedulingManager = mock_SchedulingManager()

@@ -135,6 +135,78 @@ final class HomeSearchViewModelTests {
         #expect(!testSubject.isShowingResults)
     }
 
+    @Test
+    func `On iPhone the results stay up until the opened screen covers them`() async throws {
+        // Prepare
+        self.searchManager.sectionsClosure = { query in
+            return query.isEmpty ? [] : [SearchResultSection(kind: .list, results: [.list(.deny)])]
+        }
+        let testSubject = self.makeViewModel()
+        testSubject.isCoveredByOpenedScreens = true
+        testSubject.isPresented = true
+        testSubject.query = "block"
+        _ = await waitUntil { !testSubject.results.sections.isEmpty }
+        let row = try #require(testSubject.results.sections.first?.rows.first)
+
+        // Act
+        testSubject.results.select(row)
+
+        // Verify
+        #expect(!testSubject.isPresented)
+        #expect(testSubject.query == "")
+        #expect(testSubject.isShowingResults)
+        #expect(!testSubject.results.sections.isEmpty)
+
+        testSubject.releaseHeldResults()
+        #expect(!testSubject.isOverlayMounted)
+        #expect(testSubject.results.sections.isEmpty)
+    }
+
+    @Test
+    func `Widening the window while a result opens releases the results`() async throws {
+        // Prepare
+        self.searchManager.sectionsClosure = { query in
+            return query.isEmpty ? [] : [SearchResultSection(kind: .list, results: [.list(.deny)])]
+        }
+        let testSubject = self.makeViewModel()
+        testSubject.isCoveredByOpenedScreens = true
+        testSubject.isPresented = true
+        testSubject.query = "block"
+        _ = await waitUntil { !testSubject.results.sections.isEmpty }
+        let row = try #require(testSubject.results.sections.first?.rows.first)
+        testSubject.results.select(row)
+
+        // Act
+        testSubject.isCoveredByOpenedScreens = false
+
+        // Verify
+        #expect(!testSubject.isOverlayMounted)
+    }
+
+    @Test
+    func `Closing search keeps the results in place while they fade`() async {
+        // Prepare
+        self.searchManager.sectionsClosure = { query in
+            return query.isEmpty ? [] : [SearchResultSection(kind: .list, results: [.list(.deny)])]
+        }
+        let testSubject = self.makeViewModel()
+        testSubject.isPresented = true
+        testSubject.query = "block"
+        _ = await waitUntil { !testSubject.results.sections.isEmpty }
+
+        // Act
+        testSubject.query = ""
+        testSubject.isPresented = false
+
+        // Verify
+        #expect(!testSubject.isShowingOverlay)
+        #expect(testSubject.isOverlayMounted)
+        #expect(!testSubject.results.sections.isEmpty)
+        let didRelease = await waitUntil { !testSubject.isOverlayMounted }
+        #expect(didRelease)
+        #expect(testSubject.results.sections.isEmpty)
+    }
+
 
     //MARK: Private Variables and Helpers
     private func makeViewModel() -> HomeSearchModifier.ViewModel {
