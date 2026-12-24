@@ -227,6 +227,10 @@ extension CommunityListsView {
             }
         }
 
+        override var sidebarScreen: Screen? {
+            return .communityLists
+        }
+
         override func start() {
             self.filterListsObserver = NotificationCenter.default.addObserver(forName: .filterListsUpdated, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {

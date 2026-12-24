@@ -132,20 +132,6 @@ struct AdaptiveFlowRow<Content: View>: View {
     }
 }
 
-struct AdaptiveStack<Content: View>: View {
-    @Environment(\.needsStackedLayout) private var needsStackedLayout
-    var spacing: CGFloat = DynamicTypeLayout.stackedSpacing
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        if needsStackedLayout {
-            VStack(spacing: spacing, content: content)
-        } else {
-            HStack(spacing: spacing, content: content)
-        }
-    }
-}
-
 private struct AdaptiveLineLimit: ViewModifier {
     @Environment(\.needsStackedLayout) private var needsStackedLayout
 

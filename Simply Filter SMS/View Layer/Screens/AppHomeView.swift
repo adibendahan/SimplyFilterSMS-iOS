@@ -38,13 +38,15 @@ struct AppHomeView: View {
 
     @State private var dynamicEmojis: [String: String] = [:]
     @State private var selectedScreen: Screen? = nil
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var userColumnVisibility: NavigationSplitViewVisibility = .all
 
     init(model: ViewModel) {
         _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: self.$columnVisibility) {
             List(selection: $selectedScreen) {
                 
                 //MARK: Automatic Filtering
@@ -61,7 +63,7 @@ struct AppHomeView: View {
                     }
                     .padding(.vertical, self.shieldRowVerticalPadding)
                     .sidebarNavigationRow(screen: screen, isRegular: horizontalSizeClass == .regular) {
-                        model.navigationScreen = screen
+                        selectedScreen = screen
                     }
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
                         .listRowBackground(self.sidebarRowBackground(for: screen))
@@ -105,7 +107,7 @@ struct AppHomeView: View {
                 Section {
                     communityListsRow
                         .sidebarNavigationRow(screen: .communityLists, isRegular: horizontalSizeClass == .regular) {
-                            model.navigationScreen = .communityLists
+                            selectedScreen = .communityLists
                         }
                         .listRowBackground(self.sidebarRowBackground(for: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
@@ -115,7 +117,7 @@ struct AppHomeView: View {
                     ForEach(FilterType.allCases.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.self) { filterType in
                         userFilterRow(filterType: filterType)
                         .sidebarNavigationRow(screen: filterType.screen, isRegular: horizontalSizeClass == .regular) {
-                            model.navigationScreen = filterType.screen
+                            selectedScreen = filterType.screen
                         }
                         .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
@@ -160,11 +162,6 @@ struct AppHomeView: View {
             .onChange(of: selectedScreen) { _, newScreen in
                 if let screen = newScreen {
                     model.navigationScreen = screen
-                    if horizontalSizeClass == .regular {
-                        Task {
-                            selectedScreen = nil
-                        }
-                    }
                 } else if horizontalSizeClass == .compact {
                     model.navigationScreen = nil
                 }
@@ -193,9 +190,8 @@ struct AppHomeView: View {
                 }
                 .id(self.model.searchDetailID)
             } else {
-                DetailPlaceholderView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.listBackgroundColor(for: colorScheme))
+                Color.listBackgroundColor(for: colorScheme)
+                    .ignoresSafeArea()
             }
         } // NavigationSplitView
         .modifier(OverlayWindowModifier(model: self.model.overlayWindow))
@@ -284,7 +280,28 @@ struct AppHomeView: View {
         .optionalTint(model.customAccent)
         .onAppear {
             self.model.startIfNeeded()
+            self.prepareSidebarLayout()
         }
+        .onChange(of: self.horizontalSizeClass) {
+            self.prepareSidebarLayout()
+        }
+        .onChange(of: self.columnVisibility) {
+            self.rememberUserColumnVisibility()
+        }
+    }
+
+    private func prepareSidebarLayout() {
+        guard self.horizontalSizeClass == .regular else { return }
+        self.model.restoreSidebarScreen()
+        Task {
+            self.columnVisibility = self.userColumnVisibility
+        }
+    }
+
+    private func rememberUserColumnVisibility() {
+        guard self.horizontalSizeClass == .regular else { return }
+        Log.debug("sidebar changed, open: \(self.columnVisibility != .detailOnly)")
+        self.userColumnVisibility = self.columnVisibility
     }
 
     private var filterListsTextColumn: some View {
@@ -762,7 +779,7 @@ extension AppHomeView {
             self.overlayWindow = OverlayWindowModifier.ViewModel(appManager: appManager)
             self.selectedCountriesSummary = Self.makeCountrySummary(appManager: appManager)
             super.init(appManager: appManager)
-            self.customAccent = Color(accentRGB: appManager.defaultsManager.accentColorRGB)
+            self.customAccent = Color(accentRGB: self.defaultsManager.accentColorRGB)
             self.lastUIFingerprint = appManager.persistenceManager.fingerprint
             self.rules = self.makeRules()
         }
@@ -776,6 +793,20 @@ extension AppHomeView {
             }
             self.runLaunchFlowIfNeeded()
             self.appManager.searchManager.indexSpotlightItems()
+        }
+
+        func restoreSidebarScreen() {
+            guard self.navigationScreen == nil else { return }
+            let lastTag = self.defaultsManager.lastSidebarScreen
+            let lastScreen = Screen.allCases.first { $0.opensFromHomeList && $0.tag == lastTag }
+            let screen: Screen
+            if self.isAllUnknownFilteringOn {
+                screen = .allowFilters
+            } else {
+                screen = lastScreen ?? .filterLists
+            }
+            Log.debug("empty detail pane, last screen: \(lastScreen), allUnknown: \(self.isAllUnknownFilteringOn) → \(screen)")
+            self.navigationScreen = screen
         }
 
         func setRule(at index: Int, isOn: Bool) {
@@ -798,7 +829,7 @@ extension AppHomeView {
             self.rules = self.makeRules()
             self.lastUIFingerprint = self.appManager.persistenceManager.fingerprint
             if self.sheetScreen != .chooseAccentColor {
-                self.customAccent = Color(accentRGB: self.appManager.defaultsManager.accentColorRGB)
+                self.customAccent = Color(accentRGB: self.defaultsManager.accentColorRGB)
             }
             self.appManager.flowManager.showWaitingToast()
         }
@@ -981,7 +1012,7 @@ extension AppHomeView {
             }
 
             if screen == .chooseAccentColor {
-                self.customAccent = Color(accentRGB: self.appManager.defaultsManager.accentColorRGB)
+                self.customAccent = Color(accentRGB: self.defaultsManager.accentColorRGB)
             }
         }
 
@@ -1030,10 +1061,9 @@ extension AppHomeView {
         }
 
         private func markWhatsNewSeen() {
-            let defaultsManager = self.appManager.defaultsManager
-            let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
+            let lastSeenVersion = self.defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
-            defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
+            self.defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
             Log.debug("What's New seen, version: \(lastSeenVersion) → \(currentWhatsNewVersion)")
         }
 
@@ -1063,7 +1093,7 @@ extension AppHomeView {
             self.isImportingFile = false
 
             let isBlockingFirstRun = self.sheetScreen == .enableExtension
-                && self.appManager.defaultsManager.isAppFirstRun
+                && self.defaultsManager.isAppFirstRun
             let hasSheet = self.sheetScreen != nil
 
             guard hasSheet, !isBlockingFirstRun else {
@@ -1159,10 +1189,9 @@ extension AppHomeView {
         }
 
         func tryRequestReview() -> Bool {
-            let defaultsManager = self.appManager.defaultsManager
-            let didPrompt = defaultsManager.didPromptForReview
-            let daysSinceInstall = defaultsManager.installDate.daysBetween(date: Date())
-            let session = defaultsManager.sessionCounter
+            let didPrompt = self.defaultsManager.didPromptForReview
+            let daysSinceInstall = self.defaultsManager.installDate.daysBetween(date: Date())
+            let session = self.defaultsManager.sessionCounter
             guard !didPrompt,
                   daysSinceInstall > 7,
                   session > 5 else {
@@ -1171,7 +1200,7 @@ extension AppHomeView {
             }
 
             self.didRequestReview = true
-            defaultsManager.didPromptForReview = true
+            self.defaultsManager.didPromptForReview = true
             Log.debug("review requested, daysSinceInstall: \(daysSinceInstall), session: \(session)")
             return true
         }

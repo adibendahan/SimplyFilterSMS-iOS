@@ -194,6 +194,10 @@ extension BlockedLanguagesView {
             }
         }
 
+        override var sidebarScreen: Screen? {
+            return .denyLanguageFilters
+        }
+
         override func start() {
             self.filtersObserver = NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {

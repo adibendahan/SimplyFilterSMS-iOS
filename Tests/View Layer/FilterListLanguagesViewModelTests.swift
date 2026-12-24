@@ -136,6 +136,28 @@ final class FilterListLanguagesViewModelTests {
         #expect(viewModel.nativeNames[.hebrew] == expectedHebrewName)
     }
 
+    @Test(arguments: [
+        (NetworkStatus.offline, false),
+        (NetworkStatus.online, true)
+    ])
+    func `The spinner shows until the connection is known`(firstStatus: NetworkStatus, isLoadingAfterwards: Bool) {
+        // Prepare
+        let networkSyncManager = mock_NetworkSyncManager()
+        networkSyncManager.networkStatusClosure = { .unknown }
+        self.appManager.networkSyncManager = networkSyncManager
+        self.filterListManager.filterListLanguagesClosure = { [] }
+        let viewModel = FilterListLanguagesView.ViewModel(appManager: self.appManager)
+        viewModel.startIfNeeded()
+        let isLoadingWhileUnknown = viewModel.isLoading
+
+        // Act
+        NotificationCenter.default.post(name: .networkStatusChange, object: firstStatus)
+
+        // Verify
+        #expect(isLoadingWhileUnknown)
+        #expect(viewModel.isLoading == isLoadingAfterwards)
+    }
+
     @Test(arguments: [true, false])
     func `Loading ends once back online, whether or not the lists arrive`(didArrive: Bool) async {
         // Prepare

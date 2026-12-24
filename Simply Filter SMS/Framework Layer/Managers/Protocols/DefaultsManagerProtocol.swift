@@ -22,6 +22,7 @@ protocol DefaultsManagerProtocol: AnyObject {
     var sessionNudgeLastShownSessions: [String: Int] { get set }
     var stayReachableToastSessions: [Int] { get set }
     var recentSearchQueries: [String] { get set }
+    var lastSidebarScreen: String { get set }
     var didOpenStayReachable: Bool { get set }
     var stayReachableFilterIDs: [[String: String]] { get set }
     var inactivityNotificationDeclineCount: Int { get set }

@@ -328,7 +328,7 @@ extension FilterEditorView {
         var isExpanded: Bool {
             didSet {
                 Log.debug("filter editor options, expanded: \(oldValue) → \(self.isExpanded)")
-                self.appManager.defaultsManager.isAddFilterExpanded = self.isExpanded
+                self.defaultsManager.isAddFilterExpanded = self.isExpanded
             }
         }
         
@@ -336,7 +336,7 @@ extension FilterEditorView {
             didSet {
                 guard !self.showsSiriTip else { return }
                 Log.debug("filter editor siri tip, dismissed")
-                self.appManager.defaultsManager.didDismissAddFilterSiriTip = true
+                self.defaultsManager.didDismissAddFilterSiriTip = true
             }
         }
 

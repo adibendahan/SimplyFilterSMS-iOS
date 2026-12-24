@@ -148,6 +148,7 @@ class mock_DefaultsManager: DefaultsManagerProtocol {
     var sessionNudgeLastShownSessions: [String: Int] = [:]
     var stayReachableToastSessions: [Int] = []
     var recentSearchQueries: [String] = []
+    var lastSidebarScreen = ""
     var didOpenStayReachable = false
     var stayReachableFilterIDs: [[String: String]] = []
     var didDismissAddFilterSiriTip = false

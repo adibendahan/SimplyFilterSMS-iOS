@@ -48,6 +48,9 @@ class DefaultsManager: DefaultsManagerProtocol {
     @StoredDefault("recentSearchQueries", defaultValue: [])
     var recentSearchQueries: [String]
 
+    @StoredDefault("lastSidebarScreen", defaultValue: "")
+    var lastSidebarScreen: String
+
     @StoredDefault("didOpenStayReachable", defaultValue: false)
     var didOpenStayReachable: Bool
 
@@ -107,7 +110,7 @@ class DefaultsManager: DefaultsManagerProtocol {
     
     #if DEBUG
     func reset() {
-        let keysToRemove: [String] = ["isAppFirstRun", "isAddFilterExpanded", "sessionCounter", "didPromptForReview", "didTip", "lastSeenWhatsNewVersion", "installDate", "didDismissReportingExtensionNudge", "didDismissAddFilterSiriTip", "didDismissHelpSiriTips", "sessionNudgeLastShownSessions", "stayReachableToastSessions", "didOpenStayReachable", "stayReachableFilterIDs", "inactivityNotificationDeclineCount", "inactivityNotificationLastDeclineSession", "inactivityNotificationWasGranted", "accentColorRGB", "recentSearchQueries"]
+        let keysToRemove: [String] = ["isAppFirstRun", "isAddFilterExpanded", "sessionCounter", "didPromptForReview", "didTip", "lastSeenWhatsNewVersion", "installDate", "didDismissReportingExtensionNudge", "didDismissAddFilterSiriTip", "didDismissHelpSiriTips", "sessionNudgeLastShownSessions", "stayReachableToastSessions", "didOpenStayReachable", "stayReachableFilterIDs", "inactivityNotificationDeclineCount", "inactivityNotificationLastDeclineSession", "inactivityNotificationWasGranted", "accentColorRGB", "recentSearchQueries", "lastSidebarScreen"]
         
         for key in keysToRemove {
             UserDefaults.standard.removeObject(forKey: key)

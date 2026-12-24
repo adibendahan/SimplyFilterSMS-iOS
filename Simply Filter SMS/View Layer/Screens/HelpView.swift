@@ -295,7 +295,7 @@ extension HelpView {
             didSet {
                 guard !self.showsSiriTips else { return }
                 Log.debug("help siri tips, dismissed")
-                self.appManager.defaultsManager.didDismissHelpSiriTips = true
+                self.defaultsManager.didDismissHelpSiriTips = true
             }
         }
         var composeMailScreen: Bool = false {
