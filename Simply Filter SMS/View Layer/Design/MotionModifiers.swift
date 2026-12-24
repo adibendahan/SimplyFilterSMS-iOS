@@ -211,7 +211,7 @@ private struct RevealHighlightModifier: ViewModifier {
         content
             .background {
                 Rectangle()
-                    .fill(.tint.opacity(ListCellHighlight.opacity(in: self.colorScheme)))
+                    .fill(.tint.opacity(AppDesign.Opacity.rowHighlight(in: self.colorScheme)))
                     .padding(RevealHighlightMotion.rowBleed)
                     .keyframeAnimator(initialValue: Double.zero, trigger: self.trigger) { view, opacity in
                         view.opacity(opacity)

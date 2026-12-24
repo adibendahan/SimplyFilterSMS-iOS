@@ -181,6 +181,10 @@ enum AppDesign {
         static let highlight: Double = 0.12
         static let dim: Double = 0.35
         static let soft: Double = 0.6
+
+        static func rowHighlight(in colorScheme: ColorScheme) -> Double {
+            return colorScheme == .dark ? 0.35 : Self.highlight
+        }
     }
 
 

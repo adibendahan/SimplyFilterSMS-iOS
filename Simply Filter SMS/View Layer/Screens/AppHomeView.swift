@@ -159,10 +159,8 @@ struct AppHomeView: View {
                     model.navigationScreen = nil
                 }
             }
-            .onChange(of: self.model.searchPushRequest) { _, screen in
-                guard let screen else { return }
-                self.model.searchPushRequest = nil
-                self.model.searchDetailID = UUID()
+            .onChange(of: self.model.searchPushRequest) {
+                guard let screen = self.model.takeSearchPushRequest() else { return }
                 selectedScreen = screen
             }
             .onChange(of: self.model.navigationScreen) { _, navigationScreen in
@@ -705,7 +703,6 @@ private struct ListLinkModifier: ViewModifier {
         NavigationLink(value: self.screen) {
             content
                 .foregroundStyle(self.labelStyle)
-                .environment(\.backgroundProminence, .standard)
                 .background(ListCellHighlight(isOpen: self.isOpenInSidebar))
         }
         .accessibilityAddTraits(self.isOpenInSidebar ? .isSelected : [])
@@ -786,7 +783,7 @@ extension AppHomeView {
         var fileImporterID = UUID()
         var customAccent: Color? = nil
         var searchPushRequest: Screen? = nil
-        var searchDetailID = UUID()
+        private(set) var searchDetailID = UUID()
         private(set) var revealedSmartFilter: SmartFilterType?
         @ObservationIgnored lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
                                                                            onOpen: { [weak self] result in
@@ -882,6 +879,13 @@ extension AppHomeView {
             case .denyLanguage:
                 return String.localizedStringWithFormat("blockedLanguages_active_count"~, self.blockedLanguagesCount)
             }
+        }
+
+        func takeSearchPushRequest() -> Screen? {
+            guard let screen = self.searchPushRequest else { return nil }
+            self.searchPushRequest = nil
+            self.searchDetailID = UUID()
+            return screen
         }
 
         func handleDeepLink(url: URL) {
