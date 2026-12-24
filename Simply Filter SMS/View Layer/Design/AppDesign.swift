@@ -106,7 +106,7 @@ enum AppDesign {
         static let column: CGFloat = 28
         static let chevronColumn: CGFloat = 18
         static let header: CGFloat = 64
-        static let headerLandscape: CGFloat = 32
+        static let headerLandscape: CGFloat = 48
         static let featureMark: CGFloat = UIFont.TextStyle.largeTitle.size
         static let signature: CGFloat = UIFont.TextStyle.title1.size
     }
