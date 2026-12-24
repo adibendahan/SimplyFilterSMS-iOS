@@ -221,6 +221,8 @@ struct AppHomeView: View {
                         self.model.pendingScreenAfterDismiss = .tipJar
                     case .communityLists:
                         self.model.pendingScreenAfterDismiss = .communityLists
+                    case .blockedLanguages:
+                        self.model.pendingScreenAfterDismiss = FilterType.denyLanguage.screen
                     default:
                         break
                     }

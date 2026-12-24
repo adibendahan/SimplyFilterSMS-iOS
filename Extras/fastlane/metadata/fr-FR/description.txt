@@ -2,6 +2,9 @@ Reprends le contrôle de ta boîte de réception.
 
 Simply Filter SMS est un filtre de messages texte open-source et respectueux de la vie privée pour iPhone et iPad. Crée des règles de mots-clés et des filtres intelligents pour déplacer automatiquement les messages indésirables des expéditeurs inconnus vers Indésirables, Promotions ou Transactions, entièrement sur l'appareil. Tes filtres se synchronisent sur tous tes appareils via iCloud.
 
+Nouveautés de la version 4.1.0 :
+• Bloque 57 langues - Bloque les messages par langue, contre 14 auparavant. Active ou désactive chacune depuis une seule page, et choisis le dossier où vont ses messages.
+
 Nouveautés de la version 4.0 :
 • Un nouveau look - Une icône rafraîchie, des écrans redessinés et des animations plus fluides partout.
 • Listes communautaires - Abonne-toi à des listes de filtres partagées par d'autres personnes, ou partage la tienne. Les listes se mettent à jour toutes seules quand leurs auteurs publient une nouvelle version.

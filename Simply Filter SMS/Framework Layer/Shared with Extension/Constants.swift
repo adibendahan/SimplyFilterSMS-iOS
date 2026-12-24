@@ -35,7 +35,7 @@ let kNextScreenDelay: Duration = .milliseconds(100)
 let kFilterExportTypeIdentifier = "com.grizz.apps.dev.simply-filter-sms.filters"
 let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "#ERROR#"
 let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "#ERROR#"
-let currentWhatsNewVersion = 7
+let currentWhatsNewVersion = 8
 
 
 // URLs
@@ -661,7 +661,7 @@ enum TipTier: String, CaseIterable {
 }
 
 enum WhatsNewEntry: String, CaseIterable {
-    case aiFiltering, tipJar, regexFilters, filterTransfer, accentColor, help, communityLists, siriShortcuts, search, freshLook, newLanguages, trustedCountries, accessibility, ipad, quickAddFilter, singleChar
+    case aiFiltering, tipJar, regexFilters, filterTransfer, accentColor, help, communityLists, siriShortcuts, search, freshLook, newLanguages, trustedCountries, accessibility, ipad, quickAddFilter, singleChar, blockedLanguages
 
     var title: String {
         switch self {
@@ -697,6 +697,8 @@ enum WhatsNewEntry: String, CaseIterable {
             return "whatsNew_quickAddFilter_title"~
         case .singleChar:
             return "whatsNew_singleChar_title"~
+        case .blockedLanguages:
+            return "whatsNew_blockedLanguages_title"~
         }
     }
 
@@ -734,6 +736,8 @@ enum WhatsNewEntry: String, CaseIterable {
             return "whatsNew_quickAddFilter_desc"~
         case .singleChar:
             return "whatsNew_singleChar_desc"~
+        case .blockedLanguages:
+            return "whatsNew_blockedLanguages_desc"~
         }
     }
 
@@ -771,6 +775,8 @@ enum WhatsNewEntry: String, CaseIterable {
             return "plus.circle"
         case .singleChar:
             return "character.cursor.ibeam"
+        case .blockedLanguages:
+            return FilterType.denyLanguage.iconName
         }
     }
 
@@ -808,58 +814,62 @@ enum WhatsNewEntry: String, CaseIterable {
             return .cyan
         case .singleChar:
             return .mint
+        case .blockedLanguages:
+            return FilterType.denyLanguage.iconColor
         }
     }
 
     var isInOrbit: Bool {
         switch self {
-        case .communityLists, .siriShortcuts, .search, .accentColor, .aiFiltering, .regexFilters:
+        case .blockedLanguages, .communityLists, .siriShortcuts, .search, .aiFiltering, .regexFilters:
             return true
-        case .freshLook, .filterTransfer, .help, .newLanguages, .trustedCountries, .accessibility, .tipJar, .ipad, .quickAddFilter, .singleChar:
+        case .freshLook, .filterTransfer, .accentColor, .help, .newLanguages, .trustedCountries, .accessibility, .tipJar, .ipad, .quickAddFilter, .singleChar:
             return false
         }
     }
 
     var order: Int {
         switch self {
-        case .freshLook:
+        case .blockedLanguages:
             return 0
-        case .communityLists:
+        case .freshLook:
             return 1
-        case .siriShortcuts:
+        case .communityLists:
             return 2
-        case .search:
+        case .siriShortcuts:
             return 3
-        case .filterTransfer:
+        case .search:
             return 4
-        case .accentColor:
+        case .filterTransfer:
             return 5
-        case .help:
+        case .accentColor:
             return 6
-        case .regexFilters:
+        case .help:
             return 7
-        case .aiFiltering:
+        case .regexFilters:
             return 8
-        case .newLanguages:
+        case .aiFiltering:
             return 9
-        case .trustedCountries:
+        case .newLanguages:
             return 10
-        case .accessibility:
+        case .trustedCountries:
             return 11
-        case .tipJar:
+        case .accessibility:
             return 12
-        case .ipad:
+        case .tipJar:
             return 13
-        case .quickAddFilter:
+        case .ipad:
             return 14
-        case .singleChar:
+        case .quickAddFilter:
             return 15
+        case .singleChar:
+            return 16
         }
     }
 
     var iconScale: CGFloat {
         switch self {
-        case .communityLists, .search, .freshLook, .newLanguages, .trustedCountries, .accessibility, .quickAddFilter, .singleChar, .accentColor, .help:
+        case .communityLists, .search, .freshLook, .newLanguages, .trustedCountries, .accessibility, .quickAddFilter, .singleChar, .accentColor, .help, .blockedLanguages:
             return 1.0
         case .siriShortcuts:
             return 1.1
@@ -878,6 +888,8 @@ enum WhatsNewEntry: String, CaseIterable {
 
     var release: String {
         switch self {
+        case .blockedLanguages:
+            return "4.1.0"
         case .communityLists, .siriShortcuts, .search, .freshLook:
             return "4.0.0"
         case .filterTransfer, .accentColor, .help:
@@ -910,6 +922,8 @@ enum WhatsNewEntry: String, CaseIterable {
             return "whatsNew_tipJar_action"~
         case .communityLists:
             return "whatsNew_communityLists_action"~
+        case .blockedLanguages:
+            return FilterType.denyLanguage.name
         default:
             return nil
         }

@@ -32301,6 +32301,146 @@
         }
       }
     },
+    "whatsNew_blockedLanguages_desc" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حظر الرسائل حسب اللغة، والآن مع **57 لغة** بدلًا من 14. يمكنك تشغيل كل لغة أو إيقافها من صفحة واحدة، واختيار المجلد الذي تنتقل إليه رسائلها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperre Nachrichten nach Sprache, jetzt mit **57 Sprachen** statt 14. Schalte jede auf einer einzigen Seite ein oder aus und wähle, in welchen Ordner ihre Nachrichten kommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block messages by language, now with **57 languages** instead of 14. Turn each one on or off from a single page, and choose which folder its messages go to."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea mensajes por idioma, ahora con **57 idiomas** en lugar de 14. Activa o desactiva cada uno desde una sola página y elige a qué carpeta van sus mensajes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque les messages par langue, désormais avec **57 langues** au lieu de 14. Active ou désactive chacune depuis une seule page, et choisis le dossier où vont ses messages."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חסימת הודעות לפי שפה, עכשיו עם **57 שפות** במקום 14. מפעילים או מכבים כל שפה מעמוד אחד, ובוחרים לאיזו תיקייה יגיעו ההודעות שלה."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca i messaggi per lingua, ora con **57 lingue** invece di 14. Attiva o disattiva ciascuna da un'unica pagina e scegli in quale cartella vanno i suoi messaggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを言語ごとにブロックできます。対応言語は14から**57言語**に増えました。1つの画面で言語ごとにオンとオフを切り替え、メッセージの振り分け先フォルダも選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어별로 메시지를 차단하세요. 지원 언어가 14개에서 **57개 언어**로 늘었어요. 한 페이지에서 언어마다 켜거나 끄고, 메시지가 들어갈 폴더도 선택할 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie mensagens por idioma, agora com **57 idiomas** em vez de 14. Ative ou desative cada um em uma única página e escolha para qual pasta vão as mensagens."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按语言屏蔽信息，支持的语言从 14 种增加到 **57 种**。在同一个页面中开启或关闭每种语言，并选择将其信息放入哪个文件夹。"
+          }
+        }
+      }
+    },
+    "whatsNew_blockedLanguages_title" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حظر 57 لغة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "57 Sprachen sperren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block 57 Languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquea 57 idiomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque 57 langues"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חסימת 57 שפות"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca 57 lingue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "57言語をブロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "57개 언어 차단"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueie 57 Idiomas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏蔽 57 种语言"
+          }
+        }
+      }
+    },
     "whatsNew_communityLists_action" : {
       "localizations" : {
         "ar" : {

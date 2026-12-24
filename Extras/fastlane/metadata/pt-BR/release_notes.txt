@@ -1,8 +1,10 @@
-O Simply Filter SMS 4.0.6 melhora a filtragem, o 'Sempre Disponível' e o layout no iPhone Duo, e corrige alguns bugs.
+Com o Simply Filter SMS 4.1.0, você pode bloquear mensagens em 57 idiomas.
 
-Novidades da versão 4.0:
+Novidades da versão 4.1.0:
 
-• Um novo visual - Um ícone renovado, telas redesenhadas e animações mais suaves em todo o app.
-• Listas da comunidade - Assine listas de filtros compartilhadas por outras pessoas, ou compartilhe a sua.
-• Siri e Atalhos - Adicione, remova e verifique filtros com a Siri ou pelo app Atalhos.
-• Busca e Spotlight - Encontre qualquer filtro, lista, ajuste ou resposta em Buscar na tela principal ou no Spotlight do iPhone.
+• Bloqueie 57 idiomas - Antes eram 14. Ative ou desative cada idioma em uma única página e escolha para qual pasta vão as mensagens.
+• Sua cor, em todo lugar - As linhas que você toca agora se iluminam com a sua cor de destaque.
+• Busca mais suave - Fechar a busca ou abrir um resultado agora é suave.
+• Continue de onde parou - No iPad, o app reabre a última lista que você usou.
+• Melhor na horizontal - A tela principal e as listas vazias se ajustam melhor com o iPhone na horizontal.
+• Correções de bugs - O teste de filtros agora é preciso quando você deixa o remetente vazio, além de outras pequenas correções.
