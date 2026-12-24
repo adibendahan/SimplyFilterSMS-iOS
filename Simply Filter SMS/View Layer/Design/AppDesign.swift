@@ -106,7 +106,7 @@ enum AppDesign {
         static let column: CGFloat = 28
         static let chevronColumn: CGFloat = 18
         static let header: CGFloat = 64
-        static let headerLandscape: CGFloat = 32
+        static let headerLandscape: CGFloat = 48
         static let featureMark: CGFloat = UIFont.TextStyle.largeTitle.size
         static let signature: CGFloat = UIFont.TextStyle.title1.size
     }
@@ -181,6 +181,10 @@ enum AppDesign {
         static let highlight: Double = 0.12
         static let dim: Double = 0.35
         static let soft: Double = 0.6
+
+        static func rowHighlight(in colorScheme: ColorScheme) -> Double {
+            return colorScheme == .dark ? 0.35 : Self.highlight
+        }
     }
 
 
@@ -195,7 +199,6 @@ enum AppDesign {
         static let surfaceScreen = SwiftUI.Color(.systemGroupedBackground)
         static let surfaceRow = SwiftUI.Color(.secondarySystemGroupedBackground)
         static let surfaceControl = SwiftUI.Color(.tertiarySystemFill)
-        static let rowHighlight = SwiftUI.Color(.systemGray4)
     }
 } // AppDesign
 
@@ -220,7 +223,6 @@ extension Color {
     static let surfaceScreen = AppDesign.Color.surfaceScreen
     static let surfaceRow = AppDesign.Color.surfaceRow
     static let surfaceControl = AppDesign.Color.surfaceControl
-    static let rowHighlight = AppDesign.Color.rowHighlight
 }
 
 

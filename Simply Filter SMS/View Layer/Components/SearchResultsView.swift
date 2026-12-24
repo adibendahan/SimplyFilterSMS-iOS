@@ -45,6 +45,7 @@ struct SearchResultsView: View {
                                 Text(query)
                                     .font(.detail)
                             }
+                            .background(ListCellHighlight())
                         }
                         .foregroundStyle(Color.text)
                     }

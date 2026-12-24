@@ -73,6 +73,7 @@ struct AddCommunityListView: View {
                             } label: {
                                 FilterTransferTypeRow(filterType: filterType,
                                                       count: self.areCountsShown ? self.model.candidates(for: filterType).count : 0)
+                                .background(ListCellHighlight())
                             }
                             .tint(Color(.tertiaryLabel))
                             .previewReveal(index: index + 1)

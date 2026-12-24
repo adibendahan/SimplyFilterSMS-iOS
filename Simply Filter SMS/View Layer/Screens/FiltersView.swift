@@ -147,6 +147,7 @@ struct FiltersView: View {
             focusedFilterID: $focusedFilterID,
             model: rowModel,
             onOpenEditor: { self.model.showFilterEditor(for: rowModel) })
+        .background(ListCellHighlight())
         .revealHighlight(isRevealed: self.model.revealedFilterID == rowModel.id)
         .environment(\.editMode, $model.weak(\.editMode))
         .id(rowModel.id)

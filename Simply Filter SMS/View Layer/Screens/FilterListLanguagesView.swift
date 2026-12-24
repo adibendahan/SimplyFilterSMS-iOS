@@ -87,6 +87,7 @@ struct FilterListLanguagesView: View {
                         Image(systemName: "wand.and.stars")
                             .foregroundStyle(.tint)
                     }
+                    .background(ListCellHighlight())
                 }
                 .foregroundStyle(Color.text)
             } footer: {

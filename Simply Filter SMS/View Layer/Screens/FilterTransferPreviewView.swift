@@ -35,6 +35,7 @@ struct FilterTransferPreviewView: View {
                             FilterTransferTypeRow(filterType: filterType,
                                                   count: self.model.selectedCount(for: filterType),
                                                   willClear: self.model.willForceClear(filterType))
+                            .background(ListCellHighlight())
                         }
                         .tint(Color(.tertiaryLabel))
                         .disabled(self.model.candidates(for: filterType).isEmpty)
@@ -261,6 +262,7 @@ struct FilterTransferCandidateListView: View {
                     .environment(\.locale, Locale(identifier: "en"))
             }
         }
+        .background(ListCellHighlight())
         .tag(candidate.id)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(self.candidateAccessibilityLabel(candidate))

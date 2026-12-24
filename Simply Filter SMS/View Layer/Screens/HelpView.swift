@@ -54,6 +54,7 @@ struct HelpView: View {
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
+                        .background(ListCellHighlight())
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityHint("a11y_help_enableFilteringHint"~)
@@ -78,6 +79,7 @@ struct HelpView: View {
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
+                        .background(ListCellHighlight())
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityHint("a11y_help_enableReportingHint"~)
@@ -154,6 +156,7 @@ struct HelpView: View {
                                     .foregroundStyle(Color.textSecondary)
                             }
                         }
+                        .background(ListCellHighlight())
                     }
                     .accessibilityElement(children: .combine)
                 } header: {
@@ -182,6 +185,7 @@ struct HelpView: View {
                                 .foregroundStyle(.tint)
                                 .accessibilityHidden(true)
                         }
+                        .background(ListCellHighlight())
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityHint("a11y_help_emailHint"~)
@@ -200,6 +204,7 @@ struct HelpView: View {
                                 .foregroundStyle(Color.text)
                                 .accessibilityHidden(true)
                         }
+                        .background(ListCellHighlight())
                     }
                     .accessibilityElement(children: .combine)
                 } header: {

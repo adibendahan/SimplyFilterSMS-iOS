@@ -26,6 +26,7 @@ The user can pick the app's tint (`ChooseAccentColorView`). Getting this wrong m
 - **Toolbar `•••` menus and the close X pin `.tint(.primary)`.** They were never accent-colored and shouldn't start following the pick.
 - **Meaning colors never follow the tint:** deny red, allow green, language cyan, AI Filtering and Community Lists indigo, the smart rule icons, delete red, and the red "block all unknown" toggle.
 - `.optionalTint(nil)` sets `Color.accentColor` instead of no tint, so a `UISwitch` resets to the default color.
+- **Every tappable list row adds `.background(ListCellHighlight())` to its label.** SwiftUI has no setting for the color of a pressed or selected row, so a row without it turns Apple's gray. Never add `listRowBackground` to the same row: it paints over the highlight.
 - Dimmed navigation chevrons use `.accentColor(Color(.tertiaryLabel))`.
 
 ---

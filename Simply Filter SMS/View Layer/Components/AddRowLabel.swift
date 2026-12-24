@@ -23,5 +23,6 @@ struct AddRowLabel: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .background(ListCellHighlight())
     }
 }

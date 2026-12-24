@@ -186,6 +186,7 @@ struct ListEmptyStateView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isPreview) private var isPreview
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @ScaledMetric(relativeTo: .body) private var regularIllustrationHeight: CGFloat = 124
     @ScaledMetric(relativeTo: .body) private var compactIllustrationHeight: CGFloat = 76
@@ -194,10 +195,10 @@ struct ListEmptyStateView: View {
     @State private var hasAppeared = false
 
     var body: some View {
-        VStack(spacing: self.kind.style.spacing) {
+        VStack(spacing: self.style.spacing) {
             self.illustrationContent
                 .frame(minHeight: self.illustrationHeight)
-                .padding(.bottom, self.kind.style.illustrationSpacing)
+                .padding(.bottom, self.style.illustrationSpacing)
                 .entrance(isShown: self.isRevealed, rise: Motion.illustrationRise, scale: Motion.illustrationStartScale)
                 .accessibilityHidden(true)
 
@@ -230,7 +231,7 @@ struct ListEmptyStateView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, self.kind.style.verticalPadding)
+        .padding(.vertical, self.style.verticalPadding)
         .onAppear {
             self.playEntrance()
         }
@@ -244,14 +245,18 @@ struct ListEmptyStateView: View {
 
         switch self.kind.illustration {
         case .message(let sample):
-            MessageIllustration(sample: sample, badge: badge)
+            MessageIllustration(sample: sample, badge: badge, showsSecondMessage: self.style == .regular)
         case .lists:
             ListsIllustration(badge: badge)
         }
     }
 
+    private var style: Style {
+        return self.verticalSizeClass == .compact ? .compact : self.kind.style
+    }
+
     private var illustrationHeight: CGFloat {
-        switch self.kind.style {
+        switch self.style {
         case .regular:
             return self.regularIllustrationHeight
         case .compact:
@@ -260,7 +265,7 @@ struct ListEmptyStateView: View {
     }
 
     private var captionMinHeight: CGFloat? {
-        switch self.kind.style {
+        switch self.style {
         case .regular:
             return self.twoCaptionLinesHeight
         case .compact:
@@ -341,6 +346,7 @@ private struct IllustrationBadge: ViewModifier {
 private struct MessageIllustration: View {
     let sample: String
     let badge: IllustrationBadge
+    let showsSecondMessage: Bool
 
     @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 250
 
@@ -354,10 +360,12 @@ private struct MessageIllustration: View {
                 .background(IllustrationColor.shape, in: Self.bubbleShape)
                 .modifier(self.badge)
 
-            PlaceholderLines(widths: [124, 74])
-                .padding(.horizontal, 13)
-                .padding(.vertical, 10)
-                .background(IllustrationColor.fadedShape, in: Self.bubbleShape)
+            if self.showsSecondMessage {
+                PlaceholderLines(widths: [124, 74])
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 10)
+                    .background(IllustrationColor.fadedShape, in: Self.bubbleShape)
+            }
         }
         .frame(width: self.width, alignment: .leading)
     }

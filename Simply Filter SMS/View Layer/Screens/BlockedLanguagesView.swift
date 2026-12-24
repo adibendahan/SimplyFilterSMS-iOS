@@ -116,6 +116,7 @@ struct BlockedLanguagesView: View {
                 .labelsHidden()
                 .accessibilityIdentifier(Self.identifier(.blockedLanguageToggle, of: row))
         }
+        .background(ListCellHighlight())
     }
 
     private static func label(_ row: Row) -> some View {
