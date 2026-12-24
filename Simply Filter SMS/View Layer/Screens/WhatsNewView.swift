@@ -273,10 +273,9 @@ extension WhatsNewView {
         }
 
         func markAsSeen() {
-            let defaultsManager = self.appManager.defaultsManager
-            let lastSeenVersion = defaultsManager.lastSeenWhatsNewVersion
+            let lastSeenVersion = self.defaultsManager.lastSeenWhatsNewVersion
             guard lastSeenVersion < currentWhatsNewVersion else { return }
-            defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
+            self.defaultsManager.lastSeenWhatsNewVersion = currentWhatsNewVersion
             Log.debug("What's New seen, version: \(lastSeenVersion) → \(currentWhatsNewVersion)")
         }
 

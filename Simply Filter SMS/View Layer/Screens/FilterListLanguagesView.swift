@@ -173,11 +173,12 @@ extension FilterListLanguagesView {
 
         override init(appManager: AppManagerProtocol = AppManager.shared) {
             let lastUpdated = appManager.filterListManager.filterListsLastUpdated
+            let networkStatus = appManager.networkSyncManager.networkStatus
 
             self.lastUpdated = lastUpdated?.lastUpdatedText ?? ""
             self.ruleCounts = appManager.filterListManager.filterListRuleCounts
-            self.isLoading = false
-            self.isOnline = appManager.networkSyncManager.networkStatus == .online
+            self.isLoading = networkStatus == .unknown
+            self.isOnline = networkStatus == .online
 
             super.init(appManager: appManager)
             self.languages = self.makeLanguages()
@@ -242,6 +243,10 @@ extension FilterListLanguagesView {
 
             let parts = [summary, self.lastUpdated].filter { !$0.isEmpty }
             return parts.joined(separator: ". ")
+        }
+
+        override var sidebarScreen: Screen? {
+            return .filterLists
         }
 
         override func start() {

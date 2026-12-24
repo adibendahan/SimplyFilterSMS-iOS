@@ -391,6 +391,75 @@ final class AppHomeViewModelTests {
         #expect(!testSubject.search.isOverlayMounted)
     }
 
+    @Test(arguments: [
+        ("", Screen.filterLists),
+        ("removedScreen", Screen.filterLists),
+        ("help", Screen.filterLists),
+        ("denyLanguageFilters", Screen.denyLanguageFilters)
+    ])
+    func `The sidebar layout opens the last list, or AI Filtering`(lastTag: String, expectedScreen: Screen) {
+        // Prepare
+        self.defaultsManager.lastSidebarScreen = lastTag
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.restoreSidebarScreen()
+
+        // Verify
+        #expect(testSubject.navigationScreen == expectedScreen)
+    }
+
+    @Test
+    func `The sidebar layout opens the Allow List while Block All Unknown is on`() {
+        // Prepare
+        let smartFilterManager = mock_SmartFilterManager()
+        smartFilterManager.isSmartFilterActiveClosure = { $0 == .allUnknown }
+        self.appManager.smartFilterManager = smartFilterManager
+        self.defaultsManager.lastSidebarScreen = Screen.communityLists.tag
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+
+        // Act
+        testSubject.restoreSidebarScreen()
+
+        // Verify
+        #expect(testSubject.navigationScreen == .allowFilters)
+    }
+
+    @Test
+    func `An open list is not replaced by the last one`() {
+        // Prepare
+        self.defaultsManager.lastSidebarScreen = Screen.communityLists.tag
+        let testSubject = AppHomeView.ViewModel(appManager: self.appManager)
+        testSubject.navigationScreen = .denyFilters
+
+        // Act
+        testSubject.restoreSidebarScreen()
+
+        // Verify
+        #expect(testSubject.navigationScreen == .denyFilters)
+    }
+
+    @Test
+    func `Every list that opens from Home is remembered once it appears`() {
+        // Prepare
+        let viewModels: [Screen: BaseViewModel] = [
+            .filterLists: FilterListLanguagesView.ViewModel(appManager: self.appManager),
+            .communityLists: CommunityListsView.ViewModel(appManager: self.appManager),
+            .allowFilters: FiltersView.ViewModel(filterType: .allow, appManager: self.appManager),
+            .denyFilters: FiltersView.ViewModel(filterType: .deny, appManager: self.appManager),
+            .denyLanguageFilters: BlockedLanguagesView.ViewModel(appManager: self.appManager)
+        ]
+        #expect(self.defaultsManager.lastSidebarScreen.isEmpty)
+
+        for screen in Screen.allCases where screen.opensFromHomeList {
+            // Act
+            viewModels[screen]?.startIfNeeded()
+
+            // Verify
+            #expect(self.defaultsManager.lastSidebarScreen == screen.tag)
+        }
+    }
+
     @Test
     func `Returning Home asks for a review once the app has been used long enough`() {
         // Prepare

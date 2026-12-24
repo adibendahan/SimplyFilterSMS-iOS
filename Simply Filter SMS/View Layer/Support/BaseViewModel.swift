@@ -10,10 +10,12 @@ import Foundation
 @MainActor
 open class BaseViewModel {
     var appManager: AppManagerProtocol
+    let defaultsManager: DefaultsManagerProtocol
 
     //MARK: - Initialization -
     init(appManager: AppManagerProtocol = AppManager.shared) {
         self.appManager = appManager
+        self.defaultsManager = appManager.defaultsManager
         #if DEBUG
         RegressionProbe.shared.record(.viewModelAlive, subject: self.probeSubject, change: 1)
         #endif // DEBUG
@@ -27,12 +29,17 @@ open class BaseViewModel {
 
 
     //MARK: - Public API -
+    var sidebarScreen: Screen? {
+        return nil
+    }
+
     func startIfNeeded() {
         guard !self.hasStarted else { return }
         self.hasStarted = true
         #if DEBUG
         RegressionProbe.shared.record(.viewModelStarted, subject: self.probeSubject, change: 1)
         #endif // DEBUG
+        self.rememberSidebarScreen()
         self.start()
     }
 
@@ -42,6 +49,11 @@ open class BaseViewModel {
 
     //MARK: - Private -
     private var hasStarted = false
+
+    private func rememberSidebarScreen() {
+        guard let sidebarScreen = self.sidebarScreen else { return }
+        self.defaultsManager.lastSidebarScreen = sidebarScreen.tag
+    }
 
     #if DEBUG
     private var probeSubject: String {

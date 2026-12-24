@@ -298,6 +298,10 @@ extension FiltersView {
             }
         }
 
+        override var sidebarScreen: Screen? {
+            return self.filterType.screen
+        }
+
         override func start() {
             self.filtersObserver = NotificationCenter.default.addObserver(forName: .filtersStateChanged, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated {

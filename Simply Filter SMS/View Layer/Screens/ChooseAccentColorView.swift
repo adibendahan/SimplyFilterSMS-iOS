@@ -123,17 +123,13 @@ extension ChooseAccentColorView {
         var pickerColor: UIColor
         var hasCustomColor: Bool
 
-        private let defaultsManager: DefaultsManagerProtocol
         private let onAccentChanged: ((Color?) -> Void)?
 
         init(appManager: AppManagerProtocol = AppManager.shared,
-             defaultsManager: DefaultsManagerProtocol? = nil,
              onAccentChanged: ((Color?) -> Void)? = nil) {
-            let defaults = defaultsManager ?? appManager.defaultsManager
-            self.defaultsManager = defaults
             self.onAccentChanged = onAccentChanged
 
-            if let color = Color(accentRGB: defaults.accentColorRGB) {
+            if let color = Color(accentRGB: appManager.defaultsManager.accentColorRGB) {
                 self.pickerColor = UIColor(color)
                 self.hasCustomColor = true
             } else {
