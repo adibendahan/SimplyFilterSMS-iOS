@@ -17,10 +17,12 @@ struct HomeSearchModifier: ViewModifier {
     @State private var model: ViewModel
     @State private var openResultsTop: CGFloat = 0
     let title: String
+    let hasRoom: Bool
     let isCoveredByOpenedScreens: Bool
 
-    init(model: ViewModel, title: String, isCoveredByOpenedScreens: Bool) {
+    init(model: ViewModel, title: String, hasRoom: Bool, isCoveredByOpenedScreens: Bool) {
         _model = State(initialValue: model)
+        self.hasRoom = hasRoom
         self.title = title
         self.isCoveredByOpenedScreens = isCoveredByOpenedScreens
     }
@@ -58,7 +60,11 @@ struct HomeSearchModifier: ViewModifier {
             .onChange(of: self.isCoveredByOpenedScreens, initial: true) { _, isCoveredByOpenedScreens in
                 self.model.isCoveredByOpenedScreens = isCoveredByOpenedScreens
             }
-            .searchable(text: self.$model.query, isPresented: self.$model.isPresented, prompt: "general_search"~)
+            .modifier(SearchField(query: self.$model.query, isPresented: self.$model.isPresented, isAttached: self.hasRoom))
+            .onChange(of: self.hasRoom) { _, hasRoom in
+                guard !hasRoom else { return }
+                self.model.fieldRemoved()
+            }
             .onSubmit(of: .search) {
                 self.model.submit()
             }
@@ -80,8 +86,28 @@ struct HomeSearchModifier: ViewModifier {
 }
 
 extension View {
-    func homeSearch(model: HomeSearchModifier.ViewModel, title: String, isCoveredByOpenedScreens: Bool) -> some View {
-        return self.modifier(HomeSearchModifier(model: model, title: title, isCoveredByOpenedScreens: isCoveredByOpenedScreens))
+    func homeSearch(model: HomeSearchModifier.ViewModel, title: String, hasRoom: Bool, isCoveredByOpenedScreens: Bool) -> some View {
+        return self.modifier(HomeSearchModifier(model: model,
+                                                title: title,
+                                                hasRoom: hasRoom,
+                                                isCoveredByOpenedScreens: isCoveredByOpenedScreens))
+    }
+}
+
+
+//MARK: - Search Field -
+private struct SearchField: ViewModifier {
+    @Binding var query: String
+    @Binding var isPresented: Bool
+    let isAttached: Bool
+
+    func body(content: Content) -> some View {
+        if self.isAttached {
+            content
+                .searchable(text: self.$query, isPresented: self.$isPresented, prompt: "general_search"~)
+        } else {
+            content
+        }
     }
 }
 
@@ -208,6 +234,12 @@ extension HomeSearchModifier {
         func submit() {
             Log.debug("search submitted, query: \(self.query), results: \(self.results.sections.count)")
             self.appManager.searchManager.recordSearch(self.query)
+        }
+
+        func fieldRemoved() {
+            guard self.isPresented || !self.query.isEmpty else { return }
+            Log.debug("search closed, no room for the field, query: \(self.query)")
+            self.close()
         }
 
 

@@ -124,6 +124,7 @@ struct AppHomeView: View {
             .background(horizontalSizeClass == .regular ? InstantTouchDisabler(delaysContentTouches: true) : nil)
             .homeSearch(model: self.model.search,
                         title: self.model.title,
+                        hasRoom: self.hasRoomForSearch,
                         isCoveredByOpenedScreens: horizontalSizeClass == .compact)
             .listStyle(.insetGrouped)
             .scrollContentBackground(self.isSidebar ? .hidden : .automatic)
@@ -134,7 +135,9 @@ struct AppHomeView: View {
             }
             .toolbar {
                 if #available(iOS 26.0, *), horizontalSizeClass == .compact {
-                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                    if self.hasRoomForSearch {
+                        DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                    }
                     ToolbarSpacer(placement: .bottomBar)
                     ToolbarItem(placement: .bottomBar) {
                         self.addFilterMenu
@@ -388,6 +391,10 @@ struct AppHomeView: View {
             result = 0
         }
         return result
+    }
+
+    private var hasRoomForSearch: Bool {
+        return self.verticalSizeClass != .compact
     }
 
     private var isSidebar: Bool {
