@@ -87,6 +87,7 @@ struct AboutView: View {
                             Image(systemName: "quote.bubble")
                                 .foregroundStyle(Color.textSecondary)
                         }
+                        .background(ListCellHighlight())
                     }
 
                     if !notesExpanded {
@@ -126,6 +127,7 @@ struct AboutView: View {
                             Image(systemName: "envelope.fill")
                                 .foregroundStyle(.tint)
                         }
+                        .background(ListCellHighlight())
                     }
                 }
 
@@ -143,6 +145,7 @@ struct AboutView: View {
                             Image("logo.github")
                                 .foregroundStyle(Color.text)
                         }
+                        .background(ListCellHighlight())
                     }
 
                     Link(destination: .appTwitterURL) {
@@ -158,6 +161,7 @@ struct AboutView: View {
                             Image("logo.x")
                                 .foregroundStyle(Color.text)
                         }
+                        .background(ListCellHighlight())
                     }
                 }
 
@@ -172,6 +176,7 @@ struct AboutView: View {
                             Image(systemName: "heart.fill")
                                 .foregroundStyle(Color.pink)
                         }
+                        .background(ListCellHighlight())
                     }
 
                     Link(destination: .appReviewURL) {
@@ -182,6 +187,7 @@ struct AboutView: View {
                             Image(systemName: "star.fill")
                                 .foregroundStyle(Color.yellow)
                         }
+                        .background(ListCellHighlight())
                     }
                 }
             }

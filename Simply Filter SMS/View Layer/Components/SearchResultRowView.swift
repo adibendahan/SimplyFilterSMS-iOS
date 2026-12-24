@@ -24,6 +24,7 @@ struct SearchResultRowView: View {
             self.onSelect()
         } label: {
             self.label
+                .background(ListCellHighlight())
         }
         .foregroundStyle(Color.text)
         .accessibilityIdentifier("\(TestIdentifier.searchResult.rawValue)-\(self.row.kind)-\(self.row.title)")

@@ -204,13 +204,14 @@ private enum RevealHighlightMotion {
 private struct RevealHighlightModifier: ViewModifier {
     let isRevealed: Bool
 
+    @Environment(\.colorScheme) private var colorScheme
     @State private var trigger = 0
 
     func body(content: Content) -> some View {
         content
             .background {
                 Rectangle()
-                    .fill(Color.rowHighlight)
+                    .fill(.tint.opacity(ListCellHighlight.opacity(in: self.colorScheme)))
                     .padding(RevealHighlightMotion.rowBleed)
                     .keyframeAnimator(initialValue: Double.zero, trigger: self.trigger) { view, opacity in
                         view.opacity(opacity)

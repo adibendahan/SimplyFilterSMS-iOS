@@ -195,7 +195,6 @@ enum AppDesign {
         static let surfaceScreen = SwiftUI.Color(.systemGroupedBackground)
         static let surfaceRow = SwiftUI.Color(.secondarySystemGroupedBackground)
         static let surfaceControl = SwiftUI.Color(.tertiarySystemFill)
-        static let rowHighlight = SwiftUI.Color(.systemGray4)
     }
 } // AppDesign
 
@@ -220,7 +219,6 @@ extension Color {
     static let surfaceScreen = AppDesign.Color.surfaceScreen
     static let surfaceRow = AppDesign.Color.surfaceRow
     static let surfaceControl = AppDesign.Color.surfaceControl
-    static let rowHighlight = AppDesign.Color.rowHighlight
 }
 
 

@@ -62,11 +62,8 @@ struct AppHomeView: View {
                         filterListsTextColumn
                     }
                     .padding(.vertical, self.shieldRowVerticalPadding)
-                    .sidebarNavigationRow(screen: screen, isRegular: horizontalSizeClass == .regular) {
-                        selectedScreen = screen
-                    }
+                    .modifier(self.listLink(to: screen))
                         .listRowInsets(EdgeInsets(top: 0, leading: self.shieldRowLeadingInset, bottom: 0, trailing: AppDesign.Spacing.rowMargin))
-                        .listRowBackground(self.sidebarRowBackground(for: screen))
                         .accessibility(identifier: TestIdentifier.filterListsLink.rawValue)
                         .tint(Color(.tertiaryLabel))
                 } header: {
@@ -106,20 +103,14 @@ struct AppHomeView: View {
                 //MARK: User Filters
                 Section {
                     communityListsRow
-                        .sidebarNavigationRow(screen: .communityLists, isRegular: horizontalSizeClass == .regular) {
-                            selectedScreen = .communityLists
-                        }
-                        .listRowBackground(self.sidebarRowBackground(for: .communityLists))
+                        .modifier(self.listLink(to: .communityLists))
                         .disabled(self.model.isAllUnknownFilteringOn)
                         .accessibilityIdentifier(TestIdentifier.communityListsLink.rawValue)
                         .tint(Color(.tertiaryLabel))
 
                     ForEach(FilterType.allCases.sorted(by: { $0.sortIndex < $1.sortIndex }), id: \.self) { filterType in
                         userFilterRow(filterType: filterType)
-                        .sidebarNavigationRow(screen: filterType.screen, isRegular: horizontalSizeClass == .regular) {
-                            selectedScreen = filterType.screen
-                        }
-                        .listRowBackground(self.sidebarRowBackground(for: filterType.screen))
+                        .modifier(self.listLink(to: filterType.screen))
                         .disabled(self.model.isAllUnknownFilteringOn && filterType != .allow)
                         .accessibilityIdentifier(filterType.testIdentifier.rawValue)
                         .tint(Color(.tertiaryLabel))
@@ -135,11 +126,10 @@ struct AppHomeView: View {
                         title: self.model.title,
                         isCoveredByOpenedScreens: horizontalSizeClass == .compact)
             .listStyle(.insetGrouped)
-            .scrollContentBackground(self.isPhoneSidebar ? .hidden : .automatic)
+            .scrollContentBackground(self.isSidebar ? .hidden : .automatic)
             .background {
-                if self.isPhoneSidebar {
-                    Color.surfaceScreen
-                        .ignoresSafeArea()
+                if self.isSidebar {
+                    SidebarBackground()
                 }
             }
             .toolbar {
@@ -169,6 +159,7 @@ struct AppHomeView: View {
             .onChange(of: self.model.searchPushRequest) { _, screen in
                 guard let screen else { return }
                 self.model.searchPushRequest = nil
+                self.model.searchDetailID = UUID()
                 selectedScreen = screen
             }
             .onChange(of: self.model.navigationScreen) { _, navigationScreen in
@@ -399,21 +390,12 @@ struct AppHomeView: View {
         return result
     }
 
-    private var isPhoneSidebar: Bool {
-        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
-        return isPhone && self.horizontalSizeClass == .regular
+    private var isSidebar: Bool {
+        return self.horizontalSizeClass == .regular
     }
 
-    private func sidebarRowBackground(for screen: Screen) -> Color? {
-        let result: Color?
-        if self.horizontalSizeClass != .regular {
-            result = nil
-        } else if self.model.navigationScreen == screen {
-            result = Color.rowHighlight
-        } else {
-            result = Color.surfaceRow
-        }
-        return result
+    private func listLink(to screen: Screen) -> ListLinkModifier {
+        return ListLinkModifier(screen: screen, isOpenInSidebar: self.isSidebar && self.model.navigationScreen == screen)
     }
 
     private var whatsNewHeroAnimationSize: UserInterfaceSizeClass {
@@ -497,6 +479,7 @@ struct AppHomeView: View {
             Image(systemName: filterType.iconName)
                 .foregroundStyle(filterType.iconColor)
                 .adaptiveIconColumn()
+                .accessibilityHidden(true)
         } content: {
             Text(filterType.name)
                 .fixedSize(horizontal: false, vertical: true)
@@ -685,6 +668,49 @@ struct AppHomeView: View {
 }
 
 
+//MARK: - Sidebar Background -
+private struct SidebarBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private let shadeOpacity: Double = 0.025
+
+    var body: some View {
+        let openScreenTraits = UITraitCollection { traits in
+            traits.userInterfaceStyle = UIUserInterfaceStyle(self.colorScheme)
+            traits.accessibilityContrast = UIAccessibilityContrast(self.contrast)
+            traits.userInterfaceLevel = .base
+        }
+        let openScreenColor = UIColor(Color.surfaceScreen).resolvedColor(with: openScreenTraits)
+        Color(openScreenColor)
+            .overlay(Color.text.opacity(self.shadeOpacity))
+            .ignoresSafeArea()
+    }
+}
+
+
+//MARK: - List Link -
+private struct ListLinkModifier: ViewModifier {
+    let screen: Screen
+    let isOpenInSidebar: Bool
+
+    func body(content: Content) -> some View {
+        NavigationLink(value: self.screen) {
+            content
+                .foregroundStyle(self.labelStyle)
+                .environment(\.backgroundProminence, .standard)
+                .background(ListCellHighlight(isOpen: self.isOpenInSidebar))
+        }
+        .accessibilityAddTraits(self.isOpenInSidebar ? .isSelected : [])
+        .listRowSeparator(self.isOpenInSidebar ? .hidden : .automatic)
+    }
+
+    private var labelStyle: AnyShapeStyle {
+        return self.isOpenInSidebar ? AnyShapeStyle(Color.text) : AnyShapeStyle(.foreground)
+    }
+}
+
+
 //MARK: - Motion -
 private enum SearchMotion {
     static let revealBounceDelay: Double = 0.3
@@ -752,13 +778,8 @@ extension AppHomeView {
         var isImportingFile = false
         var fileImporterID = UUID()
         var customAccent: Color? = nil
-        var searchPushRequest: Screen? = nil {
-            didSet {
-                guard self.searchPushRequest != nil else { return }
-                self.searchDetailID = UUID()
-            }
-        }
-        private(set) var searchDetailID = UUID()
+        var searchPushRequest: Screen? = nil
+        var searchDetailID = UUID()
         private(set) var revealedSmartFilter: SmartFilterType?
         @ObservationIgnored lazy var search = HomeSearchModifier.ViewModel(appManager: self.appManager,
                                                                            onOpen: { [weak self] result in

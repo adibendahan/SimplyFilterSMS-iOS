@@ -41,6 +41,7 @@ struct FAQView: View {
                             .font(.detail.weight(.semibold))
                             .foregroundStyle(Color.text)
                             .multilineTextAlignment(.leading)
+                            .background(ListCellHighlight())
                     }
                     .accessibilityHint("a11y_faq_answerHint"~)
                     .revealHighlight(isRevealed: self.model.revealedFAQ == item)

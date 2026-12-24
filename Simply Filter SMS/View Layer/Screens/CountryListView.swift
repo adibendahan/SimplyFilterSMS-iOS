@@ -108,6 +108,7 @@ struct CountryListView: View {
                         .font(.plain.bold())
                 }
             }
+            .background(ListCellHighlight())
         }
         .accessibilityIdentifier(TestIdentifier.countryRow.rawValue)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

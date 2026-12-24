@@ -43,6 +43,7 @@ struct FolderPickerSheet: View {
                                 }
                             }
                             .contentShape(Rectangle())
+                            .background(ListCellHighlight())
                         }
                         .accessibilityAddTraits(folder == self.selectedFolder ? .isSelected : [])
                     }

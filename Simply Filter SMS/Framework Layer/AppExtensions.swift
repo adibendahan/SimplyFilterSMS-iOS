@@ -201,19 +201,6 @@ extension View {
     }
 }
 
-extension View {
-    @ViewBuilder func sidebarNavigationRow(screen: Screen, isRegular: Bool, onTap: @escaping () -> Void) -> some View {
-        if isRegular {
-            self.contentShape(Rectangle())
-                .highPriorityGesture(TapGesture().onEnded { _ in onTap() })
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-        } else {
-            NavigationLink(value: screen) { self }
-        }
-    }
-}
-
 extension UTType {
     static var sfsFilters: UTType {
         UTType(exportedAs: kFilterExportTypeIdentifier)
