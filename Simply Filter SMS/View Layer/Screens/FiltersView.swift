@@ -108,6 +108,14 @@ struct FiltersView: View {
             self.model.startIfNeeded()
             self.model.revealSearchFocus()
         }
+        .onChange(of: self.model.selectedFilters) {
+            guard let rowModel = self.model.takeHeldRow() else { return }
+            guard self.focusedFilterID == nil else {
+                self.focusedFilterID = nil
+                return
+            }
+            self.model.showFilterEditor(for: rowModel)
+        }
         .onChange(of: model.revealedFilterID) { _, revealedID in
             guard let revealedID else { return }
             withAnimation {
@@ -354,6 +362,14 @@ extension FiltersView {
                 self?.refresh()
             }, appManager: self.appManager)
             self.filterEditorViewModel = vm
+        }
+
+        func takeHeldRow() -> FilterRowView.ViewModel? {
+            guard !self.editMode.isEditing, let filter = self.selectedFilters.first else { return nil }
+            self.selectedFilters = Set()
+            let heldRow = self.rowViewModels.first { $0.filter == filter }
+            Log.debug("held row released, filter: \(heldRow?.id) → deselected")
+            return heldRow
         }
 
         private func filterWasAdded(_ filter: Filter) {
