@@ -12,7 +12,11 @@ struct AIFilteringScreen: Screen {
     let app: XCUIApplication
 
     func show(activeLanguage language: StudioLanguage) throws {
-        try self.open(.filterListsLink)
+        let link = self.app.buttons[.filterListsLink]
+        try self.reveal(link)
+        if !link.isSelected {
+            link.tap()
+        }
         let toggle = self.app.switches["\(TestIdentifier.filterListLanguageToggle.rawValue)-\(language.aiFilteringLanguage)"].firstMatch
         try #require(toggle.waitForExistence(timeout: self.downloadTimeout), "AI Filtering did not list \(language.aiFilteringLanguage)")
         try #require(toggle.waitForValue("1", timeout: self.downloadTimeout), "AI Filtering is off for \(language.aiFilteringLanguage)")
